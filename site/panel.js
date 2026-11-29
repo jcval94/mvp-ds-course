@@ -98,6 +98,7 @@
   }
   // Mensajes de error claros para la Edge Function.
   function errorFuncion(e) {
+    if (e.message === "sesion" || /session.*does not exist/i.test(e.message || "")) return "Tu sesión caducó. Cierra sesión y vuelve a entrar con Google; lo que ya se guardó no se pierde.";
     if (e instanceof TypeError || e.status === 404) return "No encontré la función tdd-docente. Despliégala en Supabase (Edge Functions → Via Editor, nombre tdd-docente).";
     if (e.status === 401 && /jwt/i.test(e.message)) return `${e.message}. Apaga «Verify JWT with legacy secret» en la configuración de la función: ella misma verifica tu sesión.`;
     return e.message || "La función tdd-docente no respondió.";
@@ -780,7 +781,7 @@
   function abrirAlta() {
     const d = $("#dlgAlta"); if (!d) return;
     $("#altaResultado").hidden = true; $("#altaResultado").replaceChildren(); $("#altaMsg").textContent = ""; $("#altaMsg").className = "form-msg";
-    const f = $("#formUno"); f.reset(); f.aid.value = siguienteId(); $("#lista").value = ""; $("#listaPrevia").replaceChildren();
+    const f = $("#formUno"); f.reset(); f.aid.value = f.aid.dataset.sugerido = siguienteId(); $("#lista").value = ""; $("#listaPrevia").replaceChildren();
     const porOmision = S.grupoSel && S.grupoSel !== "__sin__" ? S.grupoSel : (S.grupos.find((g) => g.activo) || {}).id || "";
     opcionesGrupo(f.grupo, porOmision); opcionesGrupo($("#listaGrupo"), porOmision);
     $("#altaSinGrupos").hidden = !!S.grupos.length;
@@ -804,27 +805,30 @@
     const correosDocentes = new Set(S.docentes.map((d) => (d.correo || "").toLowerCase()).concat(S.admins.map((x) => x.correo)));
     return filas.map((f, i) => {
       const o = {}; cols.forEach((c, j) => { o[c] = f[j] || ""; });
-      const x = { id: o.id.toUpperCase(), nombre: o.nombre, grupo: (o.grupo || grupoPorOmision || "").trim(), correo: o.correo.toLowerCase(), fila: i + 1 };
-      if (!/^[A-Z0-9_-]{2,30}$/.test(x.id) || x.id === "DOCENTE") x.error = "ID inválido (letras, números, guion o guion bajo)";
+      // Sin ID (o con el ID sugerido) el sistema asigna el siguiente libre: no choca aunque la lista esté desactualizada.
+      const x = { id: (o.id || "").toUpperCase(), nombre: o.nombre, grupo: (o.grupo || grupoPorOmision || "").trim(), correo: (o.correo || "").toLowerCase(), fila: i + 1 };
+      x.auto = !x.id || o.auto === "1";
+      if (x.id && (!/^[A-Z0-9_-]{2,30}$/.test(x.id) || x.id === "DOCENTE")) x.error = "ID inválido (letras, números, guion o guion bajo)";
       else if (!x.nombre) x.error = "falta el nombre";
       else if (x.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.correo)) x.error = "correo inválido";
       else if (x.correo && correosDocentes.has(x.correo)) x.error = "ese correo es de un docente o de administración";
       else if (x.grupo && !grupos.has(x.grupo)) x.error = `no existe el grupo ${x.grupo} (créalo en Grupos)`;
-      else if (vistos.has(x.id)) x.error = "ID repetido en la lista";
-      else if (existentes.has(x.id)) {
+      else if (x.id && vistos.has(x.id)) x.error = "ID repetido en la lista";
+      else if (x.id && !x.auto && existentes.has(x.id)) {
         // Mismo ID: solo se permite si es la misma cuenta (mismo correo, o el interno si no se da correo).
         const ya = existentes.get(x.id), correo = x.correo || `${x.id.toLowerCase()}${DOMINIO_INTERNO}`;
         if ((ya.correo || "").toLowerCase() !== correo) x.error = `el ID ya es de ${ya.nombre}; para cambiar sus datos usa su ficha`;
         else x.aviso = "ya inscrito: se actualizan nombre y grupo";
       }
-      vistos.add(x.id); return x;
+      if (x.id) vistos.add(x.id);
+      return x;
     });
   }
   function previaLista() {
     const filas = leerLista($("#lista").value, $("#listaGrupo").value), ul = $("#listaPrevia"); ul.replaceChildren();
     const ok = filas.filter((x) => !x.error).length;
     if (filas.length) ul.append(el("li", null, `${plural(ok, "alumno listo", "alumnos listos")}${filas.length - ok ? ` · ${filas.length - ok} con error` : ""}${ok > 60 ? " · se envían los primeros 60" : ""}`));
-    filas.forEach((x) => ul.append(el("li", x.error ? "err" : null, x.error ? `✗ Fila ${x.fila}: ${x.error}` : `✓ ${x.id} · ${x.nombre}${x.grupo ? ` (${x.grupo})` : " (sin grupo)"}${x.correo ? ` · ${x.correo}` : " · sin correo (entra con su ID)"}${x.aviso ? ` · ${x.aviso}` : ""}`)));
+    filas.forEach((x) => ul.append(el("li", x.error ? "err" : null, x.error ? `✗ Fila ${x.fila}: ${x.error}` : `✓ ${x.id || "ID automático"} · ${x.nombre}${x.grupo ? ` (${x.grupo})` : " (sin grupo)"}${x.correo ? ` · ${x.correo}` : " · sin correo (entra con su ID)"}${x.aviso ? ` · ${x.aviso}` : ""}`)));
   }
   on("#lista", "input", previaLista);
   on("#listaGrupo", "change", previaLista);
@@ -834,7 +838,8 @@
     let alumnos;
     if (!$("#formUno").hidden) {
       const f = $("#formUno"); if (!f.reportValidity()) return;
-      const x = leerLista(`id,nombre,grupo,correo\n"${f.aid.value}","${f.nombre.value.replace(/"/g, "")}","${f.grupo.value}","${f.correo.value}"`, "")[0];
+      const id = f.aid.value.trim(), auto = !id || id.toUpperCase() === (f.aid.dataset.sugerido || "").toUpperCase();
+      const x = leerLista(`id,nombre,grupo,correo,auto\n"${id}","${f.nombre.value.replace(/"/g, "")}","${f.grupo.value}","${f.correo.value}","${auto ? 1 : 0}"`, "")[0];
       if (x.error) { msg.className = "form-msg err"; msg.textContent = `No se puede: ${x.error}.`; return; }
       alumnos = [x];
     } else {
@@ -844,8 +849,9 @@
       alumnos = filas.slice(0, 60);
     }
     btn.disabled = true; msg.textContent = `Dando de alta ${plural(alumnos.length, "alumno", "alumnos")}…`;
+    let reiniciado = false;
     try {
-      const r = await funcion("tdd-docente", { accion: "alta", alumnos: alumnos.map(({ id, nombre, grupo, correo }) => ({ id, nombre, grupo, correo })) });
+      const r = await funcion("tdd-docente", { accion: "alta", alumnos: alumnos.map(({ id, nombre, grupo, correo, auto }) => ({ id, nombre, grupo, correo, auto })) });
       const res = r.resultados || [], ok = res.filter((x) => x.ok), mal = res.filter((x) => !x.ok);
       msg.className = `form-msg ${mal.length ? "err" : "ok"}`;
       const nc = ok.filter((x) => x.estado === "creado").length, na = ok.filter((x) => x.estado === "actualizado").length;
@@ -853,11 +859,21 @@
       const cont = $("#altaResultado"); cont.replaceChildren(); cont.hidden = false;
       if (ok.length) cont.append(bloqueClaves(ok, mensaje));
       if (mal.length) { const ul = el("ul", "preview-list"); mal.forEach((x) => ul.append(el("li", "err", `✗ ${x.id}: ${x.error}`))); cont.append(ul); }
-      $("#formUno").reset(); $("#lista").value = ""; $("#listaPrevia").replaceChildren();
+      $("#formUno").reset(); $("#lista").value = ""; $("#listaPrevia").replaceChildren(); reiniciado = true;
       cont.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      await cargar(true); $("#formUno").aid.value = siguienteId(); opcionesGrupo($("#formUno").grupo, $("#listaGrupo").value);
+      // Para que el alumno nuevo aparezca en Alumnos, el filtro de grupo no debe dejarlo fuera.
+      if (S.grupoSel && ok.length && alumnos.some((a) => (S.grupoSel === "__sin__" ? !!a.grupo : a.grupo !== S.grupoSel))) { S.grupoSel = ""; guardarLocal(LLAVE_GRUPO, ""); }
+      // Si la lista no se puede recargar (p. ej. la sesión caducó) el alta ya se hizo: se dice, sin esconder el resultado.
+      try { await cargar(true); }
+      catch (e2) {
+        if (e2.message === "sesion" || /session.*does not exist/i.test(e2.message || "")) { msg.className = "form-msg err"; msg.textContent += " Tu sesión caducó: cierra sesión y vuelve a entrar con Google para ver la lista al día."; }
+        else { msg.className = "form-msg err"; msg.textContent += ` No pude actualizar la lista: ${errorFuncion(e2)}`; }
+      }
     } catch (e) { msg.className = "form-msg err"; msg.textContent = errorFuncion(e); }
-    finally { btn.disabled = false; }
+    finally {
+      btn.disabled = false;
+      if (reiniciado) { const f = $("#formUno"); f.aid.value = f.aid.dataset.sugerido = siguienteId(); opcionesGrupo(f.grupo, $("#listaGrupo").value); }
+    }
   });
 
   // Cerrar diálogos (con aviso si hay claves sin guardar)
