@@ -66,6 +66,11 @@
     if (r.status === 401 && reintento) { await refrescar(); return llamar(url, opciones, ruta, false); }
     const texto = r.status === 204 ? "" : await r.text();
     let d = null; try { d = texto ? JSON.parse(texto) : null; } catch (_) { d = null; }
+    // Supabase Auth contesta 403 "session_id claim in JWT does not exist" cuando la sesión ya no existe en el servidor
+    // (cerrada en otro lado o revocada). Se trata como 401: se intenta renovar y, si no se puede, la página pide volver a entrar.
+    if (r.status === 403 && reintento && d && (d.error_code === "session_not_found" || /session.*does not exist/i.test(d.message || d.msg || ""))) {
+      await refrescar(); return llamar(url, opciones, ruta, false);
+    }
     if (!r.ok) throw errorDe(r, d, ruta);
     return d;
   }
