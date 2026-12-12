@@ -1200,7 +1200,7 @@
       kpi("Grupo mínimo", o.minimo ? (o.ocupados >= o.minimo ? "Alcanzado" : `Faltan ${o.minimo - (o.ocupados || 0)}`) : "—", o.minimo ? `Mínimo ${o.minimo} para abrir` : "Defínelo en «Venta del grupo»", { hot: !!(o.minimo && o.ocupados < o.minimo) }),
       kpi("Venta", estados[o.estado] || "—", o.cierre ? `Cierra ${fecha(o.cierre)}` : "Sin cierre", { hot: o.estado === "abierta" }),
       kpi("Cobrado", pesos(cobrado), porCobrar ? `${pesos(porCobrar)} por cobrar en cuotas` : "Neto de reembolsos"),
-      kpi("Cobros fallidos", String(fallidos), fallidos ? "En plazo de gracia o vencidos" : "Todo al corriente", { hot: fallidos > 0, ir: fallidos ? () => { $("#iIntentos").checked = false; pintarTablaInsc("atrasado"); } : null }),
+      kpi("Cobros fallidos", String(fallidos), fallidos ? "Reintentando, en plazo final o vencidos" : "Todo al corriente", { hot: fallidos > 0, ir: fallidos ? () => { $("#iIntentos").checked = false; pintarTablaInsc("atrasado"); } : null }),
     );
   }
   function pintarEstadoPagos() {
@@ -1228,6 +1228,7 @@
       if (x.alumno && !x.bienvenida && x.plan !== "manual") tdE.append(" ", pill("Bienvenida sin enviar"));
       const pagado = x.plan === "cuotas" ? `${pesos(x.pagado)} · ${x.cuotas_pagadas}/${x.cuotas_total}` : `${pesos(x.pagado)} de ${pesos(x.monto_total)}`;
       const plazo = x.estado === "atrasado" && x.vence_gracia ? `${new Date(x.vence_gracia) < new Date() ? "Venció" : "Hasta"} ${fecha(x.vence_gracia)}${x.por_pagar ? ` · ${x.por_pagar}` : ""}`
+        : x.estado === "atrasado" ? `Stripe reintenta${x.por_pagar ? ` · ${x.por_pagar}` : ""}`
         : ["pendiente", "esperando_pago"].includes(x.estado) && x.reserva_hasta ? `Apartado hasta ${fecha(x.reserva_hasta)}` : "—";
       const o = x.origen || {}, origen = [o.utm_source, o.utm_campaign, o.ref].filter(Boolean).join(" · ") || "Directo";
       const acc = el("td", "row-actions");

@@ -681,8 +681,11 @@
       texto.append(el("b", null, "Tu inscripción ya no está activa"), el("span", null, `${i.bloqueo === "reembolsado" ? "Tu pago se reembolsó." : "Tus pagos se cancelaron."} Si es un error, escríbenos a ${CONTACTO}.`));
     } else if (i.estado === "atrasado") {
       box.classList.add("warn");
+      // Sin plazo todavía: Stripe sigue reintentando. Con plazo: Stripe ya no reintenta y corre el plazo final de 2 días.
       texto.append(el("b", null, `No pudimos cobrar ${i.por_pagar ? i.por_pagar.toLowerCase() : "tu pago"}`),
-        el("span", null, `Tienes hasta el ${plazo(i.vence_gracia)} (Ciudad de México) para pagar. Stripe también reintenta el cobro solo; si se resuelve, este aviso desaparece.`));
+        el("span", null, i.vence_gracia
+          ? `Stripe ya no volverá a intentar el cobro. Tienes hasta el ${plazo(i.vence_gracia)} (Ciudad de México) para pagar; después se pausa tu acceso a las clases y grabaciones hasta que se regularice.`
+          : "Stripe volverá a intentar el cobro en los próximos días y conservas tu acceso. Si después del último intento no pasa, te avisaremos con 2 días para pagar antes de pausar tu acceso. Si se resuelve, este aviso desaparece."));
       pagar();
     } else if (i.plan === "cuotas" && i.estado === "al_corriente") {
       const fechas = (i.fechas_cuotas || []).slice(i.cuotas_pagadas || 0);
