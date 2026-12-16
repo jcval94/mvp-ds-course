@@ -176,7 +176,7 @@ def validate_color_literals(root: Path = ROOT) -> list[str]:
 
 
 # Material real de las intros de caso (site/casos/<id>/medios.json). Ver site/casos/README.md.
-MEDIA_TYPES = {"foto", "grabado", "recorte", "documento", "video"}
+MEDIA_TYPES = {"foto", "grabado", "recorte", "documento", "video", "recreacion"}
 MEDIA_STATES = {"listo", "candidato"}
 MEDIA_LICENSES = ("Dominio público", "CC0", "CC BY ", "CC BY-SA ", "Permiso escrito", "Cita breve")
 MEDIA_IMAGE_SUFFIXES = {".webp", ".jpg", ".jpeg", ".png", ".avif"}
