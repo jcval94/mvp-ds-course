@@ -174,7 +174,7 @@
         <div class="kpis" id="iKpis"></div>
         <ul class="checks" id="iEstado"></ul>
         <div class="table-wrap"><table class="tbl" id="tablaInscripciones"></table></div>
-        <p class="legend-note">Las altas por Stripe son automáticas: al pagar (o al guardar la tarjeta de los 3 pagos) la persona queda como alumno de su grupo con un ID TDD-###, recibe su bienvenida y genera su TDD_CLAVE en Mi avance. Puedes seguir dando de alta a mano en Alumnos. Si una cuota no pasa, el alumno conserva el acceso hasta el viernes a las 17:00 que cierra su plazo de gracia; después ve las clases sin Meet ni grabaciones hasta que pague. Los reembolsos y cancelaciones se hacen en Stripe y aquí se reflejan solos.</p>
+        <p class="legend-note">Las altas por Stripe son automáticas: al pagar (o al guardar la tarjeta de los 3 pagos) la persona queda como alumno de su grupo con un ID TDD-###, recibe su bienvenida y genera su TDD_CLAVE en Mi avance. Puedes seguir dando de alta a mano en Alumnos. Si una cuota no pasa, el alumno conserva el acceso mientras Stripe reintenta. Cuando Stripe ya no reintenta, le llega un último aviso y tiene hasta las 23:59 del segundo día; después ve las clases sin Meet ni grabaciones hasta que pague (y a los 21 días del primer fallo, aunque Stripe no avise). Un SPEI se registra con «Registrar pago a mano». Los reembolsos y cancelaciones se hacen en Stripe y aquí se reflejan solos.</p>
         <div class="card">
           <div class="card-head"><h2>Lista de espera</h2><p id="iEsperaNota">Personas que pidieron lugar cuando el grupo estaba lleno o cerrado</p></div>
           <div class="table-wrap"><table class="tbl" id="tablaEspera"></table></div>
