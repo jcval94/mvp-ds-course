@@ -53,7 +53,7 @@ créditos. Un medio que no está `listo` no se muestra y la escena sigue igual.
 
 | Campo | Qué es |
 | --- | --- |
-| `id`, `tipo` | Nombre en minúsculas con guiones; `foto`, `grabado`, `recorte`, `documento` o `video` |
+| `id`, `tipo` | Nombre en minúsculas con guiones; `foto`, `grabado`, `recorte`, `documento`, `video` o `recreacion` (dibujo propio que recrea una escena real; la intro lo marca RECREACION) |
 | `estado` | `listo` (se muestra) o `candidato` (verificado, falta el archivo) |
 | `archivo` / `poster` | Imagen local en `medios/` (webp, jpg, png o avif, hasta 400 KB; ideal 1200 px y ≤ 350 KB). Nunca un enlace a otro sitio |
 | `video` | Solo `https://www.youtube-nocookie.com/embed/ID?start=…&end=…`: un fragmento corto. El video no se versiona en el repo |

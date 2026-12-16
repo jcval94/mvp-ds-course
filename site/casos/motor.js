@@ -19,7 +19,7 @@
   var auto = !reducir, sonidoOn = false, audio = null;
   var idx = 0, S = null, token = 0, tweens = [], parts = [], ultimo = 0;
   var MED = {}, MED_LISTA = [];
-  var ETIQUETA = { foto: 'FOTO REAL', grabado: 'IMAGEN DE EPOCA', recorte: 'NOTICIA REAL', documento: 'DOCUMENTO REAL', video: 'VIDEO REAL' };
+  var ETIQUETA = { foto: 'FOTO REAL', grabado: 'IMAGEN DE EPOCA', recorte: 'NOTICIA REAL', documento: 'DOCUMENTO REAL', video: 'VIDEO REAL', recreacion: 'RECREACION' };
   var CERRAR = '<button type="button" class="archivo-x" aria-label="Cerrar el material de archivo">X</button>';
 
   function esc(s) {
