@@ -103,27 +103,27 @@ P = caso principal · E = caso del costo del error. «Regla» remite a la secci�
 
 | Semana | Fechas | Clases | Clases con Colab | Qué se abre en Colab |
 | --- | --- | --- | --- | --- |
-| 1 | 8–9 ene | 1–2 | — | Nada (decidido) |
-| 2 | 15–16 ene | 3–4 | — | Nada (decidido) |
-| 3 | 22–23 ene | 5–6 | 5 | 4.1 completo: primer cuaderno |
-| 4 | 29–30 ene | 7–8 | 7 | 4.2 completo |
-| 5 | 5–6 feb | 9–10 | 10 | 5.6, tramo corto de simulación |
-| 6 | 12–13 feb | 11–12 | 12 | S18, tramo de SQL |
-| 7 | 19–20 feb | 13–14 | 13 y 14 | 13.8 (taquería, tabla grande) y 8.1 (primer modelo) |
-| 8 | 26–27 feb | 15–16 | 15 | 8.4, validación |
-| 9 | 5–6 mar | 17–18 | 17 y 18 | 9.1 (taquería, segmentos) y 10.3 (pronóstico) |
-| 10 | 12–13 mar | 19–20 | — | Nada: la herramienta de esas clases es Claude |
-| 11 | 19–20 mar | 21–22 | 21 | 14.1, tramo corto |
+| 1 | 19–20 feb | 1–2 | — | Nada (decidido) |
+| 2 | 26–27 feb | 3–4 | — | Nada (decidido) |
+| 3 | 5–6 mar | 5–6 | 5 | 4.1 completo: primer cuaderno |
+| 4 | 12–13 mar | 7–8 | 7 | 4.2 completo |
+| 5 | 19–20 mar | 9–10 | 10 | 5.6, tramo corto de simulación |
+| 6 | 2–3 abr | 11–12 | 12 | S18, tramo de SQL |
+| 7 | 9–10 abr | 13–14 | 13 y 14 | 13.8 (taquería, tabla grande) y 8.1 (primer modelo) |
+| 8 | 16–17 abr | 15–16 | 15 | 8.4, validación |
+| 9 | 23–24 abr | 17–18 | 17 y 18 | 9.1 (taquería, segmentos) y 10.3 (pronóstico) |
+| 10 | 30 abr–1 may | 19–20 | — | Nada: la herramienta de esas clases es Claude |
+| 11 | 7–8 may | 21–22 | 21 | 14.1, tramo corto |
 
 **Comprobación:** de la semana 3 a la 11 solo una semana queda sin Colab (la 10). El hueco más largo es de 13 días
-(clase 18, sáb 6 mar, a clase 21, vie 19 mar): dentro del límite. Colab aparece en 10 de las 18 clases.
+(clase 18, sáb 24 abr, a clase 21, vie 7 may): dentro del límite. Colab aparece en 10 de las 18 clases.
 
 **Dónde meter una práctica «taquería» si el reparto cambia:**
 
 - **Semana 10 (opcional desde ya):** práctica de 15 a 20 min en la clase 19, «casos dorados en la taquería»: correr
   una lista corta de preguntas con respuestas ya guardadas del asistente y contar cuántas pasan. Sin llaves ni cuentas
   nuevas. Conviene si el autor quiere que ninguna semana quede en cero (decisión 7).
-- **Si 8.1 y 8.4 caen a la página** (las dos filas de confianza baja): entre la clase 13 (19 feb) y la 17 (5 mar)
+- **Si 8.1 y 8.4 caen a la página** (las dos filas de confianza baja): entre la clase 13 (9 abr) y la 17 (23 abr)
   pasan 14 días. Práctica en la clase 15: separar entrenamiento y prueba con los pedidos de la taquería.
 - **Si 14.1 cae a la página:** desde la clase 18 ya no habría Colab. Práctica en la clase 20 o 21, pensada para el
   proyecto final: abrir un archivo propio y hacer dos verificaciones.

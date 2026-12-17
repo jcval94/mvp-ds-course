@@ -18,7 +18,7 @@ Decisión del 4 nov: las clases 1 a 4 se resuelven en el sitio, sin Colab; Colab
 | 13.11 Gimli: intro corta y caso en la página | 2 | **Listo** (`casos/13-11/`, PR #85) | Foto del avión |
 | Laboratorios del Nivel 1 (alfabetización, calidad, tipos, preparación) | 1 y 2 | Listos en el sitio | — |
 | Micro-casos (práctica tipo Duolingo) | Entre clases y al inicio de cada clase | **Listos**: `practica/` (alumno) y `practica/vivo.html` (docente), banco de los módulos 1 y 2 en el backend | Probar con 2 o 3 personas del piloto |
-| Extras: 13.7 Genes y 13.9 Ariane 5 | Opcional | Lectura en Expedientes | Nada antes del 8 ene |
+| Extras: 13.7 Genes y 13.9 Ariane 5 | Opcional | Lectura en Expedientes | Nada antes del 19 feb |
 
 ## Revisión para alumnos (lo que se corrigió)
 
@@ -35,7 +35,7 @@ Decisión del 4 nov: las clases 1 a 4 se resuelven en el sitio, sin Colab; Colab
 
 | Clase | Ejercicio | Min | Formato |
 | --- | --- | ---: | --- |
-| 1 · vie 8 ene | Bienvenida, Mi avance y elegir la decisión de «Mi decisión» | 20 | Guiado por el docente |
+| 1 · vie 19 feb | Bienvenida, Mi avance y elegir la decisión de «Mi decisión» | 20 | Guiado por el docente |
 | 1 | Calentamiento: los gatos que caen | 5 | Ronda en vivo (celular o mano alzada) |
 | 1 | **1.1 Wald**, en la página (apuesta, registro, error del asistente, lo que no llegó, verificación, firma, revelación) | 45 | Sitio, individual |
 | 1 | **1.4 Puerto Rico**, en la página | 25 | Sitio, individual |
@@ -43,7 +43,7 @@ Decisión del 4 nov: las clases 1 a 4 se resuelven en el sitio, sin Colab; Colab
 | 1 | Transferir: taquería y piezas 1 y 2 de «Mi decisión» | 15 | Discusión y sitio |
 | 1 | Primera práctica en vivo: 5 micro-casos de la clase (el reto de la taquería pasa a la clase 5) | 15 | Ronda en vivo |
 | 1 | Cierre: las frases del día | 10 | En vivo |
-| 2 · sáb 9 ene | **Micro-casos en vivo** (recuperación sin notas) | 10 | Ronda en vivo: «5 de lo que ya vio el grupo» |
+| 2 · sáb 20 feb | **Micro-casos en vivo** (recuperación sin notas) | 10 | Ronda en vivo: «5 de lo que ya vio el grupo» |
 | 2 | **1.2 Literary Digest**, en la página | 42 | Sitio, individual |
 | 2 | Encuesta sesgada en vivo y laboratorio de alfabetización | 15 | En vivo y sitio |
 | 2 | **13.11 Vuelo 143 (Gimli)**, en la página | 30 | Sitio, individual |
@@ -56,7 +56,7 @@ Decisión del 4 nov: las clases 1 a 4 se resuelven en el sitio, sin Colab; Colab
 ### De tarea (obligatoria, como máximo 60 minutos por semana)
 
 Entre la clase 1 (viernes 21:00) y la 2 (sábado 8:00) no hay tarea obligatoria: solo hay una noche. La tarea de la semana va
-del sábado 9 al viernes 15 de enero:
+del sábado 20 al viernes 26 de febrero:
 
 | Tarea | Min | Por qué es obligatoria |
 | --- | ---: | --- |

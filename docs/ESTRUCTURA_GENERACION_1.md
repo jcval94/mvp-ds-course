@@ -3,8 +3,8 @@
 **Estado:** propuesta aprobada por el autor el 24 de octubre de 2026 (respuestas 16 a 24). Fuente de verdad de qué caso va en
 cada clase. El tablero interactivo con todos los indicadores de cada caso vive en Claude («Tablero de casos · Generación 1»).
 
-- **Calendario:** 22 clases de 3 horas, viernes 18:00–21:00 y sábados 8:00–11:00 (Ciudad de México), del 8 de enero al 20 de
-  marzo de 2027.
+- **Calendario:** 22 clases de 3 horas, viernes 18:00–21:00 y sábados 8:00–11:00 (Ciudad de México), del 19 de febrero al 8 de
+  mayo de 2027, sin clases en Semana Santa (26 y 27 de marzo).
 - **Unidad:** 10 módulos con nombre atractivo y una pregunta para el alumno. Cada módulo combina uno o dos niveles de
   `docs/CURRICULUM_MAP.md`; los laboratorios de esos niveles son la biblioteca del módulo (práctica opcional, no se califica).
 - **Cada clase:** un caso principal (ingenio o mixto) y un caso de «el costo del error», más opciones secundarias por si un
@@ -22,16 +22,16 @@ cada clase. El tablero interactivo con todos los indicadores de cada caso vive e
 
 | Módulo | Para el alumno | Niveles | Clases |
 | --- | --- | --- | --- |
-| 1. **Datos que mienten** | ¿Puedo creerle a estos datos? | Nivel 1 · Fundamentos | 1–2 (vie 8 ene a sáb 9 ene) |
-| 2. **Ver para decidir** | ¿Qué dicen los datos y cómo lo muestro? | Nivel 2 · Descripción y visualización | 3–4 (vie 15 ene a sáb 16 ene) |
-| 3. **Apostar con incertidumbre** | ¿Es azar o es real? | Nivel 3 · Probabilidad e inferencia | 5–6 (vie 22 ene a sáb 23 ene) |
-| 4. **Comparaciones justas** | ¿Contra qué lo comparo? | Nivel 4 · Relaciones entre variables + Nivel 10 · Causalidad | 7–8 (vie 29 ene a sáb 30 ene) |
-| 5. **¿Funcionó?** | ¿Cómo sé que funcionó y qué debo medir? | Nivel 9 · Experimentación + Nivel 10 · Métricas de decisión | 9–11 (vie 5 feb a vie 12 feb) |
-| 6. **Dónde viven los datos** | ¿Cómo saco la tabla correcta? | Nivel 5 · Sistemas de datos modernos y SQL | 12–13 (sáb 13 feb a vie 19 feb) |
-| 7. **Predecir sin engañarte** | ¿Hace falta un modelo y cómo sé que sirve? | Nivel 6 · Modelado supervisado + Nivel 7 · Evaluación | 14–16 (sáb 20 feb a sáb 27 feb) |
-| 8. **Patrones y futuro** | ¿Qué patrones hay y qué viene? | Nivel 8 · Aprendizaje no supervisado + Nivel 9 · Datos temporales | 17–18 (vie 5 mar a sáb 6 mar) |
-| 9. **Tu equipo de agentes** | ¿Cómo delego en una IA sin perder el control? | Nivel 13 · Ingeniería de sistemas de IA (y Nivel 12, ligero) | 19–20 (vie 12 mar a sáb 13 mar) |
-| 10. **Firmar la decisión** | ¿Quién responde por esta decisión? | Nivel 11 · Análisis responsable + Nivel 14 · Operación y monitoreo | 21–22 (vie 19 mar a sáb 20 mar) |
+| 1. **Datos que mienten** | ¿Puedo creerle a estos datos? | Nivel 1 · Fundamentos | 1–2 (vie 19 feb a sáb 20 feb) |
+| 2. **Ver para decidir** | ¿Qué dicen los datos y cómo lo muestro? | Nivel 2 · Descripción y visualización | 3–4 (vie 26 feb a sáb 27 feb) |
+| 3. **Apostar con incertidumbre** | ¿Es azar o es real? | Nivel 3 · Probabilidad e inferencia | 5–6 (vie 5 mar a sáb 6 mar) |
+| 4. **Comparaciones justas** | ¿Contra qué lo comparo? | Nivel 4 · Relaciones entre variables + Nivel 10 · Causalidad | 7–8 (vie 12 mar a sáb 13 mar) |
+| 5. **¿Funcionó?** | ¿Cómo sé que funcionó y qué debo medir? | Nivel 9 · Experimentación + Nivel 10 · Métricas de decisión | 9–11 (vie 19 mar a vie 2 abr) |
+| 6. **Dónde viven los datos** | ¿Cómo saco la tabla correcta? | Nivel 5 · Sistemas de datos modernos y SQL | 12–13 (sáb 3 abr a vie 9 abr) |
+| 7. **Predecir sin engañarte** | ¿Hace falta un modelo y cómo sé que sirve? | Nivel 6 · Modelado supervisado + Nivel 7 · Evaluación | 14–16 (sáb 10 abr a sáb 17 abr) |
+| 8. **Patrones y futuro** | ¿Qué patrones hay y qué viene? | Nivel 8 · Aprendizaje no supervisado + Nivel 9 · Datos temporales | 17–18 (vie 23 abr a sáb 24 abr) |
+| 9. **Tu equipo de agentes** | ¿Cómo delego en una IA sin perder el control? | Nivel 13 · Ingeniería de sistemas de IA (y Nivel 12, ligero) | 19–20 (vie 30 abr a sáb 1 may) |
+| 10. **Firmar la decisión** | ¿Quién responde por esta decisión? | Nivel 11 · Análisis responsable + Nivel 14 · Operación y monitoreo | 21–22 (vie 7 may a sáb 8 may) |
 
 ## Módulo 1 · Datos que mienten
 
@@ -50,8 +50,8 @@ cada clase. El tablero interactivo con todos los indicadores de cada caso vive e
 > Ids de los casos de costo del Módulo 1: **E64** es el caso **1.4** Puerto Rico y **E48** es el **13.11** Vuelo 143 (Gimli);
 > las carpetas de `site/casos/`, el SQL y las fichas usan 1.4 y 13.11.
 
-| 1 · vie 8 ene | **¿Qué aviones no volvieron?** | Sesgo de supervivencia, Faltantes no aleatorios, Proceso generador de datos, Definir la variable, Exceso sobre lo esperado | 1.1 Abraham Wald y los bombarderos (`faltan`) | E64 Puerto Rico: 64 o 2,975 (`mide`) | N01 (calentamiento), 1.3, E02, E03, E04 |
-| 2 · sáb 9 ene | **2.4 millones de boletas equivocadas** | Marco muestral y no respuesta, Tamaño frente a representatividad, Unidades y factores de conversión, Validar rangos, Totales de control | 1.2 La encuesta del Literary Digest (`faltan`) | E48 El planeador de Gimli (`verificar`) | 13.7 (tarea), E44 (tarea), E01, 13.1 |
+| 1 · vie 19 feb | **¿Qué aviones no volvieron?** | Sesgo de supervivencia, Faltantes no aleatorios, Proceso generador de datos, Definir la variable, Exceso sobre lo esperado | 1.1 Abraham Wald y los bombarderos (`faltan`) | E64 Puerto Rico: 64 o 2,975 (`mide`) | N01 (calentamiento), 1.3, E02, E03, E04 |
+| 2 · sáb 20 feb | **2.4 millones de boletas equivocadas** | Marco muestral y no respuesta, Tamaño frente a representatividad, Unidades y factores de conversión, Validar rangos, Totales de control | 1.2 La encuesta del Literary Digest (`faltan`) | E48 El planeador de Gimli (`verificar`) | 13.7 (tarea), E44 (tarea), E01, 13.1 |
 
 Por qué cada caso:
 
@@ -72,8 +72,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 3 · vie 15 ene | **El mapa que detuvo una epidemia** | Conteos espaciales, Tasas por población expuesta, Comparar dos grupos con una gráfica, Lo que una gráfica deja fuera | 2.1 John Snow y el cólera (`comparar`) | 2.3 El transbordador Challenger (`faltan`) | E05 |
-| 4 · sáb 16 ene | **La rosa que cambió un hospital** | Tasas y estandarización, Gráficas que persuaden con honestidad, Gráfico de control y de embudo, Comparar con lo esperado | 2.2 Florence Nightingale en Crimea (`mide`) | E29 Shipman y el gráfico que nadie hizo (`comparar`) | E28, E06 |
+| 3 · vie 26 feb | **El mapa que detuvo una epidemia** | Conteos espaciales, Tasas por población expuesta, Comparar dos grupos con una gráfica, Lo que una gráfica deja fuera | 2.1 John Snow y el cólera (`comparar`) | 2.3 El transbordador Challenger (`faltan`) | E05 |
+| 4 · sáb 27 feb | **La rosa que cambió un hospital** | Tasas y estandarización, Gráficas que persuaden con honestidad, Gráfico de control y de embudo, Comparar con lo esperado | 2.2 Florence Nightingale en Crimea (`mide`) | E29 Shipman y el gráfico que nadie hizo (`comparar`) | E28, E06 |
 
 Por qué cada caso:
 
@@ -94,8 +94,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 5 · vie 22 ene | **¿Azar o descubrimiento?** | Simular el azar, Prueba de permutación, Valor p intuitivo, Chi cuadrada, nombrada al final, Independencia | 4.1 Semmelweis y el lavado de manos (`incertidumbre`) | 3.1 El caso Sally Clark (`quien`) | E07, E08, 3.4, S11 |
-| 6 · sáb 23 ene | **Encontrar un avión en el fondo del mar** | Bayes y mapas de probabilidad, Actualizar con lo que no se encontró, Estimar con poca información, Periodos de retorno y colas | 3.3 La búsqueda del vuelo 447 de Air France (`incertidumbre`) | E09 Fukushima y el tsunami «imposible» (`fuera`) | 3.2, E35, 10.5, 11.3 |
+| 5 · vie 5 mar | **¿Azar o descubrimiento?** | Simular el azar, Prueba de permutación, Valor p intuitivo, Chi cuadrada, nombrada al final, Independencia | 4.1 Semmelweis y el lavado de manos (`incertidumbre`) | 3.1 El caso Sally Clark (`quien`) | E07, E08, 3.4, S11 |
+| 6 · sáb 6 mar | **Encontrar un avión en el fondo del mar** | Bayes y mapas de probabilidad, Actualizar con lo que no se encontró, Estimar con poca información, Periodos de retorno y colas | 3.3 La búsqueda del vuelo 447 de Air France (`incertidumbre`) | E09 Fukushima y el tsunami «imposible» (`fuera`) | 3.2, E35, 10.5, 11.3 |
 
 Por qué cada caso:
 
@@ -116,8 +116,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 7 · vie 29 ene | **La paradoja que absolvió a Berkeley** | Paradoja de Simpson, Confusores, Estratificar, Diagrama causal, Regresión a la media | 4.2 Admisiones de posgrado en Berkeley (`comparar`) | 6.2 La terapia hormonal en la menopausia (`verificar`) | 4.4, 4.3, E10, E17, 4.5 |
-| 8 · sáb 30 ene | **Causas sin experimento** | Diferencias en diferencias, Regresión discontinua, Variable instrumental, Control sintético, El supuesto que sostiene cada método | 6.3 El salario mínimo en Nueva Jersey (`comparar`) | E16 Hoy No Circula (`mide`) | 6.1, 6.5, 6.4 |
+| 7 · vie 12 mar | **La paradoja que absolvió a Berkeley** | Paradoja de Simpson, Confusores, Estratificar, Diagrama causal, Regresión a la media | 4.2 Admisiones de posgrado en Berkeley (`comparar`) | 6.2 La terapia hormonal en la menopausia (`verificar`) | 4.4, 4.3, E10, E17, 4.5 |
+| 8 · sáb 13 mar | **Causas sin experimento** | Diferencias en diferencias, Regresión discontinua, Variable instrumental, Control sintético, El supuesto que sostiene cada método | 6.3 El salario mínimo en Nueva Jersey (`comparar`) | E16 Hoy No Circula (`mide`) | 6.1, 6.5, 6.4 |
 
 Por qué cada caso:
 
@@ -138,9 +138,9 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 9 · vie 5 feb | **El sorteo que convenció al mundo** | Ensayo aleatorizado, Grupo de control, Poder y tamaño de muestra, Efecto promedio, Ética de la asignación | S06 Progresa: quién entra primero, al azar (`comparar`) | E15 «Scared Straight» (`quien`) | N02, 5.1, D07, S04 |
-| 10 · sáb 6 feb | **A/B: el botón, la carta y la paciencia** | A/B en línea, Espiar y pruebas secuenciales, CUPED, Bandits, Varias métricas a la vez | S09 Las cartas del fisco británico (`simple`) | 5.6 Optimizely y el problema de espiar las pruebas (`verificar`) | 5.2, S12, 5.4, 5.5, 5.3 |
-| 11 · vie 12 feb | **La métrica que mentía** | Elegir la métrica, Indicadores sustitutos, Ley de Goodhart, Métrica norte y guardarraíles, Auditar una medición | 7.1 Moneyball y los Oakland Athletics (`mide`) | E19 Volkswagen y el software que sabía cuándo lo medían (`verificar`) | N03, E18, 7.3, E20, 7.4, E21 |
+| 9 · vie 19 mar | **El sorteo que convenció al mundo** | Ensayo aleatorizado, Grupo de control, Poder y tamaño de muestra, Efecto promedio, Ética de la asignación | S06 Progresa: quién entra primero, al azar (`comparar`) | E15 «Scared Straight» (`quien`) | N02, 5.1, D07, S04 |
+| 10 · sáb 20 mar | **A/B: el botón, la carta y la paciencia** | A/B en línea, Espiar y pruebas secuenciales, CUPED, Bandits, Varias métricas a la vez | S09 Las cartas del fisco británico (`simple`) | 5.6 Optimizely y el problema de espiar las pruebas (`verificar`) | 5.2, S12, 5.4, 5.5, 5.3 |
+| 11 · vie 2 abr | **La métrica que mentía** | Elegir la métrica, Indicadores sustitutos, Ley de Goodhart, Métrica norte y guardarraíles, Auditar una medición | 7.1 Moneyball y los Oakland Athletics (`mide`) | E19 Volkswagen y el software que sabía cuándo lo medían (`verificar`) | N03, E18, 7.3, E20, 7.4, E21 |
 
 Por qué cada caso:
 
@@ -162,8 +162,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 12 · sáb 13 feb | **La consulta que perdió 16,000 casos** | SQL para hacer preguntas, Agrupar y contar, Funciones de ventana, Definiciones de negocio, Límites de formatos | S18 ¿Sigue siendo cliente? La regla del hiato (`simple`) | 13.3 Los casos de COVID perdidos en Excel (`verificar`) | E60, E52, 13.2 |
-| 13 · vie 19 feb | **Cuando el sistema y la persona no coinciden** | JOINs que duplican, Conciliación, Contratos y esquemas, Linaje, Agrupar a escala (de MapReduce a DuckDB) | 13.8 Google y MapReduce (`simple`) | E56 Horizon: cuando el sistema acusó a cientos (`verificar`) | E57, E63, E49, E50, E62 |
+| 12 · sáb 3 abr | **La consulta que perdió 16,000 casos** | SQL para hacer preguntas, Agrupar y contar, Funciones de ventana, Definiciones de negocio, Límites de formatos | S18 ¿Sigue siendo cliente? La regla del hiato (`simple`) | 13.3 Los casos de COVID perdidos en Excel (`verificar`) | E60, E52, 13.2 |
+| 13 · vie 9 abr | **Cuando el sistema y la persona no coinciden** | JOINs que duplican, Conciliación, Contratos y esquemas, Linaje, Agrupar a escala (de MapReduce a DuckDB) | 13.8 Google y MapReduce (`simple`) | E56 Horizon: cuando el sistema acusó a cientos (`verificar`) | E57, E63, E49, E50, E62 |
 
 Por qué cada caso:
 
@@ -184,9 +184,9 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 14 · sáb 20 feb | **¿Hace falta un modelo?** | Línea base, Reglas simples, Árbol de decisión, Regresión logística, Etiqueta proxy | 8.1 El árbol del dolor de pecho (`simple`) | E23 El algoritmo que confundía gasto con necesidad (`mide`) | S13, S05, S19, 8.2, E25 |
-| 15 · vie 26 feb | **Validar sin hacer trampa** | Entrenamiento y prueba, Validación cruzada y temporal, Sobreajuste, Fuga de información, Complejidad contra valor | 8.4 El Netflix Prize (`simple`) | 8.6 La mantequilla de Bangladesh y la bolsa (`fuera`) | N04, 12.5, E24, 12.8 |
-| 16 · sáb 27 feb | **Cuánto cuesta equivocarse** | Matriz de confusión, Costos asimétricos y umbral, Calibración, Predicción conforme, Valor esperado de la decisión | D04 La cuarta oportunidad en el futbol americano (`decision`) | 8.8 Los subsidios en Países Bajos (`quien`) | 12.3, 14.3, E26, 10.2 |
+| 14 · sáb 10 abr | **¿Hace falta un modelo?** | Línea base, Reglas simples, Árbol de decisión, Regresión logística, Etiqueta proxy | 8.1 El árbol del dolor de pecho (`simple`) | E23 El algoritmo que confundía gasto con necesidad (`mide`) | S13, S05, S19, 8.2, E25 |
+| 15 · vie 16 abr | **Validar sin hacer trampa** | Entrenamiento y prueba, Validación cruzada y temporal, Sobreajuste, Fuga de información, Complejidad contra valor | 8.4 El Netflix Prize (`simple`) | 8.6 La mantequilla de Bangladesh y la bolsa (`fuera`) | N04, 12.5, E24, 12.8 |
+| 16 · sáb 17 abr | **Cuánto cuesta equivocarse** | Matriz de confusión, Costos asimétricos y umbral, Calibración, Predicción conforme, Valor esperado de la decisión | D04 La cuarta oportunidad en el futbol americano (`decision`) | 8.8 Los subsidios en Países Bajos (`quien`) | 12.3, 14.3, E26, 10.2 |
 
 Por qué cada caso:
 
@@ -208,8 +208,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 17 · vie 5 mar | **Encontrar lo raro** | Segmentación, Anomalías, Ley de Benford, Revisión humana de lo que marca el modelo | 9.1 Tesco Clubcard (`decision`) | 9.2 Markopolos y Madoff (`verificar`) | E31, 9.3, 9.4, 9.5 |
-| 18 · sáb 6 mar | **Pronosticar la próxima ola** | Series de tiempo, Estacionalidad, Backtesting, Intervalos de pronóstico, Deriva | D08 Cerrar la ciudad con pocos datos: influenza 2009 (`decision`) | 10.3 Google Flu Trends (`fuera`) | D02, S15, 13.6, 10.4, E34, 10.1 |
+| 17 · vie 23 abr | **Encontrar lo raro** | Segmentación, Anomalías, Ley de Benford, Revisión humana de lo que marca el modelo | 9.1 Tesco Clubcard (`decision`) | 9.2 Markopolos y Madoff (`verificar`) | E31, 9.3, 9.4, 9.5 |
+| 18 · sáb 24 abr | **Pronosticar la próxima ola** | Series de tiempo, Estacionalidad, Backtesting, Intervalos de pronóstico, Deriva | D08 Cerrar la ciudad con pocos datos: influenza 2009 (`decision`) | 10.3 Google Flu Trends (`fuera`) | D02, S15, 13.6, 10.4, E34, 10.1 |
 
 Por qué cada caso:
 
@@ -230,8 +230,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 19 · vie 12 mar | **Cómo piensa (y alucina) un LLM** | Tokens y contexto, RAG con citas, Alucinación y abstención, Evaluaciones con casos dorados | S20 La frontera irregular de la IA (`decision`) | 12.7 Los precedentes inventados del caso Avianca (`verificar`) | 15.1, E41, E69, E70, 15.2 |
-| 20 · sáb 13 mar | **Delegar a un agente sin perder el control** | Agentes y herramientas, Permisos, Criterios de parada, Inyección de instrucciones, Medir la productividad real | S21 Más lentos con IA, y convencidos de ir más rápido (`mide`) | 15.4 El agente de Replit que borró una base (`firmar`) | 12.6, 15.3, S22, S23, E75, N05 |
+| 19 · vie 30 abr | **Cómo piensa (y alucina) un LLM** | Tokens y contexto, RAG con citas, Alucinación y abstención, Evaluaciones con casos dorados | S20 La frontera irregular de la IA (`decision`) | 12.7 Los precedentes inventados del caso Avianca (`verificar`) | 15.1, E41, E69, E70, 15.2 |
+| 20 · sáb 1 may | **Delegar a un agente sin perder el control** | Agentes y herramientas, Permisos, Criterios de parada, Inyección de instrucciones, Medir la productividad real | S21 Más lentos con IA, y convencidos de ir más rápido (`mide`) | 15.4 El agente de Replit que borró una base (`firmar`) | 12.6, 15.3, S22, S23, E75, N05 |
 
 Por qué cada caso:
 
@@ -252,8 +252,8 @@ Por qué cada caso:
 
 | Clase | Título | Temas de la clase | Caso principal (hábito) | Costo del error (hábito) | Opciones secundarias |
 | --- | --- | --- | --- | --- | --- |
-| 21 · vie 19 mar | **Lo que el modelo no debía saber** | Equidad y sus métricas, Privacidad y reidentificación, Explicabilidad, Regulación | 14.1 COMPAS y el riesgo de reincidencia (`quien`) | E66 Sweeney y el expediente del gobernador (`verificar`) | 14.4, E65, E68, 14.2, 14.5 |
-| 22 · sáb 20 mar | **Firmo esta decisión** | Monitoreo, Listas de verificación, Responsabilidad, Presentación del proyecto Mi decisión | S01 El bombardero que nadie podía volar de memoria (`simple`) | E61 Boeing 737 MAX: un solo sensor (`firmar`) | S03, 13.4, E30 |
+| 21 · vie 7 may | **Lo que el modelo no debía saber** | Equidad y sus métricas, Privacidad y reidentificación, Explicabilidad, Regulación | 14.1 COMPAS y el riesgo de reincidencia (`quien`) | E66 Sweeney y el expediente del gobernador (`verificar`) | 14.4, E65, E68, 14.2, 14.5 |
+| 22 · sáb 8 may | **Firmo esta decisión** | Monitoreo, Listas de verificación, Responsabilidad, Presentación del proyecto Mi decisión | S01 El bombardero que nadie podía volar de memoria (`simple`) | E61 Boeing 737 MAX: un solo sensor (`firmar`) | S03, 13.4, E30 |
 
 Por qué cada caso:
 

@@ -12,8 +12,8 @@ herramienta interna con la que se producen los laboratorios.
 
 ## El producto
 
-- **Curso en vivo (producto principal).** Generación 1 del 8 de enero al 20 de
-  marzo de 2027: 22 clases de 3 horas por Google Meet, 10 módulos, un caso real
+- **Curso en vivo (producto principal).** Generación 1 del 19 de febrero al 8 de
+  mayo de 2027 (sin clases en Semana Santa): 22 clases de 3 horas por Google Meet, 10 módulos, un caso real
   por clase y misiones en Colab que se califican. Fechas, precios y condiciones:
   [docs/DECISIONES_GENERACION_1.md](docs/DECISIONES_GENERACION_1.md). Qué caso va
   en cada clase: [docs/ESTRUCTURA_GENERACION_1.md](docs/ESTRUCTURA_GENERACION_1.md).

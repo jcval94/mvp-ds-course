@@ -10,7 +10,7 @@ Ningún caso de este módulo está construido todavía con el contrato de criter
 - **Objetivo observable:** ante un conjunto de datos y una decisión, el alumno dice qué representa cada fila, qué tipo tiene
   cada dato, qué podría estar mal o faltar, y cómo una transformación cambia la lectura. Firma una decisión con su certeza y lo
   que no sabe.
-- **Duración:** dos clases de 3 horas (viernes 8 y sábado 9 de enero de 2027) y tarea corta entre ellas.
+- **Duración:** dos clases de 3 horas (viernes 19 y sábado 20 de febrero de 2027) y tarea corta entre ellas.
 - **Por qué abre Wald:** el reembolso total vale hasta que termina la clase 2, así que las dos primeras clases llevan los casos
   más enganchantes del curso. Wald es el más popular del catálogo (5 de 5) y el más avanzado (caso verificado, datos y kit).
 - **Supuestos:**
@@ -165,7 +165,7 @@ en la presentación final de la clase 22.
 Caso primero. El concepto aparece dentro del caso y el laboratorio va después, como práctica. Las sumas dan 180 minutos por
 clase.
 
-### Clase 1 · viernes 8 de enero, 18:00 a 21:00 · «¿Qué aviones no volvieron?»
+### Clase 1 · viernes 19 de febrero, 18:00 a 21:00 · «¿Qué aviones no volvieron?»
 
 | Hora | Min | Actividad |
 | --- | ---: | --- |
@@ -181,7 +181,7 @@ clase.
 | 20:30 | 20 | Reto de la taquería en la página, con su error plantado |
 | 20:50 | 10 | Cierre: las frases del día y tarea (13.7 Genes, opcional) |
 
-### Clase 2 · sábado 9 de enero, 8:00 a 11:00 · «2.4 millones de boletas equivocadas»
+### Clase 2 · sábado 20 de febrero, 8:00 a 11:00 · «2.4 millones de boletas equivocadas»
 
 | Hora | Min | Actividad |
 | --- | ---: | --- |
@@ -204,7 +204,7 @@ principal.
 | # | Pregunta | Decisión |
 | --- | --- | --- |
 | 1 | ¿El Módulo 1 son los 4 temas del Nivel 1? | Sí |
-| 2 | ¿Cuántas clases lleva el módulo? | 2: viernes 8 y sábado 9 de enero |
+| 2 | ¿Cuántas clases lleva el módulo? | 2: viernes 19 y sábado 20 de febrero |
 | 3 | ¿El caso 13.7 lleva intro animada? | Queda como tarea opcional. Si se produce como caso, lleva intro como todos |
 | 4 | ¿Qué hacemos con la misión m01-wald? | Las misiones web no cuentan para la calificación: su simulador de 1,000 aviones pasa al laboratorio de `casos/1-1/caso.html` (antes era el cuaderno de Colab; cambió el 4 nov) y la intro de 1 minuto toma su lugar |
 | 5 | ¿Qué id llevan los casos en la base? | Los del temario (1.1, 1.2, 13.7…), como 4.1 y 4.2 |

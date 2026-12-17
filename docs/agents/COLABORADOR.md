@@ -14,7 +14,7 @@ Labs para adultos que **empiezan sin saber programar** y apenas entran al mundo 
 datos. Se enseña con casos históricos reales donde hay que tomar una decisión
 (Wald y los bombarderos, Semmelweis, Berkeley 1973).
 
-- **Generación 1 en vivo:** del 8 de enero al 20 de marzo de 2027, por Google Meet.
+- **Generación 1 en vivo:** del 19 de febrero al 8 de mayo de 2027 (sin clases en Semana Santa), por Google Meet.
   Un grupo, un docente. Es el producto principal.
 - **Sitio oficial:** https://learninglabs.pages.dev (Cloudflare Pages). GitHub Pages
   solo redirige.

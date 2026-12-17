@@ -5,8 +5,8 @@
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  // Generación 1: 8 ene – 20 mar 2027.
-  const GENERACION = { nombre: "Generación 1", inicio: "Ene 2027", fin: "Mar 2027", termina: new Date("2027-03-20T17:00:00Z"), horas: 66 };
+  // Generación 1: 19 feb – 8 may 2027.
+  const GENERACION = { nombre: "Generación 1", inicio: "Feb 2027", fin: "May 2027", termina: new Date("2027-05-08T17:00:00Z"), horas: 66 };
   // Lo que cada caso aporta al CV. Solo describe lo que el alumno hace en el cuaderno.
   const LOGROS = {
     "4.1": {
