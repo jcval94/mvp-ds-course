@@ -180,6 +180,7 @@
             anotar('distancia', 'De las ' + (a88.n + a90.n) + ' semanas del informe, ' + cerca + ' quedan a 4 semanas o menos del 20 de noviembre de 1989; la más cercana está a ' + min + ' semanas.');
           }, 'sec', f);
           lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), inf, 'Todavía no compruebas nada.');
+          var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_anios_enteros && !(ctx.S.datos._luego || {}).reto_error_anios_enteros && !ctx.S.respuestas.verificacion;
           ctx.reto({ id: 'reto_error_anios_enteros', titulo: '★★ RETO 3', dificultad: 2, tipo: 'opcion', dentro: inf,
             pregunta: '¿Dónde está el error del informe?',
             opciones: ['Compara años lejos de la fecha: mide la tendencia, no la regla', 'Promedia mal 1990 porque ese año trae 53 semanas y no 52',
@@ -187,7 +188,6 @@
               'Ninguno: lo firmó el asistente y trae dos decimales, es oficial'],
             pista: 'Mira cuánto cambia el aire entre dos años que tienen la misma regla, y qué tan lejos de la fecha quedan las semanas del informe.',
             alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });
-          var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_anios_enteros && !(ctx.S.datos._luego || {}).reto_error_anios_enteros && !ctx.S.respuestas.verificacion;
           inf.appendChild(verif);
           ctx.verificacion({ dentro: verif, texto: 'Escribe qué revisaste para confiar o desconfiar del informe y qué encontraste. Busca dos comprobaciones distintas.' });
         }

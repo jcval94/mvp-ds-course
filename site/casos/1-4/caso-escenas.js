@@ -166,13 +166,13 @@
         ctx.boton('BUSCAR ESE MES EN EL REGISTRO', function () { var m = +selM.value, a = +selA.value; anotar('buscar', MESES[m - 1] + ' de ' + a + ': ' + fmt(valor(a, m)) + ' defunciones.'); }, 'sec', f);
         ctx.boton('SUMAR LA COLUMNA DIFERENCIA', function () { anotar('sumar', 'La columna Diferencia suma ' + fmt(total) + ', igual que el total de la tabla.'); }, 'sec', f);
         lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), null, 'Todavía no compruebas nada.');
+        var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_linea_base && !(ctx.S.datos._luego || {}).reto_error_linea_base && !ctx.S.respuestas.verificacion;
         ctx.reto({ id: 'reto_error_linea_base', titulo: '★★ RETO 3', dificultad: 2, tipo: 'opcion',
           pregunta: '¿Dónde está el error de la tabla del asistente?',
           opciones: ['En octubre compara con diciembre de 2016, no con octubre de 2016', 'Suma mal el total de septiembre a diciembre',
             'En noviembre usa noviembre de 2015 en lugar de 2016', 'No tiene ningún error'],
           pista: 'Busca en el registro cada «mismo mes de 2016» de la tabla. ¿Alguno no corresponde a su mes?',
           alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });
-        var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_linea_base && !(ctx.S.datos._luego || {}).reto_error_linea_base && !ctx.S.respuestas.verificacion;
         cuerpo.appendChild(verif);
         ctx.verificacion({ dentro: verif });
       } },

@@ -221,7 +221,7 @@
           zona.appendChild(ctx.el('p', null, 'Esto entregó. <b>Puede tener un error.</b> Revisa antes de usarlo.'));
           var pz = ctx.el('div', 'pieza borrador'); pz.appendChild(ctx.el('b', null, 'INFORME DEL ASISTENTE')); pz.appendChild(ctx.el('span', 'sello-mini', 'BORRADOR'));
           pz.appendChild(ctx.el('p', null, '«Revisé la cifra del juicio. Como la segunda muerte súbita es más probable que la primera, usé el factor más alto publicado, ' + f + ', para darle a la defensa su mejor caso. La segunda queda en 1 en ' + ctx.fmt(seg, 1) + ' (' + ctx.fmt(N1) + ' ÷ ' + f + ') y las dos juntas en 1 en ' + ctx.fmt(mill(dos), 1) + ' millones (' + ctx.fmt(N1) + ' × ' + ctx.fmt(seg, 1) + ').»'));
-          pz.appendChild(ctx.el('p', null, '«Conclusión: la probabilidad de que las dos muertes hayan sido naturales es de 1 en ' + ctx.fmt(mill(dos), 1) + ' millones. Aun con la corrección, la explicación natural queda descartada más allá de toda duda razonable.»'));
+          pz.appendChild(ctx.el('p', null, '«Conclusión: la probabilidad de que las dos muertes hayan sido naturales es de 1 en ' + ctx.fmt(mill(dos), 1) + ' millones. Aun con la corrección, es una cifra muy pequeña.»'));
           zona.appendChild(pz);
           zona.appendChild(ctx.el('h3', null, 'TU MESA DE VERIFICACION'));
           var notas = ctx.controles('comprobacion').map(function (x) { return x.texto; }).filter(Boolean);
@@ -230,7 +230,7 @@
           function anotar(a, t) { if (notas.indexOf(t) < 0) ctx.registrar('comprobacion', { accion: a, texto: t }); lib.anotar(t); }
           ctx.boton('REHACER LA MULTIPLICACION', function () { anotar('cuenta', ctx.fmt(N1) + ' × ' + ctx.fmt(seg, 1) + ' = ' + ctx.fmt(Math.round(dos)) + ': la multiplicación está bien.'); }, 'sec', acc);
           ctx.boton('REVISAR DE DONDE SALE EL ' + ctx.fmt(seg, 1), function () { anotar('factor', ctx.fmt(N1) + ' ÷ ' + f + ' = ' + ctx.fmt(seg, 1) + ': usa la frecuencia de familias como esta y el factor más alto de Hill.'); }, 'sec', acc);
-          ctx.boton('BUSCAR LA OTRA EXPLICACION', function () { anotar('otra', 'El informe nunca dice qué tan raros son dos asesinatos de bebés en una familia: solo mira una explicación.'); }, 'sec', acc);
+          ctx.boton('LISTAR LAS CIFRAS QUE USA EL INFORME', function () { anotar('otra', 'El informe usa dos cifras: la frecuencia de una muerte súbita en familias como esta y el factor de Hill para la segunda.'); }, 'sec', acc);
           var vz = ctx.el('div');
           ctx.reto({ id: 'reto_error_informe', titulo: '★★ RETO 4', dificultad: 2, tipo: 'opcion', dentro: zona,
             pregunta: 'Compara el informe con lo que ya sabes. ¿Dónde está el error del asistente?',
