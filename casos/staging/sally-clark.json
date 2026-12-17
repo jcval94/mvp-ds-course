@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "sally-clark",
+  "title": "El caso Sally Clark: la cuenta del juicio (Chester, 1999)",
+  "decision_question": "Si un experto dice al jurado que dos muertes súbitas de bebés en una familia así pasan 1 vez en 73 millones, ¿cómo debe llegar esa cifra al jurado, y quién paga si está mal?",
+  "naive_answer": "Tomar 1 en 73 millones como la probabilidad de que las muertes fueran naturales y concluir que la madre es culpable más allá de toda duda razonable.",
+  "ingenious_move": "Preguntar dos cosas al número: si las dos muertes eran independientes (no lo eran: la segunda es más probable después de la primera, y la cifra baja mucho) y contra qué se compara (dos asesinatos de bebés en una familia también son rarísimos). La evidencia rara se compara bajo las dos explicaciones; leerla como probabilidad de inocencia es la falacia del fiscal.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "independence",
+    "joint-probability",
+    "conditional-probability",
+    "likelihood-ratio",
+    "prosecutors-fallacy",
+    "cost-of-error"
+  ],
+  "level_hint": 3,
+  "verified_claims": [
+    {
+      "claim": "El 9 de noviembre de 1999, en el tribunal de Chester, Sally Clark fue condenada por mayoría de 10 contra 2 por el asesinato de sus dos hijos; la primera apelación se rechazó el 2 de octubre de 2000.",
+      "sources": [
+        "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf"
+      ]
+    },
+    {
+      "claim": "Los bebés murieron a las 11 y a las 8 semanas de edad (diciembre de 1996 y enero de 1998).",
+      "sources": [
+        "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf"
+      ]
+    },
+    {
+      "claim": "En el juicio, el médico experto aceptó que 1 en 8,543 reflejaba el riesgo de una muerte súbita en una familia sin los tres factores del estudio (edad de la madre, fumador en casa, nadie con salario) y dijo que para dos había que multiplicar 1 en 8,543 por 1 en 8,543: «aproximadamente 1 en 73 millones».",
+      "sources": [
+        "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf",
+        "https://sta240-f25.github.io/readings/dawid-clark-statement.pdf"
+      ]
+    },
+    {
+      "claim": "Con unos 700,000 nacimientos vivos al año, el experto dijo que algo así pasaría «una vez cada cien años»; usó además una comparación con apuestas en una carrera de caballos.",
+      "sources": [
+        "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf"
+      ]
+    },
+    {
+      "claim": "El 1 en 8,543 sale del estudio CESDI SUDI (0.117 por cada 1,000 nacidos vivos en familias sin los tres factores); en todas las familias, 1 en 1,303.",
+      "sources": [
+        "https://sta240-f25.github.io/readings/dawid-clark-statement.pdf",
+        "https://plus.maths.org/comment/2808"
+      ]
+    },
+    {
+      "claim": "Dawid: el intervalo plausible de esa tasa va de 0.04 a 0.32 por cada 1,000; el informe SUDI (p. 92) da para un hijo siguiente un riesgo de 1 en 214 a 1 en 8,543; como ilustración, no como evidencia, compara dos muertes súbitas (1 en 5 millones) con dos asesinatos (1 en 15 millones): la explicación natural sería 3 veces más probable.",
+      "sources": [
+        "https://sta240-f25.github.io/readings/dawid-clark-statement.pdf"
+      ]
+    },
+    {
+      "claim": "Hill estimó que, tras una primera muerte súbita, un hermano tiene entre 10 y 22 veces más probabilidad que el promedio.",
+      "sources": [
+        "https://plus.maths.org/comment/2808"
+      ]
+    },
+    {
+      "claim": "La Royal Statistical Society declaró el 23 de octubre de 2001 que elevar al cuadrado la frecuencia solo sería válido si las muertes ocurrieran de forma independiente en las familias, que la cifra «no tiene base estadística», que leerla como la probabilidad de que las muertes fueran accidentales es la falacia del fiscal y que el jurado debía comparar dos explicaciones.",
+      "sources": [
+        "https://rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-statement-2001.pdf"
+      ]
+    },
+    {
+      "claim": "El 23 de enero de 2002 la Royal Statistical Society escribió al Lord Canciller que el cálculo era inválido y recomendó que la evidencia estadística la presentaran estadísticos calificados.",
+      "sources": [
+        "https://www.rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-letter-2002.pdf"
+      ]
+    },
+    {
+      "claim": "La Corte de Apelación anuló las condenas en enero de 2003 (razones del 11 de abril de 2003) sobre todo por evidencia microbiológica del segundo bebé (Staphylococcus aureus) que no se dio a conocer; dijo que la estadística nunca debió llegar al jurado como llegó y que con toda probabilidad habría sido una razón aparte para anular.",
+      "sources": [
+        "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf"
+      ]
+    },
+    {
+      "claim": "Sally Clark pasó tres años en prisión y murió de forma repentina en marzo de 2007, a los 42 años; el GMC retiró del registro a Roy Meadow y una apelación revocó esa decisión.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC1832002"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No se leyó el artículo de Hill (2004), Paediatric and Perinatal Epidemiology 18(5): 320-326 (solo su ficha en Europe PMC); su factor de 10 a 22 viene de Joyce (2002) y de Sesardic (2007). Las razones entre explicaciones que se le atribuyen en otras fuentes no se usan.",
+    "La sentencia de 2003 se leyó en una copia académica (marcellodibello.com), no en BAILII; conviene cotejar los párrafos 1, 96, 97, 177, 180 y 181 con la versión oficial.",
+    "El escrito de Dawid se leyó en una copia de un curso (sta240-f25.github.io) y no tiene fecha visible.",
+    "Aplicar el factor de Hill (medido contra el promedio de todas las familias) a una familia sin factores de riesgo es un supuesto del caso, avisado en la página.",
+    "La pena impuesta en 1999 y la causa de su muerte no se verificaron en fuentes primarias y no se usan.",
+    "La foto del tribunal de Chester no se descargó: sigue como candidato en medios.json."
+  ],
+  "myths_to_avoid": [
+    "«La estadística sola la condenó y sola la liberó.» La apelación de 2003 se ganó sobre todo por evidencia médica que no se reveló; la corte dijo que la estadística habría sido otra razón.",
+    "«El experto inventó el 1 en 8,543.» Salió de un estudio publicado; el error fue elevarlo al cuadrado como si las muertes fueran independientes y presentarlo sin la otra explicación.",
+    "«1 en 73 millones era la probabilidad de que fuera inocente.» Es qué tan rara sería la evidencia si las muertes fueran naturales; confundirlas es la falacia del fiscal."
+  ],
+  "sources": [
+    "https://rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-statement-2001.pdf",
+    "https://www.rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-letter-2002.pdf",
+    "https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf",
+    "https://sta240-f25.github.io/readings/dawid-clark-statement.pdf",
+    "https://plus.maths.org/comment/2808",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC1832002",
+    "https://www.stat.berkeley.edu/users/aldous/157/Papers/SIDS.pdf",
+    "https://doi.org/10.1111/j.1365-3016.2004.00560.x",
+    "https://www.geograph.org.uk/photo/1334374"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/sally-clark/cifras.csv",
+    "provenance": "Cifras publicadas del juicio (R v Clark [2003]), del estudio CESDI SUDI citado por Dawid y Joyce, de Hill citado por Joyce, y dos cifras ilustrativas de Dawid marcadas como tales. Detalle en casos/data/sally-clark/README.md.",
+    "license": "CC0-1.0 (compilación); las fuentes conservan sus derechos",
+    "sha256": "0cd63e16d984cfb326da3c5c9f8c4b0aca15f33eeb45096377699cc1afe46187"
+  },
+  "story_bridge": "Faltó dinero en la caja de la taquería dos noches seguidas en el turno de la misma cajera. «Una noche de cada 20; dos seguidas, 1 de cada 400: fue ella.» Pero las dos noches usaron la misma terminal que fallaba, y hay que preguntar qué tan raro sería que ella robara dos noches.",
+  "analogy_limits": "Las cifras del juicio y del estudio son reales; las de 5 y 15 millones son ilustrativas (Dawid). El caso no calcula una probabilidad de culpa: la comparación completa también pesa la evidencia médica."
+}
