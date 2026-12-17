@@ -18,8 +18,8 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
 | 2 | E48 (13.11) El planeador de Gimli | costo | — | página | — | — | sí (0/1 medios listos) | sí | verified | medios reales (k02) |
 | 3 | 2.1 John Snow y el cólera | principal | m02-snow (prevista) | página | — | — | sí (0/2 medios listos) | sí | verified | medios reales (k02) |
 | 3 | 2.3 El transbordador Challenger | costo | — | página | — | — | sí (0/1 medios listos) | sí | verified | medios reales (k02) |
-| 4 | 2.2 Florence Nightingale en Crimea | principal | — | página | — | — | sí (0/1 medios listos) | sí | candidate | voz de la intro, revisión independiente, medios reales (k02) |
-| 4 | E29 (2.4) Shipman y el gráfico que nadie hizo | costo | — | página | — | — | sí (0/1 medios listos) | sí | candidate | voz de la intro, revisión independiente, medios reales (k02) |
+| 4 | 2.2 Florence Nightingale en Crimea | principal | — | página | — | — | sí (0/1 medios listos) | sí | verified | voz de la línea de la llegada (4 de noviembre), medios reales (k02) |
+| 4 | E29 (2.4) Shipman y el gráfico que nadie hizo | costo | — | página | — | — | sí (0/1 medios listos) | sí | verified | medios reales (k02) |
 | 5 | 4.1 Semmelweis y el lavado de manos | principal | m03-semmelweis (prevista) | colab | Caso (completo) | v1.4 en Drive; v1.5 en backend #42 | sí (1/1 medios listos) | — (Colab) | verificado en el backend | nada |
 | 5 | 3.1 El caso Sally Clark | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
 | 6 | 3.3 La búsqueda del vuelo 447 de Air France | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |

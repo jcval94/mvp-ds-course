@@ -1,6 +1,6 @@
 /* Caso 2.2 · «1,174 de cada 1,000» (Florence Nightingale en Crimea, 1854-1856) — intro de 5 escenas (formato completo).
    Solo la intro: gancho público. La apuesta, la tabla, la rosa y la revelación viven en caso.html.
-   Hechos verificados (casos/staging/nightingale-crimea-1854.json): Nightingale llega a Scutari el 5 de noviembre de 1854 con
+   Hechos verificados (casos/staging/nightingale-crimea-1854.json): Nightingale llega a Scutari el 4 de noviembre de 1854 con
    38 enfermeras; en enero de 1855 mueren 3,168 soldados del ejército en Oriente y su tabla da 1,174 por cada 1,000 al año
    (Cohen, 1984); la Comisión Real se forma en mayo de 1857 y William Farr la guía con los datos.
    Prueba de spoiler: la intro no dice de qué murieron (enfermedad contra heridas), no muestra la rosa, no explica qué mide
