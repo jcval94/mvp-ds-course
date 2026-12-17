@@ -92,6 +92,8 @@ Reglas:
   Voz `onyx` de OpenAI TTS (`gpt-4o-mini-tts`), recomprimida a mono 48 kbps. Límite: 2 MB por intro.
 - Si cambias, agregas o quitas una línea, regenera en el mismo cambio: `python scripts/tts_intros <id>` (o `--todos`).
   Solo pide las líneas nuevas, borra las que ya no existen y necesita `OPENAI_API_KEY` en el entorno (nunca en el repo).
+  Sin llave local: sube tu rama y el flujo «Voz de intros» (`.github/workflows/voz-intros.yml`) genera los audios con el
+  secreto `OPENAI_API_KEY` del repositorio y los sube a la misma rama. También se puede correr a mano desde Actions.
 - `python -m harness all` falla si alguna línea no tiene su audio al día, si sobran audios o si la intro pasa de 2 MB.
 
 ## Qué hace dinámica cada escena
