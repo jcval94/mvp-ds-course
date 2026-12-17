@@ -11,14 +11,15 @@
     "4.2": "https://colab.research.google.com/drive/1CLjP6uv1SOg-pBDUEfU-gMqNADigZjrw",
   };
   // Intro animada de cada caso (gancho de 1 minuto, pública): site/casos/<id>/.
-  const INTROS = { "1.1": "casos/1-1/", "1.2": "casos/1-2/", "1.4": "casos/1-4/", "13.11": "casos/13-11/", "2.1": "casos/2-1/", "2.2": "casos/2-2/", "2.3": "casos/2-3/", "2.4": "casos/2-4/", "4.1": "casos/4-1/", "4.2": "casos/4-2/" };
+  const INTROS = { "1.1": "casos/1-1/", "1.2": "casos/1-2/", "1.4": "casos/1-4/", "13.11": "casos/13-11/", "2.1": "casos/2-1/", "2.2": "casos/2-2/", "2.3": "casos/2-3/", "2.4": "casos/2-4/", "4.1": "casos/4-1/", "4.2": "casos/4-2/", "3.1": "casos/3-1/", "3.3": "casos/3-3/", "3.9": "casos/3-9/", "6.2": "casos/6-2/", "6.3": "casos/6-3/", "4.9": "casos/4-9/" };
   // Casos que se resuelven en la página, sin Colab (clases 1 a 4; docs/CASO_EN_PAGINA.md). Nunca muestran botón de Colab,
   // aunque la base traiga cuaderno_url.
-  const EN_PAGINA = { "1.1": "casos/1-1/caso.html", "1.2": "casos/1-2/caso.html", "1.4": "casos/1-4/caso.html", "13.11": "casos/13-11/caso.html", "2.1": "casos/2-1/caso.html", "2.2": "casos/2-2/caso.html", "2.3": "casos/2-3/caso.html", "2.4": "casos/2-4/caso.html" };
+  const EN_PAGINA = { "1.1": "casos/1-1/caso.html", "1.2": "casos/1-2/caso.html", "1.4": "casos/1-4/caso.html", "13.11": "casos/13-11/caso.html", "2.1": "casos/2-1/caso.html", "2.2": "casos/2-2/caso.html", "2.3": "casos/2-3/caso.html", "2.4": "casos/2-4/caso.html", "3.1": "casos/3-1/caso.html", "3.3": "casos/3-3/caso.html", "3.9": "casos/3-9/caso.html", "6.2": "casos/6-2/caso.html", "6.3": "casos/6-3/caso.html", "4.9": "casos/4-9/caso.html" };
   const ETIQUETAS = {
     preparacion: "Preparación", hipotesis: "Hipótesis", clinicas: "Clínicas", azar: "Azar", sospechosos: "Sospechosos",
     explicacion: "Explicación", pista: "Pista", revelacion: "Revelación", laboratorio: "Laboratorio", cierre: "Cierre",
     total: "Total", departamentos: "Departamentos", verificacion: "Verificación",
+    mapa: "Mapa", nada: "Lo que no se encontró", balizas: "Balizas",
   };
   // Nombre de cada respuesta abierta para el alumno (las etiquetas del docente están en el panel).
   const PREGUNTAS = { hipotesis_razon: "La razón de tu hipótesis", explicacion: "Tu explicación", ejemplo: "Tu ejemplo para tu trabajo" };
