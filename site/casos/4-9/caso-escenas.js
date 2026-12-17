@@ -161,7 +161,7 @@
         var a88 = anio(1988), a90 = anio(1990), cambio = (a90.m / a88.m - 1) * 100;
         function informe() {
           if (inf.childNodes.length) return;
-          var aviso = ctx.el('p'); aviso.innerHTML = 'El asistente entregó esto. <b>Puede tener un error.</b> Revisa antes de firmarlo.'; inf.appendChild(aviso);
+          var aviso = ctx.el('p'); aviso.innerHTML = 'El asistente entregó esto. <b>Puede tener un error.</b> Revisa antes de firmarlo. Sus promedios y los de tu mesa salen de la serie ilustrativa del expediente, no de mediciones reales.'; inf.appendChild(aviso);
           var pz = ctx.el('div', 'pieza borrador'); pz.appendChild(ctx.el('b', null, 'INFORME: EL AIRE ANTES Y DESPUES DE LA REGLA'));
           pz.appendChild(ctx.el('span', 'sello-mini', 'BORRADOR'));
           pz.appendChild(ctx.tabla(['Periodo', 'Semanas', 'Monóxido de carbono, promedio'], [
@@ -276,12 +276,12 @@
           'Comparó justo antes y justo después del 20 de noviembre de 1989, con controles de clima (temperatura, humedad y viento), de mes, día de la semana y hora, y una tendencia flexible.',
           'Monóxido de carbono: +0.048 en logaritmos (cerca de +5 %), con un error estándar de 0.100. No se distingue de cero. Los cinco contaminantes juntos: +0.037 (error estándar 0.075).',
           'Su conclusión: en ninguna de sus especificaciones hay evidencia de que la regla mejorara la calidad del aire.',
-          'Con una regresión sobre todo el periodo, sin la tendencia flexible, el monóxido sale +0.310: tomado literalmente, cerca de 30 % más. El propio Davis advierte que no se lea así, porque hay factores que cambian con el tiempo. Es el mismo tropiezo del informe del asistente.']));
+          'Con regresiones simples, sin la tendencia flexible, el monóxido sale cerca de +0.30 (+0.296 con 1989-1990 y +0.310 con 1986-1993): tomado literalmente, cerca de 30 % más. Davis advierte que esas regresiones pueden estar sesgadas por factores que cambian con el tiempo; por eso compara justo alrededor de la fecha. Es el mismo tropiezo del informe del asistente.']));
         ctx.h3('LO QUE HIZO LA GENTE');
         cuerpo.appendChild(ctx.lista([
-          'La contaminación de las noches entre semana y de los fines de semana subió en relación con las horas pico: 23 de 24 estimaciones son positivas. Davis lo interpreta como viajes movidos a horas y días sin regla.',
+          'La contaminación de las noches entre semana y de los fines de semana, cuando la regla no aplica, subió en relación con las horas pico. Davis lo interpreta como viajes movidos a horas y días sin regla.',
           'Unos 325,000 vehículos registrados de más después de la regla (intervalo de confianza al 95 % de 51,000 a 597,000).',
-          'Las ventas de autos nuevos casi no cambiaron, así que el estudio infiere que los vehículos extra fueron sobre todo usados, traídos de otras partes de México o de Estados Unidos, que suelen contaminar más.',
+          'Las ventas de autos nuevos dan solo evidencia débil de un aumento (cerca de 15 %, una estimación imprecisa), muy poco para explicar tantos vehículos de más. Por eso el estudio infiere que fueron sobre todo usados, traídos de otras partes de México o de Estados Unidos, y los autos viejos suelen contaminar más.',
           'Las ventas de gasolina no muestran evidencia de haber bajado.',
           'La agencia ambiental había calculado las emisiones evitadas suponiendo 20 % menos emisiones de los vehículos entre semana: la cuenta de «uno de cada cinco», sin respuesta de la gente.']));
         ctx.verificado('HOY NO CIRCULA · VERIFICADO', [

@@ -112,7 +112,7 @@
     fuentes: [
       { t: 'Davis, L. W. (2008). The Effect of Driving Restrictions on Air Quality in Mexico City. Journal of Political Economy 116(1), 38-81', u: 'https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf',
         n: 'Inicio el 20 de noviembre de 1989, la regla por placa y horario, 2.3 millones de vehículos y 460,000 por día, y la red de monitoreo desde 1986.' },
-      { t: 'Davis, L. W. (2017). Saturday Driving Restrictions Fail to Improve Air Quality in Mexico City. Scientific Reports 7, 41652 (CC BY 4.0)', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101',
+      { t: 'Davis, L. W. (2017). Saturday Driving Restrictions… Scientific Reports 7, 41652 (CC BY 4.0)', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101',
         n: 'Los niveles récord de contaminación antes de la regla y su ampliación a los sábados en 2008.' }
     ],
     escenas: [

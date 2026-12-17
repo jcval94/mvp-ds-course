@@ -365,7 +365,7 @@
           });
         },
         lineas: [
-          { t: 'Antes del aumento, dos economistas llaman a cientos de restaurantes.', al: function (g) { g.camara(0, 4, 144, 2400, g.E.sua); } },
+          { t: 'Antes del aumento, dos economistas encuestan a cientos de tiendas.', al: function (g) { g.camara(0, 4, 144, 2400, g.E.sua); } },
           { t: 'Febrero de 1992: en promedio, 20.4 empleos equivalentes por tienda.', al: function (g) {
             var cifra = g.q('cifra');
             if (cifra.getAttribute('data-fin')) return;
