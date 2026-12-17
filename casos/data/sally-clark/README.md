@@ -24,7 +24,7 @@ avisa que no es evidencia).
 | 700,000 nacimientos y «una vez cada cien años» | R v Clark [2003], párr. 97 | Testimonio |
 | 1 en 1,303 (todas las familias) | Joyce, H. (2002). «Beyond reasonable doubt». *Plus Magazine* (<https://plus.maths.org/comment/2808>) | Publicada; leída en una fuente secundaria seria |
 | Intervalo de 0.04 a 0.32 por cada 1,000 | Declaración de Dawid | Publicada (estimación del autor) |
-| Hijo siguiente: de 1 en 214 a 1 en 8,543 | Declaración de Dawid, citando el informe SUDI, p. 92 | Publicada; no se leyó el informe SUDI directamente |
+| Hijo siguiente: de 1 en 214 (con los tres factores) a 1 en 8,543 (sin ninguno) | Declaración de Dawid, citando el informe SUDI, p. 92 | Publicada; no se leyó el informe SUDI directamente. Son las mismas cifras que para un primer hijo: no miden cuánto más probable es una segunda muerte en la misma familia |
 | Hermanos: de 10 a 22 veces más | Hill, citado en Joyce (2002) | Publicada; el artículo de Hill (2004, *Paediatric and Perinatal Epidemiology* 18: 320-326) no se pudo leer completo |
 | Dos muertes súbitas 1 en 5 millones; dos asesinatos 1 en 15 millones | Declaración de Dawid | **Ilustrativas**: el propio Dawid dice que no son parte de su evidencia |
 | Veredicto, fechas, edades | R v Clark [2003], párrs. 1, 5 y 14 | Sentencia |

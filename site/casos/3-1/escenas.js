@@ -235,12 +235,12 @@
     aviso: 'El caso trata de la muerte de dos bebés y del juicio a su madre. No mostramos a la familia ni sus fotos.',
     despues: ['Abres el expediente aquí mismo, sin cambiar de página.', 'Apuestas antes de ver cómo se hizo la cuenta.', 'Firmas tu decisión antes de saber qué pasó.'],
     fuentes: [
-      { t: 'R v Clark [2003] EWCA Crim 1020 (sentencia de apelación, 11 de abril de 2003)', u: 'https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf',
+      { t: 'Corte de Apelación de Inglaterra y Gales, [2003] EWCA Crim 1020 (sentencia del 11 de abril de 2003)', u: 'https://www.marcellodibello.com/mathtrial/resources/SallyClarkSecondAppeal2003.pdf',
         n: 'El veredicto de noviembre de 1999 por 10 votos contra 2 y la cifra de 1 en 73 millones que oyó el jurado.' },
-      { t: 'Royal Statistical Society (23 de octubre de 2001). Declaración sobre el caso Sally Clark', u: 'https://rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-statement-2001.pdf',
+      { t: 'Royal Statistical Society (23 de octubre de 2001). Comunicado de prensa', u: 'https://rss.org.uk/RSS/media/File-library/Membership/Sections/2020/Sally-Clark-RSS-statement-2001.pdf',
         n: 'La cifra de 1 en 73 millones y cómo se difundió.' },
-      { t: 'Dyer, C. (2007). Falsely convicted Sally Clark dies suddenly. BMJ 334: 602-603', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1832002',
-        n: 'Los tres años que pasó en prisión.' }
+      { t: 'Dyer, C. (2007). BMJ 334: 602-603', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1832002',
+        n: 'Que fue a prisión.' }
     ],
     escenas: [
       { alt: 'Chester al anochecer: la muralla y sus torres al fondo, casas a los lados de una plaza y, al centro, un tribunal de piedra con seis columnas, frontón y escalinata, junto a un farol encendido. Dos personas cruzan la plaza y las ventanas se van encendiendo.',

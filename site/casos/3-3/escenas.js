@@ -359,7 +359,7 @@
           });
         },
         lineas: [
-          { t: 'Agosto de 2009 y abril de 2010: sonares remolcados barren el fondo.', al: function () {} },
+          { t: 'Agosto de 2009 y abril de 2010: los sonares barren el fondo.', al: function () {} },
           { t: 'En 2010 cubren 6,300 km² sin encontrar nada.', al: function () {} },
           { t: 'Toca el sonar para barrer el fondo.', al: function (g) { g.sfx('pop'); } }
         ] },

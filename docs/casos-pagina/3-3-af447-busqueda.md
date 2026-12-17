@@ -17,8 +17,8 @@ respuestas ni rúbricas.
 - **Prerrequisitos:** porcentajes y la calculadora 8 bits; multiplicar probabilidades de cosas independientes (se repasa
   en el reto de las balizas).
 - **Objetivo observable:** ante zonas buscadas sin éxito, el alumno descubre que tacharlas es suponer un detector
-  perfecto, actualiza a mano unas celdas (multiplicar por 1 − Pd y volver a repartir), encuentra el error de un mapa que
-  no se volvió a repartir, ve cuánto cambia el mapa si las balizas fallaron y firma por dónde empezar en 2011.
+  perfecto, actualiza a mano unas celdas (multiplicar por 1 − Pd y volver a repartir), encuentra el error plantado en el mapa
+  del asistente, ve cuánto cambia el mapa si las balizas fallaron y firma por dónde empezar en 2011.
 - **Herramienta (se usa antes de nombrarse):** la actualización bayesiana (probabilidad previa, renormalizar, probabilidad
   posterior). Se nombra en la sección `nada`, después del reto 2.
 - **Componente nuevo:** `cuadricula()` en `caso-escenas.js`: 5 x 5 botones reales (o imágenes con `aria-label` cuando no
@@ -50,7 +50,7 @@ Ninguna opción con humor (regla de `docs/GUIA_CASOS.md`).
 **Criterio en una frase** (propuesta): «¿Cuánto me puedo equivocar? Lo que buscaste y no encontraste baja esa zona, no la
 borra: cuánto la baja depende de qué tan bien busca tu detector.»
 
-**Biblioteca:** `labs/level-3/probabilidad-basica.html` (opcional, no cuenta).
+**Biblioteca:** `labs/level-3/probabilidad-basica.html?concept=conditional-probability` (opcional, no cuenta; no hay un laboratorio de Bayes).
 
 ## 3. Intro (5 escenas, ~1 min)
 

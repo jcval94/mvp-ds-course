@@ -55,13 +55,13 @@
       '.c33-tinte{position:absolute;inset:0;background:var(--tq-anil);pointer-events:none}',
       '.c33-num{position:relative;z-index:1;background:var(--tq-noche);color:var(--tq-crema);padding:1px 3px;font-size:.84rem;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.c33-c.c33-cero .c33-num{color:var(--tq-crema-suave);text-decoration:line-through}',
-      '.c33-marca{position:absolute;z-index:1;left:2px;top:2px;font-family:"Press Start 2P","Courier New",monospace;font-size:7px;line-height:1;color:var(--tq-comal);background:var(--tq-noche);padding:1px}',
+      '.c33-marca{position:absolute;z-index:1;left:2px;top:2px;font-family:"Press Start 2P","Courier New",monospace;font-size:8px;line-height:1;color:var(--tq-comal);background:var(--tq-noche);padding:1px}',
       '.c33-lkp{position:absolute;z-index:1;right:2px;bottom:1px;font-size:.72rem;line-height:1;color:var(--tq-salsa-clara)}',
       '.c33-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}',
       '.c33-pie{font-size:.86rem;color:var(--tq-crema-suave);margin:6px auto 0;max-width:380px}',
       '.c33-lectura{font-size:.95rem;margin:4px auto 0;max-width:380px}',
       '.c33-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.86rem;color:var(--tq-crema-suave);max-width:380px;margin:4px auto 0}',
-      '.c33-ley b{font-family:"Press Start 2P","Courier New",monospace;font-size:7px;color:var(--tq-comal);font-weight:400}'
+      '.c33-ley b{font-family:"Press Start 2P","Courier New",monospace;font-size:8px;color:var(--tq-comal);font-weight:400}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -253,7 +253,7 @@
           ctx.boton('ANOTAR EN LA LIBRETA', function () {
             var a = num(d.c3), b = num(d.total), dice = [];
             if (a == null && b == null) { nota.textContent = 'Escribe al menos una de las dos cuentas.'; return; }
-            if (a != null) { var ta = 'Lo que queda de C3 después de la escucha: ' + ctx.fmt(a, 3) + '.'; ctx.registrar('cuenta', { que: 'c3', valor: a, texto: ta }); lib.anotar(ta); dice.push(Math.abs(a - quedaC3) <= 0.01 ? 'C3 está bien.' : 'Revisa C3: es la celda por ' + ctx.fmt(1 - PD.acustica, 2) + '.'); }
+            if (a != null) { var ta = 'Lo que queda de C3 después de la escucha: ' + ctx.fmt(a, 3) + '.'; ctx.registrar('cuenta', { que: 'c3', valor: a, texto: ta }); lib.anotar(ta); dice.push(Math.abs(a - quedaC3) <= 0.05 ? 'C3 está bien.' : 'Revisa C3: es la celda por ' + ctx.fmt(1 - PD.acustica, 2) + '.'); }
             if (b != null) { var tb = 'Lo que suma el mapa después de la escucha: ' + ctx.fmt(b, 2) + '.'; ctx.registrar('cuenta', { que: 'total', valor: b, texto: tb }); lib.anotar(tb); dice.push(Math.abs(b - sumaNueva) <= 0.15 ? 'La suma está bien: el mapa ya no suma 100.' : 'Revisa la suma: las 16 celdas sin A no cambian; las 9 con A quedan en ' + ctx.fmt(1 - PD.acustica, 2) + ' de lo que tenían.'); }
             nota.textContent = dice.join(' ');
           }, 'sec', cuentas);
@@ -269,7 +269,7 @@
           if (nom.childNodes.length) return;
           ctx.nombre(['Lo que hiciste tiene nombre: una <b>actualización bayesiana</b>. Empiezas con un mapa, la <b>probabilidad previa</b>. Pasa algo: buscaste y no encontraste nada. Multiplicas cada celda por la probabilidad de que eso pasara si el avión estaba ahí (' + ctx.fmt(1 - PD.acustica, 2) + ' en las celdas escuchadas, 1 en las demás) y vuelves a repartir para que todo sume 100, que se llama <b>renormalizar</b>. El mapa nuevo es la <b>probabilidad posterior</b>.',
             'Lo que no encontraste también es evidencia: baja la zona buscada sin borrarla y sube todas las demás. Cuánto la baja depende de qué tan bien busca tu detector. Tachar, como al principio, es suponer que el detector nunca falla.'],
-            ['../../labs/level-3/probabilidad-basica.html', 'Laboratorio: probabilidad básica'], nom);
+            ['../../labs/level-3/probabilidad-basica.html?concept=conditional-probability', 'Laboratorio: probabilidad condicional'], nom);
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'EL MAPA DESPUES DE LA ESCUCHA'));
           var lista = ctx.el('div'); t.appendChild(lista);
           var nuevo = tras(PARTIDA, [[ACUS, PD.acustica]], true);
@@ -285,7 +285,7 @@
         revisar();
       } },
 
-      /* 5 · el encargo y el mapa del asistente (error plantado: no vuelve a repartir) */
+      /* 5 · el encargo y el mapa del asistente (error plantado) */
       { id: 'asistente', titulo: 'EL MAPA DEL ASISTENTE', render: function (ctx, cuerpo) {
         ctx.p('Faltan dos búsquedas sin éxito: el sonar de agosto de 2009 (celda C5) y el de abril y mayo de 2010 (' + nombres(S10) + '). Los dos sonares detectan con probabilidad ' + PD.sonar_2010 + '. Son muchas cuentas: se las encargas al asistente, a partir del mapa después de la escucha.');
         ctx.h3('TU ENCARGO');
@@ -351,7 +351,7 @@
           if (zona.childNodes.length) return;
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'EL MISMO GOLPE'));
           t.appendChild(ctx.el('p', null, 'Las dos balizas pudieron sufrir el mismo golpe. Si lo que daña a una daña a la otra, oír al menos una vale lo mismo que oír una sola: ' + BAL.dependientes +
-            '. Stone y su equipo no sabían cuál de los dos casos era el bueno y los mezclaron: ' + Math.round(100 * BAL.peso_independientes) + ' % como independientes y ' + Math.round(100 * BAL.peso_dependientes) + ' % como dependientes. De ahí sale el ' + PD.acustica + ', con un tope de 0.9 porque ningún sensor detecta mejor.'));
+            '. Stone y su equipo no sabían cuál de los dos casos era el bueno y los mezclaron: ' + Math.round(100 * BAL.peso_independientes) + ' % como independientes y ' + Math.round(100 * BAL.peso_dependientes) + ' % como dependientes. De ahí sale el ' + PD.acustica + '. El ' + BAL.detecta + ' de los barcos ya es un tope: a ningún sensor le dieron más de ' + BAL.detecta + '.'));
           zona.appendChild(t);
           zona.appendChild(ctx.el('h3', null, '¿Y SI LAS BALIZAS FALLARON?'));
           var d = ctx.datos; if (!d.pd) d.pd = 'normal';
@@ -413,7 +413,7 @@
           etiqueta: 'Mapa corregido con el lugar del hallazgo: dentro de la celda C3, unas 6.5 millas náuticas al norte del último punto conocido',
           pie: 'El aro marca dónde apareció el avión: unas ' + ctx.fmt(r, 1) + ' millas náuticas al norte del último punto conocido, dentro de C3.' });
         ctx.verificado('AF 447 · VERIFICADO', [
-          ['LO QUE SI PASO', 'La cuarta fase de búsqueda empezó a fines de marzo de 2011, guiada por el análisis de Metron, que empezó por el centro del mapa. A principios de abril, después de una semana de búsqueda, tres vehículos submarinos REMUS encontraron el avión a ' + ctx.fmt(D.cifras.profundidad_m) + ' metros de profundidad, a unas ' + ctx.fmt(r, 1) + ' millas náuticas al norte del último punto conocido.'],
+          ['LO QUE SI PASO', 'La cuarta fase de búsqueda empezó a fines de marzo de 2011 y, con el análisis de Metron en la mano, arrancó por el centro del mapa. A principios de abril, después de una semana de búsqueda, tres vehículos submarinos REMUS encontraron el avión a ' + ctx.fmt(D.cifras.profundidad_m) + ' metros de profundidad, a unas ' + ctx.fmt(r, 1) + ' millas náuticas al norte del último punto conocido.'],
           ['LO QUE NO SE OYO', 'Ese lugar estaba en una zona que la escucha de 2009 había cubierto bien. Se recuperó una baliza unida a su registrador y no dio señal: según Stone y su equipo, las balizas se dañaron en el impacto y no funcionaron. Por eso la escucha no oyó nada.'],
           ['EL MAPA', 'El análisis de Metron estimó que las búsquedas hasta 2010 habían revisado con eficacia solo el 58 % del mapa, y el 29 % si las balizas habían fallado. Con las balizas fallando, el lugar del hallazgo caía en una zona de probabilidad alta.'],
           ['EL COSTO', 'Los registradores salieron del agua el 1 y el 2 de mayo de 2011. Stone y su equipo escriben que no haber usado un enfoque bayesiano para planear la búsqueda de 2010 retrasó el hallazgo hasta un año.'],

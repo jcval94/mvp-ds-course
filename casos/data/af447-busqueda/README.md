@@ -27,7 +27,8 @@ SHA-256 de `mapa.csv`: `8072a1582dda9bfc3b7f5a46129f733f47a2329137767d9b27c51a53
   - mapa previo: 0.35 uniforme en el círculo, 0.35 normal circular centrada en el último punto conocido con desviación
     estándar de 8 millas, truncada en el círculo, y 0.30 de deriva inversa de los restos;
   - escucha de las balizas desde el 10 de junio, 31 días; cada baliza sobrevive con probabilidad 0.8 y se detecta con
-    0.9; con las dos independientes 0.92 y totalmente dependientes 0.72; ponderadas 0.25 y 0.75, 0.77;
+    0.9; con las dos totalmente dependientes, 0.72; ponderando 0.25 el caso independiente y 0.75 el
+    dependiente, 0.77 (el valor del caso independiente es la respuesta de un reto y no se escribe aquí);
   - sonar de agosto de 2009 en un rectángulo al sur, y de abril y mayo de 2010, con probabilidad de detección 0.9;
   - regla de actualización: multiplicar cada celda por (1 − probabilidad de detección) y volver a repartir para que sume 1.
 - **Stone et al. (2011),** informe de Metron al BEA, «Search Analysis for the Location of the AF447 Underwater

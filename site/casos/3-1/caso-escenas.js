@@ -120,7 +120,7 @@
         ctx.p('Multiplicar así supone que lo que le pasó al primer bebé no dice nada sobre el segundo, como dos volados con monedas distintas. Pero dos hermanos comparten padres, casa y costumbres.');
         ctx.p('En 2001 la Royal Statistical Society lo escribió así: puede haber factores genéticos o del ambiente, todavía desconocidos, que hagan a unas familias más propensas a estas muertes.');
         cuerpo.appendChild(ctx.tabla(['QUIEN', 'QUE ESTIMO'], [
-          ['El mismo estudio del experto', 'Para un hijo siguiente, el riesgo va de 1 en ' + CI.segunda_hijo_siguiente_alto + ' a 1 en ' + ctx.fmt(N1) + ', según la familia'],
+          ['El mismo estudio del experto', 'Para un hijo siguiente, de 1 en ' + CI.segunda_hijo_siguiente_alto + ' (con los tres factores) a 1 en ' + ctx.fmt(N1) + ' (sin ninguno): las mismas cifras que para el primero, sin nada propio de la familia'],
           ['Ray Hill, con datos de hermanos', 'Después de una primera muerte súbita, un hermano tiene entre ' + CI.factor_hermanos_min + ' y ' + CI.factor_hermanos_max + ' veces más probabilidad que el promedio']],
           { caja: 'Qué tan probable es una segunda muerte súbita' }));
         ctx.aviso('<b>Ojo.</b> El factor de Hill se midió contra el promedio de todas las familias. Aplicarlo a una familia sin factores de riesgo es un supuesto para hacer la cuenta, no un dato del juicio.');
@@ -140,18 +140,17 @@
           var zona = ctx.el('div'), sal = ctx.el('p', 'frase'); sal.setAttribute('role', 'status');
           function mover() {
             var f = +r.value; ctx.datos.factor = f; ctx.guardar();
-            var juicio = mill(N1 * N1), con = mill(N1 * N1 / f), sig = mill(N1 * CI.segunda_hijo_siguiente_alto);
+            var juicio = mill(N1 * N1), con = mill(N1 * N1 / f), veces = f === 1 ? ' vez' : ' veces';
             zona.innerHTML = '';
-            zona.appendChild(millones(ctx, [['La cuenta del juicio', juicio, false], ['Con la segunda ' + f + ' veces más probable', con, true],
-              ['Hijo siguiente: 1 en ' + CI.segunda_hijo_siguiente_alto + ' (el estudio)', sig, false]],
-              'Barras en millones: la cuenta del juicio, ' + ctx.fmt(juicio, 1) + '; con la segunda ' + f + ' veces más probable, ' + ctx.fmt(con, 1) + '; con el riesgo más alto del estudio para un hijo siguiente, ' + ctx.fmt(sig, 1) + '.'));
-            sal.textContent = 'Con la segunda ' + f + ' veces más probable: 1 en ' + ctx.fmt(con, 1) + ' millones.';
+            zona.appendChild(millones(ctx, [['La cuenta del juicio', juicio, false], ['Con la segunda ' + f + veces + ' más probable', con, true]],
+              'Barras en millones: la cuenta del juicio, ' + ctx.fmt(juicio, 1) + '; con la segunda ' + f + veces + ' más probable, ' + ctx.fmt(con, 1) + '.'));
+            sal.textContent = 'Con la segunda ' + f + veces + ' más probable: 1 en ' + ctx.fmt(con, 1) + ' millones.';
           }
           r.addEventListener('input', mover);
           r.addEventListener('change', function () { ctx.registrar('factor', { valor: +r.value }); });
           t.appendChild(r); t.appendChild(zona); t.appendChild(sal);
           vis.appendChild(t); mover();
-          vis.appendChild(ctx.el('p', null, 'La cifra baja mucho, y casi nadie lo notó en la sala: el error favorecía a la acusación. Pero aun corregida se ve aplastante, 1 en unos cuantos millones. ¿Basta eso para decir «culpable»?'));
+          vis.appendChild(ctx.el('p', null, 'La cifra baja mucho: el error favorecía a la acusación. Pero aun corregida se ve aplastante, 1 en unos cuantos millones. ¿Basta eso para decir «culpable»?'));
         }
         if (ctx.S.retos.reto_segunda_muerte || (ctx.S.datos._luego || {}).reto_segunda_muerte) { ver(); ctx.listo(); }
       } },
@@ -198,7 +197,7 @@
           nom.appendChild(t); mover();
           ctx.nombre(['Multiplicar las frecuencias de dos sucesos para saber qué tan raro es que pasen los dos es calcular su <b>probabilidad conjunta</b>, y solo vale si uno no cambia al otro: eso se llama <b>independencia</b>. Si la primera muerte hace más probable la segunda, lo que cuenta es la <b>probabilidad condicional</b>: la de la segunda, dado que ya hubo una.',
             'Una evidencia rara no dice sola cuál explicación es la buena: se pregunta qué tan probable es esa evidencia con cada explicación y se comparan. Ese cociente es la <b>razón de verosimilitud</b>. Leer «qué tan raro es esto si es inocente» como «qué tan probable es que sea inocente» es la <b>falacia del fiscal</b>.'],
-            ['../../labs/level-3/probabilidad-basica.html', 'Laboratorio: probabilidad básica'], nom);
+            ['../../labs/level-3/probabilidad-basica.html?concept=independence', 'Laboratorio: independencia'], nom);
           nom.appendChild(ctx.el('p', 'nota', 'La comparación no termina con las frecuencias: la evidencia médica de cada caso pesa a favor de una explicación o de la otra. Pero sin la otra explicación, ningún número dice qué tan probable es la culpa.'));
         }
         if (ctx.S.retos.reto_dos_explicaciones || (ctx.S.datos._luego || {}).reto_dos_explicaciones) { nombrar(); ctx.listo(); }

@@ -52,7 +52,7 @@ se reveló; la estadística habría sido otra razón.
 **Criterio en una frase** (propuesta): «¿Quién paga el error? Antes de multiplicar, pregunta si los sucesos son
 independientes; antes de concluir, compara con la otra explicación.»
 
-**Biblioteca:** `labs/level-3/probabilidad-basica.html` (opcional, no cuenta). **Siguiente caso:** 4.1 (misma clase).
+**Biblioteca:** `labs/level-3/probabilidad-basica.html?concept=independence` (opcional, no cuenta). **Siguiente caso:** 4.1 (misma clase).
 
 ## 3. Intro (formato corto, 3 escenas, ~40 s)
 
