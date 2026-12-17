@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "id": "af447-busqueda",
+ "title": "La búsqueda del vuelo 447 de Air France (2009-2011)",
+ "decision_question": "Julio de 2010: cuatro búsquedas no encontraron el avión en el fondo del Atlántico. Con un mapa de probabilidad y lo que no se encontró, ¿por dónde conviene empezar la búsqueda de 2011, y cuánto te puedes equivocar?",
+ "naive_answer": "Tratar cada zona buscada sin éxito como si el avión no pudiera estar ahí (tacharla), o creer que la probabilidad que se quita sale del mapa: concluir que hay que buscar lejos del centro o fuera del círculo de 40 millas náuticas.",
+ "ingenious_move": "Actualizar el mapa con lo que no se encontró: multiplicar cada celda buscada por la probabilidad de no detectar (1 − Pd) y volver a repartir para que sume 100. Lo buscado baja sin borrarse, y cuánto baja depende de qué tan bien busca el detector; si las balizas pudieron fallar, el centro vuelve a ser lo más probable.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "bayesian-updating",
+  "prior-posterior",
+  "probability-of-detection",
+  "renormalization",
+  "independence",
+  "search-theory"
+ ],
+ "level_hint": 3,
+ "verified_claims": [
+  {
+   "claim": "El vuelo 447 de Air France, de Río de Janeiro a París, cayó al Atlántico el 1 de junio de 2009 con 228 personas a bordo (216 pasajeros y 12 tripulantes); nadie sobrevivió.",
+   "sources": [
+    "https://bea.aero/en/investigation-reports/notified-events/detail/accident-to-the-airbus-a330-203-registered-f-gzcp-and-operated-by-air-france-occured-on-06-01-2009-in-the-atlantic-ocean/",
+    "https://www.faa.gov/sites/faa.gov/files/f-cp090601.en_.pdf"
+   ]
+  },
+  {
+   "claim": "El último punto conocido fue 2.98 N, 30.59 W a las 02:10:34 UTC; la búsqueda se centró en un círculo de 40 millas náuticas alrededor de ese punto.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720",
+    "https://bea.aero/fileadmin/uploads/tx_elyextendttnews/metron.search.analysis_01.pdf"
+   ]
+  },
+  {
+   "claim": "Los primeros restos en superficie aparecieron el sexto día, unas 38 millas náuticas al norte del último punto conocido.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "La escucha de las balizas de los registradores empezó el 10 de junio de 2009 y duró 31 días sin detectar señal.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "El mapa previo de Metron mezcla 0.35 uniforme en el círculo, 0.35 normal circular centrada en el último punto (desviación estándar de 8 millas) y 0.30 de deriva inversa de los restos.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720",
+    "https://bea.aero/fileadmin/uploads/tx_elyextendttnews/metron.search.analysis_01.pdf"
+   ]
+  },
+  {
+   "claim": "Cada baliza sobrevive al impacto con probabilidad 0.8 y se detecta con 0.9; con las dos independientes la detección es 0.92 y totalmente dependientes 0.72; ponderadas 0.25 y 0.75 dan 0.77. Los sonares de 2009 y 2010 tienen probabilidad de detección 0.9 y los sensores se topan en 0.9.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "La regla de actualización multiplica cada celda buscada por (1 − probabilidad de detección) y renormaliza para que el mapa sume 1.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "En 2010 la fase 3 cubrió unos 6,300 km² sin encontrar el avión.",
+   "sources": [
+    "https://www.faa.gov/sites/faa.gov/files/f-cp090601.en_.pdf"
+   ]
+  },
+  {
+   "claim": "El BEA pidió el análisis en julio de 2010; el informe de Metron es del 20 de enero de 2011 y estima que las búsquedas hasta 2010 tenían una probabilidad acumulada de detección de 0.58, y de 0.29 si las balizas fallaron.",
+   "sources": [
+    "https://bea.aero/fileadmin/uploads/tx_elyextendttnews/metron.search.analysis_01.pdf",
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "La búsqueda de 2011 empezó por el centro de la distribución y encontró los restos después de una semana de exploración, a unos 3,900 m de profundidad y unas 6.5 millas náuticas al norte del último punto (radial 019).",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720",
+    "https://bea.aero/en/investigation-reports/notified-events/detail/accident-to-the-airbus-a330-203-registered-f-gzcp-and-operated-by-air-france-occured-on-06-01-2009-in-the-atlantic-ocean/",
+    "https://www.faa.gov/sites/faa.gov/files/f-cp090601.en_.pdf",
+    "https://www.whoi.edu/press-room/news-release/whoi-led-team-locates-air-france-wreckage"
+   ]
+  },
+  {
+   "claim": "Las balizas se dañaron en el impacto y no funcionaron; por eso la escucha no oyó nada aunque pasó por la zona del hallazgo.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "El registrador de datos se recuperó el 1 de mayo y el de voz el 2 de mayo de 2011.",
+   "sources": [
+    "https://www.faa.gov/sites/faa.gov/files/f-cp090601.en_.pdf"
+   ]
+  },
+  {
+   "claim": "Los autores escriben que no usar un enfoque bayesiano para planear la búsqueda de 2010 retrasó el hallazgo hasta un año.",
+   "sources": [
+    "https://arxiv.org/abs/1405.4720"
+   ]
+  },
+  {
+   "claim": "El equipo que encontró los restos usó el barco Alucia y tres vehículos submarinos autónomos REMUS operados por WHOI.",
+   "sources": [
+    "https://www.whoi.edu/press-room/news-release/whoi-led-team-locates-air-france-wreckage"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Fecha del hallazgo: el informe final del BEA (copia de la FAA) dice 2 de abril de 2011; la página del BEA y Stone et al. (2014), 3 de abril. El caso dice «a principios de abril» y lo explica en LO QUE NO SE SABE.",
+  "El mapa de 25 celdas es una reconstrucción simplificada con los parámetros publicados; no es el mapa de Metron (forma de la deriva, celdas cubiertas por cada búsqueda y tamaño de celda son propios).",
+  "El informe de Metron rebaja la detección de la escucha a 0.385 después del 1 de julio de 2009; el caso usa 0.77 para toda la escucha.",
+  "No se verificó el modelo exacto de los vehículos REMUS (se suele citar REMUS 6000) ni cuántos días de batería tenían las balizas; el caso no los da.",
+  "Cuánto tiempo se habría ahorrado en 2010 es una estimación de los autores («hasta un año»)."
+ ],
+ "myths_to_avoid": [
+  "«Si buscaste ahí y no lo encontraste, no está ahí.» El avión estaba en una zona que la escucha ya había cubierto.",
+  "«Las matemáticas encontraron el avión.» Lo encontraron barcos y vehículos submarinos; el mapa dijo por dónde empezar.",
+  "«El mapa era seguro.» Daba probabilidades que dependían de supuestos, como el 0.77 de las balizas."
+ ],
+ "sources": [
+  "https://arxiv.org/abs/1405.4720",
+  "https://bea.aero/fileadmin/uploads/tx_elyextendttnews/metron.search.analysis_01.pdf",
+  "https://bea.aero/en/investigation-reports/notified-events/detail/accident-to-the-airbus-a330-203-registered-f-gzcp-and-operated-by-air-france-occured-on-06-01-2009-in-the-atlantic-ocean/",
+  "https://www.faa.gov/sites/faa.gov/files/f-cp090601.en_.pdf",
+  "https://www.whoi.edu/press-room/news-release/whoi-led-team-locates-air-france-wreckage"
+ ],
+ "dataset": {
+  "kind": "reconstructed",
+  "path": "casos/data/af447-busqueda/mapa.csv",
+  "provenance": "Mapa previo reconstruido en 5 x 5 celdas con los parámetros de Stone et al. (2014) y del informe de Metron (2011); cobertura de cada búsqueda simplificada. Detalle en casos/data/af447-busqueda/README.md.",
+  "license": "CC0-1.0",
+  "sha256": "8072a1582dda9bfc3b7f5a46129f733f47a2329137767d9b27c51a53307a10e8"
+ },
+ "story_bridge": "A Don Juan se le perdieron las llaves: buscó con prisa en la cocina y no aparecieron. La cocina baja, no desaparece, y cuánto baja depende de qué tan bien buscó.",
+ "analogy_limits": "Las cifras del contexto y los parámetros son reales; el mapa de 25 celdas es una reconstrucción simplificada y el mapa del asistente tiene un error plantado, avisado."
+}
