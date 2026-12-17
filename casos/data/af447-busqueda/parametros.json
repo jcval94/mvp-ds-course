@@ -1,0 +1,17 @@
+{
+  "nota": "Reconstrucción simplificada del mapa previo de Stone et al. (2014) en una cuadrícula de 5 x 5. Los pesos, la desviación estándar, el radio y las probabilidades de detección son los publicados; la cuadrícula, la zona de deriva y qué celdas cubrió cada búsqueda son una simplificación propia. Ver README.md.",
+  "cuadricula": {"celdas_por_lado": 5, "lado_celda_nm": 16, "submuestreo": 80, "columnas": "ABCDE", "filas": "12345"},
+  "circulo": {"radio_nm": 40, "centro": "ultimo punto conocido, 2.98 N 30.59 W, 02:10:34 UTC del 1 de junio de 2009"},
+  "previo": {
+    "uniforme": {"peso": 0.35},
+    "normal": {"peso": 0.35, "sigma_nm": 8},
+    "deriva": {"peso": 0.30, "zona": "uniforme en la parte del circulo con y > 8 NM y x < 8 NM (al norte y al oeste del ultimo punto conocido)"}
+  },
+  "busquedas": [
+    {"id": "acustica", "nombre": "Escucha de las balizas", "fechas": "10 jun a 10 jul de 2009", "pd": 0.77,
+     "celdas": ["B2", "C2", "D2", "B3", "C3", "D3", "B4", "C4", "D4"]},
+    {"id": "sonar_2009", "nombre": "Sonar de agosto de 2009", "fechas": "ago de 2009", "pd": 0.9, "celdas": ["C5"]},
+    {"id": "sonar_2010", "nombre": "Sonar de abril y mayo de 2010", "fechas": "abr y may de 2010", "pd": 0.9,
+     "celdas": ["A1", "B1", "C1", "A2", "B2", "C2"]}
+  ]
+}
