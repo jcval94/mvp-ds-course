@@ -46,7 +46,7 @@ def _config(**cambios):
              "caso": None, "meet_url": None, "grabacion_url": None, "grabacion_hasta": _iso(timedelta(days=368))},
         ],
         "inscripcion": {"estado": "al_corriente", "plan": "cuotas", "cuotas_pagadas": 1, "cuotas_total": 3,
-                        "fechas_cuotas": ["2027-01-08", "2027-02-08", "2027-03-08"], "monto_total": 9900, "codigo": "FICTICIO"},
+                        "fechas_cuotas": ["2027-02-19", "2027-03-19", "2027-04-19"], "monto_total": 9900, "codigo": "FICTICIO"},
         "practica": {"repasos": 0, "racha": 0, "bits_semana": 0, "tope_semana": 30, "disponibles": 0, "hoy": 0},
         "marcador": {"inscrito": True, "participa": True, "alias": "Ciudad ficticia 1", "bits": 12, "banda": "top50",
                      "posicion": 8, "participantes": 30, "siguiente": {"meta": "top20", "bits_faltantes": 4},

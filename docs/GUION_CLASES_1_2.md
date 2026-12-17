@@ -19,7 +19,7 @@ en papel.
 | 1 día antes | Abrir `practica/vivo.html`, elegir el grupo y probar «Calentamiento de la clase 1» con una cuenta de alumno | `practica/vivo.html` |
 | 30 min antes | Dos pestañas listas: `practica/vivo.html` (proyector) y el panel docente (avance por sección) | — |
 
-## Clase 1 · vie 8 ene · «¿Qué aviones no volvieron?» (180 min con dos descansos de 10)
+## Clase 1 · vie 19 feb · «¿Qué aviones no volvieron?» (180 min con dos descansos de 10)
 
 Hábitos del día: `faltan` (¿qué falta en mis datos?) y `mide` (¿qué mide este número?).
 
@@ -36,7 +36,7 @@ Hábitos del día: `faltan` (¿qué falta en mis datos?) y `mide` (¿qué mide e
 | 145–160 | Primera práctica en vivo | `practica/vivo.html` → ELEGIR MICRO-CASOS, filtro «Clase 1», marcar 5 y EMPEZAR CON LOS ELEGIDOS («5 de lo que ya vio el grupo» solo toma micro-casos de clases anteriores: en la clase 1 responde «No hay micro-casos para esta ronda») | Contesta desde el celular | Mano alzada |
 | 160–180 | Cierre | Las frases del día (el criterio en una frase de cada caso). Tarea: 3 sesiones de práctica antes del viernes y lo que no cupo | — | — |
 
-## Clase 2 · sáb 9 ene · «2.4 millones de boletas equivocadas»
+## Clase 2 · sáb 20 feb · «2.4 millones de boletas equivocadas»
 
 Hábitos del día: `faltan` (marco muestral y no respuesta) y `verificar` (unidades, rangos y totales de control).
 

@@ -58,7 +58,7 @@ Los casos nuevos sin verificar del mapa no se muestran a estudiantes.
 | Concepto | Horas |
 | --- | ---: |
 | Contenido autoguiado (13 niveles publicados) | ≈ 208 |
-| Clases en vivo (22 sesiones de 3 h en 11 semanas, del 8 de enero al 20 de marzo de 2027) | 66 |
+| Clases en vivo (22 sesiones de 3 h en 11 semanas, del 19 de febrero al 8 de mayo de 2027, sin Semana Santa) | 66 |
 
 Aunque las clases en vivo cubrieran todo el tiempo, quedarían unas 142 h de trabajo
 fuera de clase, **unas 13 h por semana** durante las 11 semanas. No cabe en un curso

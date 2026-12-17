@@ -4,7 +4,7 @@
 y documéntalo»). Son la referencia operativa hasta que el autor cambie algo. Las reglas de la oferta viven en
 `docs/DECISIONES_GENERACION_1.md`; qué caso va en cada clase, en `docs/ESTRUCTURA_GENERACION_1.md`.
 
-## D1 · Lo mínimo que debe funcionar el 8 de enero
+## D1 · Lo mínimo que debe funcionar el 19 de febrero
 
 | Pieza | Estado al 1 nov 2026 | Qué falta |
 | --- | --- | --- |

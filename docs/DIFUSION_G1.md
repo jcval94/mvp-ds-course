@@ -1,6 +1,6 @@
 # Plan de difusión · Generación 1
 
-Meta: llenar los **30 lugares** de la Generación 1 (mínimo 6 para abrir) antes del **viernes 8 de enero de 2027**, día en que cierran las inscripciones. Decisiones del 24 y del 30 oct 2026 (ver `DECISIONES_GENERACION_1.md`): presupuesto de Facebook Ads de **50 USD**, **sin clase abierta gratuita** y el **código de recomendación** como canal principal de boca en boca.
+Meta: llenar los **30 lugares** de la Generación 1 (mínimo 6 para abrir) antes del **jueves 18 de febrero de 2027 a las 23:59**, cuando cierran las inscripciones. Decisiones del 24 y del 30 oct 2026 (ver `DECISIONES_GENERACION_1.md`): presupuesto de Facebook Ads de **50 USD**, **sin clase abierta gratuita** y el **código de recomendación** como canal principal de boca en boca.
 
 ## Canales y público
 
@@ -42,12 +42,12 @@ Cada inscrito recibe su código en el correo de bienvenida y en Mi avance. Píde
 
 Mensaje sugerido para que el alumno lo reenvíe por WhatsApp (cópialo en tu bienvenida):
 
-> Me inscribí a **The Agentic Data Scientist**, un curso en vivo de ciencia de datos e IA desde cero con casos reales (Wald y los bombarderos, Semmelweis, Berkeley). Empieza el viernes 8 de enero, viernes y sábados, 11 semanas por Meet y con grabación. Con mi código **TDDK7P3Q** pagas 10 % menos: $8,019 de contado, $8,910 a 3 meses sin intereses o 3 pagos de $2,970 (precio de fundador, solo esta generación). Inscríbete aquí: https://learninglabs.pages.dev/inscripcion.html?codigo=TDDK7P3Q
+> Me inscribí a **The Agentic Data Scientist**, un curso en vivo de ciencia de datos e IA desde cero con casos reales (Wald y los bombarderos, Semmelweis, Berkeley). Empieza el viernes 19 de febrero, viernes y sábados, 11 semanas por Meet y con grabación. Con mi código **TDDK7P3Q** pagas 10 % menos: $8,019 de contado, $8,910 a 3 meses sin intereses o 3 pagos de $2,970 (precio de fundador, solo esta generación). Inscríbete aquí: https://learninglabs.pages.dev/inscripcion.html?codigo=TDDK7P3Q
 > Aquí te inscribes con el código ya puesto: https://learninglabs.pages.dev/inscripcion.html?ref=ANA-7K3P
 
 (Cada alumno cambia `TDDK7P3Q` por su código.)
 
-Tu propio mensaje de WhatsApp a tu red (sin código; lleva la etiqueta de WhatsApp): «Abrí la Generación 1 de mi curso en vivo de ciencia de datos e IA desde cero. Casos reales, viernes y sábados desde el 8 de enero, 30 lugares. Si conoces a alguien que quiera cambiarse a datos, pásale esto: https://learninglabs.pages.dev/?utm_source=whatsapp&utm_medium=mensaje&utm_campaign=g1».
+Tu propio mensaje de WhatsApp a tu red (sin código; lleva la etiqueta de WhatsApp): «Abrí la Generación 1 de mi curso en vivo de ciencia de datos e IA desde cero. Casos reales, viernes y sábados desde el 19 de febrero, 30 lugares. Si conoces a alguien que quiera cambiarse a datos, pásale esto: https://learninglabs.pages.dev/?utm_source=whatsapp&utm_medium=mensaje&utm_campaign=g1».
 
 ## Facebook Ads: 50 USD hasta el 8 de enero
 

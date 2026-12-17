@@ -17,7 +17,7 @@
   } catch (_) { /* sin almacenamiento: la inscripción va sin origen */ }
 
   const CURSOS = [
-    { id: "G1", nombre: "Generación 1", inicio: "2027-01-08", fin: "2027-03-20", precio: 9900, regular: 14900 },
+    { id: "G1", nombre: "Generación 1", inicio: "2027-02-19", fin: "2027-05-08", precio: 9900, regular: 14900 },
   ];
   const DESCUENTO_PAGO_UNICO = 0.10;
   const PAGOS = 3;
