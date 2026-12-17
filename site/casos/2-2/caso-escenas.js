@@ -258,7 +258,7 @@
         var s1 = ANIO1.reduce(function (s, m) { return s + m.enfermedad; }, 0), s2 = ANIO2.reduce(function (s, m) { return s + m.enfermedad; }, 0);
         ctx.p('En el primer año murieron por enfermedad ' + ctx.fmt(s1) + ' soldados; en el segundo, con más tropa, ' + ctx.fmt(s2) + '. Para comparar con lo esperado: Nightingale escribió que la mortalidad civil en Inglaterra era «solo de ' + CI.civiles_tasa + ' por 1,000» al año (Cohen, 1984).');
         ctx.verificado('FLORENCE NIGHTINGALE · VERIFICADO', [
-          ['LO QUE SI PASO', 'Nightingale llegó a Scutari el 5 de noviembre de 1854. Las muertes por enfermedad siguieron subiendo hasta enero de 1855 y empezaron a bajar después de marzo de 1855, cuando llegó una comisión sanitaria; junto con la de abastos, limpió hospitales y campamentos.'],
+          ['LO QUE SI PASO', 'Nightingale llegó a Scutari el 4 de noviembre de 1854, la víspera de la batalla de Inkerman. Las muertes por enfermedad siguieron subiendo hasta enero de 1855 y empezaron a bajar después de marzo de 1855, cuando llegó una comisión sanitaria; junto con la de abastos, limpió hospitales y campamentos.'],
           ['LA ROSA TUVO SU ERROR', 'Una primera versión de su diagrama medía con el radio aunque el texto hablaba de áreas. Nightingale lo notó, agregó una fe de erratas y en los documentos siguientes usó cuñas cuya área sigue a la tasa (Small, 1998).'],
           ['PARA QUE SIRVIO', 'Después de la guerra, con William Farr, armó las tablas para la Comisión Real que se formó en mayo de 1857. El diagrama salió en 1858 en sus Notes on Matters Affecting the Health… del ejército. Ese año fue la primera mujer elegida en la Sociedad de Estadística de Londres (McDonald, 2020).'],
           ['LO QUE NO SE SABE', 'Cuánto de la baja se debe al saneamiento y cuánto a mejor comida, ropa y refugio, que llegaron casi al mismo tiempo. La tropa de cada mes es una estimación de la época. Los historiadores discuten si Scutari tuvo la mortalidad más alta de la guerra.'],
@@ -328,7 +328,8 @@
         ctx.desplegable('Fuentes', [
           ['https://wellcomecollection.org/works/jxwtskzc', 'Nightingale, F. (1858). Notes on Matters Affecting the Health, Efficiency, and Hospital Administration of the British Army. Wellcome Collection, dominio público.'],
           ['https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/doc/HistData/Nightingale.html', 'HistData::Nightingale: la tabla mensual, transcrita por Pearson y Short (2007).'],
-          ['https://www.nielsen.sites.oasis.unc.edu/soci708/cdocs/cohen.html', 'Cohen, I. B. (1984). Florence Nightingale. Scientific American 250(3): enero de 1855 y la llegada a Scutari.'],
+          ['https://www.nielsen.sites.oasis.unc.edu/soci708/cdocs/cohen.html', 'Cohen, I. B. (1984). Florence Nightingale. Scientific American 250(3): enero de 1855.'],
+          ['https://standardebooks.org/ebooks/lytton-strachey/eminent-victorians/text/chapter-2-2', 'Strachey, L. (1918). Eminent Victorians: la llegada a Scutari, el 4 de noviembre de 1854.'],
           ['https://www.york.ac.uk/depts/maths/histstat/small.htm', 'Small, H. (1998). Florence Nightingale’s statistical diagrams: la primera versión y la fe de erratas.'],
           ['https://www.radstats.org.uk/no128/McDonald128.pdf', 'McDonald, L. (2021). Florence Nightingale and Statistics: What She Did and What She Did Not. Radical Statistics 128.'],
           ['https://www.sciencenews.org/article/florence-nightingale-passionate-statistician', 'Rehmeyer, J. (2008). Florence Nightingale: The passionate statistician. Science News.']

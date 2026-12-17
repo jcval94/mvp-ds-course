@@ -6,8 +6,8 @@ corto, como `docs/casos-pagina/2-3-challenger.md`. Lo privado (claves de los ret
 `casos/caso_2_4.py`) vive en `docs/casos-pagina/2-4-shipman-privado.md` de `agentic-ds-backen`. Aquí no hay respuestas
 ni rúbricas.
 
-- **Ficha:** `casos/staging/shipman-hyde-1977.json` (estado `candidate`: cifras verificadas en la sesión, falta la
-  revisión independiente y cotejar la Tabla 8.1 con una copia oficial).
+- **Ficha:** `casos/staging/shipman-hyde-1977.json` (estado `verified` desde el 17 dic 2026, tras la revisión
+  independiente: totales y claves cotejados con el resumen oficial). La Tabla 8.1 sigue leída en una copia no oficial.
 - **Datos reales:** `casos/data/shipman-hyde-1977/certificados.csv`, la Tabla 8.1 de la auditoría de Baker (2001), filas
   de Hyde de 1977 a 1998: certificados de defunción que firmó el médico, sus pacientes, los de los médicos de comparación
   del pueblo y la diferencia con lo esperado que imprimió la auditoría; `cifras.csv` con las demás cifras y su fuente.
@@ -68,4 +68,4 @@ Prueba de spoiler: no compara contra lo esperado, no suma nada año con año ni 
 - Aprobar los textos visibles (avisos, opciones de la apuesta y de la firma, criterio en una frase).
 - Generar la voz de la intro: `python scripts/tts_intros 2-4` (necesita `OPENAI_API_KEY`).
 - Confirmar en Commons la licencia de la foto y bajarla (k02).
-- Revisión independiente (fase 3) y cotejo de la Tabla 8.1 con una copia oficial antes de `verified`.
+- Cotejar la Tabla 8.1 con un ejemplar impreso u oficial cuando se consiga (los totales ya coinciden con el resumen oficial).

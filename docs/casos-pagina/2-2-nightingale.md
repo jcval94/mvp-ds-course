@@ -5,8 +5,9 @@
 rúbricas, plan docente y el bloque de `casos/caso_2_2.py`) vive en `docs/casos-pagina/2-2-nightingale-privado.md` de
 `agentic-ds-backen`. Aquí no hay respuestas ni rúbricas.
 
-- **Ficha:** `casos/staging/nightingale-crimea-1854.json` (estado `candidate`: cifras verificadas en la sesión, falta la
-  revisión independiente para pasarla a `verified`).
+- **Ficha:** `casos/staging/nightingale-crimea-1854.json` (estado `verified` desde el 17 dic 2026, tras la revisión
+  independiente: tabla y claves cotejadas; la llegada a Scutari pasó al 4 de noviembre de 1854). Falta cotejar la tabla
+  con el escaneo de 1858.
 - **Datos reales:** `casos/data/nightingale-crimea-1854/meses.csv`, la tabla mensual del ejército en Oriente de abril de
   1854 a marzo de 1856 (tropa promedio y muertes por enfermedades zimóticas, heridas y otras causas), de Nightingale
   (1858) en la transcripción de Pearson y Short (HistData); `cifras.csv` con las cifras sueltas y su fuente. Procedencia,
@@ -61,4 +62,5 @@ Collection), `candidato` hasta confirmar licencia y bajarlo (k02).
 
 - Aprobar los textos visibles (aviso, opciones de la apuesta y de la firma, criterio en una frase).
 - Generar la voz de la intro: `python scripts/tts_intros 2-2` (necesita `OPENAI_API_KEY`; sin ella el harness falla).
-- Revisión independiente (fase 3) para pasar la ficha a `verified`.
+- Regenerar la voz de la intro: la línea de la llegada todavía dice «El 5 de noviembre»; cambiarla a «El 4 de noviembre»
+  en `site/casos/2-2/escenas.js` y correr `python scripts/tts_intros 2-2` (necesita `OPENAI_API_KEY`).
