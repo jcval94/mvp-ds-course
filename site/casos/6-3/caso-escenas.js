@@ -48,7 +48,7 @@
           ['LAS LLAMADAS DE NOVIEMBRE', 'Noviembre y diciembre de 1992, siete meses después del aumento: las mismas tiendas. Cerrada.'],
           ['EL INFORME DEL ASISTENTE', 'Un análisis con recomendación incluida. Todavía no lo abres.', true]]);
         ctx.desplegable('¿Qué es un empleo equivalente de tiempo completo?', ['Empleo equivalente de tiempo completo: los empleados de tiempo completo y los gerentes cuentan 1; los de medio tiempo cuentan 1/2. Así se suman personas con jornadas distintas.']);
-        ctx.aviso('<b>Datos reales.</b> Son los promedios por tienda que publicaron en 1994 los dos economistas que hicieron las llamadas (sus nombres van en la revelación). Las cadenas de la encuesta fueron Burger King, KFC, Wendy’s y Roy Rogers. No usamos los datos tienda por tienda. Las fuentes están al final del caso.');
+        ctx.aviso('<b>Datos reales.</b> Son los promedios por tienda que publicaron en 1994 los dos economistas que hicieron la encuesta (sus nombres van en la revelación). Las cadenas de la encuesta fueron Burger King, KFC, Wendy’s y Roy Rogers. No usamos los datos tienda por tienda. Las fuentes están al final del caso.');
         ctx.aviso('<b>Un tema político.</b> Aquí no se discute si el salario mínimo es justo. Se pregunta qué dicen estos números, contra qué hay que compararlos y qué no pueden decir.');
       } },
 
@@ -176,7 +176,7 @@
           var aviso = ctx.el('p'); aviso.innerHTML = 'Esto entregó el asistente. <b>Puede tener un error.</b> Revísalo antes de usarlo.'; informe.appendChild(aviso);
           var pz = ctx.el('div', 'pieza borrador'); pz.appendChild(ctx.el('b', null, 'INFORME DEL ASISTENTE')); pz.appendChild(ctx.el('span', 'sello-mini', 'BORRADOR'));
           pz.appendChild(ctx.tabla(['MEDIDA', 'EMPLEOS POR TIENDA'], [['Cambio en Pensilvania (control)', con(ctx, dPA)], ['Cambio en Nueva Jersey (aumento)', con(ctx, dNJ)],
-            ['Efecto del aumento = Pensilvania − Nueva Jersey', con(ctx, mal)]], { caja: 'Tabla del informe del asistente' }));
+            ['Efecto del aumento (diferencia entre los dos cambios)', con(ctx, mal)]], { caja: 'Tabla del informe del asistente' }));
           pz.appendChild(ctx.el('p', null, '«Conclusión: el aumento le costó a cada tienda de Nueva Jersey ' + ctx.fmt(Math.abs(mal), 2) + ' empleos equivalentes, ' + pct + ' % de su plantilla de febrero. Recomendación: no subir el salario mínimo; el efecto sería el mismo en cualquier negocio.»'));
           informe.appendChild(pz);
           informe.appendChild(ctx.el('h3', null, 'TU MESA DE VERIFICACION'));
@@ -217,10 +217,18 @@
           pista: 'Lo mismo que con los dos estados: el cambio de las de $4.25 menos el cambio de las de $5.00 o más.',
           alResponder: function () { mostrar(); }, alSaltar: function () { mostrar(); } });
         cuerpo.appendChild(dos); cuerpo.appendChild(verif);
+        var espejos = null;
+        /* La cifra del reto 6 solo aparece cuando ya acertó (o en modo sin comprobar): saltar o fallar no la regala. */
+        function textoEspejos() {
+          var r6 = ctx.S.retos.reto_dentro_nj;
+          espejos.textContent = 'Con Pensilvania como espejo, el aumento le suma ' + con(ctx, cambio(NJ) - cambio(PA)) + ' empleos por tienda a Nueva Jersey. ' +
+            (r6 && (r6.acierto || r6.sinComprobar) ? 'Con las tiendas de Nueva Jersey que ya pagaban más, ' + con(ctx, cambio(B) - cambio(A)) + '. Dos comparaciones distintas apuntan al mismo lado.'
+              : 'Con las tiendas de Nueva Jersey que ya pagaban más, ¿tu resta del reto 6 apunta al mismo lado?');
+        }
         function mostrar() {
-          if (dos.childNodes.length) return;
+          if (espejos) { textoEspejos(); return; }
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'DOS ESPEJOS'));
-          t.appendChild(ctx.el('p', null, 'Con Pensilvania como espejo, el aumento le suma ' + con(ctx, cambio(NJ) - cambio(PA)) + ' empleos por tienda a Nueva Jersey. Con las tiendas de Nueva Jersey que ya pagaban más, ' + con(ctx, cambio(B) - cambio(A)) + '. Dos comparaciones distintas apuntan al mismo lado.'));
+          espejos = ctx.el('p'); t.appendChild(espejos); textoEspejos();
           var p = ctx.el('p'); p.innerHTML = 'La apuesta que sostiene cada resta se llama supuesto de <b>tendencias paralelas</b>: sin el aumento, el grupo que lo recibió y su espejo habrían seguido caminos paralelos. No se puede probar del todo, porque el camino sin aumento nunca ocurrió. Se cuida eligiendo espejos parecidos, revisando cómo se movían antes cuando hay más datos y probando con un segundo espejo, como acabas de hacer.';
           t.appendChild(p);
           dos.appendChild(t);
@@ -264,7 +272,7 @@
         cuerpo.appendChild(lineas({ lineas: [LNJ, LPA, { nombre: 'Sin aumento', a: NJ.antes, b: NJ.antes + cambio(PA), color: 'var(--tq-anil-gris)', punteada: true }],
           alt: 'Nueva Jersey sube un poco; Pensilvania baja. La línea punteada, que cambia igual que Pensilvania, termina varios empleos por debajo de Nueva Jersey.' }));
         ctx.verificado('CARD Y KRUEGER · VERIFICADO', [
-          ['LO QUE SI PASO', 'Las llamadas las hicieron los economistas David Card y Alan Krueger. En 1994 publicaron que, el empleo por tienda en Nueva Jersey creció casi tres empleos equivalentes más que en Pensilvania, cerca de 13 %, y escribieron que no encontraron ninguna señal de que el aumento redujera el empleo. El margen es amplio: su error estándar fue de 1.36 empleos.'],
+          ['LO QUE SI PASO', 'La encuesta la diseñaron y analizaron los economistas David Card y Alan Krueger. En 1994 publicaron que el empleo por tienda en Nueva Jersey creció casi tres empleos equivalentes más que en Pensilvania, cerca de 13 %, y escribieron que no encontraron ninguna señal de que el aumento redujera el empleo. El margen es amplio: su error estándar fue de 1.36 empleos.'],
           ['EL SEGUNDO ESPEJO', 'Dentro de Nueva Jersey, las tiendas que pagaban $4.25 ganaron empleo frente a las que ya pagaban $5.00 o más. Es tu reto 6, y fue su segunda comparación.'],
           ['LA DISCUSION', 'David Neumark y William Wascher revisaron el caso con registros de nómina de unos ' + CI.nw_restaurantes + ' restaurantes y encontraron lo contrario: una baja relativa de ' + ctx.fmt(CI.nw_baja_pct, 1) + ' % en Nueva Jersey. Card y Krueger respondieron con datos oficiales de empleo de la Oficina de Estadísticas Laborales: Nueva Jersey creció igual o un poco más que el este de Pensilvania, y parte de la diferencia venía de los restaurantes de un solo franquiciatario. Las dos réplicas salieron en 2000 en la American Economic Review.'],
           ['EL NOBEL', 'En 2021, David Card recibió la mitad del premio de economía en memoria de Alfred Nobel «por sus contribuciones empíricas a la economía laboral»; la otra mitad fue para Joshua Angrist y Guido Imbens, por sus aportes al análisis de relaciones causales. El material de divulgación de la Real Academia Sueca de Ciencias usa este estudio como ejemplo. Alan Krueger murió en 2019.'],
