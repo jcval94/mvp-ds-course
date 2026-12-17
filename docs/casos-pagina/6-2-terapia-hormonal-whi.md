@@ -153,7 +153,19 @@ penumbra; marcos de HUD con bisel; golpe con anticipación.
 4. **Transición propia.** El caso usa `sobres`; una transición «buzón» sería más propia del caso (cambio al motor, fuera
    de este PR).
 
-## 5. Construcción y revisión
+## 5. Revisión independiente (17 dic 2026)
+
+- Cifras comprobadas contra el resumen de Grodstein et al. (1996), la copia en PDF de JAMA 2002 (tablas 1 y 2 y
+  resumen), Hernán et al. (2008, tabla 2 y conclusiones), Grodstein et al. (2000), Matthews et al. (1996), Hersh et al.
+  (2004), Rossouw et al. (2007), Fred Hutch (2002) y NIH (2024): coinciden.
+- Cambios: la apuesta habla de «menos de la mitad del riesgo» (el 0.39 es un riesgo relativo ajustado, no un conteo);
+  la tabla «Los dos estudios lado a lado» ya no va en caja de desplazamiento (tenía celdas de casi 90 caracteres sin
+  salto de línea; ahora se ajusta a 390 px); Matthews et al. estudiaron el uso de estrógeno, y la revelación lo dice así;
+  la tercera decisión de la firma ya no dice «recomendar la terapia» («Promediar los dos estudios y quedarse con un
+  resultado intermedio»), para que ninguna opción se lea como recomendación de tratamiento; la descripción de
+  `caso.html` ya no anticipa las tablas de cada grupo.
+
+## 6. Construcción y revisión
 
 1. **Backend:** `casos/caso_6_2.py` y `sql/casos/caso_6_2.sql` (generado).
 2. **Sitio:** `site/casos/6-2/`, más `INTROS`, `EN_PAGINA`, `site/tiempos.json` y las entradas del test (fragmentos en el

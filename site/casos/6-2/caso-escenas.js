@@ -66,7 +66,7 @@
       } },
 
       { id: 'apuesta', titulo: 'TU APUESTA', render: function (ctx) {
-        ctx.p('En el estudio de las enfermeras, las que usaban estrógeno con progestina tuvieron menos de la mitad de eventos coronarios (infartos y muertes por enfermedad coronaria) que las que no usaban hormonas.');
+        ctx.p('En el estudio de las enfermeras, las que usaban estrógeno con progestina tuvieron menos de la mitad del riesgo de eventos coronarios (infartos y muertes por enfermedad coronaria) que las que no usaban hormonas.');
         ctx.p('Un segundo estudio probó la misma terapia en 16,608 mujeres. <b>¿Qué crees que encontró?</b>');
         ctx.apuesta(['Menos enfermedad coronaria con la terapia, como en las enfermeras', 'Ninguna diferencia clara entre la terapia y el placebo',
           'Más enfermedad coronaria con la terapia que con el placebo', 'No sé: necesito ver cómo se formó cada grupo']);
@@ -81,7 +81,7 @@
           ['Cómo se formaron los grupos', 'El estudio no daba hormonas: solo registraba en el cuestionario quién las usaba', 'Un sorteo decidía quién recibía la terapia y quién un placebo, una pastilla sin hormonas'],
           ['Seguimiento', 'Hasta 16 años', '5.2 años en promedio'],
           ['Resultado coronario', 'RR ' + nhs.valor + ' (IC 95%: ' + nhs.ic95_inf + ' a ' + nhs.ic95_sup + ')', 'HR ' + whi.valor + ' (IC 95%: ' + whi.ic95_inf + ' a ' + whi.ic95_sup + ')'],
-          ['Cómo se lee', 'Menos de la mitad del riesgo de las que no usaban hormonas', 'Un 29% más de riesgo que con el placebo']], { caja: 'Los dos estudios lado a lado' }));
+          ['Cómo se lee', 'Menos de la mitad del riesgo de las que no usaban hormonas', 'Un 29% más de riesgo que con el placebo']]));
         ctx.p('El 0.39 de las enfermeras ya está ajustado por otros factores de riesgo que el estudio medía.', 'nota');
         ctx.desplegable('¿Qué son RR, HR e IC?', ['RR (riesgo relativo) y HR (razón de riesgos): cuántas veces más o menos eventos hay en un grupo que en otro. 1 es igual; 0.39 es menos de la mitad; 1.29 es 29% más.',
           'IC 95% (intervalo de confianza): el rango de valores compatibles con los datos. Si no incluye el 1, la diferencia difícilmente es puro azar.']);
@@ -239,7 +239,7 @@
         ctx.p('El comité te pide una decisión: <b>qué evidencia usar para responder si la terapia previene enfermedades del corazón</b>. Una decisión firmada dice qué decides, con qué certeza, qué no sabes y qué te haría cambiar. Lo que pasó de verdad viene después.');
         var OPC = ['Usar el ensayo para decidir sobre prevenir infartos; el estudio de las enfermeras, solo como pista',
           'Usar el estudio de las enfermeras: siguió a más mujeres durante más años',
-          'Promediar los dos estudios y recomendar la terapia con cautela', 'Otra'];
+          'Promediar los dos estudios y quedarse con un resultado intermedio', 'Otra'];
         var sel = ctx.opciones({ lista: OPC.map(function (o) { return [o, o === 'Otra' ? 'Otra (la escribo abajo)' : o]; }), clave: 'decision', etiqueta: 'Tu decisión' });
         ctx.campo({ id: 'otra', etiqueta: 'Si elegiste otra, ¿cuál?', renglones: 1, max: 160 });
         ctx.campo({ id: 'frase', etiqueta: 'Una frase para el comité', renglones: 2, max: 300 });
@@ -281,7 +281,7 @@
         }), { caja: 'Resultados del ensayo WHI por cada 10,000 mujeres al año' }));
         ctx.p('Son riesgos pequeños para cada mujer y grandes para un país: en EE. UU., las recetas de terapia hormonal pasaron de 58 millones en 1995 a 90 millones en 1999, unos 15 millones de mujeres al año. En el primer semestre de 2003, las recetas de la combinación del ensayo bajaron 66% frente al mismo periodo de 2002.');
         ctx.verificado('TERAPIA HORMONAL · VERIFICADO', [
-          ['ANTES DE EMPEZAR', 'Matthews y colegas (1996) siguieron a 541 mujeres desde antes de la menopausia: las que después eligieron la terapia ya tenían, antes de tomarla, más estudios, más actividad física y menor presión arterial.'],
+          ['ANTES DE EMPEZAR', 'Matthews y colegas (1996) siguieron a 541 mujeres desde antes de la menopausia: las que después eligieron tomar estrógeno ya tenían, antes de tomarlo, más estudios, más actividad física y menor presión arterial.'],
           ['EL MOMENTO', 'Hernán y colegas (2008) analizaron el estudio de las enfermeras como un ensayo, comparando a las que empezaban con las que no. En los primeros 2 años el HR fue 1.42 (más riesgo con la terapia, en la misma dirección que el ensayo); en todo el seguimiento, 0.96. Concluyen que la diferencia se explica sobre todo por los años desde la menopausia y por cuánto se siguió a las mujeres, y que lo que quedaba sin ajustar pesaba poco.'],
           ['LA EDAD', 'En los ensayos WHI, el riesgo coronario tendió a ser menor en las mujeres que empezaron a menos de 10 años de la menopausia (HR 0.76) que en las que empezaron 20 años o más después (HR 1.28). Los autores lo presentan como una tendencia, no como una prueba.'],
           ['HOY', 'En 2024, una revisión de los investigadores del WHI difundida por los NIH concluye que la evidencia no respalda usar estas terapias para prevenir enfermedades crónicas; para los síntomas de la menopausia, la decisión se toma con el médico. Esto no es una recomendación sobre tratamientos.'],

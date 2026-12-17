@@ -150,7 +150,7 @@
 
       { id: 'apuesta', titulo: 'TU APUESTA', render: function (ctx, cuerpo) {
         FICHA(ctx, cuerpo, false);
-        ctx.p('Supón que un tsunami mucho más grande que el oficial llega, en promedio, <b>una vez cada 1,000 años</b>. ¿Qué tan probable es que llegue en los próximos 40 años?');
+        ctx.p('Supón que un tsunami mucho más grande que el oficial llega, en promedio, <b>una vez cada 1,000 años</b>. ¿Qué tan probable es que llegue en los próximos 40 años, si la planta sigue operando ese tiempo?');
         ctx.apuesta(['Muy baja: menos de 1 de cada 100', 'Baja pero no despreciable: de 1 a 10 de cada 100', 'Alta: más de 10 de cada 100', 'No sé: necesito ver el registro']);
       } },
 
@@ -159,7 +159,7 @@
         var PASOS = [
           ['diseno_1966', 'DISENO ORIGINAL', 'El diseño usa el tsunami de Chile de 1960, medido en el puerto de Onahama, a unos 50 km: ' + v('diseno_1966').toFixed(1) + ' m. Datos: un tsunami ya medido.'],
           ['jsce_2002', '2002 · METODO JSCE', 'Reevaluación con el método de la Sociedad Japonesa de Ingenieros Civiles: ' + v('jsce_2002') + ' m. Datos: registros históricos de unos pocos cientos de años.'],
-          ['revision_2009', '2009 · REVISION', 'La estimación oficial de este año: ' + v('revision_2009') + ' m. Datos: los mismos registros históricos.'],
+          ['revision_2009', '2009 · REVISION', 'La estimación oficial de este año: ' + v('revision_2009') + ' m. Datos: los mismos registros históricos, con mapas del fondo del mar y mareas más recientes.'],
           ['prueba_2008_frente', '2008 · CALCULO DE PRUEBA', 'Un comité del gobierno dijo en 2002 que un sismo de magnitud 8.2 podría ocurrir en cualquier punto de la fosa de Japón, también frente a Fukushima. Con ese escenario, TEPCO calculó ' + v('prueba_2008_frente') + ' m frente a la planta.'],
           ['prueba_2008_sur', '2008 · EL MISMO CALCULO, AL SUR', 'Con el mismo escenario, el agua alcanzaría ' + v('prueba_2008_sur') + ' m en la parte sur del sitio. Este cálculo no es oficial.']];
         var puestas = ctx.controles('marca').map(function (x) { return x.id; });
@@ -197,7 +197,7 @@
       { id: 'arena', titulo: 'LO QUE GUARDA LA ARENA', render: function (ctx, cuerpo) {
         ctx.p('Se abre la caja de arena. En la costa al norte de la planta, los geólogos encontraron capas de arena de mar tierra adentro.');
         var caja = ctx.el('div', 'expediente');
-        [['LA ARENA', 'Capas que dejó el tsunami de Jogan, del año ' + v('jogan') + ', se cuenta entre los mayores del noreste de Japón. Aparecen al norte de la planta; en los sondeos al sur, no.'],
+        [['LA ARENA', 'Capas que dejó el tsunami de Jogan, del año ' + v('jogan') + ', uno de los mayores del noreste de Japón. Aparecen al norte de la planta; en los sondeos al sur, no.'],
           ['CADA CUANTO', 'Desde 2001, un estudio de esa arena sugiere que tsunamis así se repiten cada ' + v('recurrencia_min') + ' a ' + mil(v('recurrencia_max')) + ' años.'],
           ['2008 · CON LA FUENTE DE JOGAN', 'TEPCO calcula de ' + v('prueba_2008_jogan_min') + ' a ' + v('prueba_2008_jogan_max') + ' m con modelos de ese sismo. La fuente no está bien determinada y pide más estudios.']]
           .forEach(function (p) { var d = ctx.el('div', 'pieza'); d.appendChild(ctx.el('b', null, p[0])); d.appendChild(ctx.el('p', null, p[1])); caja.appendChild(d); });
@@ -284,18 +284,18 @@
           res.appendChild(ctx.el('h3', null, 'TU MESA DE VERIFICACION'));
           var lib, f = ctx.el('div', 'acciones'); res.appendChild(f);
           function anotar(a, t) { if (lib.notas.indexOf(t) < 0) ctx.registrar('comprobacion', { accion: a, texto: t }); lib.anotar(t); }
-          ctx.boton('PROBAR SU REGLA CON DOS VOLADOS', function () { anotar('volados', 'Con su regla, en 2 volados la probabilidad de al menos un sol sería 1/2 + 1/2 = 100 %. Pero de los 4 resultados igual de probables (sol-sol, sol-águila, águila-sol, águila-águila) solo 3 tienen sol.'); }, 'sec', f);
-          ctx.boton('USAR SU REGLA PARA 2,000 AÑOS', function () { anotar('dosmil', 'Con su regla, en 2,000 años: 2,000 × 1/1,000 = 200 %. Una probabilidad no pasa de 100 %.'); }, 'sec', f);
+          ctx.boton('PROBAR SU REGLA CON DOS VOLADOS', function () { anotar('volados', 'Con su regla, en 2 volados la probabilidad de al menos un sol sería 1/2 + 1/2 = 100 %. Los 4 resultados igual de probables son sol-sol, sol-águila, águila-sol y águila-águila.'); }, 'sec', f);
+          ctx.boton('USAR SU REGLA PARA 2,000 AÑOS', function () { anotar('dosmil', 'Con su regla, en 2,000 años: 2,000 × 1/1,000 = 200 %.'); }, 'sec', f);
           ctx.boton('COMPARAR CON TU CUENTA DE 400 AÑOS', function () { anotar('cuatrocientos', 'La tabla dice 40 % para 400 años. Compárala con lo que calculaste tú en «Lo que guarda la arena».'); }, 'sec', f);
           lib = ctx.libreta(ctx.controles('comprobacion').map(function (x) { return x.texto; }).filter(Boolean), res, 'Todavía no compruebas nada.');
           calcPotencia(ctx, res);
+          var verif = ctx.el('div'); verif.hidden = !hecho(ctx, 'reto_error_suma') && !ctx.S.respuestas.verificacion;
           ctx.reto({ id: 'reto_error_suma', titulo: '★★ RETO 4', dificultad: 2, tipo: 'opcion', dentro: res,
             pregunta: '¿Dónde está el error de la tabla del asistente?',
             opciones: ['Suma lo de cada año; debía multiplicar lo de que no llegue', 'Usa 1,000 años cuando la arena sugiere de 800 a 1,100 años',
               'Divide entre 1,000 cuando debía dividir entre los 400 años', 'No tiene ningún error: las cuentas por año están bien'],
             pista: 'Aplica su regla a una ventana muy larga y a dos volados. ¿Puede una probabilidad pasar de 100 %?',
             alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });
-          var verif = ctx.el('div'); verif.hidden = !hecho(ctx, 'reto_error_suma') && !ctx.S.respuestas.verificacion;
           res.appendChild(verif);
           ctx.verificacion({ dentro: verif, texto: 'Escribe qué revisaste para confiar o no en la tabla y qué encontraste. Busca dos comprobaciones distintas.' });
         }
@@ -355,7 +355,7 @@
         fig.appendChild(cap); cuerpo.appendChild(fig);
         ctx.verificado('FUKUSHIMA · VERIFICADO', [
           ['LO QUE DIJERON', 'La comisión de la Dieta de Japón (2012) concluyó que fue un desastre provocado por el ser humano, que pudo y debió preverse. El OIEA (2015) concluyó que se subestimó el peligro de tsunami por usar solo datos históricos de unos cientos de años.'],
-          ['DESPUES', 'Con más arena estudiada, un trabajo del AIST (2013) encontró que el tsunami de 869 y el de 2011 inundaron zonas parecidas y habló de intervalos de unos 500 años.'],
+          ['DESPUES', 'Con más arena estudiada, un trabajo del AIST (2013) encontró que, en la llanura de Sendai, el tsunami de 869 y el de 2011 inundaron zonas parecidas y habló de intervalos de unos 500 años.'],
           ['LO QUE SE DISCUTE', 'Cada cuánto llegan tsunamis así: con tan pocos eventos, el periodo de retorno tiene mucha incertidumbre. Sobre la radiación, UNSCEAR (2021) no documentó efectos en la salud de los residentes atribuibles directamente a la exposición del accidente.']]);
         var m = /^Decido: (.+?)\. Altura y por qué/.exec(ctx.S.respuestas.firma || '');
         var tu = ctx.el('div', 'tarjeta'); tu.appendChild(ctx.el('h3', null, 'TU APUESTA Y TU FIRMA'));
@@ -385,7 +385,8 @@
           ['https://www.nationalacademies.org/read/18294/chapter/4', 'National Academies (2014), resumen: reactores dañados y evacuación.'],
           ['https://www-pub.iaea.org/MTCD/Publications/PDF/AdditionalVolumes/P1710/Pub1710-TV2-Web.pdf', 'OIEA (2015), The Fukushima Daiichi Accident, volumen técnico 2: registros históricos y subestimación del peligro.'],
           ['https://www.tepco.co.jp/en/press/corp-com/release/betu11_e/images/111202e13.pdf', 'TEPCO (2011), informe intermedio: estimaciones y alturas de inundación.'],
-          ['https://www.slideshare.net/slideshow/naiic-report-hires4/13688768', 'Comisión Independiente de la Dieta (NAIIC, 2012), informe (copia publicada).'],
+          ['https://warp.ndl.go.jp/en/waid/12748', 'Comisión Independiente de la Dieta (NAIIC, 2012): su sitio oficial, archivado por la Biblioteca de la Dieta.'],
+          ['https://www.slideshare.net/slideshow/naiic-report-hires4/13688768', 'NAIIC (2012), informe en inglés (copia publicada en SlideShare): «un desastre profundamente provocado por el ser humano».'],
           ['https://www.aist.go.jp/pdf/aist_e/synthesiology_e/vol5_no4/vol05_04_p241_p250.pdf', 'Okamura (AIST, 2013), Synthesiology: la arena de 869 y de 2011.'],
           ['https://www.reconstruction.go.jp/english/topics/Progress_to_date/250404_c1_s1.pdf', 'Agencia de Reconstrucción de Japón: muertes y desaparecidos (FDMA, marzo de 2023).'],
           ['https://unis.unvienna.org/unis/en/pressrels/2021/unisous419.html', 'UNSCEAR (2021), comunicado sobre los efectos de la radiación.'],

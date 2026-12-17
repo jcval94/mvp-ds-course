@@ -69,7 +69,19 @@ registro contra el evento que buscas y calcula la probabilidad de verlo al menos
 - Caso (revelación, no va en `medios.json` porque muestra la capa de 2011 y la ficha de la intro listaría su crédito):
   `medios/nucleo-arahama.webp`, USGS, dominio público.
 
-## 5. Pendiente para el autor
+## 5. Revisión independiente (17 dic 2026)
+
+- Cifras de la página, `datos.js` y `cifras.csv` comprobadas contra NAS 2014 (cap. 3 y resumen), IAEA 2015 TV2 (diseño
+  de 1966, 5.70 y 6.10 m, Onahama a unos 50 km, datos sísmicos desde 1611), TEPCO 2011, la Agencia de Reconstrucción,
+  UNSCEAR 2021, Okamura (AIST, 2013) y USGS: coinciden.
+- Cambios: el renglón «Datos» de 2009 dice que usa los mismos registros con mapas del fondo del mar y mareas más recientes
+  (IAEA); la mesa de verificación da los hechos (dos volados, 2,000 años) sin la conclusión; la apuesta dice que los 40
+  años son un supuesto («si la planta sigue operando ese tiempo»); la descripción de `caso.html` ya no nombra la arena de 869; la fuente de la NAIIC enlaza también
+  el sitio oficial archivado (WARP, Biblioteca de la Dieta).
+- La foto aérea de 1975 sigue `candidato`: según un espejo de su página, el MLIT permite cualquier uso con atribución
+  y una frase de crédito (anotada en `nota` de `medios.json`); falta verlo en Commons.
+
+## 6. Pendiente para el autor
 
 - Confirmar el ID (3.9 provisional) y los textos visibles.
 - Agregar el caso a `INTROS`/`EN_PAGINA` de `site/alumno.js`, a `site/tiempos.json`, a `docs/MAPA_CASOS_G1.md` y a
