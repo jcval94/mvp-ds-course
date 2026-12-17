@@ -257,7 +257,7 @@
           });
         },
         lineas: [
-          { t: 'El 5 de noviembre llegan Florence Nightingale y 38 enfermeras.', al: function () {} },
+          { t: 'El 4 de noviembre llegan Florence Nightingale y 38 enfermeras.', al: function () {} },
           { t: 'Toca la lámpara para alumbrar la sala.', al: function (g) { g.sfx('pop'); } }
         ] },
       { alt: 'Un escritorio de noche con un libro de registro abierto y una lámpara. Al tocar el libro, sus hojas pasan hasta enero de 1855 y un marcador cuenta 3,168 muertes.',
