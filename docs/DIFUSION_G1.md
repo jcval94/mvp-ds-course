@@ -49,16 +49,18 @@ Mensaje sugerido para que el alumno lo reenvíe por WhatsApp (cópialo en tu bie
 
 Tu propio mensaje de WhatsApp a tu red (sin código; lleva la etiqueta de WhatsApp): «Abrí la Generación 1 de mi curso en vivo de ciencia de datos e IA desde cero. Casos reales, viernes y sábados desde el 19 de febrero, 30 lugares. Si conoces a alguien que quiera cambiarse a datos, pásale esto: https://learninglabs.pages.dev/?utm_source=whatsapp&utm_medium=mensaje&utm_campaign=g1».
 
-## Facebook Ads: 50 USD hasta el 8 de enero
+## Facebook Ads: 50 USD hasta el 18 de febrero
+
+Los anuncios están **en pausa desde el 13 nov 2026** y se retoman cuando lo indiques; este reparto supone retomarlos el lunes 11 de enero.
 
 Con 50 USD no hay margen para muchas pruebas: el dinero se usa para **descubrir qué público inscribe** y concentrarlo en el cierre. Todo con la liga de Facebook o Instagram de arriba (`utm_campaign=g1`, `utm_content=` con el nombre de la pieza) y objetivo **Tráfico** hacia `inscripcion.html` (con tan pocas inscripciones, Meta no tiene datos para optimizar por conversiones).
 
 | Semanas | Campaña | Públicos | Presupuesto | Para qué |
 | --- | --- | --- | --- | --- |
-| 3 – 9 nov | **Prueba** | 3 conjuntos: estudiantes 18–25; profesionistas 25–40 «cambio de carrera»; interesados en IA y ChatGPT 22–45. México, Facebook + Instagram, el mismo video de intro de caso | **15 USD** (1 USD al día por conjunto, 5 días) | Ver qué público da clics baratos y apartados |
-| 10 nov – 6 dic | **Ganador** | El conjunto con menor costo por apartado (o por clic, si nadie apartó); prueba 2 piezas dentro de él (Semmelweis y Berkeley) | **20 USD** (≈ 0.75 USD al día) | Conseguir las primeras inscripciones pagadas desde Ads |
-| 7 – 25 dic | **Pausa** | — | 0 USD | Diciembre es caro y lento; el boca en boca (código de recomendación) y LinkedIn cargan esta etapa |
-| 26 dic – 7 ene | **Cierre** | Público ganador + personas que visitaron `inscripcion.html` (retargeting, si el píxel tiene al menos 100 visitas) con «Quedan N lugares · cierra el 8 de enero» | **15 USD** (≈ 1.15 USD al día) | Convertir a quien ya vio el curso |
+| 18 dic – 10 ene | **Pausa** (sigue la del 13 nov) | — | 0 USD | Diciembre es caro y lento y la primera semana de enero sigue en vacaciones; el boca en boca (código de recomendación), WhatsApp y LinkedIn cargan esta etapa |
+| 11 – 17 ene | **Prueba** | 3 conjuntos: estudiantes 18–25; profesionistas 25–40 «cambio de carrera»; interesados en IA y ChatGPT 22–45. México, Facebook + Instagram, el mismo video de intro de caso | **15 USD** (1 USD al día por conjunto, 5 días) | Ver qué público da clics baratos y apartados |
+| 18 ene – 4 feb | **Ganador** | El conjunto con menor costo por apartado (o por clic, si nadie apartó); prueba 2 piezas dentro de él (Semmelweis y Berkeley) | **20 USD** (≈ 1.10 USD al día) | Conseguir las primeras inscripciones pagadas desde Ads |
+| 5 – 17 feb | **Cierre** | Público ganador + personas que visitaron `inscripcion.html` (retargeting, si el píxel tiene al menos 100 visitas) con «Quedan N lugares · cierra el 18 de febrero» | **15 USD** (≈ 1.15 USD al día) | Convertir a quien ya vio el curso |
 | | | | **Total 50 USD** | |
 
 **Métrica que manda: costo por inscripción** = gasto en Ads ÷ inscripciones pagadas con `utm_source` facebook o instagram (admin.html → Inscripciones → Exportar CSV, columna `utm_source`). Mientras no haya inscripciones, usa como señal temprana el **costo por apartado** (inscripciones que llegaron a Stripe, aunque no pagaran: «Mostrar intentos sin pagar»).
@@ -68,16 +70,17 @@ Reglas para pausar o subir (revisión de cada lunes):
 - **Pausar un conjunto** si gastó 5 USD sin un solo apartado, o si su costo por clic es más del doble que el del mejor conjunto.
 - **Pasar su dinero al ganador** (no subir el total): el que tenga el menor costo por apartado.
 - **Subir el presupuesto total** solo si el costo por inscripción queda **por debajo de 45 USD** (≈ 10 % de lo que entra por una inscripción de contado) con al menos 2 inscripciones. Subir es decisión tuya: la regla dice cuándo vale la pena pedirlo.
-- Si al 6 de diciembre Ads no trajo ninguna inscripción, no gastes los 15 USD del cierre en frío: úsalos solo en retargeting o guárdalos.
+- Si al 4 de febrero Ads no trajo ninguna inscripción, no gastes los 15 USD del cierre en frío: úsalos solo en retargeting o guárdalos.
 
-## Calendario (hacia atrás desde el 8 de enero)
+## Calendario (hacia atrás desde el 18 de febrero)
 
 | Semanas | Qué pasa |
 | --- | --- |
-| 27 oct – 2 nov | Conectar Stripe en modo de prueba y hacer una inscripción de punta a punta; abrir la venta en modo real. Preparar 3 piezas: un video de intro de caso, una publicación de LinkedIn y el mensaje de WhatsApp |
-| 3 – 30 nov | **Lanzamiento.** WhatsApp a tu red la primera semana; LinkedIn 2–3 veces por semana (un caso por publicación); Facebook Ads: prueba de 15 USD con los 3 públicos (3–9 nov) y después el ganador con 20 USD. A cada persona que se inscribe, pídele que comparta su código de recomendación |
-| 1 – 25 dic | Ads en pausa desde el 7 dic. Recordatorio a los inscritos de su código de recomendación («tu recompensa se libera tras la 2.ª clase»); LinkedIn con «solo 30 lugares» y el número real que muestra la página |
-| 26 dic – 8 ene | **Cierre.** Facebook Ads de cierre (15 USD); «Quedan N lugares», recordatorio a quien está en lista de espera si se libera un lugar, último mensaje el 7 de enero |
+| 18 dic – 3 ene | **Preparación.** Dejar la inscripción lista de punta a punta (lo que falta en `docs/OPERACION_G1.md`, D1: instalador, función de inscripción, prueba en modo de prueba y llaves reales) y abrir la venta en modo real. Actualizar las 3 piezas con las fechas de febrero: un video de intro de caso, una publicación de LinkedIn y el mensaje de WhatsApp. LinkedIn una vez por semana para calentar; Ads en pausa |
+| 4 ene – 4 feb | **Lanzamiento.** WhatsApp a tu red la primera semana (4–10 ene); LinkedIn 2–3 veces por semana (un caso por publicación); Facebook Ads: prueba de 15 USD con los 3 públicos (11–17 ene) y después el ganador con 20 USD (18 ene – 4 feb). A cada persona que se inscribe, pídele que comparta su código de recomendación |
+| 5 – 18 feb | **Cierre.** Facebook Ads de cierre (15 USD, 5–17 feb); recordatorio a los inscritos de su código de recomendación («tu recompensa se libera tras la 2.ª clase»); LinkedIn y WhatsApp con «Quedan N lugares» y el número real que muestra la página; recordatorio a quien está en lista de espera si se libera un lugar; último mensaje el 17 de febrero. La inscripción cierra el jueves 18 de febrero a las 23:59 |
+
+Movido el 18 dic 2026, cuando el lanzamiento pasó del 8 de enero al 18 de febrero. No es un simple corrimiento de 41 días: así, la prueba y el ganador de Ads caerían del 14 de diciembre al 16 de enero, justo en las fiestas que el plan anterior evitaba. Por eso Ads sigue en pausa hasta el 10 de enero, la prueba y el ganador se comprimen a 11 ene – 4 feb y el cierre conserva sus 13 días antes de la fecha límite. Ya no hay pausa entre el ganador y el cierre, porque esa pausa existía solo por diciembre.
 
 Revisión semanal (lunes, 15 minutos): inscripciones por canal en admin.html (incluida la tabla Recomendaciones), lugares ocupados frente al mínimo de 6, costo por inscripción de Facebook Ads con las reglas de arriba y devoluciones por recomendación pendientes (se devuelven después de la 2.ª clase).
 

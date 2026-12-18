@@ -11,7 +11,7 @@ y documéntalo»). Son la referencia operativa hasta que el autor cambie algo. L
 | Sitio, términos y aviso de privacidad | Listo y publicado | — |
 | Inscripción y cobro (pago único, meses sin intereses, 3 pagos, código de recomendación) | Código fusionado | El autor corre el instalador (base 0.13), vuelve a desplegar la función de inscripción, activa meses sin intereses en Stripe y hace la prueba de punta a punta en modo de prueba; después, llaves reales |
 | Alta automática del alumno y bienvenida | Código listo | Correo configurado desde augmentedlearninglabs@gmail.com (`correo/README.md` del backend) |
-| Recordatorios Sesión 0 y víspera | Botones en admin.html | Mandarlos el 1 y el 7 de enero |
+| Recordatorios Sesión 0 y víspera | Botones en admin.html | Mandarlos el 12 y el 18 de febrero |
 | Mi avance (clases, bits, Top 5, mensajes, TDD_CLAVE) | Listo | Liga de Meet recurrente cargada en admin.html → Clases |
 | Casos con registro de avance | En la página: 1.1, 1.2, 1.4, 13.11, 2.1 y 2.3. En Colab: 4.1 y 4.2 | **Faltan los casos de las clases 3 en adelante** (reparto en `docs/PAGINA_O_COLAB.md`). Es el pendiente más grande |
 | Panel docente y de administración | Listo | — |
