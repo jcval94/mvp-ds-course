@@ -21,13 +21,13 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
 | 4 | 2.2 Florence Nightingale en Crimea | principal | — | página | — | — | sí (0/1 medios listos) | sí | verified | voz de la línea de la llegada (4 de noviembre), medios reales (k02) |
 | 4 | E29 (2.4) Shipman y el gráfico que nadie hizo | costo | — | página | — | — | sí (0/1 medios listos) | sí | verified | medios reales (k02) |
 | 5 | 4.1 Semmelweis y el lavado de manos | principal | m03-semmelweis (prevista) | colab | Caso (completo) | v1.4 en Drive; v1.5 en backend #42 | sí (1/1 medios listos) | — (Colab) | verificado en el backend | nada |
-| 5 | 3.1 El caso Sally Clark | costo | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | voz de la intro, foto del tribunal (licencia verificada, falta el archivo), revisión de la ficha |
-| 6 | 3.3 La búsqueda del vuelo 447 de Air France | principal | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | voz de la intro, medios reales (k02), revisión de la ficha |
-| 6 | E09 (3.9, provisional) Fukushima y el tsunami «imposible» | costo | — | página | — | pagina-1.0 | sí (0/2 medios listos) | sí | candidate | confirmar el id, voz de la intro, licencias de medios |
+| 5 | 3.1 El caso Sally Clark | costo | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | foto del tribunal (licencia verificada, falta el archivo), revisión de la ficha |
+| 6 | 3.3 La búsqueda del vuelo 447 de Air France | principal | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | medios reales (k02), revisión de la ficha |
+| 6 | E09 (3.9, provisional) Fukushima y el tsunami «imposible» | costo | — | página | — | pagina-1.0 | sí (0/2 medios listos) | sí | candidate | confirmar el id, licencias de medios |
 | 7 | 4.2 Admisiones de posgrado en Berkeley | principal | m04-berkeley (prevista) | colab | Caso (completo) | v2.6 en Drive; v2.7 en backend #42 | sí (1/2 medios listos) | — (Colab) | verificado en el backend | medios reales (k02) |
-| 7 | 6.2 La terapia hormonal en la menopausia | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | voz de la intro, revisión de la ficha |
-| 8 | 6.3 El salario mínimo en Nueva Jersey | principal | — | página | — | pagina-1.0 | sí (0/2 medios listos) | sí | candidate | voz de la intro, licencia de la foto del puente, revisión de la ficha |
-| 8 | E16 (4.9, provisional) Hoy No Circula | costo | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | confirmar el id, voz de la intro, medios reales, serie real con permiso de la RAMA (hoy ilustrativa) |
+| 7 | 6.2 La terapia hormonal en la menopausia | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | revisión de la ficha |
+| 8 | 6.3 El salario mínimo en Nueva Jersey | principal | — | página | — | pagina-1.0 | sí (0/2 medios listos) | sí | candidate | licencia de la foto del puente, revisión de la ficha |
+| 8 | E16 (4.9, provisional) Hoy No Circula | costo | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | confirmar el id, medios reales, serie real con permiso de la RAMA (hoy ilustrativa) |
 | 9 | S06 Progresa: quién entra primero, al azar | principal | — | página | — | — | no | no | candidate | intro, caso en la página, ficha verificada |
 | 9 | E15 «Scared Straight» | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
 | 10 | S09 Las cartas del fisco británico | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
@@ -66,8 +66,8 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
   cifras verificadas (20 nov); faltan la voz de las dos intros, la revisión independiente para pasar las fichas a
   `verified` y el material real (k02).
 - **Clases 5 a 8:** 4.1 y 4.2 están construidos en Colab (a 4.2 le falta una pieza de material real). Los otros seis
-  casos (3.1, 3.3, E09, 6.2, 6.3 y E16) tienen intro, caso en la página y ficha `candidate` (17 dic); les faltan la voz
-  de las intros, el material real y la revisión independiente para pasar las fichas a `verified`. E09 y E16 usan los ids
+  casos (3.1, 3.3, E09, 6.2, 6.3 y E16) tienen intro, caso en la página y ficha `candidate` (17 dic) y voz en sus intros (18 dic); les faltan
+  el material real y la revisión independiente para pasar las fichas a `verified`. E09 y E16 usan los ids
   provisionales 3.9 y 4.9, porque la base pide ids numéricos. Los Módulos 1 a 3 (clases 1 a 6) debían estar listos el 20 de diciembre.
 - **Misiones ancla:** solo `m01-wald` está registrada en `course.yaml`; las demás viven en `docs/CASE_MISSION_MAP.md`. Como
   las misiones web no cuentan para la calificación, ninguna bloquea una clase.

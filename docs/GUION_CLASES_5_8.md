@@ -14,8 +14,8 @@ docente). Qué caso va en cada clase: `ESTRUCTURA_GENERACION_1.md`. Diseño de c
   ni se usa la opción irónica, y en 6.2 se repite que el caso no es una recomendación sobre tratamientos.
 - **Dos ids provisionales:** E09 Fukushima es `3.9` y E16 Hoy No Circula es `4.9` en el sitio y la base, hasta que el autor
   los confirme. En Mi avance aparecen con esos números.
-- **Las intros de los seis casos nuevos todavía no tienen voz.** Se ven y se leen igual; la voz llega cuando se genere con
-  `python scripts/tts_intros <carpeta>`.
+- **Las intros de los seis casos nuevos ya tienen voz** (generada el 18 de diciembre). Con el sonido apagado se ven y se
+  leen igual.
 
 **Tiempos de referencia** (`site/tiempos.json`): 4.1 ~80 min · 3.1 ~25 · 3.3 ~45 · E09 ~25 · 4.2 ~70 · 6.2 ~22 ·
 6.3 ~45 · E16 ~25. El mínimo de cada clase es su caso principal; el de costo pasa a tarea si no alcanza el tiempo.
@@ -105,7 +105,6 @@ Colab (4.1 y 4.2) necesitan red: si se cae, ese bloque se cambia por el caso de 
 ## Pendiente para el autor
 
 - Confirmar los ids 3.9 (E09) y 4.9 (E16).
-- Generar la voz de las seis intros nuevas.
 - No hay micro-casos de práctica marcados para las clases 5 a 8 en `sql/practica/microcasos.sql` (backend): la
   recuperación usa «5 de lo que ya vio el grupo».
 - No existe un laboratorio de Nivel 10 (causalidad); la clase 8 usa el laboratorio de la propia página de 6.3.
