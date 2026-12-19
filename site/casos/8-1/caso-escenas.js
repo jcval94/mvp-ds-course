@@ -259,7 +259,7 @@
           if (mas.childNodes.length) return;
           var n = d.preguntas || 3, max = D.curva.length - 1;
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'Y SI LE AGREGAS PREGUNTAS?'));
-          t.appendChild(ctx.el('p', null, 'Tus tres preguntas todavía se equivocan con varias fichas. Mueve el control: es un árbol que sigue agregando preguntas con las ocho medidas, cada vez la que más ordena a las 203 fichas.'));
+          t.appendChild(ctx.el('p', null, 'Tus tres preguntas todavía se equivocan con varias fichas. Mueve el control: es un árbol que sigue agregando preguntas con las ocho medidas, cada vez la que más ordena a las 203 fichas. No es tu árbol: escoge sus preguntas por su cuenta, así que con tres no tiene por qué coincidir con el tuyo.'));
           var g = ctx.el('div'); t.appendChild(g);
           var l = ctx.el('label', 'campo'); l.appendChild(ctx.el('span', null, 'Preguntas del árbol'));
           var r = document.createElement('input'); r.type = 'range'; r.min = 1; r.max = max; r.step = 1; r.value = n; l.appendChild(r);
@@ -268,8 +268,8 @@
           r.addEventListener('input', function () { n = d.preguntas = +r.value; ctx.guardar(); dibujo(); });
           r.addEventListener('change', function () { ctx.registrar('preguntas', { preguntas: n }); });
           t.appendChild(l); t.appendChild(lect); dibujo();
-          t.appendChild(ctx.el('p', null, 'Con ' + max + ' preguntas no queda ni una ficha mal clasificada. Pero esas preguntas se escogieron mirando estas mismas 203 fichas, igual que tus tres. El paciente que llegue mañana no está en ellas.'));
-          t.appendChild(ctx.el('p', null, '¿Con cuál regla te quedas para la lista de espera? Con estas fichas no se puede saber: todas las reglas de esta página se armaron mirándolas. Hace falta abrir el sobre, y repetir la cuenta con código.'));
+          t.appendChild(ctx.el('p', null, 'Con ' + max + ' preguntas no queda ni una ficha mal clasificada de las 203. El paciente que llegue mañana no está en ellas.'));
+          t.appendChild(ctx.el('p', null, '¿Con cuál regla te quedas para la lista de espera: tus tres preguntas o el árbol que no se equivoca con ninguna ficha? Eso lo decides en Colab, con código.'));
           mas.appendChild(t);
           mostrarEstafeta();
         }

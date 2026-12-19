@@ -59,7 +59,7 @@ regla más simple que tengas, en datos que ninguno vio: si no gana por algo que 
 La entrada de urgencias de noche (tocar la puerta: entran dos pacientes más) · el pasillo con la unidad coronaria y piso o
 casa, quien está de guardia y un paciente con «?» (tocar cada puerta) · el archivo de 1988 con dos marcadores (4,770
 pacientes y 6 hospitales) y el encabezado del artículo de Goldman et al. en el *New England Journal of Medicine* · San
-Diego: un monitor con 19 casillas que se encienden al tocarlo, junto a una cama vacía · expediente «SIN RESOLVER»: «¿Cómo
+Diego: un monitor con 19 casillas iguales que se encienden al tocarlo (solo «edad» y «presión» llevan rótulo, las dos que nombra la fuente), junto a una cama vacía · expediente «SIN RESOLVER»: «¿Cómo
 decidirías tú, y cómo sabrías que decides bien?».
 
 Prueba de spoiler: la intro no dice si el protocolo de 1988 acertó más o menos que los médicos, ni cuántas de las 19

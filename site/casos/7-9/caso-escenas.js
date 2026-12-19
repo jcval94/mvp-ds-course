@@ -157,9 +157,9 @@
           r3.appendChild(ctx.el('p', null, 'Mismo puntaje, distinta salud. Y el gasto, en cambio, no se separa. Las dos vistas salen del mismo puntaje: solo cambiaste lo que pusiste junto a él.'));
           ctx.reto({ id: 'reto_que_predice', titulo: '★★ RETO 3', dificultad: 2, tipo: 'opcion', dentro: r3,
             pregunta: 'Con las dos vistas de la gráfica: ¿qué está prediciendo en realidad el puntaje?',
-            opciones: ['Cuánto se gastará en atender al paciente el año siguiente',
-              'Cuántas enfermedades crónicas tendrá el paciente el año siguiente',
+            opciones: ['Cuántas enfermedades crónicas tendrá el paciente el año siguiente',
               'Qué tan probable es que el paciente muera el año siguiente',
+              'Cuánto se gastará en atender al paciente el año siguiente',
               'Qué tanto cumplirá el paciente con sus citas el año siguiente'],
             pista: 'Un puntaje que acierta lo que predice pone a los dos grupos juntos cuando tienen el mismo puntaje. ¿En cuál de las dos vistas van juntos?',
             alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { nombrar(); ctx.listo(); } });
@@ -248,9 +248,9 @@
           lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), resto, 'Todavía no compruebas nada.');
           ctx.reto({ id: 'reto_error_asistente', titulo: '★★ RETO 5', dificultad: 2, tipo: 'opcion', dentro: resto,
             pregunta: '¿Dónde está el error de la revisión del asistente?',
-            opciones: ['Comparó contra toda la base: debía comparar contra quienes más necesitan la ayuda',
-              'Contó mal la lista: de los 1,950 registros que entran solos, no son 359 de pacientes negros',
+            opciones: ['Contó mal la lista: de los 1,950 registros que entran solos, no son 359 de pacientes negros',
               'Dividió al revés: 359 entre 1,950 no da 18.4 de cada 100, sino otra cifra distinta',
+              'Comparó contra toda la base: debía comparar contra quienes más necesitan la ayuda',
               'No tiene ningún error: si el puntaje no usa la raza, la lista no puede dejar fuera a nadie'],
             pista: 'Comprueba sus cuentas en la mesa. Si todas cuadran, pregúntate contra qué comparó su cifra de cada 100.',
             alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });

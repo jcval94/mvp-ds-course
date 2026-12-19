@@ -27,6 +27,12 @@ SHA-256 de `pacientes.csv`: `ccc3580220bf93efea35e23824d2200c27c93ca8b6d5ce03aeb
   <https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/CardioDataSets/heartdisease_tbl_df.csv>
   (SHA-256 de la copia leída el 19 dic 2026: `b560d33839292b05147b4bad78ab3095e9c111797136ef025a44f822ab8c735b`).
   Conteos de la copia: 164 pacientes sin enfermedad y 139 con ella; 206 hombres y 97 mujeres.
+- **Cotejo de la revisión independiente (19 dic 2026):** la UCI siguió sin descargar desde el entorno. Se leyó la copia
+  ARFF del archivo procesado de Cleveland en mldata (TU Berlín, instantánea de la UCI del 11 ene 2007):
+  <https://mldata-static.ml.tu-berlin.de/repository/data/download/arff/uci-20070111-cleveland/index.html>. Su distribución
+  de clases (164 sin enfermedad; 55, 36, 35 y 13 con grados 1 a 4) coincide, y las filas 1, 2, 9, 10, 92, 153, 176, 246,
+  300 y 303 coinciden en las 9 variables. Además, `convertir.py` sobre la copia de Rdatasets (mismo SHA-256 de arriba)
+  reproduce `pacientes.csv` byte por byte. No se cotejaron las 303 filas.
 
 ## Qué se cambió (atribución CC BY 4.0)
 
