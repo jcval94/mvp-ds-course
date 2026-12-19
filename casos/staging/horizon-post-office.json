@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "horizon-post-office",
+  "title": "Horizon: cuando el sistema acusó a cientos (Reino Unido, 1999-2024)",
+  "decision_question": "El sistema de cuentas de una oficina de correos marca un faltante y la persona que la atiende dice que no falta nada. Antes de cobrarle o acusarla, ¿cómo compruebas quién tiene razón?",
+  "naive_answer": "Creerle al sistema: registra cada operación y no tiene por qué inventar dinero; si marca un faltante, alguien lo tomó o contó mal.",
+  "ingenious_move": "Poner lado a lado el registro del sistema y el de la persona y emparejar cada línea con una llave que no debe repetirse (el número de bolsa o de recibo). Las líneas sin pareja explican el faltante: en Dalmellington, la misma bolsa de 8,000 libras quedó registrada cuatro veces. Un cotejo que solo busca lo que no tiene pareja (anti-join) no ve esa llave repetida: hay que revisar que cada llave aparezca una vez.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "data-reconciliation",
+    "record-matching",
+    "duplicate-keys",
+    "key-uniqueness",
+    "anti-join",
+    "verification",
+    "burden-of-proof"
+  ],
+  "level_hint": 5,
+  "verified_claims": [
+    {
+      "claim": "Un informe de Fujitsu (Gareth Jenkins, «Duplicate Remittances», 19 nov 2015) describe el problema detectado en el servicio de extensión (Outreach) de Dalmellington, Escocia, en octubre de 2015 (la transcripción lee 8 de octubre): la responsable de una sucursal principal y su servicio de extensión envió 8,000 libras de la principal; al recibirlas en la extensión, el sistema repitió la entrada de la remesa tres veces y registró en total 32,000 libras, 24,000 más que el efectivo real, y la extensión quedó con un déficit de 24,000.",
+      "sources": [
+        "https://www.postofficehorizoninquiry.org.uk/evidence/fuj00085882-report-gareth-jenkins-duplicate-remittances"
+      ]
+    },
+    {
+      "claim": "El mismo informe explica la causa: una salida forzada de sesión dejó incompleto un proceso y el guion de entrega de bolsas repetía su último paso; cada vez que se pulsaba Enter se registraba una nueva remesa. Para buscar otros casos propone buscar varias remesas con el mismo número de bolsa (Pouch ID) y anota que los números de bolsa debían ser únicos. Una sucursal afectada podía corregirlo devolviendo el valor duplicado o pidiendo una corrección de transacción.",
+      "sources": [
+        "https://www.postofficehorizoninquiry.org.uk/evidence/fuj00085882-report-gareth-jenkins-duplicate-remittances"
+      ]
+    },
+    {
+      "claim": "Dalmellington es un pueblo de Ayrshire, Escocia, sobre la carretera A713 de Ayr a Castle Douglas (la intro y el caso dicen «Dalmellington, Escocia»).",
+      "sources": [
+        "https://www.undiscoveredscotland.co.uk/dalmellington/dalmellington/index.html"
+      ]
+    },
+    {
+      "claim": "Un correo de Fujitsu del 11 de julio de 2016, publicado por la investigación pública, dice que el caso de Dalmellington fue la primera vez que se le reportó el problema; que la corrección se instaló en enero de 2016; y que encontró 112 ocurrencias de bolsas duplicadas en los cinco años de Horizon Online, 63 de ellas en 2010, la mayoría por otro problema de remesas corregido en enero de 2011.",
+      "sources": [
+        "https://www.postofficehorizoninquiry.org.uk/evidence/fuj00085967-email-trail-newsome-pete-bansal-steve-bra01-bell-gavin-cc-dunford-carol"
+      ]
+    },
+    {
+      "claim": "En la sentencia Bates and Others v Post Office Ltd (No 3) «Common Issues» [2019] EWHC 606 (QB), del 15 de marzo de 2019, el juez Fraser registra que los contratos pedían reponer los faltantes sin demora y que la posición general de Post Office era que, si Horizon mostraba un faltante, lo había causado la persona a cargo de la sucursal; algunas personas pagaron de su bolsillo y otras fueron condenadas por contabilidad falsa.",
+      "sources": [
+        "https://www.judiciary.uk/wp-content/uploads/2019/03/bates-v-post-office-judgment-no3-15-mar-19.pdf"
+      ]
+    },
+    {
+      "claim": "La sentencia Bates and Others v Post Office Ltd (No 6) «Horizon Issues» [2019] EWHC 3408 (QB), del juez Fraser, se dictó el 16 de diciembre de 2019 en la Alta Corte (Queen's Bench Division, Rolls Building, Londres). Concluye que errores, fallas y defectos del sistema podían causar discrepancias o faltantes aparentes en las cuentas de las sucursales; que Horizon en su primera versión (2000-2010) «no era remotamente robusto»; que la versión vigente era mucho más robusta; y que Fujitsu podía leer y acceder a datos de transacciones a distancia.",
+      "sources": [
+        "https://www.judiciary.uk/wp-content/uploads/2022/07/bates-v-post-office-judgment-1.pdf",
+        "https://www.postofficehorizoninquiry.org.uk/evidence/pol00460591-summary-horizon-issues-judgmentbates-and-others-v-post-office-ltd-2019-ewhc",
+        "https://www.judiciary.uk/wp-content/uploads/2022/07/bates-v-post-office-appendix-3-1.pdf"
+      ]
+    },
+    {
+      "claim": "El apéndice 2 de esa sentencia resume 29 elementos numerados (errores, fallas y defectos); el número 4 es el «Dalmellington bug/Branch Outreach Issue», presente en Horizon Online, con efectos entre 2010 y 2015. No todos los elementos tuvieron efecto en las cuentas.",
+      "sources": [
+        "https://www.judiciary.uk/wp-content/uploads/2019/12/bates-v-post-office-appendix-2.pdf"
+      ]
+    },
+    {
+      "claim": "En Hamilton & Others v Post Office Ltd [2021] EWCA Crim 577, del 23 de abril de 2021, la Corte de Apelación aceptó 39 de las 42 apelaciones de antiguas personas responsables de sucursales. Llamó «casos Horizon» a aquellos en los que la confiabilidad de los datos de Horizon era esencial para la acusación y no había evidencia independiente de una pérdida real; concluyó que Post Office sabía que había problemas serios con la confiabilidad de Horizon y que tenía el deber de investigar y de revelar lo que debilitara su acusación.",
+      "sources": [
+        "https://www.judiciary.uk/wp-content/uploads/2022/07/Hamilton-Others-v-Post-Office-summary-230421.pdf"
+      ]
+    },
+    {
+      "claim": "La Post Office (Horizon System) Offences Act 2024 entró en vigor el 24 de mayo de 2024 y anula condenas por contabilidad falsa, fraude, robo y delitos relacionados cometidos entre el 23 de septiembre de 1996 y el 31 de diciembre de 2018, en Inglaterra, Gales e Irlanda del Norte, en procesos de Post Office o de la fiscalía, cuando se usaba Horizon.",
+      "sources": [
+        "https://www.legislation.gov.uk/ukpga/2024/14/notes/division/3/index.htm",
+        "https://www.gov.uk/government/publications/post-office-horizon-system-offences-act-2024-quashed-convictions-management-information/quashed-convictions-management-information-24-september-2026"
+      ]
+    },
+    {
+      "claim": "Según el seguimiento del Ministerio de Justicia publicado el 24 de septiembre de 2026 (datos al 15 de septiembre de 2026), 611 personas tienen al menos una condena anulada por la ley en Inglaterra y Gales, que suman 2,229 condenas (una persona puede tener varias); otras 101 personas solo tenían condenas que los tribunales ya habían anulado.",
+      "sources": [
+        "https://www.gov.uk/government/publications/post-office-horizon-system-offences-act-2024-quashed-convictions-management-information/quashed-convictions-management-information-24-september-2026"
+      ]
+    },
+    {
+      "claim": "El volumen 1 del informe final de la Post Office Horizon IT Inquiry (HC 1119, 8 de julio de 2025) recibió evidencia de 13 personas que se quitaron la vida; su presidente dice que no puede afirmar una relación causal con Horizon en todas, sin descartarla, y que recibió evidencia de al menos 59 personas que pensaron en el suicidio.",
+      "sources": [
+        "https://www.postofficehorizoninquiry.org.uk/volume-1-post-office-horizon-it-inquirys-final-report",
+        "https://www.postofficehorizoninquiry.org.uk/sites/default/files/2025-07/Post%20Office%20Horizon%20IT%20Inquiry%20Final%20Report%20Volume%201_0.pdf"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "La fecha exacta del caso de Dalmellington sale de una transcripción del informe de Fujitsu (el escaneo oficial lee «81 October»); la página dice «octubre de 2015».",
+    "No hay documento público que diga si a la responsable de Dalmellington se le cobró el faltante; el informe solo dice que el problema se reportó y se corrigió. El caso no afirma que la acusaran.",
+    "Los números de bolsa y de recibo, las operaciones con clientes, el efectivo al abrir y al cerrar y las bolsas del mes de la sección del asistente son ilustrativos y se avisan en pantalla. Real es el monto de la bolsa, sus cuatro registros y el déficit de 24,000.",
+    "Las 112 ocurrencias de bolsas duplicadas no dicen cuánto dinero sumaron ni cuántas sucursales; el desglose por año en el escaneo oficial es difícil de leer (2015 se lee 10 o 16); el caso solo usa el total y el de 2010.",
+    "No se sabe cuántas de las condenas tuvieron detrás un error concreto del sistema como el de Dalmellington: la Corte de Apelación habla de la confiabilidad de los datos en general y de la falta de evidencia independiente.",
+    "El texto completo de la sentencia No 6 no se pudo leer entero desde el entorno (el lector corta el documento); sus conclusiones se tomaron del resumen oficial publicado por la investigación (POL00460591) y de los apéndices 2 y 3.",
+    "Las cifras del seguimiento de la ley cambian con cada publicación; el caso usa la del 24 de septiembre de 2026."
+  ],
+  "myths_to_avoid": [
+    "«Todo fue un solo error del sistema». La sentencia resume 29 elementos distintos y la Corte de Apelación habla de la confiabilidad de los datos en general; Dalmellington es uno documentado.",
+    "«A la responsable de Dalmellington la condenaron». No hay evidencia pública de eso; el caso se usa porque está documentado línea por línea.",
+    "«Las computadoras no se equivocan». La sentencia No 6 concluye que los errores podían causar faltantes aparentes.",
+    "«Fueron 2,229 personas». Son 2,229 condenas de 611 personas (al 15 sep 2026), más 101 personas cuyas condenas anularon los tribunales: cuenta con el grano correcto.",
+    "«13 personas murieron por Horizon». El informe dice que no puede afirmar la causa en todas, sin descartarla; se menciona una vez y así."
+  ],
+  "sources": [
+    "https://www.postofficehorizoninquiry.org.uk/evidence/fuj00085882-report-gareth-jenkins-duplicate-remittances",
+    "https://www.postofficehorizoninquiry.org.uk/evidence/fuj00085967-email-trail-newsome-pete-bansal-steve-bra01-bell-gavin-cc-dunford-carol",
+    "https://www.judiciary.uk/wp-content/uploads/2019/03/bates-v-post-office-judgment-no3-15-mar-19.pdf",
+    "https://www.judiciary.uk/wp-content/uploads/2022/07/bates-v-post-office-judgment-1.pdf",
+    "https://www.postofficehorizoninquiry.org.uk/evidence/pol00460591-summary-horizon-issues-judgmentbates-and-others-v-post-office-ltd-2019-ewhc",
+    "https://www.judiciary.uk/wp-content/uploads/2019/12/bates-v-post-office-appendix-2.pdf",
+    "https://www.judiciary.uk/wp-content/uploads/2022/07/bates-v-post-office-appendix-3-1.pdf",
+    "https://www.judiciary.uk/wp-content/uploads/2022/07/Hamilton-Others-v-Post-Office-summary-230421.pdf",
+    "https://www.legislation.gov.uk/ukpga/2024/14/notes/division/3/index.htm",
+    "https://www.gov.uk/government/publications/post-office-horizon-system-offences-act-2024-quashed-convictions-management-information/quashed-convictions-management-information-24-september-2026",
+    "https://www.postofficehorizoninquiry.org.uk/volume-1-post-office-horizon-it-inquirys-final-report",
+    "https://www.postofficehorizoninquiry.org.uk/sites/default/files/2025-07/Post%20Office%20Horizon%20IT%20Inquiry%20Final%20Report%20Volume%201_0.pdf",
+    "https://www.undiscoveredscotland.co.uk/dalmellington/dalmellington/index.html"
+  ],
+  "dataset": {
+    "kind": "reconstructed",
+    "path": "casos/data/horizon-post-office/cifras.csv",
+    "provenance": "cifras.csv: cifras reales con su fuente por fila (informes de Fujitsu publicados por la Post Office Horizon IT Inquiry, sentencias Bates No 3 y No 6, Hamilton, la ley de 2024, su seguimiento del 24 sep 2026 y el volumen 1 del informe final). dia_sistema.csv, dia_persona.csv y caja_dia.csv reconstruyen el día de Dalmellington: monto y repetición reales; referencias, operaciones con clientes y efectivo ilustrativos. remesas_ilustrativas.csv es inventado. Todo se avisa en pantalla.",
+    "license": "Cifras de documentos públicos (Open Government Licence v3.0 en GOV.UK; documentos de la investigación y sentencias citados); transcripción y partes ilustrativas CC0",
+    "sha256": "44a91ee547c9ffb7af7459c47274fd74078e91a01af658f6ba87cf82894aa64d"
+  },
+  "story_bridge": "La taquería: la terminal registra dos cobros de la misma orden con el mismo folio y la caja parece corta; Don Juan empareja ticket por ticket con el folio antes de culpar a quien cobró.",
+  "analogy_limits": "En la taquería la diferencia es de unas cuantas órdenes y se aclara en la cocina; en Horizon, el faltante se cobró y llegó a juicio."
+}
