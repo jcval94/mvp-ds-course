@@ -273,7 +273,7 @@
     transiciones: { 1: 'puerta', 2: 'mosaico', 3: { tipo: 'iris', x: 80, y: 45 }, 4: 'titulo' }, /* motor.js, TRANS */
     titulo: '¿SIGUE SIENDO CLIENTE?',
     volver: '../../index.html',
-    resolver: 'caso.html',
+    resolver: 'caso.html', mixto: true,
     duracionIntro: '~1 min',
     duracionCaso: '~15 min aquí y ~20 min en Colab',
     medios: 'medios.json',

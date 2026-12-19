@@ -136,7 +136,7 @@
     transiciones: { 1: 'mosaico', 2: 'titulo' }, /* cómo se entra a cada escena (motor.js, TRANS) */
     titulo: '36 CONTRA 22',
     volver: '../../index.html',
-    resolver: 'caso.html',
+    resolver: 'caso.html', mixto: true,
     duracionIntro: '~40 s',
     duracionCaso: '~10 min aquí y ~20 min en Colab',
     medios: 'medios.json',

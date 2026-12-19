@@ -579,7 +579,9 @@
     /* C.resolver: el caso se resuelve en el sitio (clases 1 a 4). Si no, en Colab (C.colab). */
     var cta = C.resolver
       ? '<a class="btn grande" id="cta" href="' + esc(C.resolver) + '">RESOLVER EL CASO &gt;</a>' +
-        '<p class="nota">El caso se resuelve aquí mismo, en el sitio. Entra con tu cuenta de Google para que tu avance cuente; la intro no guarda nada.</p>'
+        (C.mixto  /* caso mixto: empieza en el sitio y termina en un cuaderno corto de Colab (docs/PAGINA_O_COLAB.md) */
+          ? '<p class="nota">El caso empieza aquí, en el sitio, y termina en un cuaderno corto de Colab. Entra con tu cuenta de Google para que tu avance cuente; la intro no guarda nada.</p>'
+          : '<p class="nota">El caso se resuelve aquí mismo, en el sitio. Entra con tu cuenta de Google para que tu avance cuente; la intro no guarda nada.</p>')
       : '<a class="btn grande" id="cta" href="' + esc(C.colab) + '" target="_blank" rel="noopener noreferrer">' +
         'ABRIR EL CASO EN COLAB &gt;<span class="sr"> (se abre en una pestaña nueva)</span></a>' +
         '<p class="nota">El caso completo se resuelve en Google Colab, y ahí se registra tu avance. Esta página no guarda nada.</p>';
