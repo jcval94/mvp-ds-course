@@ -46,7 +46,6 @@
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + w + '" height="14" fill="' + (f.letra ? 'var(--tq-anil)' : 'var(--tq-anil-gris)') + '"/>' +
         '<text x="' + (x0 + w + 4) + '" y="' + (y + 11) + '" font-size="11" fill="var(--tq-comal-texto)">' + ctx.fmt(f.valor, 1) + ' %</text>';
     });
-    s += '<text x="' + (x0 + ancho) + '" y="' + (h - 8) + '" font-size="11" text-anchor="end" fill="var(--tq-comal-texto)"></text>';
     svg.innerHTML = s; return svg;
   }
 
@@ -242,12 +241,12 @@
             anotar('conteos', 'Cartas por montón: ' + G.map(function (x) { return NOMBRE[x.letra].toLowerCase() + ' ' + ctx.fmt(x.cartas); }).join(' · ') + '. En total, ' + ctx.fmt(total) + '.');
           }, 'sec', acc);
           ctx.boton('COMPARAR CON TUS TASAS', function () { anotar('tasas', 'Las tasas y las diferencias de la tabla del informe son las mismas que sacaste dividiendo.'); }, 'sec', acc);
-          ctx.boton('BUSCAR DE DONDE SALE LA CIFRA DE PERSONAS', function () { anotar('cifra', 'El informe no dice con qué número de cartas multiplicó para llegar a ' + ctx.fmt(mal) + ' personas.'); }, 'sec', acc);
+          ctx.boton('BUSCAR DE DONDE SALE LA CIFRA', function () { anotar('cifra', 'El informe no dice con qué número de cartas multiplicó para llegar a ' + ctx.fmt(mal) + ' personas.'); }, 'sec', acc);
           ctx.boton('LEER LA RECOMENDACION', function () { anotar('modelo', 'El informe pide un modelo con edad, sexo y deuda antes de decidir qué carta mandar.'); }, 'sec', acc);
           var corr = ctx.el('div'), corregido = false;
           ctx.reto({ id: 'reto_error_todas_las_cartas', titulo: '★★ RETO 3', dificultad: 2, tipo: 'opcion', dentro: informe,
             pregunta: 'Compara el informe con tus cuentas y con tu mesa de verificación. ¿Dónde está el error del asistente?',
-            opciones: ['Cuenta las 101,471 cartas como si todas hubieran sido la C',
+            opciones: ['Cuenta todas las cartas como si todas hubieran sido la C',
               'Divide entre cartas enviadas y no entre personas que debían',
               'Compara contra la carta de siempre y no contra la carta A',
               'No tiene error: las tasas y la cuenta de personas cuadran',
