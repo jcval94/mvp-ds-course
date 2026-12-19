@@ -1,0 +1,68 @@
+# Genera la narración con voz de las intros de caso (python scripts/tts_intros --todos) y la sube a la misma rama.
+# La llave de OpenAI vive solo en el secreto OPENAI_API_KEY del repositorio (Settings > Secrets and variables > Actions).
+# Solo pide audio para líneas nuevas o cambiadas; si no hay ninguna, no gasta nada y no hace commit.
+# Nunca corre en main: genera la voz en tu rama y luego abre el PR (el commit del bot no vuelve a disparar CI;
+# CI corre al abrir el PR o al subir otro cambio).
+name: Voz de intros
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "site/casos/*/escenas.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voz-intros-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  voz:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Generar audios que falten
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Falta el secreto OPENAI_API_KEY en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          python scripts/tts_intros --todos
+
+      - name: Comprobar que todas las voces están al día
+        run: |
+          python -m pip install --disable-pip-version-check -q pytest
+          cd harness && python -m pytest -q tests/test_voz.py
+
+      - name: Subir los audios a la rama
+        run: |
+          if [ -z "$(git status --porcelain -- site/casos)" ]; then
+            echo "Ninguna línea cambió; no hay nada que subir."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/casos
+          git commit -m "Voz de intros regenerada"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
