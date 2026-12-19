@@ -103,7 +103,7 @@
         function retos() {
           if (r1b.childNodes.length) return;
           ctx.reto({ id: 'reto_brecha_marginadas', titulo: '★ RETO 1', dificultad: 1, tipo: 'numero', etiqueta: 'Tu respuesta (puntos)', dentro: r1b,
-            pregunta: 'Antes de que llegue el programa, ¿cuántos puntos más de paso a secundaria tienen las comunidades que esperan que las que entran primero? Las que esperan menos las que entran primero.',
+            pregunta: 'Antes de que llegue el programa, ¿cuántos puntos más de paso a secundaria tienen las comunidades que esperan que las que entran primero? Las que esperan menos las que entran primero, con un decimal.',
             pista: 'Resta las dos cifras de la tabla: la de las que esperan menos la de las que entran primero.',
             alResponder: function () { mostrar(); }, alSaltar: function () { mostrar(); } });
         }
@@ -204,7 +204,7 @@
           var acc = ctx.el('div', 'acciones'); informe.appendChild(acc);
           var lib = ctx.libreta(notas, informe);
           function anotar(a, t) { if (notas.indexOf(t) < 0) { notas.push(t); ctx.registrar('comprobacion', { accion: a, texto: t }); } lib.anotar(t); }
-          ctx.boton('CONTAR LAS COMUNIDADES', function () { anotar('contar', 'La referencia es el promedio de las ' + N + ' comunidades; las ' + NA + ' que entran primero también están adentro de ese promedio.'); }, 'sec', acc);
+          ctx.boton('CONTAR LAS COMUNIDADES', function () { anotar('contar', 'La referencia sale de las ' + N + ' comunidades de la lista: ' + NA + ' que entran primero y ' + (N - NA) + ' que esperan.'); }, 'sec', acc);
           ctx.boton('COMPARAR CON TU RETO 1', function () { anotar('reto1', 'En el reto 1 comparaste las ' + NA + ' más marginadas contra las ' + (N - NA) + ' que esperan: ' + ctx.fmt(ma, 1) + ' contra ' + ctx.fmt(mb, 1) + '. El informe usa ' + ctx.fmt(ref, 1) + ' como referencia.'); }, 'sec', acc);
           ctx.boton('PROBAR CON UN CASO INVENTADO', function () { var m = (NA * 50 + (N - NA) * 70) / N; anotar('prueba', 'Caso inventado: si las ' + NA + ' tuvieran 50 y las ' + (N - NA) + ' tuvieran 70, el promedio general sería ' + ctx.fmt(r1(m), 1) + ' y la diferencia contra él saldría de ' + ctx.fmt(r1(m - 50), 1) + ', no de 20.'); }, 'sec', acc);
           ctx.boton('LEER LA RECOMENDACION', function () { anotar('alcance', 'La recomendación elige el orden de entrada con esta comparación: si la comparación está mal hecha, la recomendación hereda el error.'); }, 'sec', acc);
@@ -237,7 +237,7 @@
         ctx.calculadora();
         var r5 = ctx.el('div'), tarjeta = ctx.el('div');
         ctx.reto({ id: 'reto_diferencia_neta', titulo: '★★ RETO 5', dificultad: 2, tipo: 'numero', etiqueta: 'Tu respuesta (puntos)',
-          pregunta: 'Antes del programa, los dos grupos ya diferían un poco. ¿Cuántos puntos quedan si a la diferencia de después le quitas la de antes? Usa la fila de todos los niños.',
+          pregunta: 'Antes del programa, los dos grupos ya diferían un poco. ¿Cuántos puntos quedan si a la diferencia de después le quitas la de antes? Usa la fila de todos los niños y escribe el resultado con un decimal.',
           pista: 'La cifra de después menos la cifra de antes, en la fila «Todos».',
           alResponder: function () { promedio(); }, alSaltar: function () { promedio(); } });
         cuerpo.appendChild(r5); cuerpo.appendChild(tarjeta);
