@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "sigue-siendo-cliente",
+  "title": "¿Sigue siendo cliente? La regla del hiato (Wübben y von Wangenheim, 2008)",
+  "decision_question": "Un negocio sin contratos (una aerolínea, una tienda de ropa, una tienda de discos en línea; en el caso, la taquería de Don Juan) quiere mandar ofertas solo a quien sigue siendo cliente. Nadie avisa cuando deja de comprar. ¿Con qué decides quién sigue activo: con la costumbre de los gerentes o con un modelo estadístico, y cómo cuentas a todos en una libreta de miles de pedidos?",
+  "naive_answer": "Contar a todos los que alguna vez compraron (incluye a quien se fue hace meses), o solo a quien compró el último mes (deja fuera a los clientes fieles de ritmo lento). O suponer que el modelo más complejo, con cuatro parámetros estimados, tiene que clasificar mejor que una regla de bolsillo.",
+  "ingenious_move": "Usar la regla simple de los gerentes (la regla del hiato: si un cliente no ha comprado en cierto tiempo, se da por inactivo) y ponerla a prueba contra lo que pasó después, con el modelo complejo como competencia. En el caso: escribir la regla como una consulta SQL (agrupar por cliente, tomar la última visita, comparar con el corte) y verificarla con filas que entran y salen y un caso a mano.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "hiatus-heuristic",
+    "simple-baseline",
+    "customer-base-analysis",
+    "sql-group-by",
+    "row-count-reconciliation"
+  ],
+  "level_hint": 5,
+  "verified_claims": [
+    {
+      "claim": "Wübben y von Wangenheim publicaron el estudio en el Journal of Marketing, volumen 72, número 3 (mayo de 2008), páginas 82-93.",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+        "https://pubsonline.informs.org/doi/references/10.1287/mksc.1110.0654"
+      ]
+    },
+    {
+      "claim": "Usaron tres conjuntos de datos: una tienda de ropa (46,793 clientes; cohorte de 2,330 observada de enero de 2003 a agosto de 2004, 40 semanas de calibración y 40 de prueba), una aerolínea global grande (146,961 clientes; cohorte de 2,891 de enero de 1999 a diciembre de 2002, 8 trimestres y 8) y la tienda de discos en línea CDNOW (23,570 clientes de enero de 1997 a junio de 1998; cohorte de 2,357 que hizo su primera compra en el primer trimestre de 1997, 39 semanas y 39).",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+        "https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf",
+        "https://brucehardie.com/notes/026"
+      ]
+    },
+    {
+      "claim": "La regla de los gerentes se conoció por entrevistas telefónicas breves con ocho responsables de clientes: en la aerolínea y en la tienda de ropa, un cliente que no compra en nueve meses pasa a inactivo. Para CDNOW los autores no tenían el dato y eligieron seis meses.",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+        "https://pure.mpg.de/pubman/item/item_2309215_4/component/file_2310740/id10001184.pdf"
+      ]
+    },
+    {
+      "claim": "Los modelos de la literatura de marketing que se compararon (Pareto/NBD y BG/NBD) estiman cuatro parámetros cada uno; la regla del hiato no estima ninguno.",
+      "sources": [
+        "https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf"
+      ]
+    },
+    {
+      "claim": "Un cliente cuenta como activo de verdad si hizo al menos una compra en el periodo de prueba. Porcentaje de clientes bien clasificados, regla del hiato contra P(Activo) del Pareto/NBD con umbral de 0.5: aerolínea 76.72 contra 74.02; ropa 82.75 contra 74.90; CDNOW 77.13 contra 77.43. En la ropa, P(Activo) con 0.5 no clasificó bien a ningún cliente inactivo.",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+        "https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf"
+      ]
+    },
+    {
+      "claim": "Con el corte óptimo para cada método, el hiato acierta 77.55 (aerolínea, 4 trimestres), 82.92 (ropa, 40 semanas) y 78.19 (CDNOW, 23 semanas), y P(Activo) 75.27, 82.83 y 77.60. Elegir el corte óptimo en vez del de los gerentes mejoró menos de un punto en la aerolínea y la ropa.",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+        "https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf"
+      ]
+    },
+    {
+      "claim": "Los autores concluyen que las reglas simples rinden al menos igual que los modelos en las áreas que importan a los gerentes, salvo en predecir las compras futuras de toda la base, donde los modelos son mejores; recomiendan el BG/NBD para calcular el valor de la base de clientes.",
+      "sources": [
+        "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El artículo se leyó en la copia de ResearchGate (texto completo) y en dos resúmenes de terceros (Goldstein y Gigerenzer 2009; Gigerenzer 2016), no en el sitio de la revista. El DOI no se pudo confirmar desde el entorno; el enlace de la intro usa la dirección de ResearchGate sin el título.",
+    "Gigerenzer (2016) dice que «otra docena de empresas» se probó con el mismo resultado; no se encontró la fuente primaria de esa frase, así que el caso no la usa.",
+    "La muestra de CDNOW circula en la página de Bruce Hardie sin una licencia declarada (el espejo de Hugging Face dice MIT, pero no es la fuente original): el cuaderno usa la libreta simulada de la taquería.",
+    "Los nombres de la aerolínea y de la tienda de ropa no se publicaron."
+  ],
+  "myths_to_avoid": [
+    "«La regla simple siempre gana.» En CDNOW, con el umbral de 0.5, el modelo acertó un poco más (77.43 contra 77.13), y los modelos fueron mejores para predecir las compras totales de la base.",
+    "«Los modelos estadísticos no sirven.» Los autores recomiendan el BG/NBD para calcular el valor de la base de clientes; lo que encontraron es que, para clasificar activos e inactivos, la regla de los gerentes no se quedó atrás.",
+    "«Nueve meses es el número mágico.» Es el corte que usaban esos gerentes; el mejor corte cambia con el negocio (23 semanas en CDNOW, 4 trimestres en la aerolínea)."
+  ],
+  "sources": [
+    "https://www.researchgate.net/publication/228654100_Instant_Customer_Base_Analysis_Managerial_Heuristics_Often_Get_It_Right",
+    "https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf",
+    "https://pure.mpg.de/pubman/item/item_2309215_4/component/file_2310740/id10001184.pdf",
+    "https://brucehardie.com/notes/026",
+    "https://pubsonline.informs.org/doi/references/10.1287/mksc.1110.0654"
+  ],
+  "dataset": {
+    "kind": "synthetic",
+    "path": "casos/data/sigue-siendo-cliente/libreta_doce.csv",
+    "provenance": "Libreta simulada de Tacos Don Juan: las visitas de los doce clientes con nombre en los seis meses anteriores al corte (28 de junio de 2026). La libreta completa (7,090 pedidos de 1,200 clientes y las 12 semanas siguientes) la genera el cuaderno del caso con semilla fija. Detalle en casos/data/sigue-siendo-cliente/README.md.",
+    "license": "CC0-1.0 (creación propia)",
+    "sha256": "059ec2d3ad9645828f828f98e239e831e43f8cdfbd191c4976dfd5ddedf30140"
+  },
+  "story_bridge": "Don Juan quiere mandar un «te extrañamos» a quien dejó de venir sin molestar a quien sigue viniendo: con su libreta de pedidos decide con una regla de semanas sin venir, escrita como consulta SQL y verificada antes de mandar un solo mensaje.",
+  "analogy_limits": "Los tres negocios y sus cifras son reales; la taquería, sus clientes y sus pedidos son simulados para practicar. Los porcentajes de la taquería no son los del estudio. El texto del asistente es una reconstrucción con un error plantado, avisado."
+}
