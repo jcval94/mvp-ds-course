@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "subsidios-paises-bajos",
+  "title": "Los subsidios en Países Bajos (kinderopvangtoeslag, 2012–2021)",
+  "decision_question": "Una oficina de subsidios usa un modelo que da a cada solicitud un puntaje de riesgo y manda a revisión las que pasan de 0.8. ¿Con qué condiciones seguirías usándolo, y qué revisarías para saber quién carga con sus errores?",
+  "naive_answer": "Si el modelo clasifica bien a casi todas las solicitudes y casi no deja escapar fraudes, funciona; los errores son pocos y se reparten al azar.",
+  "ingenious_move": "Contar los errores por separado y por grupo: de cada 100 familias con derecho de cada grupo, cuántas quedan señaladas (la tasa de falsos positivos por grupo, de la matriz de confusión de cada grupo). Un indicador que suma puntos a un grupo hace que ese grupo cargue muchas más señales injustas en cualquier umbral, aunque la exactitud total se vea alta; y una auditoría que solo cuenta los fraudes que se escapan mira el error que paga el Estado, no el que pagan las familias.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "confusion-matrix",
+    "false-positive-rate",
+    "error-parity",
+    "decision-threshold",
+    "asymmetric-costs",
+    "algorithmic-fairness"
+  ],
+  "level_hint": 7,
+  "verified_claims": [
+    {
+      "claim": "La Autoriteit Persoonsgegevens (AP) describe el modelo de clasificación de riesgo de Belastingdienst/Toeslagen: da a cada solicitud un puntaje de riesgo entre 0 y 1 a partir de decenas de indicadores; revisa cada mes todas las solicitudes; las 100 con el puntaje más alto pasan a revisión manual y, en principio, todas las de más de 0.8; las elegidas no se convierten en resolución automática sino que las revisa un empleado; y «De behandelend medewerker weet niet waarom het systeem een casus selecteert» (quien revisa no sabe por qué el sistema eligió el caso). Toeslagen usa un modelo de clasificación de riesgo desde 2013.",
+      "sources": [
+        "https://zoek.officielebekendmakingen.nl/blg-945542.pdf"
+      ]
+    },
+    {
+      "claim": "Según la AP, el indicador «Nederlanderschap/niet-Nederlanderschap» (nacionalidad neerlandesa sí o no) estaba en el modelo; la documentación de entrenamiento lo confirma desde marzo de 2016 y se quitó en octubre de 2018 porque ya no tenía valor predictivo. La AP calificó como discriminatorias, y por tanto indebidas, dos formas de usar la nacionalidad: ese indicador y la búsqueda de fraude por nacionalidad; y concluyó que tres formas de tratar la nacionalidad fueron ilegales.",
+      "sources": [
+        "https://zoek.officielebekendmakingen.nl/blg-945542.pdf",
+        "https://nos.nl/artikel/2340965-toezichthouder-werkwijze-belastingdienst-discriminerend-en-onrechtmatig"
+      ]
+    },
+    {
+      "claim": "Casus Arena (AP, sección 2.4.3): en enero de 2014, una señal que se refería a 120 a 150 personas llevó a una consulta que sacó a las 6,047 personas con nacionalidad ghanesa que habían pedido el subsidio. La Belastingdienst declaró después que esa consulta, que seleccionaba solo por nacionalidad, era desproporcionada. La AP no pudo comprobar si después hubo o no una revisión dirigida a esas personas.",
+      "sources": [
+        "https://zoek.officielebekendmakingen.nl/blg-945542.pdf"
+      ]
+    },
+    {
+      "claim": "NOS (17 de julio de 2020) informó del informe de la AP: la oficina de subsidios registró por años, de forma ilegal y discriminatoria, la doble nacionalidad de solicitantes; en mayo de 2018 seguían registradas unas 1.4 millones de personas con doble nacionalidad en los sistemas de la Belastingdienst.",
+      "sources": [
+        "https://nos.nl/artikel/2340965-toezichthouder-werkwijze-belastingdienst-discriminerend-en-onrechtmatig"
+      ]
+    },
+    {
+      "claim": "El 17 de diciembre de 2020, la Parlementaire ondervragingscommissie Kinderopvangtoeslag de la Tweede Kamer (presidida por Chris van Dam) entregó su informe «Ongekend onrecht» (Kamerstuk 35 510, nr. 2): en la lucha contra el fraude del subsidio para guardería se violaron los principios básicos del Estado de derecho y se marcó injustamente a padres como defraudadores intencionales. La comisión nombra la regla de «todo o nada» y el uso de la calificación «opzet/grove schuld» (intención o negligencia grave).",
+      "sources": [
+        "https://www.tweedekamer.nl/nieuws/kamernieuws/eindverslag-onderzoek-kinderopvangtoeslag-overhandigd",
+        "https://www.tweedekamer.nl/nieuws/persberichten/grondbeginselen-rechtstaat-geschonden",
+        "https://www.officielebekendmakingen.nl/kst-35510-2.pdf"
+      ]
+    },
+    {
+      "claim": "El informe «Ongekend onrecht» (p. 21) cita a la secretaria de Estado: de 2012 a 2019 se dio la calificación «opzet of grove schuld» a entre 25,000 y 35,000 personas; meses después, una muestra mostró que «in 94% van de gevallen» esa calificación, con los criterios de hoy, se puede considerar injusta. También (p. 15): cerca de dos tercios de las solicitudes de un plan de pagos personal se rechazaban por esa calificación; (p. 16-17) si se encontraba una imperfección, como una contribución propia no pagada por completo o una firma faltante, se reclamaba el subsidio de todo el año; (p. 11) el modelo de clasificación de riesgo es autoaprendido, y la Belastingdienst/Toeslagen recibió 25 millones de euros para más capacidad de supervisión, que debían recuperarse cada año con menos pagos indebidos.",
+      "sources": [
+        "https://www.officielebekendmakingen.nl/kst-35510-2.pdf"
+      ]
+    },
+    {
+      "claim": "El 15 de enero de 2021, el primer ministro Mark Rutte anunció que había presentado al Rey la renuncia de todo el gabinete por el informe de la comisión, y un primer pago de 30,000 euros, que no se devuelve, para los padres afectados registrados.",
+      "sources": [
+        "https://www.rijksoverheid.nl/documenten/2021/01/15/letterlijke-tekst-persconferentie-na-ministerraad-15-januari-2021"
+      ]
+    },
+    {
+      "claim": "El 7 de diciembre de 2021, la Autoriteit Persoonsgegevens multó a la Belastingdienst con 2.75 millones de euros por tratar la doble nacionalidad de los solicitantes del subsidio de forma ilegal, discriminatoria e indebida.",
+      "sources": [
+        "https://nos.nl/artikel/2408587-boete-voor-belastingdienst-van-2-7-miljoen-voor-discriminatie-toeslagenouders"
+      ]
+    },
+    {
+      "claim": "Amnesty International («Xenophobic machines», octubre de 2021, CC BY-NC-ND 4.0) describe el modelo como un sistema con elementos de autoaprendizaje adoptado en 2013, con varias decenas de factores de riesgo que suman puntos; entre ellos, «Dutch citizenship: yes/no»; las personas con nacionalidad no neerlandesa recibían puntajes de riesgo más altos; las solicitudes con puntaje alto iban a un empleado que no tenía información de por qué el puntaje era alto.",
+      "sources": [
+        "https://www.amnesty.org/en/documents/eur35/4686/2021/en/",
+        "https://www.amnesty.be/IMG/pdf/20211025_rapport_xenophobic_machines.pdf"
+      ]
+    },
+    {
+      "claim": "CBS (28 de junio de 2022): el archivo de la oficina de reparación (UHT) al 1 de abril de 2022 tenía 24,125 personas afectadas que habían pedido el subsidio, con 63,120 hijos registrados.",
+      "sources": [
+        "https://www.cbs.nl/nl-nl/maatwerk/2022/26/kenmerken-van-gedupeerde-gezinnen-toeslagenaffaire"
+      ]
+    },
+    {
+      "claim": "CBS («Jeugdbescherming en de toeslagenaffaire», tablas 4.1 y 4.3) compara a 4,100 personas afectadas (revisión completa, afectadas entre 2012 y 2018) con 1,259,825 personas que recibieron el subsidio en los mismos años sin estar afectadas. País de origen, afectadas contra no afectadas, en %: Países Bajos 29 y 78; Europa sin Países Bajos 6 y 6; Turquía 10 y 2; Marruecos 7 y 2; Surinam 21 y 3; Indonesia 11 y 1; resto fuera de Europa 16 y 8. Ingreso del hogar: quinto más bajo 44 y 11; segundo 24 y 14; tercero 17 y 23; cuarto 9 y 25; quinto más alto 4 y 26. CBS advierte que son comparaciones descriptivas y que las características se traslapan.",
+      "sources": [
+        "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/4-relevante-achtergrondkenmerken",
+        "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/2-gedupeerdengroep",
+        "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/3-samenstellen-brede-vergelijkingsgroep"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Los puntajes reales de las solicitudes, el peso del indicador de nacionalidad y cuántas familias con derecho quedaron señaladas por el modelo no son públicos. El ejercicio usa una muestra ilustrativa de 200 solicitudes (solicitudes_ilustrativas.csv), avisada en pantalla, con la misma proporción de solicitudes sin derecho en los dos grupos.",
+    "No todas las familias afectadas llegaron por el modelo de riesgo: la calificación «opzet/grove schuld», la regla de todo o nada y las investigaciones a guarderías (como CAF 11) son otras partes del proceso. El caso usa el modelo como la puerta de entrada que mejor se documentó y lo dice en la revelación.",
+    "El 94 % es el resultado de una muestra revisada con los criterios de hoy, citado por la comisión; no es un conteo de todas las calificaciones.",
+    "CBS mide el país de origen de quien pidió el subsidio, no la nacionalidad; no es el mismo grupo que el indicador del modelo. Las tablas son descriptivas y no prueban que el modelo, por sí solo, causara la diferencia.",
+    "La fecha de la publicación de CBS «Jeugdbescherming en de toeslagenaffaire»: la página dice «Publicatiedatum: 30-1-2023» y trae una fe de erratas de esa fecha; la nota de prensa es de 2022 (semana 44). El caso la cita como CBS (2022, actualizada en enero de 2023).",
+    "El número de personas afectadas cambia con el tiempo (registro, revisión, reconocimiento). El caso usa una sola cifra con su fecha: 24,125 personas al 1 de abril de 2022 (CBS).",
+    "El encabezado del informe «Ongekend onrecht» se redibujó como cita breve (título, emisor, número y fecha, sin escudo ni texto). Falta confirmar con el autor que basta con esa nota; los documentos parlamentarios neerlandeses suelen ser de libre uso, pero no se verificó una página de licencia de officielebekendmakingen.nl desde el entorno de esta sesión."
+  ],
+  "myths_to_avoid": [
+    "«Un algoritmo decidió solo». El modelo elegía qué solicitudes revisar; las calificaciones, las reclamaciones y la regla de todo o nada las pusieron personas, reglas y tribunales (la comisión reparte la responsabilidad entre el legislador, el ministerio y la justicia administrativa).",
+    "«Todas las familias afectadas fueron señaladas por el modelo». Hubo varias rutas: el modelo, investigaciones a guarderías, la calificación de intención o negligencia grave y la regla de todo o nada.",
+    "«El modelo era preciso, así que era justo». Una exactitud total alta puede esconder que un grupo carga casi todas las señales injustas.",
+    "«Las familias afectadas cometieron fraude». La comisión dice que se marcó injustamente a padres como defraudadores intencionales; una muestra encontró que 94 de cada 100 calificaciones revisadas eran injustas con los criterios de hoy.",
+    "«El indicador era la doble nacionalidad». Según el informe de la AP, el indicador del modelo era «nacionalidad neerlandesa sí o no»; la doble nacionalidad es otro tema del mismo informe (se guardó cuando ya no debía guardarse).",
+    "«Las tablas de CBS prueban que el modelo discriminó por origen». Son descriptivas: muestran quién cargó con el daño, no qué parte del proceso lo causó."
+  ],
+  "sources": [
+    "https://zoek.officielebekendmakingen.nl/blg-945542.pdf",
+    "https://nos.nl/artikel/2340965-toezichthouder-werkwijze-belastingdienst-discriminerend-en-onrechtmatig",
+    "https://www.tweedekamer.nl/nieuws/kamernieuws/eindverslag-onderzoek-kinderopvangtoeslag-overhandigd",
+    "https://www.tweedekamer.nl/nieuws/persberichten/grondbeginselen-rechtstaat-geschonden",
+    "https://www.officielebekendmakingen.nl/kst-35510-2.pdf",
+    "https://www.rijksoverheid.nl/documenten/2021/01/15/letterlijke-tekst-persconferentie-na-ministerraad-15-januari-2021",
+    "https://nos.nl/artikel/2408587-boete-voor-belastingdienst-van-2-7-miljoen-voor-discriminatie-toeslagenouders",
+    "https://www.amnesty.org/en/documents/eur35/4686/2021/en/",
+    "https://www.amnesty.be/IMG/pdf/20211025_rapport_xenophobic_machines.pdf",
+    "https://www.cbs.nl/nl-nl/maatwerk/2022/26/kenmerken-van-gedupeerde-gezinnen-toeslagenaffaire",
+    "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/4-relevante-achtergrondkenmerken",
+    "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/2-gedupeerdengroep",
+    "https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/jeugdbescherming-en-de-toeslagenaffaire/3-samenstellen-brede-vergelijkingsgroep",
+    "https://www.cbs.nl/en-gb/about-us/website/copyright"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/subsidios-paises-bajos/cbs_composicion.csv",
+    "provenance": "Centraal Bureau voor de Statistiek, «Jeugdbescherming en de toeslagenaffaire», tablas 4.1 y 4.3 (país de origen e ingreso de personas afectadas y no afectadas); con cifras.csv (AP 2020, Tweede Kamer 2020, gobierno 2021, NOS 2021, CBS 2022). solicitudes_ilustrativas.csv es ilustrativo y se avisa en pantalla.",
+    "license": "CBS: Creative Commons Atribución 4.0; transcripción CC0",
+    "sha256": "681042559c626eda414830e7d6ab16800ac9b62fbda516e9cd927513f4089807"
+  },
+  "story_bridge": "La taquería: Don Juan revisa con lupa los billetes de 500 de los clientes que no conoce. Casi nunca encuentra uno falso, pero cada revisión hace esperar y apena a un cliente honesto, y siempre a los mismos: los de fuera.",
+  "analogy_limits": "En la taquería, el costo de un cliente señalado por error es un mal rato; en Países Bajos fue devolver el subsidio de un año, perder un plan de pagos y quedar marcado como defraudador."
+}

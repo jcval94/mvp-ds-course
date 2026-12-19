@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "arbol-dolor-de-pecho",
+  "title": "El árbol del dolor de pecho (Goldman 1982 y 1988; Breiman et al., 1984)",
+  "decision_question": "Llega alguien con dolor de pecho o con sospecha de enfermedad del corazón: ¿a quién se atiende primero (unidad coronaria, cateterismo) con lo que se sabe antes del estudio? ¿Alcanza una regla de pocas preguntas de sí o no, o hace falta un modelo con todas las medidas, y cómo se sabe cuál funciona con pacientes nuevos?",
+  "naive_answer": "Confiar en la intuición (la angina típica debe ser la señal más fuerte) o suponer que un modelo con más medidas y más preguntas siempre decide mejor; y creerle a un modelo que acierta con todos los pacientes con que aprendió.",
+  "ingenious_move": "Armar a mano una regla de pocas preguntas (un árbol de sí o no), apartar por sorteo un sobre de pacientes que ninguna regla ve, y comparar en ese sobre el modelo encargado contra la regla simple. En la historia: el protocolo de Goldman (un árbol obtenido por partición recursiva) igualó la sensibilidad de los médicos y mejoró su especificidad en 4,770 pacientes; el árbol de San Diego de Breiman y colegas usó tres preguntas de 19 medidas.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "simple-baseline",
+    "decision-tree",
+    "out-of-sample-validation",
+    "overfitting",
+    "clinical-decision-rule"
+  ],
+  "level_hint": 6,
+  "verified_claims": [
+    {
+      "claim": "El conjunto «Heart Disease» del UCI Machine Learning Repository (DOI 10.24432/C52P4X; creadores Andras Janosi, William Steinbrunn, Matthias Pfisterer y Robert Detrano) se publica con licencia Creative Commons Attribution 4.0 International (CC BY 4.0), según la página del conjunto en la UCI (consultada el 19 dic 2026).",
+      "sources": [
+        "https://archive.ics.uci.edu/dataset/45/heart-disease"
+      ]
+    },
+    {
+      "claim": "La página de la UCI dice que la base de Cleveland es la única que han usado los investigadores de aprendizaje automático; que el archivo procesado de Cleveland trae 14 de 76 atributos; que la variable objetivo es el diagnóstico por angiografía (estado de la enfermedad: valor 0, menos de 50 % de estrechamiento del diámetro; mayor que 0, más de 50 %); y que los nombres y números de seguridad social de los pacientes se quitaron y se reemplazaron por valores ficticios.",
+      "sources": [
+        "https://archive.ics.uci.edu/dataset/45/heart-disease"
+      ]
+    },
+    {
+      "claim": "El artículo de presentación de los datos es Detrano, R. et al. (1989), «International application of a new probability algorithm for the diagnosis of coronary artery disease», American Journal of Cardiology 64(5): 304-310.",
+      "sources": [
+        "https://archive.ics.uci.edu/dataset/45/heart-disease",
+        "https://doi.org/10.1016/0002-9149(89)90524-9"
+      ]
+    },
+    {
+      "claim": "La copia de Rdatasets (paquete CardioDataSets, conjunto heartdisease_tbl_df, tomado del paquete cheese 0.1.2) trae los 303 pacientes de Cleveland con 9 variables: edad, sexo, tipo de dolor de pecho (4 niveles), presión arterial en reposo, colesterol, azúcar en ayunas mayor de 120 mg/dl, frecuencia cardiaca máxima, angina inducida por ejercicio y presencia de enfermedad (sí o no). La documentación dice que el contenido original no se modificó. Conteos de la copia: 164 sin enfermedad y 139 con ella, 206 hombres y 97 mujeres, 144 sin dolor de pecho (asintomáticos). La página de la UCI también da 303 pacientes.",
+      "sources": [
+        "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/CardioDataSets/heartdisease_tbl_df.csv",
+        "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/doc/CardioDataSets/heartdisease_tbl_df.html"
+      ]
+    },
+    {
+      "claim": "Goldman, L., Weinberg, M., Weisberg, M., Olshen, R., Cook, E. F. et al. (1982), «A computer-derived protocol to aid in the diagnosis of emergency room patients with acute chest pain», N Engl J Med 307(10): 588-596. Con 482 pacientes de un hospital, la partición recursiva dio un protocolo en forma de diagrama de flujo con nueve factores clínicos; en 468 pacientes de un segundo hospital funcionó tan bien como los médicos, y combinado con su juicio subió la especificidad para ingresar a terapia intensiva de 67 % a 77 % y el valor predictivo positivo de 34 % a 42 %. Los autores dijeron que no estaba listo para uso clínico de rutina.",
+      "sources": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7110205%20OR%20EXT_ID:3280998&resultType=core&format=json",
+        "https://scilit.com/publications/6693ce11daa356815c9611fd96b10868",
+        "https://doi.org/10.1056/NEJM198209023071004"
+      ]
+    },
+    {
+      "claim": "Goldman, L., Cook, E. F., Brand, D. A., Lee, T. H., Rouan, G. W., Weisberg, M. C. et al. (1988), «A computer protocol to predict myocardial infarction in emergency department patients with chest pain», N Engl J Med 318(13): 797-803 (31 de marzo de 1988). El protocolo se construyó con 1,379 pacientes de dos hospitales y se probó en 4,770 pacientes de seis hospitales (dos universitarios y cuatro comunitarios): sensibilidad de 88.0 % contra 87.8 % de los médicos y especificidad de 74 % contra 71 % (diferencia significativa). Usado solo, habría reducido 11.5 % los ingresos a la unidad coronaria de pacientes sin infarto, sin afectar el ingreso de quienes tuvieron complicaciones. El resumen advierte que no debe sustituir el juicio clínico cuidadoso. El primer autor era del Brigham and Women's Hospital (Boston).",
+      "sources": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7110205%20OR%20EXT_ID:3280998&resultType=core&format=json",
+        "https://scilit.com/publications/9de87306b79f0581c19344a8c91efbac",
+        "https://doi.org/10.1056/NEJM198803313181301"
+      ]
+    },
+    {
+      "claim": "Breiman, Friedman, Olshen y Stone (Classification and Regression Trees, Wadsworth, 1984) presentan un estudio del centro médico de la Universidad de California en San Diego: 215 pacientes después de un infarto, 19 variables registradas (como la edad y la presión arterial) y dos clases según si sobrevivieron más de 30 días. El árbol usó solo tres preguntas: la presión sistólica mínima en las primeras 24 horas (corte en 91), la edad (corte en 62.5 años) y si había taquicardia sinusal. Fijaron un costo de 8 a 3 por clasificar a un paciente en riesgo como sobreviviente frente al error contrario.",
+      "sources": [
+        "https://www.ams.org/samplings/feature-column/fc-2014-12",
+        "https://sites.oxy.edu/lengyel/m150/textbook/stclatre.html",
+        "https://healthpolicy.fsi.stanford.edu/node/23005"
+      ]
+    },
+    {
+      "claim": "Reilly, B. M. et al. (2002), JAMA 288(3): 342-350, hospital del condado de Cook (Chicago): una regla de decisión validada antes (hallazgos del electrocardiograma y tres predictores clínicos) se adoptó como norma en urgencias. Con ella, los pacientes sin complicaciones mayores enviados a observación o a piso sin monitor pasaron de 21 % a 36 % (207 pacientes antes, 1,008 después); la seguridad (pacientes con complicaciones mayores ingresados a unidad coronaria o con monitor) fue 94 % contra 89 %, diferencia no significativa. 16 de 19 médicos encuestados (84 %) creían que la regla mejoró la atención.",
+      "sources": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=Reilly%20AND%20%22clinical%20decision%20rule%22%20AND%20triage%20AND%20%22acute%20cardiac%20ischemia%22%20AND%20PUB_YEAR:2002&resultType=core&format=json",
+        "https://doi.org/10.1001/jama.288.3.342"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El libro de Breiman et al. (1984) no se leyó: los datos del árbol de San Diego (215 pacientes, 19 variables, tres preguntas con sus cortes, costo de 8 a 3) vienen de dos fuentes secundarias (Feature Column de la AMS, dic 2014, y el libro electrónico de StatSoft alojado en Occidental College), que coinciden entre sí. No se usa la precisión que la AMS atribuye al árbol («más precisa que cualquier otra prueba conocida») porque no se pudo ver su fuente primaria.",
+    "De Goldman (1982 y 1988) solo se leyeron los resúmenes (Europe PMC y Scilit); los artículos completos no se abrieron desde el entorno (NEJM y PubMed rechazaron la conexión). No se citan las preguntas ni la forma del protocolo de 1988.",
+    "No se verificó el estudio de Goldman de 1996 (N Engl J Med 334) ni la lista exacta de los tres predictores clínicos de la regla que adoptó el hospital del condado de Cook; se cita solo lo que dice el resumen de Reilly et al. (2002). La versión popular de este episodio (Malcolm Gladwell, «Blink») no se usa.",
+    "El archivo de Cleveland no dice por qué se mandó a cada paciente al cateterismo ni en qué años; el caso no lo afirma. Que los pacientes «sin dolor de pecho» (asintomáticos) tengan la proporción más alta de enfermedad es un hecho del archivo; su causa no se documenta.",
+    "La UCI ofrece el archivo procesado de Cleveland, pero el entorno no pudo descargarlo (el sitio de la UCI rechazó la conexión directa): se usó la copia de Rdatasets, que dice no haber modificado el contenido, pero la comparación fila por fila contra el archivo de la UCI no se pudo hacer en esta sesión. Si el autor quiere las 13 variables completas (por ejemplo la depresión del ST o el número de vasos), hay que bajar el archivo de la UCI.",
+    "La unidad de cardiología con más pacientes que turnos de cateterismo es una situación de práctica, no un protocolo real.",
+    "Que el «R. Olshen» coautor de Goldman (1982) sea Richard A. Olshen, coautor del libro de Breiman, se infiere de que las dos publicaciones aparecen en las páginas del Centro de Política de Salud de Stanford; no se confirmó en el artículo."
+  ],
+  "myths_to_avoid": [
+    "«Las tres preguntas siempre le ganan a los médicos.» En 1982 el protocolo funcionó tan bien como los médicos y mejoró cuando se combinó con su juicio; en 1988 igualó su sensibilidad y mejoró un poco su especificidad (74 contra 71). Los autores advirtieron que no sustituye el juicio clínico.",
+    "«Un modelo complejo siempre es mejor.» Un árbol que acierta con todos los pacientes con que aprendió puede fallar más con pacientes nuevos que una regla de pocas preguntas.",
+    "«Lo simple siempre gana.» Con los mismos datos, un modelo que usa las ocho medidas a la vez puede acertar algunos puntos más que la regla simple; la pregunta es si esa diferencia cambia la decisión y cuánto cuesta.",
+    "«Sin dolor de pecho, sin problema.» En estas fichas (pacientes enviados al estudio), quienes llegaron sin dolor de pecho tenían más arterias estrechadas: es un hecho de esta muestra, no un consejo médico."
+  ],
+  "sources": [
+    "https://archive.ics.uci.edu/dataset/45/heart-disease",
+    "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/CardioDataSets/heartdisease_tbl_df.csv",
+    "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/doc/CardioDataSets/heartdisease_tbl_df.html",
+    "https://doi.org/10.1016/0002-9149(89)90524-9",
+    "https://doi.org/10.1056/NEJM198209023071004",
+    "https://doi.org/10.1056/NEJM198803313181301",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7110205%20OR%20EXT_ID:3280998&resultType=core&format=json",
+    "https://scilit.com/publications/6693ce11daa356815c9611fd96b10868",
+    "https://scilit.com/publications/9de87306b79f0581c19344a8c91efbac",
+    "https://www.ams.org/samplings/feature-column/fc-2014-12",
+    "https://sites.oxy.edu/lengyel/m150/textbook/stclatre.html",
+    "https://doi.org/10.1001/jama.288.3.342",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=Reilly%20AND%20%22clinical%20decision%20rule%22%20AND%20triage%20AND%20%22acute%20cardiac%20ischemia%22%20AND%20PUB_YEAR:2002&resultType=core&format=json",
+    "https://healthpolicy.fsi.stanford.edu/node/23005"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/arbol-dolor-de-pecho/pacientes.csv",
+    "provenance": "Base de Cleveland del conjunto Heart Disease de la UCI (CC BY 4.0), leída en la copia de Rdatasets (CardioDataSets, heartdisease_tbl_df: 303 pacientes, 9 variables). Columnas en español y una columna grupo: 100 pacientes sellados por sorteo fijo (random.Random(1984)) y 203 abiertos. Detalle en casos/data/arbol-dolor-de-pecho/README.md.",
+    "license": "CC BY 4.0 (Janosi, Steinbrunn, Pfisterer y Detrano, UCI Machine Learning Repository)",
+    "sha256": "ccc3580220bf93efea35e23824d2200c27c93ca8b6d5ce03aebd63014fedfd06"
+  },
+  "story_bridge": "La unidad de cardiología pide una regla para ordenar la lista de espera del cateterismo: el alumno arma a mano un árbol de tres preguntas con 203 fichas reales, le encarga a un asistente un modelo con las ocho medidas y los compara con 100 fichas que ninguno vio. En la taquería: antes de comprar un sistema de pronóstico, Don Juan prueba si «lo mismo que el domingo pasado» se equivoca más con los domingos que vienen.",
+  "analogy_limits": "Los pacientes y sus resultados son reales; la unidad de cardiología y su lista de espera son de práctica. Los pacientes de Cleveland no son los de Goldman ni los de San Diego: la pregunta (arteria estrechada en el cateterismo) es distinta de la de Goldman (infarto en urgencias) y de la de Breiman (sobrevivir 30 días). El texto del asistente es una reconstrucción con un error plantado, avisado."
+}

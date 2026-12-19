@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "google-contar-la-web-2004",
+  "title": "Google, 2003: contar la web (MapReduce; Dean y Ghemawat, 2004)",
+  "decision_question": "Google tiene una pila de páginas descargadas de la web que ninguna computadora lee sola a tiempo, y cada pregunta nueva sobre esa pila (cuántas veces aparece cada palabra, qué páginas enlazan a cuál) pedía su propio programa para repartir el trabajo y sobrevivir a las máquinas que fallan. ¿Hace falta un programa complicado para cada pregunta, o alcanza con una receta simple que sirva para todas? En la taquería: ¿cómo cuentas y cruzas una tabla de más de cien mil renglones sin que el cruce te engañe?",
+  "naive_answer": "Comprar una computadora más grande, contar solo una muestra, o escribir un programa especial para cada pregunta. Al repartir, juntar mal lo que regresa cada parte: sumar cuentas que no se pueden sumar (palabras distintas) o confiar en un total sin revisar las filas que entran y salen de un cruce.",
+  "ingenious_move": "Partir la pila, que cada máquina cuente su parte y entregue pares (palabra, veces), y juntar sumando por palabra: dos piezas simples (map y reduce) que una biblioteca reparte entre miles de máquinas y repite si alguna falla. En el caso: repartir y juntar tarjetas a mano; en Colab, la misma receta con SQL sobre la libreta de la taquería por trimestres, que da lo mismo que un GROUP BY de toda la tabla, y verificar con filas que entran y salen el cruce con los precios.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "mapreduce",
+    "divide-and-combine",
+    "group-by",
+    "partial-aggregation",
+    "join-row-explosion",
+    "row-count-reconciliation",
+    "simple-abstraction"
+  ],
+  "level_hint": 5,
+  "verified_claims": [
+    {
+      "claim": "Jeffrey Dean y Sanjay Ghemawat (Google, Inc.) presentaron el artículo en OSDI '04 (USENIX), páginas 137-150 de las memorias, en la sesión «Distributed Systems» del lunes 6 de diciembre de 2004. La versión revisada salió en Communications of the ACM 51(1): 107-113, enero de 2008 (DOI 10.1145/1327452.1327492).",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/dean.html",
+        "https://static.usenix.org/events/osdi04/tech/tech.html",
+        "https://cacmb4.acm.org/magazines/2008/1/5465-mapreduce/abstract"
+      ]
+    },
+    {
+      "claim": "Escribieron la primera versión de la biblioteca en febrero de 2003 y la mejoraron mucho en agosto de 2003.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "Antes, los autores y muchos otros en Google habían escrito cientos de cálculos especiales sobre datos crudos (documentos descargados, registros de peticiones web) para obtener, por ejemplo, índices invertidos; repartir el cálculo, distribuir los datos y manejar fallas tapaba el cálculo original, que era simple, con mucho código complejo. Los datos de entrada suelen ser grandes y el cálculo tiene que repartirse entre cientos o miles de máquinas para terminar en un tiempo razonable.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "El ejemplo del artículo es contar cuántas veces aparece cada palabra en una colección grande de documentos: map emite cada palabra con un 1 y reduce suma todas las cuentas de una misma palabra. Una función combinadora opcional hace la suma parcial en cada máquina que hace map. La idea se inspira en las primitivas map y reduce de Lisp y otros lenguajes funcionales.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "Las máquinas eran típicamente de dos procesadores x86 con Linux y de 2 a 4 GB de memoria, con discos IDE baratos; un clúster tiene cientos o miles de máquinas, así que las fallas son comunes. Las tareas map ya terminadas de una máquina que falla se vuelven a ejecutar porque su salida estaba en el disco de esa máquina.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "El sistema de índices de Google tomaba como entrada más de 20 terabytes de documentos descargados y corría como una secuencia de cinco a diez operaciones; una fase pasó de unas 3,800 líneas de C++ a unas 700, y el código quedó más simple, más corto y más fácil de entender.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "Las pruebas de desempeño corrieron en un clúster de unas 1,800 máquinas: grep sobre 10^10 registros de 100 bytes (el patrón aparece en 92,337) en unos 150 segundos; sort de 10^10 registros de 100 bytes (cerca de 1 terabyte) en 891 segundos, con unas 1,700 máquinas.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "Tabla 1 (agosto de 2004): 29,423 trabajos; 634 s de promedio; 79,186 días-máquina; 3,288 TB leídos; 758 TB intermedios; 193 TB escritos; 157 máquinas por trabajo y 1.2 máquinas caídas por trabajo en promedio. El número de programas en el repositorio pasó de 0 a principios de 2003 a casi 900 a fines de septiembre de 2004.",
+      "sources": [
+        "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html"
+      ]
+    },
+    {
+      "claim": "En la versión de 2008: más de diez mil programas distintos en cuatro años; un promedio de cien mil trabajos al día que procesan más de veinte petabytes diarios; en septiembre de 2007, 2,217 miles de trabajos en el mes y 403,152 TB de entrada (contra 29 mil y 3,288 TB en agosto de 2004). El artículo de 2008 cita Hadoop como implementación de código abierto.",
+      "sources": [
+        "https://cacmb4.acm.org/magazines/2008/1/5465-mapreduce/abstract",
+        "https://files.ifi.uzh.ch/dbtg/sdbs13/T10.0.pdf"
+      ]
+    },
+    {
+      "claim": "DuckDB agrupa en paralelo con la misma idea de partir y juntar: cada hilo arma tablas locales sobre su parte de los datos, particionadas por grupo, y luego cada partición se junta por separado (Mühleisen y Raasveldt, 7 de marzo de 2022).",
+      "sources": [
+        "https://duckdb.org/2022/03/07/aggregate-hashtable.html"
+      ]
+    },
+    {
+      "claim": "El texto de las tarjetas es el primer párrafo del capítulo I de Don Quijote (Cervantes, 1605) en la edición del Proyecto Gutenberg (libro 2000, «Public domain in the USA»): 217 palabras, 136 distintas; «y» 7 veces, «que» 10 y «de» 21.",
+      "sources": [
+        "https://www.gutenberg.org/ebooks/2000"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El artículo se leyó en la versión HTML de USENIX (texto completo) y la tabla de 2008 en una copia en PDF alojada por la Universidad de Zúrich; el sitio de la ACM solo mostró el resumen. Las citas se tomaron en fragmentos.",
+    "Que Google dejó de usar MapReduce para la mayoría de sus trabajos después de 2014 circula en prensa (TechCrunch, 25 jun 2014: «Cloud Dataflow is Google's successor to MapReduce»), pero no se encontró una fuente primaria de Google que lo diga: el caso no lo usa.",
+    "La cuenta de «más de 16 mil millones de párrafos como este» es aproximada: supone un byte por carácter y divide 20 TB entre los 1,228 bytes del párrafo.",
+    "El nombre completo del congreso OSDI no aparece en las páginas de USENIX consultadas; el caso dice «un congreso de USENIX»."
+  ],
+  "myths_to_avoid": [
+    "«Google inventó dividir y juntar.» La idea de map y reduce viene de Lisp y otros lenguajes funcionales; lo nuevo fue la biblioteca que reparte el trabajo entre miles de máquinas y sobrevive a las fallas.",
+    "«Para datos grandes siempre hace falta un clúster.» Una tabla de cientos de miles o millones de renglones cabe en una laptop: un GROUP BY en DuckDB la agrupa en un instante. El clúster es para lo que no cabe.",
+    "«Si cada parte da bien, el total da bien.» Solo si la cuenta se puede juntar: las sumas y los conteos se suman por llave; las palabras distintas, los promedios o el más frecuente de cada parte no se suman así."
+  ],
+  "sources": [
+    "https://static.usenix.org/events/osdi04/tech/full_papers/dean/dean_html/index.html",
+    "https://static.usenix.org/events/osdi04/tech/dean.html",
+    "https://static.usenix.org/events/osdi04/tech/tech.html",
+    "https://cacmb4.acm.org/magazines/2008/1/5465-mapreduce/abstract",
+    "https://files.ifi.uzh.ch/dbtg/sdbs13/T10.0.pdf",
+    "https://www.gutenberg.org/ebooks/2000",
+    "https://duckdb.org/2022/03/07/aggregate-hashtable.html"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/google-contar-la-web-2004/tarjetas.csv",
+    "provenance": "Primer párrafo del capítulo I de Don Quijote (Cervantes, 1605), Proyecto Gutenberg, libro 2000, consultado el 19 dic 2026 y cortado en 12 tarjetas. Las cifras de Google están en casos/data/google-contar-la-web-2004/cifras.csv con su sección. La libreta de la taquería del cuaderno es simulada (backend).",
+    "license": "Dominio público (texto de 1605; Proyecto Gutenberg: Public domain in the USA)",
+    "sha256": "b936eb28b7a43a7010f3bea1bdcddca3b54600a76fba0560d538dd7063fa837e"
+  },
+  "story_bridge": "Don Juan exportó las comandas de 2025 de su punto de venta en cuatro archivos, uno por trimestre, y quiere saber qué taco deja menos dinero para sacarlo del menú: cuenta por partes, junta por taco y cruza con los precios, verificando las filas que entran y salen antes de decidir.",
+  "analogy_limits": "El texto de las tarjetas y las cifras de Google son reales; las tarjetas son un ensayo en chiquito, no datos de Google. La taquería, sus comandas y sus precios son simulados para practicar. En la taquería la tabla cabe en una sola computadora: ahí la receta se usa dentro de un motor de base de datos, no en un clúster."
+}

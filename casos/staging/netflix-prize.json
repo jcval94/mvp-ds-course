@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "id": "netflix-prize",
+  "title": "El premio de Netflix: el ensamble ganador que no se puso a funcionar (2006-2012)",
+  "decision_question": "Netflix pagó un millón de dólares por un sistema que se equivocaba 10 % menos que el suyo al adivinar calificaciones. ¿Se pone a funcionar el modelo más preciso, y cómo se sabe cuánto gana de verdad frente a algo simple? En el caso, con 921,398 calificaciones reales de MovieTweetings: una línea base contra un modelo de gustos ocultos, medidos con calificaciones que no vieron.",
+  "naive_answer": "Poner a funcionar el modelo que gana la tabla de posiciones, porque se equivoca menos. O medir un modelo con las mismas calificaciones con las que aprendió (o dejar que se cuelen en su entrenamiento) y creer la mejora que sale.",
+  "ingenious_move": "Medir los dos sistemas con calificaciones apartadas que no vieron (las más recientes de cada persona, como hizo Netflix) y comparar la mejora contra su costo. Netflix tomó dos algoritmos del premio de 2007 y no puso a funcionar el ensamble que ganó en 2009: la mejora medida no justificaba el esfuerzo de ingeniería.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "train-test-split",
+    "temporal-validation",
+    "data-leakage",
+    "simple-baseline",
+    "complexity-vs-value",
+    "rmse"
+  ],
+  "level_hint": 7,
+  "verified_claims": [
+    {
+      "claim": "Netflix lanzó el Netflix Prize en octubre de 2006 (el 2 de octubre, según Feuerverger y otros). Su servicio rentaba películas por una cuota mensual y las mandaba por correo o por internet; los clientes las califican de 1 a 5 estrellas (enteras). Los datos del concurso son calificaciones recogidas de octubre de 1998 a diciembre de 2005.",
+      "sources": [
+        "https://www.cs.uic.edu/~liub/KDD-cup-2007/proceedings/The-Netflix-Prize-Bennett.pdf",
+        "https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf"
+      ]
+    },
+    {
+      "claim": "El conjunto de entrenamiento tenía 100,480,507 calificaciones de 480,189 clientes a 17,770 películas. Netflix apartó las calificaciones más recientes de cada cliente elegido (2,817,131 en el conjunto calificador, dividido al azar en quiz y test) y no las publicó.",
+      "sources": [
+        "https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf",
+        "https://www.cs.uic.edu/~liub/KDD-cup-2007/proceedings/The-Netflix-Prize-Bennett.pdf"
+      ]
+    },
+    {
+      "claim": "Cinematch tenía un error (raíz del error cuadrático medio) de 0.9514 en la parte quiz y de 0.9525 en la parte test; para ganar el gran premio de 1,000,000 de dólares había que llegar a 0.8572 o menos en test (90 % de 0.9525). Cinematch era 9.6 % mejor que predecir el promedio de cada película.",
+      "sources": [
+        "https://code.jsoftware.com/wiki/NYCJUG/2006-11-14/NetflixPrizeRules.txt",
+        "https://www.cs.uic.edu/~liub/KDD-cup-2007/proceedings/The-Netflix-Prize-Bennett.pdf",
+        "https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf"
+      ]
+    },
+    {
+      "claim": "Las reglas del concurso permitían usar los datos para investigación, no con fines comerciales, y prohibían redistribuirlos sin permiso escrito de Netflix.",
+      "sources": [
+        "https://code.jsoftware.com/wiki/NYCJUG/2006-11-14/NetflixPrizeRules.txt"
+      ]
+    },
+    {
+      "claim": "Errores en test de los premios: avance 2007, 0.8723 (quiz 0.8712, 8.43 % de mejora según Netflix); avance 2008, 0.8627; gran premio, 0.8567 de BellKor's Pragmatic Chaos, 10.06 % de mejora. The Ensemble llegó al mismo 0.8567 en test y lo mandó 20 minutos después.",
+      "sources": [
+        "https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf",
+        "https://netflixtechblog.com/netflix-recommendations-beyond-the-5-stars-part-1-55838468f429"
+      ]
+    },
+    {
+      "claim": "El 21 de septiembre de 2009, en Nueva York, Netflix entregó el premio de un millón de dólares a BellKor's Pragmatic Chaos: siete personas de Austria, Canadá, Israel y Estados Unidos. En casi tres años participaron más de 40,000 equipos de 186 países.",
+      "sources": [
+        "https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/NetflixAwardsOneMillionPrize2009.pdf"
+      ]
+    },
+    {
+      "claim": "El equipo Korbell ganó el primer premio de avance con 8.43 % de mejora, con una combinación de 107 algoritmos y más de 2,000 horas de trabajo. Netflix puso a funcionar dos de ellos (SVD, 0.8914; RBM, 0.8990; su mezcla lineal, 0.88), adaptados porque estaban hechos para 100 millones de calificaciones y Netflix tenía más de 5,000 millones.",
+      "sources": [
+        "https://netflixtechblog.com/netflix-recommendations-beyond-the-5-stars-part-1-55838468f429"
+      ]
+    },
+    {
+      "claim": "Del gran premio, Netflix evaluó fuera de línea algunos métodos nuevos, pero «las mejoras de precisión que medimos no parecían justificar el esfuerzo de ingeniería» necesario para llevarlos a producción (Amatriain y Basilico, 2012). Netflix lanzó el streaming en 2007, un año después de empezar el concurso.",
+      "sources": [
+        "https://netflixtechblog.com/netflix-recommendations-beyond-the-5-stars-part-1-55838468f429"
+      ]
+    },
+    {
+      "claim": "Koren (2009): la mezcla final usó conjuntos de cientos de predictores (454 en uno; GBDT sobre ellos llegó a 0.8603 en quiz). Una línea base sin personalizar con efectos del tiempo llegó a 0.9555 en quiz (Cinematch: 0.9514) y, con la frecuencia de calificaciones, a 0.9278. Escribió que tratar bien los efectos principales «probablemente es al menos tan importante como lograr avances de modelado».",
+      "sources": [
+        "https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/BellKor.pdf"
+      ]
+    },
+    {
+      "claim": "MovieTweetings (Simon Dooms, Universidad de Gante), con licencia MIT: 921,398 calificaciones de 0 a 10 de 71,707 personas a 38,018 películas, sacadas de tuits de la app de IMDb del 28 de febrero de 2013 al 24 de noviembre de 2021 (commit 44c525d0c766944910686c60697203cda39305d6).",
+      "sources": [
+        "https://github.com/sidooms/MovieTweetings",
+        "https://raw.githubusercontent.com/sidooms/MovieTweetings/44c525d0c766944910686c60697203cda39305d6/LICENSE"
+      ]
+    },
+    {
+      "claim": "Las 12 primeras calificaciones de The Martian (2015) en MovieTweetings, del 12 de septiembre al 2 de octubre de 2015, son 10, 9, 10, 9, 8, 9, 9, 8, 9, 6, 10 y 10. Con sus 1,403 calificaciones, el promedio es 8.11.",
+      "sources": [
+        "https://github.com/sidooms/MovieTweetings"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El texto de las reglas del concurso se leyó en una copia de 2006 publicada en code.jsoftware.com, no en netflixprize.com (ya no está en línea); sus cifras coinciden con Bennett y Lanning (2007) y con Feuerverger y otros (2012).",
+    "Netflix no publicó cuánto costaba poner a funcionar el ensamble ganador; solo que la mejora medida no parecía justificar el esfuerzo. El blog no dice en qué conjunto (quiz, probe) midió los errores de SVD, RBM y su mezcla.",
+    "El ejemplo de The Martian se eligió entre películas con al menos 300 calificaciones porque da números redondos y muestra el efecto; con cuatro calificaciones el número es frágil. La comparación general es la del cuaderno.",
+    "MovieTweetings no es una muestra de clientes de Netflix: son personas que publicaron su calificación en Twitter, con una escala de 0 a 10. La comparación de modelos con esos datos ilustra el caso; no reproduce las cifras del concurso."
+  ],
+  "myths_to_avoid": [
+    "«Netflix no usó nada del concurso.» Puso a funcionar dos algoritmos del premio de avance de 2007 (SVD y RBM).",
+    "«El ensamble ganador era malo.» Era el más preciso; lo que no se justificaba, según Netflix, era el esfuerzo de ingeniería para la mejora que medían.",
+    "«Netflix canceló el concurso porque no servía.» El segundo concurso se suspendió en 2010 por la privacidad de los datos, tras una carta de la FTC."
+  ],
+  "sources": [
+    "https://www.cs.uic.edu/~liub/KDD-cup-2007/proceedings/The-Netflix-Prize-Bennett.pdf",
+    "https://code.jsoftware.com/wiki/NYCJUG/2006-11-14/NetflixPrizeRules.txt",
+    "https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf",
+    "https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/NetflixAwardsOneMillionPrize2009.pdf",
+    "https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/BellKor.pdf",
+    "https://netflixtechblog.com/netflix-recommendations-beyond-the-5-stars-part-1-55838468f429",
+    "https://github.com/sidooms/MovieTweetings",
+    "https://www.ftc.gov/sites/default/files/documents/closing_letters/netflix-inc./100312netflixletter.pdf"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/netflix-prize/the_martian_primeras_12.csv",
+    "provenance": "Las 12 primeras calificaciones de The Martian (2015) en MovieTweetings (Simon Dooms), latest/ratings.dat del commit 44c525d0c766944910686c60697203cda39305d6, ordenadas por fecha, sin el número de persona. El cuaderno descarga el archivo completo del mismo commit y comprueba su SHA-256. Detalle en casos/data/netflix-prize/README.md.",
+    "license": "MIT (MovieTweetings, Copyright (c) 2013 Simon Dooms)",
+    "sha256": "4ccd21b38b194520d7e641bc7b24c46882cf7574d5b15f65eee52e754f271cf0"
+  },
+  "story_bridge": "Netflix tenía un sistema que funcionaba y un ganador más preciso. Con calificaciones reales de MovieTweetings, el alumno mide una línea base y un modelo complejo con calificaciones que no vieron, revisa la evaluación de un asistente, que le regala al modelo una mejora que no tiene, y firma qué pondría a funcionar.",
+  "analogy_limits": "Las cifras del concurso son de Netflix; las del caso son de MovieTweetings (otra gente, otra escala, otros años). El modelo de gustos del cuaderno es una versión pequeña de la familia de modelos del concurso, no la solución ganadora. El informe del asistente es una reconstrucción con un error plantado, avisado."
+}
