@@ -13,7 +13,7 @@ hay respuestas ni rúbricas.
 - **Datos:** reales en la página: el primer párrafo del capítulo I de *Don Quijote* (Cervantes, 1605, dominio público,
   Proyecto Gutenberg) cortado en doce tarjetas, y las cifras de Google del artículo de Dean y Ghemawat (OSDI '04) y de su
   versión de 2008 (CACM), en `casos/data/google-contar-la-web-2004/`. El cuaderno usa la libreta de Tacos Don Juan
-  **simulada** (115,697 renglones de comanda de 2025 en cuatro archivos y una tabla de precios), y lo avisa: los datos de
+  **simulada** (115,522 renglones de comanda de 2025 en cuatro archivos y una tabla de precios), y lo avisa: los datos de
   Google no son públicos y la clase pide practicar agrupar y cruzar a escala.
 - **Clase:** 13 (Módulo 6 «Dónde viven los datos», «Cuando el sistema y la persona no coinciden»), caso principal.
 - **Hábito:** `simple` (¿alcanza con algo simple?). **Nivel:** 5 (SQL). **Peldaño:** 3, una regla simple: dos piezas

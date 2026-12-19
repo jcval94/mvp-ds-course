@@ -80,7 +80,7 @@
       { id: 'preparacion', titulo: 'EL EXPEDIENTE', render: function (ctx) {
         ctx.aviso('<b>Aviso de contenido.</b> Este caso trata de personas a las que se cobró, acusó y condenó con base en las cifras de un sistema de cuentas. En la revelación se dice, una sola vez, que hubo personas que se quitaron la vida. Trabajamos con sentencias, informes técnicos y cifras oficiales, sin fotos ni nombres de personas afectadas.');
         ctx.p('Reino Unido, octubre de 2015. Las oficinas de correos llevan su caja en un sistema central, Horizon: cada operación del mostrador queda registrada ahí y, al cerrar, el sistema dice cuánto efectivo debería haber. Los contratos decían que un faltante se debía reponer sin demora.');
-        ctx.p('Trabajas en el equipo de la empresa que revisa los faltantes. Llega uno de Dalmellington, Escocia: la sucursal principal mandó una bolsa de efectivo a su servicio de extensión, que atiende la misma responsable. Al cierre, el sistema marca un faltante. La responsable dice que recibió una sola bolsa y que todo el efectivo está en la caja.');
+        ctx.p('Trabajas en el equipo de la empresa que revisa los faltantes. Llega uno de un pueblo de Escocia: la sucursal principal mandó una bolsa de efectivo a su servicio de extensión, que atiende la misma responsable. Al cierre, el sistema marca un faltante. La responsable dice que recibió una sola bolsa y que todo el efectivo está en la caja.');
         ctx.p('<b>Tu pregunta:</b> antes de cobrarle el faltante, ¿cómo sabes quién tiene razón?');
         ctx.desplegable('¿Qué es una remesa?', ['Remesa: efectivo que se manda de una sucursal a otra en una bolsa cerrada y numerada. Sale de una y entra en la otra.',
           'Servicio de extensión: un punto de atención pequeño que depende de una sucursal principal.']);
@@ -163,7 +163,7 @@
           var sobran = suma(rem.slice(1));
           ctx.nombre(['Pusiste lado a lado dos registros de lo mismo y emparejaste cada línea con su comprobante usando una <b>llave</b>: la referencia, que debe aparecer una sola vez por operación. Eso es una <b>conciliación línea por línea</b> (también se le dice <b>cotejo de registros</b>). Lo que importa son las líneas sin pareja: cada una se explica o se corrige antes de culpar a alguien.',
             'Las líneas sin pareja suman ' + ctx.fmt(sobran) + ' libras: exactamente el faltante. En el caso 13.3 contaste totales en la fuente y en el destino, y eso dice <i>que</i> hay una diferencia; la conciliación línea por línea dice <i>dónde</i> está.',
-            'En SQL, buscar las filas de una tabla que no tienen pareja en la otra se llama <b>anti-join</b>. Y una llave que se repite donde debería ser única es la primera señal de alarma.'],
+            'En SQL, buscar las filas de una tabla que no tienen pareja en la otra se llama <b>anti-join</b>.'],
             ['../../labs/level-5/relaciones-joins.html', 'Laboratorio: relaciones y JOINs'], nom);
         }
         if (ctx.S.retos.reto_sin_pareja || (ctx.S.datos._luego || {}).reto_sin_pareja) paso4();

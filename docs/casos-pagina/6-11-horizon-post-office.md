@@ -66,7 +66,7 @@ línea por línea, con una llave que no se repita») y cambia qué pasa antes de
 | Escena | Plano, gesto y sorpresa | Líneas | Participación |
 | --- | --- | --- | --- |
 | 1. Londres, 2019 | Portada «2019 / LONDRES»; el encabezado redibujado de la sentencia Bates No 6 (cita breve) al centro; calle de noche con cielo tramado, ciudad lejana, edificio de piedra y vidrio cuyas ventanas se encienden, farol con cono escalonado, un hombre (anil) y una mujer (comal) caminan con 6 cuadros y quedan en reposo; la cámara se acerca a la entrada iluminada | Londres, diciembre de 2019. Un juez revisa un sistema de cuentas. · Con él cuadraban su caja las oficinas de correos del Reino Unido. · Entre las pruebas, un día de 2015 en una sucursal de Escocia. | Mirar |
-| 2. El mostrador | Transición `mosaico`. Sucursal pequeña con anaqueles, ventana con lluvia, reloj que avanza y lámpara con penumbra; la responsable respira y parpadea; bolsa de efectivo y pantalla sobre el mostrador | Dalmellington, Escocia, octubre de 2015. Llega una bolsa de efectivo. · Toca la bolsa y la pantalla. | Tocar cada una: golpe con anticipación (sin destello ni sonido) y marcos de HUD «LA PERSONA · FALTANTE 0» y «EL SISTEMA · FALTANTE 24,000» con odómetro |
+| 2. El mostrador | Transición `mosaico`. Sucursal pequeña con anaqueles, ventana con lluvia, reloj que avanza y lámpara con penumbra; la responsable respira y parpadea; bolsa de efectivo y pantalla sobre el mostrador | Octubre de 2015. Al mostrador llega una bolsa de efectivo. · Toca la bolsa y la pantalla. | Tocar cada una: golpe con anticipación (sin destello ni sonido) y marcos de HUD «LA PERSONA · FALTANTE 0» y «EL SISTEMA · FALTANTE 24,000» con odómetro |
 | 3. El expediente del costo | Transición `titulo`; `Comun.final` con sello SIN RESOLVER y lupa | Faltantes así se cobraban a quien atendía la sucursal. · Hubo quien pagó de su bolsillo y hubo quien recibió una condena. · ¿Cómo sabrías quién tiene razón antes de acusar a alguien? | Botón RESOLVER EL CASO |
 
 `herramientasOcultas: 2`. **Qué sigue:** «Abres el expediente aquí mismo, sin cambiar de página.» · «Apuestas qué harías
@@ -75,7 +75,7 @@ y direcciones que no cuentan el desenlace (el informe de Fujitsu se enlaza por s
 delata; no se lista el seguimiento de condenas anuladas).
 
 **Prueba de spoiler:** la intro no dice cuánto traía la bolsa ni cuántas veces se registró, no dice por qué no cuadra, no
-nombra herramientas ni lo que decidieron los tribunales. El encabezado de la sentencia dice que hubo un juicio sobre el
+nombra herramientas ni lo que decidieron los tribunales. Tampoco nombra el pueblo antes de los retos: el error tiene nombre propio («Dalmellington bug») y una búsqueda lo revelaría; el nombre aparece desde la firma. El encabezado de la sentencia dice que hubo un juicio sobre el
 sistema, no qué se decidió.
 
 ## 3. Recorrido · «La sucursal que no cuadra»
@@ -84,7 +84,7 @@ Hábito `verificar` · Nivel 5 · ~25 min · datos reales con partes reconstruid
 
 | # | Sección (id) | Min | Qué pasa en pantalla | Qué hace el alumno | Qué se registra |
 | --- | --- | ---: | --- | --- | --- |
-| 1 | EL EXPEDIENTE (`preparacion`) | 1 | Aviso de contenido. Octubre de 2015: el sistema central de las oficinas, los contratos (un faltante se repone sin demora), el faltante de Dalmellington y lo que dice la responsable. «¿Qué es una remesa?». Expediente con tres piezas (lo que dice el sistema, lo que dice la persona, el cotejo del asistente con sello BORRADOR). Aviso de datos reales y partes ilustrativas | Abrir el expediente | Sección |
+| 1 | EL EXPEDIENTE (`preparacion`) | 1 | Aviso de contenido. Octubre de 2015: el sistema central de las oficinas, los contratos (un faltante se repone sin demora), el faltante de una sucursal de Escocia y lo que dice la responsable. «¿Qué es una remesa?». Expediente con tres piezas (lo que dice el sistema, lo que dice la persona, el cotejo del asistente con sello BORRADOR). Aviso de datos reales y partes ilustrativas | Abrir el expediente | Sección |
 | 2 | TU APUESTA (`apuesta`) | 2 | La regla general de la empresa (si el sistema muestra un faltante, lo causó quien atiende); ¿qué harías primero? | Elegir y escribir su razón; sello «APUESTA ANOTADA» | Hipótesis y `hipotesis_razon` |
 | 3 | LA CUENTA DEL DIA (`cuenta`) | 5 | Aviso «Reconstruido». Las ocho líneas del sistema, el efectivo al abrir (650) y el contado al cierre (8,351). Calculadora. Después del reto 1, el esperado contra el contado y lo que insiste la responsable | **Reto 1** (★, número): cuánto efectivo debería haber según el sistema. **Reto 2** (★★, opción): qué puedes afirmar con los dos números. **Fricción:** el total no dice quién tiene razón | Sección y los intentos |
 | 4 | LINEA POR LINEA (`lineas`) | 6 | Dos columnas: las líneas del sistema y los comprobantes de la responsable. Se forma pareja tocando una línea y su comprobante; solo con la misma referencia y cada comprobante una vez (avisos si no). Botón para borrar las parejas | Emparejar. **Reto 3** (★★, número): cuántas líneas del sistema se quedan sin comprobante. **Reto 4** (★★, opción): qué tienen en común. Después aparece la tarjeta que nombra lo que hicieron | Sección, cada pareja (control `pareja`) y los intentos |

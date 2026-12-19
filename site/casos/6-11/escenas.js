@@ -268,7 +268,7 @@
           });
         },
         lineas: [
-          { t: 'Dalmellington, Escocia, octubre de 2015. Llega una bolsa de efectivo.', al: function () {} },
+          { t: 'Octubre de 2015. Al mostrador llega una bolsa de efectivo.', al: function () {} },
           { t: 'Toca la bolsa y la pantalla.', al: function (g) { g.sfx('pop'); } }
         ] },
       C.final({
