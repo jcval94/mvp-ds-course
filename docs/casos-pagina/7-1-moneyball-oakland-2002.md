@@ -19,12 +19,12 @@
 - **Prerrequisitos:** sumar, restar y dividir con la calculadora 8 bits; leer una tabla y una gráfica de puntos.
 - **Objetivo observable:** ante el número que todos miran (el promedio de bateo), el alumno nota que un equipo con mejor
   promedio anotó muchas menos carreras, lee cómo se calcula y qué deja fuera, calcula a mano el porcentaje de embase de
-  Oakland, compara qué número sigue más de cerca a las carreras, encuentra el denominador equivocado en el informe del
+  Oakland, compara qué número sigue más de cerca a las carreras, encuentra el error plantado en el informe del
   asistente, sube de carreras a victorias con la diferencia de carreras y firma qué número miraría primero.
 - **Herramienta (se usa antes de nombrarse):** porcentaje de embase, indicador sustituto y correlación. Se nombran en
   la sección `embase`, después del reto 4. La métrica norte se nombra en `meta`, después del reto 6.
 - **Trabajo con IA (nivel 10):** encargo al asistente (qué quiero, con qué datos, cómo sabré que está bien, qué no debe
-  hacer), verificación de su informe con cuatro comprobaciones y error plantado (divide solo entre los turnos al bat).
+  hacer), verificación de su informe con cuatro comprobaciones y error plantado (dónde está y la clave viven solo en el backend).
 - **Sin cambios en el motor:** la gráfica de puntos (`nube()`) y su panel con selector de equipo son del caso, en
   `caso-escenas.js`. Si otro caso necesita la misma gráfica, conviene pasarla a `piezas.js`.
 

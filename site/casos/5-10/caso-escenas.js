@@ -12,11 +12,11 @@
   var NORMA = v('norma_g_km');
   /* Lo que midió cada auto: laboratorio en g/km y carretera en veces la norma (rango de las cinco rutas). */
   var AUTOS = [
-    { id: 'A', ficha: '2012 · 2.0 L, 4 cilindros · trampa de NOx', lab: v('lab_a'), min: v('ruta_a_min'), max: v('ruta_a_max'),
+    { id: 'A', ficha: '2.0 L, 4 cilindros · trampa de NOx', lab: v('lab_a'), min: v('ruta_a_min'), max: v('ruta_a_max'),
       texto: 'de ' + v('ruta_a_min') + ' a ' + v('ruta_a_max') + ' veces la norma' },
-    { id: 'B', ficha: '2012 · 2.0 L, 4 cilindros · catalizador con urea', lab: v('lab_b'), min: v('ruta_b_min'), max: v('ruta_b_max'),
+    { id: 'B', ficha: '2.0 L, 4 cilindros · catalizador con urea', lab: v('lab_b'), min: v('ruta_b_min'), max: v('ruta_b_max'),
       texto: 'de ' + v('ruta_b_min') + ' a ' + v('ruta_b_max') + ' veces la norma' },
-    { id: 'C', ficha: '2013 · 3.0 L, 6 cilindros · catalizador con urea', lab: null, min: 0, max: 1, rural: v('ruta_c_rural'),
+    { id: 'C', ficha: '3.0 L, 6 cilindros · catalizador con urea', lab: null, min: 0, max: 1, rural: v('ruta_c_rural'),
       texto: 'en la norma o debajo; cerca de ' + v('ruta_c_rural') + ' veces solo en la ruta rural de subidas y bajadas' }];
 
   /* Una gráfica, una escala: gramos de NOx por km, de 0 a 1.6, con la norma marcada. o = { medidos: {A: true, …} } */
@@ -83,7 +83,8 @@
 
       { id: 'mediciones', titulo: 'DOS MEDICIONES', render: function (ctx, cuerpo) {
         ctx.p('Se abren las mediciones. En el laboratorio, el auto va sobre rodillos y sigue la prueba oficial de ciudad. En la carretera, un medidor portátil en la cajuela mide lo que sale del escape en cinco rutas de Los Ángeles, San Diego y San Francisco.');
-        cuerpo.appendChild(ctx.tabla(['Auto', 'Año, motor y control de NOx'], AUTOS.map(function (a) { return [a.id, a.ficha]; })));
+        cuerpo.appendChild(ctx.tabla(['Auto', 'Motor y control de NOx'], AUTOS.map(function (a) { return [a.id, a.ficha]; })));
+        ctx.p('Dos de los autos son modelo 2012 y uno es modelo 2013; los tres estaban certificados.', 'nota');
         var medidos = {}; ctx.controles('carretera').forEach(function (c) { medidos[c.auto] = true; });
         var graf = ctx.el('div'); cuerpo.appendChild(graf);
         var acc = ctx.el('div', 'acciones'); acc.setAttribute('role', 'group'); acc.setAttribute('aria-label', 'Medir cada auto en la carretera'); cuerpo.appendChild(acc);
@@ -166,7 +167,7 @@
             opciones: ['En carretera, en rutas y días que el fabricante no conozca', 'Con la prueba oficial de ciudad, repetida tres veces seguidas',
               'Con los resultados de las pruebas internas del propio fabricante', 'Con la prueba oficial de ciudad, en un laboratorio de otro país'],
             pista: 'Mira cuáles condiciones marcaste como conocidas de antemano. ¿Cuál medición no las comparte?',
-            alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { ctx.listo(); } });
+            alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { nombrar(); ctx.listo(); } });
         }
         function nombrar() {
           if (nom.childNodes.length) return;
@@ -175,7 +176,7 @@
             '<b>Su límite:</b> la auditoría también es una medición, con su propio ruido (el medidor, la ruta, el clima). Por eso se compara contra un auto de referencia, como el C, y en varias rutas.'], null, nom);
         }
         pintar();
-        if (ctx.S.retos.reto_otra_ruta) { nombrar(); ctx.listo(); } else if ((ctx.S.datos._luego || {}).reto_otra_ruta) ctx.listo();
+        if (ctx.S.retos.reto_otra_ruta || (ctx.S.datos._luego || {}).reto_otra_ruta) { nombrar(); ctx.listo(); }
       } },
 
       { id: 'asistente', titulo: 'EL INFORME DEL ASISTENTE', render: function (ctx, cuerpo) {
@@ -270,7 +271,7 @@
           '19 de agosto de 2015: un empleado, contra las instrucciones de sus jefes, dijo por primera vez a los reguladores que algunos autos trataban sus emisiones de un modo en el dinamómetro y de otro en carretera.',
           '3 de septiembre de 2015: ante CARB y la EPA, la empresa admitió que había instalado un dispositivo de desactivación.']));
         ctx.verificado('EL SOFTWARE QUE SABIA CUANDO LO MEDIAN · VERIFICADO', [
-          ['COMO FUNCIONABA', 'Reconocía los ciclos de prueba de los reguladores con la posición del volante, la velocidad, el tiempo que llevaba encendido el motor y la presión del aire. En la prueba controlaba las emisiones para cumplir; en carretera, las reducía. Desde 2013 se activó un reconocimiento del ángulo del volante para detectar el dinamómetro con más seguridad.'],
+          ['COMO FUNCIONABA', 'Reconocía los ciclos de prueba de los reguladores con la posición del volante, la velocidad, el tiempo que llevaba encendido el motor y la presión del aire. En la prueba encendía todo el control de emisiones para cumplir; en carretera, ese control funcionaba menos. Desde 2013 se activó un reconocimiento del ángulo del volante para detectar el dinamómetro con más seguridad.'],
           ['EL AVISO', '18 de septiembre de 2015: la EPA acusó por escrito a Volkswagen de violar la Ley de Aire Limpio con unos 482,000 autos diésel de 2.0 L (años modelo 2009 a 2015) que en manejo normal echaban hasta 40 veces la norma.'],
           ['EN EL MUNDO', '22 de septiembre de 2015: la empresa dijo que el asunto involucraba unos 11 millones de vehículos con motor EA 189 y apartó unos 6,500 millones de euros.'],
           ['LO QUE COSTO EN EE. UU.', 'Junio de 2016: hasta 14,700 millones de dólares por los autos de 2.0 L (hasta 10,030 millones en recompras y arreglos, 2,700 millones para un fondo que compense el NOx de más y 2,000 millones en vehículos de cero emisiones). Enero de 2017: Volkswagen AG se declaró culpable y aceptó una multa penal de 2,800 millones de dólares y 1,500 millones en sanciones civiles; seis ejecutivos y empleados fueron acusados. En total, unos 590,000 autos de 2.0 y 3.0 L en EE. UU.'],
