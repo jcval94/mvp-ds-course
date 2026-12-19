@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "id": "cuarta-oportunidad-nfl",
+ "title": "La cuarta oportunidad en el futbol americano (NFL, 1998-2000)",
+ "decision_question": "Primer cuarto, cuarta oportunidad y gol en la yarda 2 del rival: patear un gol de campo casi seguro de 3 puntos o ir por un touchdown de cerca de 7 que sale cerca de 45 de cada 100 veces. ¿Qué conviene en promedio, desde qué probabilidad cambia la decisión y qué número, si lo estimaras mejor, cambiaría lo que decides?",
+ "naive_answer": "Patear: la jugada de touchdown falla más de la mitad de las veces y el gol de campo casi nunca. Elegir la opción que menos falla deja fuera cuánto da cada una y qué pasa después de la jugada; en las temporadas 1998 a 2000 los equipos patearon las nueve veces que estuvieron en esa situación.",
+ "ingenious_move": "Calcular a mano cuántos puntos vale en promedio cada opción (probabilidad por premio) y mover la probabilidad hasta encontrar dónde cambia la decisión. Con los tres números de la jugada, la frontera queda cerca de la probabilidad real (la decisión es frágil); contando lo que sigue (la patada de salida tras anotar y el rival arrancando en su yarda 2 si fallas), la frontera baja a 18 % y la decisión deja de depender de afinar la probabilidad.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "expected-value",
+  "decision-threshold",
+  "break-even-probability",
+  "sensitivity-analysis",
+  "decision-vs-outcome"
+ ],
+ "level_hint": 7,
+ "verified_claims": [
+  {
+   "claim": "Romer (2006), Journal of Political Economy 114(2): 340-365, estudia la decisión de patear o ir por la primera en cuarta oportunidad con datos jugada por jugada de virtualmente todos los partidos de temporada regular de la NFL de 1998, 1999 y 2000 (más de 700 partidos; 732 primeros cuartos) y programación dinámica. Usa solo el primer cuarto para evitar los efectos del final del medio y del marcador.",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf",
+    "https://ideas.repec.org/a/ucp/jpolec/v114y2006i2p340-365.html"
+   ]
+  },
+  {
+   "claim": "Cuarta y gol en la yarda 2 del rival al principio del partido: un gol de campo es «virtually certain to produce 3 points» y el intento de touchdown tiene «about a three-sevenths chance of producing 7 points» (p. 342); la probabilidad real de éxito es «about 45 percent» (p. 359). Si el intento falla, el rival suele recibir el balón en su yarda 2 (p. 342).",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "En ese caso conviene en promedio ir por el touchdown si la probabilidad de anotar es de al menos 18 % (pp. 342 y 359); el valor estimado de ir es cerca de 3.7 puntos y el de patear cerca de 2.4 (pp. 359-360); ir subiría la probabilidad de ganar cerca de tres puntos porcentuales; los equipos intentaron el gol de campo las nueve veces que estuvieron en esa situación en la muestra (p. 342).",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Valores del modelo de Romer (p. 346 y figura 1): todo touchdown se cuenta como 6.984 puntos porque el 98.4 % de los puntos extra entraron en esos años; recibir una patada de salida vale 0.62 puntos (error estándar 0.04), lo mismo que un primero y 10 en la propia yarda 27; los valores suben rápido desde la yarda 1 propia y llegan a cero cerca de la 15.",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Valor de fallar (cálculo propio, no lo publica Romer): con 3 − 0.62 para patear y 6.984 − 0.62 para anotar, el umbral de 18 % implica que fallar vale en promedio cerca de 1.5 puntos para quien falla (1.51); con 45 % y 3.7 da 1.52. Detalle en casos/data/cuarta-oportunidad-nfl/README.md.",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "En las 1,068 cuartas oportunidades de la muestra en que convenía en promedio ir, los equipos patearon 959 veces; en las 1,604 en que convenía patear, fueron por la primera solo nueve veces (p. 354).",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Distancias críticas (p. 353): en la propia mitad, ir conviene con menos de unas 4 yardas por avanzar; 6.5 en la yarda 45 del rival, 9.8 en la 33 (el máximo), 4.0 en la 21 y, desde la yarda 5 del rival, siempre conviene ir en promedio.",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Como los equipos casi nunca iban por la cuarta, Romer estimó qué pasa al intentarlo con las 4,733 terceras oportunidades del primer cuarto (pp. 342 y 351) y argumenta que la sustitución introduce poco sesgo (pp. 356-357).",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Ganancia estimada (p. 360): cerca de 0.23 puntos por partido en el primer cuarto y, para el partido completo, unos 2.1 puntos porcentuales de probabilidad de ganar, «slightly more than one additional win every three seasons»; el autor lo llama «a modest (though not trivial) effect».",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Explicaciones que Romer considera (pp. 358-363): la aversión al riesgo convencional no explica los resultados; no encuentra evidencia de efectos de inercia; pueden pesar los incentivos de los entrenadores y decidir por experiencia e intuición en vez de análisis formal. No lo resuelve y escribe que la evolución futura de la estrategia dará evidencia.",
+   "sources": [
+    "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf"
+   ]
+  },
+  {
+   "claim": "Associated Press (31 de diciembre de 2025): con una semana por jugar de la temporada 2025, los 837 intentos en cuarta oportunidad eran ya los más de cualquier temporada de la NFL y las 462 conversiones, un récord, más del doble de las 223 de 2017; la AP dice que el uso de la analítica contribuyó.",
+   "sources": [
+    "https://www.foxsports.com/articles/nfl/nfls-fourthdown-revolution-and-new-rules-lead-to-recordlow-punts-in-2025"
+   ]
+  },
+  {
+   "claim": "Reglas (glosario de la NFL): un equipo tiene cuatro oportunidades para avanzar 10 yardas; el touchdown vale seis puntos, el punto extra uno y el gol de campo tres.",
+   "sources": [
+    "https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary/"
+   ]
+  },
+  {
+   "claim": "Licencia de los datos jugada por jugada de nflverse: el código de nflreadr es MIT, pero su página dice que los datos de la NFL «belong to their respective owners, and are governed by their terms of use»; la página de la descarga no declara licencia. El caso no copia jugadas.",
+   "sources": [
+    "https://github.com/nflverse/nflreadr/",
+    "https://github.com/nflverse/nflverse-data/releases/tag/pbp"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Las cifras son promedios del primer cuarto de 1998 a 2000 y de un modelo que mide puntos esperados; no dicen qué convenía a un equipo concreto contra un rival concreto.",
+  "La probabilidad de ir por la cuarta se estimó con terceras oportunidades porque casi nadie iba por la cuarta; Romer argumenta que el sesgo es pequeño, pero es un supuesto.",
+  "El valor de fallar (cerca de 1.5) es un cálculo propio deducido de las cifras de Romer, no una cifra del artículo; dos cuentas independientes dan 1.51 y 1.52.",
+  "El artículo da «about a three-sevenths chance» en la introducción y «about 45 percent» en la sección V; el caso usa 45 %, la probabilidad real que reporta.",
+  "El aumento de intentos en cuarta oportunidad de 2017 a 2025 tiene varias causas (la AP menciona la analítica y cambios de reglas en las patadas de salida); no se atribuye a Romer.",
+  "Las cifras de 2025 de la AP son con una semana por jugar, no de la temporada completa.",
+  "Romer (2006) se leyó en la versión del autor en su página de Berkeley; las páginas citadas son las de la revista que trae esa versión."
+ ],
+ "myths_to_avoid": [
+  "«Romer dijo que siempre hay que ir por la cuarta.» En 1,604 situaciones de su muestra convenía patear.",
+  "«Si la jugada falló, la decisión fue mala.» Una decisión se juzga por lo que vale en promedio con lo que se sabía, no por un resultado.",
+  "«Los entrenadores no sabían sumar.» Romer considera incentivos, la presión de quien decide y decidir por experiencia; no lo resuelve.",
+  "«El artículo cambió la NFL de inmediato.» Los récords de intentos llegan casi dos décadas después y con varias causas.",
+  "«Un touchdown vale 7 puntos.» Vale 6; el punto extra se patea aparte y en esos años entraba el 98.4 % de las veces."
+ ],
+ "sources": [
+  "https://eml.berkeley.edu/~dromer/papers/JPE_April06.pdf",
+  "https://ideas.repec.org/a/ucp/jpolec/v114y2006i2p340-365.html",
+  "https://www.foxsports.com/articles/nfl/nfls-fourthdown-revolution-and-new-rules-lead-to-recordlow-punts-in-2025",
+  "https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary/",
+  "https://github.com/nflverse/nflreadr/",
+  "https://github.com/nflverse/nflverse-data/releases/tag/pbp"
+ ],
+ "dataset": {
+  "kind": "real",
+  "path": "casos/data/cuarta-oportunidad-nfl/cifras.csv",
+  "provenance": "Cifras publicadas por Romer (2006) con datos jugada por jugada de la NFL de 1998 a 2000 y por la Associated Press (2025), con fuente y página por renglón; una cifra deducida y marcada. Detalle en casos/data/cuarta-oportunidad-nfl/README.md.",
+  "license": "CC0 1.0 (compilación de cifras publicadas, citadas por renglón)",
+  "sha256": "c39791f6e53f5f6fcc46db1f22be5123152436ac768d9d1c2b4a4d19c6e3274f"
+ },
+ "story_bridge": "Don Juan decide si pone el puesto del domingo en el tianguis: cuesta lo mismo aunque llueva, y lo que deja depende de cuánta gente llegue. Con lo que vale cada escenario, la pregunta es desde qué probabilidad de buen domingo conviene abrir.",
+ "analogy_limits": "Las cifras del futbol americano son reales (Romer 2006 y AP 2025); la del valor de fallar es una cuenta propia con ellas. Las de la taquería son inventadas para practicar. El papel del alumno en la banca es inventado y el informe del asistente es una reconstrucción con un error plantado, avisado."
+}
