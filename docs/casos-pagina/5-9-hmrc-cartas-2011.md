@@ -16,7 +16,7 @@ respuestas ni rúbricas.
   inventados y la página lo dice.
 - **Clase:** 10 (Módulo 5 «¿Funcionó?», «A/B: el botón, la carta y la paciencia»), caso principal.
 - **Hábito:** `simple` (¿alcanza con algo simple?). **Nivel:** 9. **Peldaño:** 4, una comparación justa: un sorteo, una
-  carta de siempre para comparar y una resta con su margen de azar. El caso muestra que el ajuste por edad y sexo (peldaño 5)
+  carta de siempre para comparar y una resta con su margen de azar. El caso muestra que el ajuste por edad, sexo y deuda (peldaño 5)
   cambia una cifra pero no la decisión.
 - **Tipo:** ingenio · formato completo: intro de 5 escenas (~1 min) y caso en la página (~45 min).
 - **Prerrequisitos:** dividir y restar porcentajes con la calculadora 8 bits; la idea de sorteo de la clase 9 (Progresa).
@@ -47,7 +47,7 @@ en el asistente. El papel del alumno (analista de cobranza del fisco en septiemb
 | 3 | LOS PAGOS (`pagos`) | Cartas enviadas y pagadores a 23 días (≈, reconstruidos, con aviso); barras de 0 a 50 % con escala fija | Dividir montón por montón (botones); **reto 1** (★): cuántos puntos le ganó la carta C a la de siempre. Tarjeta de fricción: «¿ganaron todas?» |
 | 4 | LA MISMA CARTA DOS VECES (`azar`) | Simulación avisada: dos montones con la misma carta; cada sorteo es un punto; líneas con lo que se apartó cada carta | Sortear 1 y 100 veces con montones de 17,000, 1,000 y 100; **reto 2** (★★). Tarjeta que nombra la herramienta y enlaza el laboratorio |
 | 5 | EL INFORME DEL ASISTENTE (`asistente`) | Encargo en cuatro partes; el informe (tabla correcta, cifra de personas y recomendación de un modelo); mesa de verificación | Escribir el encargo; comprobar; **reto 3** (★★, error plantado); **reto 4** (★★): corregir la cifra de personas |
-| 6 | CON O SIN MODELO (`simple`) | Edad, sexo y deuda de cada montón; la diferencia sin ajustar (la del alumno) y la ajustada por edad y sexo que publicó el artículo | **Reto 5** (★★★): si el ajuste cambia la carta que conviene. Tarjeta «Alcanza con lo simple». Verificación con dos comprobaciones |
+| 6 | CON O SIN MODELO (`simple`) | Edad, sexo y deuda de cada montón; la diferencia sin ajustar (la del alumno) y la ajustada por edad, sexo y deuda que publicó el artículo | **Reto 5** (★★★): si el ajuste cambia la carta que conviene. Tarjeta «Alcanza con lo simple». Verificación con dos comprobaciones |
 | 7 | FIRMA TU DECISION (`firma`) | La recomendación para agosto de 2012 | Recomendación, número en una frase, certeza, lo que no sé, qué me haría cambiar, qué compararía el año siguiente |
 | 8 | LA REVELACION (`revelacion`) | Puerta: se abre con la firma. Las frases originales; la ventaja de la C a 23, 48 y 70 días; quiénes lo hicieron; ganancia contra pérdida; la prueba de 2012; el número de 15 puntos que circuló; lo que no se sabe; mitos | Comparar su apuesta y su firma |
 | 9 | TU PROPIA DECISION (`cierre`) | La taquería: dos recordatorios por WhatsApp a 100 clientes cada uno (números inventados); **reto 6** (★) | Mi decisión: el cambio, contra qué lo compara y cuántas personas necesita |

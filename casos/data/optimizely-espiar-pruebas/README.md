@@ -13,7 +13,7 @@ SHA-256 (deben coincidir con `dataset.sha256` en `casos/staging/optimizely-espia
 
 - `boton.csv`: `72092f45c3da7508cec23b20ecb26540d7619a8ea128f9de50b20b9b1787bd51`
 - `espejo.csv`: `7b3ab814d695cc5470b4bf089288a82dcef37b01573051febf9267fe80a5d2e8`
-- `cifras.csv`: `27f6da49b9df6a38fbc196ebe505ec6a6bac2c110b6fcba5dfe95276ea2f49b0`
+- `cifras.csv`: `07f88e55b5c4fc19536c336898fb93438d9337ff718a5895bb30c3ddac90fefd`
 
 `site/casos/5-6/datos.js` copia los tres; el cuaderno del caso (backend, `casos/caso_5_6.py`) copia `boton.csv` y simula
 sus propias 500 pruebas con la misma receta.
@@ -50,9 +50,11 @@ Ninguna cifra de `boton.csv` ni de `espejo.csv` debe citarse como dato de Optimi
   hasta 150 y alto al primer 5 % de significancia: 26.1 % de falsos positivos. Recomienda fijar el tamaño de muestra antes
   de empezar.
 - **Johari, Pekelis y Walsh 2015:** «Always Valid Inference: Bringing Sequential Analysis to A/B Testing»,
-  arXiv:1512.04922 (primera versión, 15 dic 2015), <https://arxiv.org/abs/1512.04922>. Introducción: aun con 10,000
-  muestras, el error tipo I puede multiplicarse fácilmente por cinco con monitoreo continuo; la metodología es la base de
-  la estadística de Optimizely.
+  arXiv:1512.04922 (primera versión, 15 dic 2015; versión 3, 16 jul 2019), <https://arxiv.org/abs/1512.04922>. La frase
+  «aun con 10,000 muestras, el error tipo I puede multiplicarse fácilmente por cinco con monitoreo continuo» está en la
+  introducción de la versión 3 (2019); la primera versión no la trae (en su sección 2 da otra medida de la inflación).
+  Por eso, donde se cita el «cinco», se cita la versión de 2019. La metodología se puso en producción en la plataforma
+  de pruebas A/B donde trabajaban dos de los autores (Optimizely).
 - **Armitage, McPherson y Rowe 1969:** «Repeated significance tests on accumulating data», J. R. Statist. Soc. A 132,
   235-244 (referencia confirmada en la lista de referencias de JRSS B 51(3), <https://academic.oup.com/jrsssb/article/51/3/334/7027871>).
   No se leyó el artículo: el caso no cita cifras suyas.
