@@ -237,6 +237,8 @@
 
   /* ---------- escena 4: San Diego, un monitor con 19 medidas ---------- */
   var MEDIDAS = 19;
+  /* Solo las dos medidas que nombra la fuente y ninguna casilla distinta: la intro no dice cuáles usó la regla de San Diego. */
+  var NOM = ['EDAD', 'PRESION'];
   function monitor() {
     var s = P.capa(0.3, R(-40, -12, 260, 82, 'var(--tq-pared)') + R(-40, 44, 260, 2, 'var(--tq-piedra)', 'opacity=".4"'));
     s += P.capa(0.6, R(118, 6, 34, 22, 'var(--tq-ventana-noche)') + R(118, 6, 34, 1, 'var(--tq-piedra)') + R(134, 6, 2, 22, 'var(--tq-piedra)') +
@@ -248,10 +250,9 @@
     d += R(100, 20, 1, 48, 'var(--tq-gris)') + R(96, 20, 9, 1, 'var(--tq-gris)') + R(97, 21, 3, 6, 'var(--tq-vidrio)') + R(97, 66, 7, 2, 'var(--tq-gris)');
     // el monitor: 19 casillas, una por medida
     var mon = marco(8, 14, 84, 50, 'MEDIDAS');
-    var NOM = ['EDAD', 'PRESION', 'PULSO'];
     for (var m = 0; m < MEDIDAS; m++) {
       var cx = 13 + (m % 7) * 11, cy = 20 + Math.floor(m / 7) * 11;
-      mon += R(cx, cy, 8, 8, 'var(--tq-piedra-oscura)') + P.g('med' + m, 0, 0, R(cx, cy, 8, 8, m < 3 ? 'var(--tq-comal)' : 'var(--tq-anil)') + R(cx, cy, 8, 1, 'var(--tq-crema)', 'opacity=".5"'), 'opacity="0"');
+      mon += R(cx, cy, 8, 8, 'var(--tq-piedra-oscura)') + P.g('med' + m, 0, 0, R(cx, cy, 8, 8, 'var(--tq-anil)') + R(cx, cy, 8, 1, 'var(--tq-crema)', 'opacity=".5"'), 'opacity="0"');
     }
     NOM.forEach(function (n, i) { mon += P.g('nom' + i, 0, 0, T(13 + i * 22 + 10, 61, n, 3.6, 'var(--tq-comal)'), 'opacity="0"'); });
     mon += R(70, 44, 18, 12, 'var(--tq-panel)') + T(79, 53, '0', 6, 'var(--tq-luz)', 'middle', 'data-id="nmed"');
@@ -373,7 +374,7 @@
           { t: 'Anotan lo que se sabía en urgencias y si hubo un infarto o no.', al: function () {} },
           { t: 'Toca los dos marcadores.', al: function (g) { g.quitarArchivo(); g.camara(0, 0, 160, 900, g.E.sua); g.sfx('pop'); } }
         ] },
-      { alt: 'Un cuarto de hospital con la cama vacía y un portasueros. Un monitor grande con diecinueve casillas: al tocarlo se encienden una por una, las tres primeras con los rótulos edad, presión y pulso, y el contador llega a 19. Cae un letrero: ¿con cuáles decides?',
+      { alt: 'Un cuarto de hospital con la cama vacía y un portasueros. Un monitor grande con diecinueve casillas: al tocarlo se encienden una por una, todas del mismo color, las dos primeras con los rótulos edad y presión, y el contador llega a 19. Cae un letrero: ¿con cuáles decides?',
         interactiva: true,
         camara: { x: 0, y: 0, w: 160 },
         arte: monitor,
@@ -388,7 +389,7 @@
             for (var m = 0; m < MEDIDAS; m++) (function (m) {
               g.espera(g.reducir ? 0 : 90 * (m + 1), function () { g.op(g.q('med' + m), 1); n.textContent = String(m + 1); if (m % 3 === 0) g.sfx('tic'); });
             })(m);
-            [0, 1, 2].forEach(function (i) { g.espera(g.reducir ? 0 : 300 * (i + 1), function () { g.op(g.q('nom' + i), 1); }); });
+            NOM.forEach(function (n, i) { g.espera(g.reducir ? 0 : 300 * (i + 1), function () { g.op(g.q('nom' + i), 1); }); });
             g.espera(g.reducir ? 0 : 90 * MEDIDAS + 700, function () {
               golpe(g, g.q('pregm'), function () {
                 g.decir('Diecinueve medidas por paciente. Ahora hay que decidir.');

@@ -38,6 +38,10 @@ SHA-256 de `grupos_puntaje.csv`: `0ad4154a6996216fca21f9e6ef3ab0f965b3c261a8aa45
   4. Orden por enfermedades: los 1,950 registros con más `gagne_sum_t`; a empate, el puntaje más alto primero.
   5. Bajo la línea: registros con percentil menor a 97, contados por `gagne_sum_t` (10 o más en un solo renglón).
 
+**Revisión independiente (19 dic 2026):** se volvió a descargar `data/data_new.csv` (mismo SHA-256) y se recalcularon
+los cuatro archivos con los cortes descritos arriba (cuantiles tipo 7, intervalos cerrados a la derecha): todas las
+cifras coinciden. La API de GitLab sigue sin reportar licencia.
+
 ## Licencia (pendiente de decisión del autor)
 
 El repositorio de GitLab **no declara licencia** (no tiene archivo `LICENSE`, la API de GitLab no reporta ninguna y el
