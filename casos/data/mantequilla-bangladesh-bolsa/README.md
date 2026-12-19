@@ -29,7 +29,7 @@ las dos tablas; `harness/tests/test_caso_pagina.py` comprueba que coincidan y qu
 | `co2` | Promedio anual de CO₂ en Mauna Loa | partes por millón | NOAA Global Monitoring Laboratory (con Scripps) | Dominio público (Gobierno de EE. UU.); citar a NOAA GML |
 | `temp` | Anomalía de la temperatura global (promedio de los 12 meses) | °C sobre el promedio 1951–1980 | NASA GISTEMP v4 | Dominio público (Gobierno de EE. UU.) |
 | `oro` | Precio anual del oro | dólares por onza | Banco Mundial, Commodity Markets (Pink Sheet), empaquetado por DataHub | ODC-PDDL 1.0 (DataHub); datos del Banco Mundial |
-| `mar` | Nivel medio del mar, cambio acumulado desde 1880 (reconstrucción de CSIRO ajustada por la EPA) | milímetros (pulgadas × 25.4, cálculo propio) | EPA, Climate Change Indicators, con datos de CSIRO | Dominio público (Gobierno de EE. UU.) |
+| `mar` | Nivel medio del mar, cambio acumulado desde 1880 (reconstrucción de CSIRO ajustada por la EPA) | milímetros (pulgadas × 25.4, cálculo propio) | EPA, Climate Change Indicators, con datos de CSIRO | EPA: dominio público (Gobierno de EE. UU.). La serie es de CSIRO: según DataHub, CSIRO deja usarla citando la fuente y sin alterar las cifras (aquí solo se pasan de pulgadas a milímetros) |
 
 Las poblaciones van redondeadas a miles de personas, el PIB a millones de dólares y el nivel del mar a una décima de
 milímetro. Las cifras calculadas (`error_*`, `pred_*`, `asistente_*`) salen de esos valores redondeados.
