@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 1 · Alfabetización de datos</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre alfabetización de datos: filas, columnas, población y muestra. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Paleta de los laboratorios del curso. Ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== piezas del Nivel 1 ===== */
+/* controles segmentados (elegir una regla, un orden, un criterio) */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}
+.seg button:hover{border-color:var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl tr.hi td{background:var(--teal-soft)}
+.tbl tr.off td{color:#9aa5b1;text-decoration:line-through}
+.tbl td.pill span{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.si{background:var(--teal-soft);color:var(--teal-dark)}
+.no{background:var(--coral-soft);color:var(--coral)}
+.nota-supuesto{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 10px;margin-top:10px}
+.puente .ic{font-family:var(--pixel);font-size:12px;color:var(--lime);line-height:1.6}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+.barras{display:grid;gap:8px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+.barra .tr{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barra .tr i{display:block;height:100%;background:var(--teal);transition:width .45s steps(8,end)}
+.barra .v{font-family:var(--mono);font-size:13px;white-space:nowrap;text-align:right;min-width:4.5em}
+.barra.coral .tr i{background:var(--coral)}
+.barra.amber .tr i{background:var(--amber)}
+.barra.navy .tr i{background:var(--navy)}
+.ia li button{min-height:44px}
+.firma select,.firma input,.razon input{min-height:44px;font-size:16px}
+.slider input[type=range]{height:44px}
+
+/* ===== piezas de este tema ===== */
+/* tarjetas perforadas */
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tarjeta{position:relative;background:var(--tq-papel);border:2px solid var(--tq-papel-sombra);border-radius:3px 10px 3px 3px;padding:6px 8px 8px;box-shadow:2px 2px 0 var(--tq-sombra);transition:transform .2s steps(3,end)}
+.tarjeta b{font-family:var(--pixel);font-size:9px;color:var(--tq-cafe)}
+.tarjeta .hoyos{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:5px}
+.tarjeta .hoyos span{aspect-ratio:1;background:var(--tq-arena);border-radius:1px}
+.tarjeta .hoyos span.h{background:var(--tq-tinta)}
+.tarjeta.leida{transform:translateY(-3px);border-color:var(--teal)}
+.tarjeta.plantilla{grid-column:1/-1;background:var(--tq-panel);border-color:var(--tq-anil-gris)}
+.tarjeta.plantilla b{color:var(--tq-comal-claro)}
+.tarjeta.plantilla .hoyos span.et{aspect-ratio:auto;background:transparent;color:var(--tq-crema);font-size:11px;font-weight:700;text-align:center;line-height:1.15;padding:3px 0;border:1px dashed var(--tq-anil-gris)}
+/* celdas que se pueden tocar */
+.tbl.celdas td{padding:4px}
+.tbl.celdas button.celda{width:100%;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer;font-size:13.5px;padding:4px 6px}
+.tbl.celdas .linea{background:var(--teal-soft)}
+.tbl.celdas .cruce button{background:var(--navy);color:var(--lime);border-color:var(--navy);font-weight:700}
+select.sel{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);min-height:44px;font-size:16px;width:100%}
+#mu-mapa{display:block;margin:12px auto 0;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.vs .lado .big{font-size:clamp(13px,4.4vw,24px)}
+.tbl.celdas button.celda{white-space:nowrap;font-size:13px;padding:4px 5px}
+
+/* ===== ajuste de estilo v2: pistas, firma y revelación ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button{background:var(--paper)}
+.paso.firma-p .seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.paso.revela .viz{background:#ffffff0d;border-color:#ffffff26;color:#e6edf3}
+.paso.revela .viz .fine,.paso.revela .legend{color:#c7d2dc}
+.paso.revela .tbl td,.paso.revela .tbl th{border-color:#ffffff26;color:#e6edf3}
+.paso.revela .tbl tr.hi td{background:#c8f36a22}
+.paso.revela .seg button{background:transparent;color:#e6edf3;border-color:#ffffff40}
+.paso.revela .seg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+
+/* ===== pulido visual (dic 2026): orden en celular ===== */
+.brand b{white-space:nowrap}
+.crumb{font-size:12px;line-height:1.3;max-width:42vw}
+.paso h3{line-height:1.2}
+.paso-tag{margin-bottom:6px}
+.seg{gap:8px}
+.seg button{flex:1 1 auto;text-align:center}
+.chk label{flex:1 1 100%}
+div.fig{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px}
+.paso.revela div.fig{background:#ffffff0d;border-color:#ffffff26}
+div.fig:has(#mu-mapa){background:transparent;border:0;padding:0}
+.scroll{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:
+  linear-gradient(90deg,var(--paper) 30%,#fff0) left/24px 100% no-repeat local,
+  linear-gradient(270deg,var(--paper) 30%,#fff0) right/24px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%,#16223129,#0000) left/10px 100% no-repeat scroll,
+  radial-gradient(farthest-side at 100% 50%,#16223129,#0000) right/10px 100% no-repeat scroll,var(--paper)}
+.scroll .tbl{margin-top:0}
+.paso.revela .scroll{border-color:#ffffff26;background:#ffffff08}
+.tbl thead th{vertical-align:bottom;line-height:1.25}
+@media (max-width:480px){.crumb-t{display:none}}
+.tbl tr:last-child td{border-bottom:0}
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats>.stat:last-child:nth-child(odd){grid-column:1/-1}
+  .tbl{font-size:13px}
+  .tbl td,.tbl th{padding:7px 5px}
+  .tbl th{font-size:11px}
+  .tbl td.pill span{font-size:11px;padding:2px 6px}
+}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb"><span>Nivel 1</span><span class="crumb-t"> · Alfabetización de datos</span><br><span id="avance">0 de 5</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 1 · Datos que mienten</p>
+    <h1>Nivel 1 · Alfabetización de datos</h1>
+    <p class="lede">Cinco casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#tabla"><span class="when antes">ANTES</span><span class="what"><b>Tabla</b><span>El concurso del censo · Washington, 1888</span></span><span class="min" data-min="tabla">~10 min</span></a>
+        <a href="#clase1" aria-label="Clase 1, viernes 19 de febrero"><span class="when clase5">CLASE 1</span><span class="what"><b>¿Qué aviones no volvieron?</b><span>Vie 19 feb · Wald y el huracán María</span></span><span class="min">3 h</span></a>
+        <a href="#observacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Observación</b><span>Rayleigh pesa nitrógeno · Inglaterra, 1892</span></span><span class="min" data-min="observacion">~15 min</span></a>
+        <a href="#variable"><span class="when despues">DESPUÉS</span><span class="what"><b>Variable</b><span>La lista de planetas · Praga, 2006</span></span><span class="min" data-min="variable">~15 min</span></a>
+        <a href="#poblacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Población</b><span>22,071 médicos · Estados Unidos, 1981</span></span><span class="min" data-min="poblacion">~15 min</span></a>
+        <a href="#muestra"><span class="when despues">DESPUÉS</span><span class="what"><b>Muestra</b><span>Laplace cuenta Francia · París, 1802</span></span><span class="min" data-min="muestra">~15 min</span></a>
+      </div>
+      <p class="fine" id="clase1">Antes de la clase solo practicas lo que la clase da por sabido: leer una tabla. Observación, población y muestra salen en la clase 1 con los bombarderos de Wald, y variable con el huracán María; aquí las practicas después con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · TABLA ============ -->
+  <article class="concepto" id="tabla" aria-labelledby="t-tabla">
+    <div class="escena" data-escena="censo" data-modo="antes" data-alt="Oficina del censo de noche: un empleado carga hojas de conteo junto a una máquina tapada con una sábana"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 5 · Antes de la clase 1</p>
+      <h2 id="t-tabla">El concurso del censo</h2>
+      <p class="caso">Washington, 1888 a 1890</p>
+      <div class="chips"><span class="chip lime">Tabla</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿alcanza con algo simple?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El censo de 1880 de Estados Unidos se contó a mano. Las últimas tabulaciones terminaron en 1887 y los últimos tomos se publicaron en <b>1888</b>: ocho años después del conteo.</p>
+        <p>Para el censo de 1890, la Oficina del Censo organiza un concurso con los datos de cuatro zonas de San Luis, Misuri: gana el contrato quien los capture y los prepare para contar más rápido. Se presentan tres. Uno es <b>Herman Hollerith</b>, un exempleado de la Oficina.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuánto puede ganar una idea nueva contra contar a mano?</h3>
+      <div class="mc" data-mc="ta1"></div>
+    </div>
+
+    <div class="paso locked" data-after="ta1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en 1888</h3>
+      <ol class="pistas">
+        <li>En 1880, los empleados leían cada hoja del censo y hacían una rayita por persona en grandes hojas de conteo: una en «mujer», otra en «sabe leer». Al final sumaban rayitas.</li>
+        <li>La propuesta de Hollerith usaba una tarjeta por persona con agujeros. Cada agujero se hacía a mano, con un pantógrafo: un empleado preparaba unas <b>500 tarjetas al día</b>.</li>
+        <li>Su máquina lectora cerraba un circuito eléctrico donde había agujero y hacía avanzar un reloj contador.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="ta1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una pregunta que cruza columnas</h3>
+      <div class="body">
+        <p>El censo no solo pide totales. Alguien pregunta: <b>¿cuántas mujeres saben leer?</b> Con rayitas tienes cuántas mujeres y cuántas saben leer, pero no cuáles son las mismas. Pruébalo con seis personas inventadas:</p>
+      </div>
+      <div class="seg" id="ta-seg" role="group" aria-label="Con qué método responder">
+        <button type="button" data-p="1880" aria-pressed="true">Rayitas por categoría</button>
+        <button type="button" data-p="1890" aria-pressed="false">Una ficha por persona</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Mujeres</small><span class="big" id="ta-m2">—</span></div>
+        <div class="stat"><small>Saben leer</small><span class="big" id="ta-l2">—</span></div>
+        <div class="stat"><small>Mujeres que leen</small><span class="big" id="ta-x2">—</span></div>
+        <div class="stat"><small>Hojas releídas</small><span class="big" id="ta-r2">0</span></div>
+      </div>
+      <div class="row"><button class="btn ghost" type="button" id="ta-releer">Releer las 6 hojas</button></div>
+      <p class="fb" id="ta-fb2" aria-live="polite"></p>
+      <span class="simu">Seis personas inventadas, no son datos del censo.</span>
+    </div>
+
+    <div class="paso herramienta locked" data-after="ta1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Tabla</h3>
+      <div class="body">
+        <p>Una <b>tabla</b> cruza filas y columnas. Cada <b>fila</b> es una unidad (aquí, una persona). Cada <b>columna</b> es una característica que se anota igual para todas. Cada <b>celda</b> es el cruce de las dos.</p>
+        <p>Si cada dato va siempre en el mismo lugar y la fila completa va junta, hasta una máquina puede contar sin entender nada. Ponle la plantilla a las seis tarjetas y pásalas por el lector; luego toca una celda de la tabla.</p>
+      </div>
+      <div class="viz">
+        <div class="tarjetas" id="ta-cards" aria-label="Seis tarjetas perforadas"></div>
+        <div class="row">
+          <button class="btn ghost" type="button" id="ta-plant" aria-pressed="false">Poner plantilla</button>
+          <button class="btn" type="button" id="ta-leer" disabled>Pasar por el lector</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Leídas</small><span class="big" id="ta-n">0</span></div>
+          <div class="stat"><small>Mujeres</small><span class="big" id="ta-m">?</span></div>
+          <div class="stat"><small>Saben leer</small><span class="big" id="ta-l">?</span></div>
+        </div>
+        <div class="scroll"><table class="tbl celdas" id="ta-tabla"></table></div>
+        <p class="fb" id="ta-celda" aria-live="polite">Toca una celda para ver de qué fila y de qué columna es.</p>
+        <span class="simu">Tarjetas simplificadas y personas inventadas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Fila (registro)</dt><dd>Todos los datos de una misma unidad: una persona, un pedido, una pesada.</dd>
+        <dt>Columna</dt><dd>Una misma característica anotada para todas las filas, con su encabezado.</dd>
+        <dt>Celda</dt><dd>El cruce de una fila con una columna. Sin los dos, un valor como «3» o un agujero no significa nada.</dd>
+        <dt>Encabezado</dt><dd>El nombre de la columna. En las tarjetas, la plantilla: qué significa cada posición.</dd>
+        <dt>Base de datos</dt><dd>Un conjunto de tablas con reglas (qué valores se valen, qué identifica a cada fila, quién puede cambiarla). Una cuadrícula en una foto no es una base de datos.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="ta1" data-firma-paso="tabla" data-apuesta="ta1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el jefe del censo de 1890. ¿Qué contratas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Más empleados con rayitas</button>
+        <button type="button" data-dec aria-pressed="false">Una tarjeta por persona</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de leer un número de una tabla…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-tabla">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Gana Hollerith</h3>
+      <div class="escena" data-escena="censo" data-modo="despues" data-alt="Washington, 1890: el empleado pasa tarjetas por la máquina de Hollerith y los relojes cuentan"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="tabla">—</b>. Ganó Hollerith, con una tarjeta por persona y cada dato en un lugar fijo. Capturó los datos de San Luis en <b>72.5 horas</b>, contra 100.5 y 144.5 de sus rivales, y los preparó para contar en <b>5.5 horas</b>, contra 44.5 y 55.5.</p>
+      </div>
+      <div class="vs" id="ta-vs" aria-label="Comparación: preparar los datos para contar">
+        <div class="lado l" id="ta-vl"><small>RIVAL MÁS RÁPIDO</small><span class="big">44.5 H</span><span class="gana">MÁS LENTO</span></div>
+        <div class="lado r" id="ta-vr"><small>HOLLERITH</small><span class="big">5.5 H</span><span class="gana">GANA</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En 1890 sus máquinas contaron a casi 63 millones de personas. El censo se procesó en menos de tres años y costó unos 5 millones de dólares menos de lo previsto. Años después, su empresa se fusionó con otras y en 1924 tomó el nombre de IBM.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Perforar sí era lento, pero se hacía una sola vez. Después, cada pregunta nueva era volver a pasar las mismas tarjetas por el lector, sin releer ninguna hoja. Y aun perforando, Hollerith capturó más rápido que sus rivales.</p>
+      <p class="veredicto" data-veredicto="ta1"></p>
+      <p class="veredicto" data-eco-frase="tabla"></p>
+      <p class="frase">Un dato vale por su cruce: pregunta de qué fila y de qué columna es.</p>
+      <p class="src">Fuentes: Oficina del Censo de EUA, <a href="https://www.census.gov/about/history/bureau-history/census-innovations/technology/hollerith-machine.html">«The Hollerith Machine»</a> y <a href="https://www.census.gov/about/history/stories/monthly/2016/january-2016.html">«Herman Hollerith and Mechanical Tabulation»</a>; USPTO, <a href="https://www.uspto.gov/learning-and-resources/journeys-innovation/historical-stories/count-me">«Count me in»</a>; IBM, <a href="https://www.ibm.com/history/punched-card-tabulator">«The punched card tabulator»</a>; Oficina del Censo, <a href="https://www.census.gov/about/history/bureau-history/census-innovations/technology/early-census-processing-and-the-seaton-device.html">«Early Census Processing and the Seaton Device»</a> y <a href="https://census.gov/about/history/bureau-history/census-innovations/technology/tabulation-and-processing.html">«Tabulation and Processing»</a>; M. J. Anderson, <i>The American Census: A Social History</i>, 2.ª ed. (Yale, 2015), p. 102.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-tabla">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Un «3» sin renglón</h3>
+      <p class="body">Paco le manda a Don Juan una foto recortada de su libreta. Solo se ve un «3». Don Juan quiere saber si son tres tacos, la mesa 3 o el pedido 3. ¿Qué hace falta?</p>
+      <div class="mc" data-mc="ta2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="tabla" data-bits="10" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · OBSERVACIÓN ============ -->
+  <article class="concepto" id="observacion" aria-labelledby="t-obs">
+    <div class="escena" data-escena="laboratorio" data-modo="antes" data-alt="Laboratorio de noche: Lord Rayleigh junto a una balanza con un globo de vidrio que sube y baja"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 5 · Después de la clase 1</p>
+      <h2 id="t-obs">Rayleigh pesa nitrógeno</h2>
+      <p class="caso">Inglaterra, 1892 a 1894</p>
+      <div class="chips"><span class="chip lime">Observación</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Lord Rayleigh</b>, físico inglés, quería medir algo que sonaba aburrido: cuánto pesa un globo de vidrio lleno de nitrógeno. Lo llenó muchas veces, con nitrógeno preparado de distintas formas.</p>
+        <p>Las pesadas no coincidían a partir de la tercera cifra. En 1892 escribió a la revista <i>Nature</i>: «Estoy muy desconcertado por algunos resultados recientes sobre la densidad del nitrógeno». Pidió a los lectores que le sugirieran una causa. Nadie le dio una.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Las pesadas no coinciden en la tercera cifra. ¿Qué crees que pasa?</h3>
+      <div class="mc" data-mc="ob1"></div>
+    </div>
+
+    <div class="paso locked" data-after="ob1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que anotó Rayleigh</h3>
+      <ol class="pistas">
+        <li>Preparó el nitrógeno de dos formas: sacándolo del aire (le quitaba el oxígeno y los demás gases conocidos) y sacándolo de compuestos químicos, como el óxido nítrico o las sales de amonio.</li>
+        <li>Su balanza era muy fina: las diferencias aparecían apenas en la tercera cifra decimal, milésimas de gramo. Justo el tamaño de un error de medición.</li>
+        <li>Las pesadas hechas con nitrógeno del mismo origen se parecían mucho entre sí.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="ob1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Todos esperan un número</h3>
+      <div class="body">
+        <p>Rayleigh tiene que decir cuánto pesa el nitrógeno. Promediar todas las pesadas da un número limpio y cierra el asunto. Dejarlo abierto es admitir en público que no entiende sus propias mediciones, y ya pidió ayuda en <i>Nature</i> sin respuesta.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="ob1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Observación</h3>
+      <div class="body">
+        <p>Una <b>observación</b> es el registro de una unidad definida con todo lo que la acompaña: el renglón completo, no la celda. Si guardas solo la columna de la medida, te quedas con un número huérfano.</p>
+        <p>Pruébalo con otro caso: una tostadora inventada pesa 15 bolsas de café de 500 g. Primero promedia solo la columna «masa»; luego mira la observación completa.</p>
+      </div>
+      <div class="viz">
+        <div class="fig"><svg id="ob-plot" viewBox="0 0 360 150" role="img" aria-label="Quince bolsas de café sobre una escala de gramos"></svg></div>
+        <div class="row">
+          <button class="btn" type="button" id="ob-prom">Promediar</button>
+          <button class="btn ghost" type="button" id="ob-full" aria-pressed="false">Ver la fila completa</button>
+        </div>
+        <div class="legend" id="ob-ley" hidden><span><i style="background:var(--tq-anil)"></i>Máquina A</span><span><i style="background:var(--tq-comal)"></i>Máquina B</span></div>
+        <div class="stats">
+          <div class="stat"><small>Promedio</small><span class="big" id="ob-m">—</span></div>
+          <div class="stat"><small>Bolsas cerca</small><span class="big" id="ob-c">—</span></div>
+          <div class="stat"><small>Máquina A</small><span class="big" id="ob-a">—</span></div>
+          <div class="stat"><small>Máquina B</small><span class="big" id="ob-q">—</span></div>
+        </div>
+        <p class="fine">«Bolsas cerca» cuenta cuántas caen a menos de 0.5 g del promedio.</p>
+        <div class="scroll" id="ob-tw" hidden><table class="tbl" id="ob-tabla"><thead><tr><th>#</th><th style="text-align:right">Masa (g)</th><th>Máquina</th><th>Turno</th></tr></thead><tbody></tbody></table></div>
+        <span class="simu">Bolsas inventadas, no son las pesadas de Rayleigh.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Observación</dt><dd>El registro de una unidad: aquí, una bolsa con su masa, su máquina y su turno.</dd>
+        <dt>Unidad de observación</dt><dd>Qué es cada renglón. Decidirlo es el primer paso: ¿una bolsa, un turno, una máquina?</dd>
+        <dt>Promedio</dt><dd>La suma entre el número de valores. Resume bien un montón de valores parecidos; si hay dos grupos distintos, puede caer donde no hay nadie.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="ob1" data-firma-paso="observacion" data-apuesta="ob1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Rayleigh. ¿Qué publicas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">El promedio de todas</button>
+        <button type="button" data-dec aria-pressed="false">Cada origen por separado</button>
+        <button type="button" data-dec aria-pressed="false">Nada hasta que coincidan</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de resumir una columna…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-observacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un gas escondido en el aire</h3>
+      <div class="escena" data-escena="laboratorio" data-modo="despues" data-alt="El mismo laboratorio en 1894: del globo sale un gas nuevo y aparece el letrero argón"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="observacion">—</b>. Rayleigh no promedió. Separó sus 15 pesadas por origen: el nitrógeno del aire pesaba cerca de <b>0.5 % más</b> que el de los compuestos, siempre.</p>
+      </div>
+      <div class="viz">
+        <div class="fig"><svg id="ob-real" viewBox="0 0 360 150" role="img" aria-label="Las quince pesadas reales de Rayleigh, coloreadas por el origen del nitrógeno"></svg></div>
+        <div class="legend"><span><i style="background:var(--tq-anil)"></i>Nitrógeno del aire</span><span><i style="background:var(--tq-comal)"></i>Nitrógeno de compuestos</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Del aire</small><span class="big" data-hud="2.3101 g">—</span></div>
+        <div class="stat"><small>De compuestos</small><span class="big" data-hud="2.2995 g">—</span></div>
+        <div class="stat"><small>Diferencia</small><span class="big" data-hud="+0.5 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Con el químico William Ramsay buscó qué traía el aire que no traían los compuestos, y encontraron un gas desconocido que no reaccionaba con nada. Lo anunciaron el 13 de agosto de 1894 y lo llamaron <b>argón</b>, del griego «perezoso». En 1904 Rayleigh recibió el Nobel de Física y Ramsay el de Química.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La diferencia era pequeña, pero no era ruido: siempre iba hacia el mismo lado. Un error de la balanza habría caído a los dos lados y se habría cancelado al promediar.</p>
+      <p class="veredicto" data-veredicto="ob1"></p>
+      <p class="veredicto" data-eco-frase="observacion"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con los bombarderos de Wald, cada renglón era un avión que volvió con sus agujeros. Aquí, cada renglón es una pesada con su origen: si separas la celda de su renglón, pierdes justo lo que explica el dato.</span></div>
+      <p class="frase">Una medición sin su renglón es un número huérfano: guárdala con todo lo que la acompaña.</p>
+      <p class="src">Fuentes: Rayleigh, <i>Nature</i> 46, 512 (1892), <a href="https://web.lemoyne.edu/GIUNTA/rayleigh0.html">texto de la carta</a>; APS News, <a href="https://www.aps.org/publications/apsnews/201308/physicshistory.cfm">«Lord Rayleigh and the Discovery of Argon»</a>; datos de las 15 pesadas: Larsen (1990), <i>J. Chem. Educ.</i> 67, 925, <a href="https://rdrr.io/github/trobinj/trtools/man/rayleigh.html">copia del conjunto</a>; <a href="https://www.rsc.org/periodic-table/element/18/argon">Royal Society of Chemistry: argón</a>; <a href="https://www.nobelprize.org/prizes/physics/1904/summary/">Nobel de Física 1904</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-observacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los tiempos de la cocina</h3>
+      <p class="body">Don Juan anotó cuánto tardó cada orden el sábado. Unas tardaron cerca de 4 minutos y otras cerca de 12. El promedio da 8 minutos, y casi ninguna orden tardó eso. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="ob2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="observacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · VARIABLE ============ -->
+  <article class="concepto" id="variable" aria-labelledby="t-var">
+    <div class="escena" data-escena="praga" data-modo="antes" data-alt="Auditorio en Praga, 2006: una pantalla con el Sol y los planetas; Plutón parpadea mientras el público levanta tarjetas"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 5 · Después de la clase 1</p>
+      <h2 id="t-var">La lista de planetas</h2>
+      <p class="caso">Praga, agosto de 2006</p>
+      <div class="chips"><span class="chip lime">Variable</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide realmente este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Julio de 2005: un equipo financiado por la NASA anuncia «el décimo planeta», un objeto más allá de Neptuno que parecía más grande que <b>Plutón</b>. Hoy se llama <b>Eris</b>.</p>
+        <p>Si Plutón era planeta, ¿Eris también? ¿Y los que vinieran después? En agosto de 2006, en Praga, la <b>Unión Astronómica Internacional</b> tiene que decidir qué cuenta como planeta.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Hasta 2006 la lista tenía 9 planetas. ¿Con cuántos termina el congreso?</h3>
+      <div class="mc" data-mc="va1"></div>
+    </div>
+
+    <div class="paso locked" data-after="va1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en Praga</h3>
+      <ol class="pistas">
+        <li>Eris no era el único: más allá de Neptuno ya se habían descubierto otros objetos helados.</li>
+        <li>El 16 de agosto se presentó una propuesta: es planeta lo que gira alrededor del Sol y es casi redondo. Con esa regla la lista crecía a <b>12</b>: sumaba a Ceres, Caronte y Eris.</li>
+        <li>Con la regla del 16, cada objeto redondo que se descubriera más allá de Neptuno entraría también a la lista.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="va1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El cielo no cambia; la cuenta sí</h3>
+      <div class="body">
+        <p>Esa semana nadie descubrió ni perdió nada en el cielo. Lo único en juego era la pregunta que llena la columna «¿es planeta?». Y libros de texto, museos y tablas de todo el mundo iban a copiar el número que saliera de la votación.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="va1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Variable</h3>
+      <div class="body">
+        <p>Una <b>variable</b> registra una característica que puede tomar valores distintos en cada unidad. Una columna como «¿es ciudad?» solo es una variable cuando la pregunta está escrita de forma que cualquiera la conteste igual.</p>
+        <p>Pruébalo con otro caso: diez localidades inventadas. Arma tu definición de «ciudad»:</p>
+      </div>
+      <div class="viz">
+        <div class="chk" id="va-chk">
+          <label><input type="checkbox" data-c="a">Más de 15,000 habitantes</label>
+          <label><input type="checkbox" data-c="b">Gobierno municipal propio</label>
+          <label><input type="checkbox" data-c="c">La mayoría no trabaja en el campo</label>
+        </div>
+        <div class="stats"><div class="stat"><small>Ciudades con tu regla</small><span class="big" id="va-n2">?</span></div></div>
+        <div class="scroll"><table class="tbl" id="va-loc"><thead><tr><th>Localidad</th><th>Clave</th><th style="text-align:right">Habitantes</th><th>Gobierno propio</th><th>Fuera del campo</th><th>¿Ciudad?</th></tr></thead><tbody></tbody></table></div>
+        <p class="fine" id="va-msg">Sin ninguna condición, la columna no se puede llenar: no hay pregunta.</p>
+        <span class="simu">Localidades inventadas.</span>
+      </div>
+<pre><span class="c"># Le pides al asistente que aplique tu regla; tú verificas una fila que conoces.</span>
+es_ciudad = (habitantes &gt; 15_000) and gobierno_propio and mayoria_fuera_del_campo
+<span class="c"># La clave (0106) tiene dígitos, pero no mide nada: solo identifica la fila.</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Variable</dt><dd>Una característica que se anota para cada unidad y puede cambiar de una a otra: habitantes, tipo de taco, «¿es planeta?».</dd>
+        <dt>Definición operativa</dt><dd>La regla exacta que dice qué valor le toca a cada fila. Sin ella, dos personas llenan la misma columna distinto.</dd>
+        <dt>Identificador</dt><dd>Un valor que sirve para encontrar una fila (una clave, P-007, un número de ticket). Aunque tenga dígitos, no se suma ni se promedia.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="va1" data-firma-paso="variable" data-apuesta="va1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Votas el 24 de agosto. ¿Qué regla apoyas?</h3>
+      <div class="seg" role="group" aria-label="Tu voto">
+        <button type="button" data-dec aria-pressed="false">Dejar la lista de 9</button>
+        <button type="button" data-dec aria-pressed="false">La propuesta del 16</button>
+        <button type="button" data-dec aria-pressed="false">Agregar «limpió su órbita»</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de contar algo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-variable">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Ocho planetas</h3>
+      <div class="escena" data-escena="praga" data-modo="despues" data-alt="El mismo auditorio tras la votación: Plutón se apaga en la pantalla y aparece el letrero 8 planetas"></div>
+      <div class="body">
+        <p>Tu voto: <b data-eco-dec="variable">—</b>. La asamblea rechazó la propuesta del 16 de agosto y el 24 aprobó otra con tres condiciones: girar alrededor del Sol, ser casi redondo y haber limpiado su órbita de otros objetos. Quedaron <b>8</b>. Plutón cumple las dos primeras, no la tercera, y pasó a ser «planeta enano». Compara las tres reglas con los mismos 13 objetos:</p>
+      </div>
+      <div class="viz">
+        <div class="seg" id="va-seg" role="group" aria-label="Regla para decidir qué es un planeta">
+          <button type="button" data-r="lista" aria-pressed="false">Lista hasta 2006</button>
+          <button type="button" data-r="borrador" aria-pressed="false">Propuesta del 16</button>
+          <button type="button" data-r="final" aria-pressed="true">Resolución del 24</button>
+        </div>
+        <div class="stats"><div class="stat"><small>Planetas</small><span class="big" id="va-n">8</span></div></div>
+        <div class="scroll"><table class="tbl" id="va-tabla"><thead><tr><th>Objeto</th><th>Gira alrededor del Sol</th><th>Casi redondo</th><th>Limpió su órbita</th><th>¿Es planeta?</th></tr></thead><tbody></tbody></table></div>
+        <p class="fine" id="va-nota"></p>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Nada se movió en el cielo. Cambió la regla que llena la columna. Después de la votación, Plutón recibió un número de catálogo, 134340: un número que no mide nada, solo lo identifica.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La propuesta del 16 sí existió y habría dejado 12 planetas, pero era solo eso: una propuesta. La asamblea cambió la regla antes de votar.</p>
+      <p class="veredicto" data-veredicto="va1"></p>
+      <p class="veredicto" data-eco-frase="variable"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con el huracán María, qué contaba como muerte por el huracán cambió la cifra. Aquí, qué cuenta como planeta cambió la lista.</span></div>
+      <p class="frase">Antes de contar, escribe la pregunta exacta que llena la columna.</p>
+      <p class="src">Fuentes: Unión Astronómica Internacional, <a href="https://iauarchive.eso.org/news/pressreleases/detail/iau0601/">comunicado del 16 de agosto de 2006</a> y <a href="https://iauarchive.eso.org/news/pressreleases/detail/iau0603/">del 24 de agosto de 2006</a>; NASA JPL, <a href="https://www.jpl.nasa.gov/news/nasa-funded-scientists-discover-tenth-planet">«NASA-Funded Scientists Discover Tenth Planet»</a> (2005); Space.com, <a href="https://www.space.com/2876-pluto-number-134340.html">«Pluto is Now Just a Number: 134340»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-variable">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos pedidos grandes?</h3>
+      <p class="body">Don Juan pregunta cuántos pedidos grandes hubo el sábado. La tabla de Paco tiene las columnas <code>ticket</code> y <code>num_tacos</code>. ¿Qué hace primero?</p>
+      <div class="mc" data-mc="va2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="variable" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · POBLACIÓN ============ -->
+  <article class="concepto" id="poblacion" aria-labelledby="t-pob">
+    <div class="escena" data-escena="correo" data-modo="antes" data-alt="Sala de correo en 1981: un cartero reparte sobres en casilleros mientras un contador llega a 261,248"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 5 · Después de la clase 1</p>
+      <h2 id="t-pob">22,071 médicos</h2>
+      <p class="caso">Estados Unidos, 1981</p>
+      <div class="chips"><span class="chip lime">Población</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿funciona fuera de mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1981, un equipo de <b>Harvard</b> invitó por carta a <b>261,248</b> médicos de Estados Unidos a un experimento hecho por correo: tomar una aspirina o una pastilla sin nada (placebo) cada tercer día, sin saber cuál.</p>
+        <p>La parte de la aspirina se detuvo años antes de lo previsto: en el grupo que la tomaba, los primeros infartos bajaron <b>44 %</b>. La noticia corrió. Tu tía, de 55 años y sana, te pregunta si debería tomarla.</p>
+        <p class="fine">Esto es historia de un estudio, no un consejo médico.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Ese 44 % menos de infartos vale para tu tía?</h3>
+      <div class="mc" data-mc="po1"></div>
+    </div>
+
+    <div class="paso locked" data-after="po1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que dice el estudio</h3>
+      <ol class="pistas">
+        <li>Para entrar había que ser médico, hombre y tener de 40 a 84 años.</li>
+        <li>Se sabe que la aspirina evita que las plaquetas de la sangre formen coágulos, y eso pasa en el cuerpo de cualquier persona.</li>
+        <li>Años después, otro equipo armó un estudio parecido, pero solo con mujeres.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="po1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Muchas filas, ¿pero de quién?</h3>
+      <p class="body">Tu tía quiere una respuesta hoy, y 22,071 personas suenan a muchísimas. Mira cómo se armó el estudio y mete a tu tía al embudo:</p>
+      <div class="viz">
+        <div class="barras" id="po-emb"></div>
+        <div class="row" style="gap:12px">
+          <label class="slider" style="margin:0;flex:1 1 140px">Sexo<select id="po-sexo" class="sel"><option value="m">Mujer</option><option value="h">Hombre</option></select></label>
+          <label class="slider" style="margin:0;flex:1 1 140px">Edad<select id="po-edad" class="sel"><option value="35">35 años</option><option value="55" selected>55 años</option><option value="70">70 años</option></select></label>
+          <label class="slider" style="margin:0;flex:1 1 140px">¿Es médico?<select id="po-med" class="sel"><option value="no">No</option><option value="si">Sí</option></select></label>
+        </div>
+        <p class="fb" id="po-fb" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="po1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Población</h3>
+      <div class="body">
+        <p>La <b>población</b> es el conjunto completo de unidades sobre el que quieres aprender. Se fija con la pregunta, antes de mirar las filas: quiénes, dónde y cuándo. Luego comparas: ¿las filas que tienes salieron de esa población?</p>
+        <p>Pruébalo con otro caso: una app inventada probó un plan de ejercicio con 5,000 corredores universitarios de 18 a 30 años. Elige sobre quién preguntas:</p>
+      </div>
+      <div class="viz">
+        <div class="seg" id="po-seg" role="group" aria-label="Sobre quién preguntas">
+          <button type="button" data-e="uni" aria-pressed="true">Universitaria de 22</button>
+          <button type="button" data-e="ofi" aria-pressed="false">Oficinista de 28 que corre</button>
+          <button type="button" data-e="abu" aria-pressed="false">Abuelo de 75</button>
+        </div>
+        <div class="fig"><svg id="po-venn" viewBox="0 0 360 212" role="img" aria-label="Población de la pregunta frente a la población del estudio inventado"></svg></div>
+        <p class="fine" id="po-quien"></p>
+        <span class="simu">Estudio y personas inventados.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Población</dt><dd>Todas las unidades sobre las que quieres concluir algo. La define la pregunta, no los datos que tengas a la mano.</dd>
+        <dt>Población del estudio</dt><dd>De dónde salieron de verdad las filas.</dd>
+        <dt>Criterios de inclusión</dt><dd>Las reglas para entrar al estudio. Cada regla deja a alguien afuera.</dd>
+        <dt>Generalizar</dt><dd>Aplicar lo aprendido a otra población. Se puede, pero hay que justificarlo; no sale gratis.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="po1" data-firma-paso="poblacion" data-apuesta="po1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Tu tía espera respuesta. ¿Qué le dices?</h3>
+      <div class="seg" role="group" aria-label="Tu respuesta">
+        <button type="button" data-dec aria-pressed="false">Que la tome</button>
+        <button type="button" data-dec aria-pressed="false">Ese estudio no la incluye</button>
+        <button type="button" data-dec aria-pressed="false">Que nunca la tome</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de usar un estudio…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-poblacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>El estudio de las mujeres</h3>
+      <div class="escena" data-escena="correo" data-modo="despues" data-alt="La sala de correo años después: llegan sobres de un nuevo estudio y el contador marca 39,876 mujeres"></div>
+      <div class="body">
+        <p>Tu respuesta: <b data-eco-dec="poblacion">—</b>. Como el primer estudio no tenía ni una mujer, se hizo otro. El estudio de salud de las mujeres siguió a <b>39,876</b> profesionales de la salud de 45 años o más durante unos 10 años, con 100 mg de aspirina cada tercer día. Se publicó en 2005: en ellas la aspirina <b>no redujo los infartos</b> (198 contra 193 casos), pero sí los derrames cerebrales, en 17 %. En las de 65 años o más sí hubo menos eventos cardiacos.</p>
+      </div>
+      <div class="vs" id="po-vs" aria-label="Infartos con aspirina: hombres médicos frente a mujeres">
+        <div class="lado l" id="po-vl"><small>MÉDICOS 1989</small><span class="big">-44 %</span><span class="gana">INFARTOS</span></div>
+        <div class="lado r" id="po-vr"><small>MUJERES 2005</small><span class="big">SIN CAMBIO</span><span class="gana">INFARTOS</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La aspirina actúa igual sobre las plaquetas de hombres y mujeres, pero el resultado que importaba, menos infartos, no salió igual. Que algo funcione en una población no prueba que funcione en otra.</p>
+      <p class="veredicto" data-veredicto="po1"></p>
+      <p class="veredicto" data-eco-frase="poblacion"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Los aviones que volvieron no eran todos los aviones. Aquí, los médicos estudiados no eran todas las personas.</span></div>
+      <p class="frase">Primero di sobre quién quieres aprender; después revisa si tus filas salieron de ahí.</p>
+      <p class="src">Fuentes: Brigham and Women's Hospital, <a href="https://phs.bwh.harvard.edu/phs1.htm">«Physicians' Health Study I»</a>; American College of Cardiology, resúmenes del <a href="https://www.acc.org/Latest-in-Cardiology/Clinical-Trials/2010/02/23/19/13/Physicians-Health-Aspirin">estudio de los médicos</a> (<i>N Engl J Med</i> 1989;321:129) y del <a href="https://www.acc.org/Latest-in-Cardiology/Clinical-Trials/2010/02/23/19/26/Womens-Health-Study-LowDose-Aspirin-in-Primary-Prevention">estudio de las mujeres</a> (<i>N Engl J Med</i> 2005;352:1293).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-poblacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El pastor del domingo</h3>
+      <p class="body">Don Juan contó los pedidos del sábado en la noche para decidir cuánto pastor comprar para el domingo en la mañana. ¿Qué le dices?</p>
+      <div class="mc" data-mc="po2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="poblacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 5 · MUESTRA ============ -->
+  <article class="concepto" id="muestra" aria-labelledby="t-mue">
+    <div class="escena" data-escena="francia" data-modo="antes" data-alt="Estudio en París de noche: Laplace camina frente a un mapa de Francia todavía sin marcas"></div>
+    <div class="c-head">
+      <p class="eyebrow">5 de 5 · Después de la clase 1</p>
+      <h2 id="t-mue">Laplace cuenta Francia</h2>
+      <p class="caso">París, 1802</p>
+      <div class="chips"><span class="chip lime">Muestra</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos y por qué?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Francia, 1802. Nadie sabía con precisión cuánta gente vivía en el país, y contarla toda costaba años.</p>
+        <p>Pero cada nacimiento quedaba registrado. El matemático <b>Pierre-Simon Laplace</b> propuso un atajo: contar a toda la gente solo en algunas comunas, ver cuántos habitantes hay por cada nacimiento, y multiplicar por los nacimientos de todo el país.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si cuentas a más de 2 millones de personas, ¿importa en qué comunas?</h3>
+      <div class="mc" data-mc="mu1"></div>
+    </div>
+
+    <div class="paso locked" data-after="mu1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en 1802</h3>
+      <ol class="pistas">
+        <li>Todo el cálculo depende de una razón: cuántos habitantes hay por cada nacimiento. Si esa razón cambia de un lugar a otro, importa dónde la mides.</li>
+        <li>París, Lyon y Marsella tenían cientos de miles de habitantes: contar ahí daba muchísima gente con pocos viajes.</li>
+        <li>Laplace no solo quería un número: también quería decir qué tan seguro estaba de él.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="mu1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Contar cuesta viajes</h3>
+      <p class="body">Cada comuna lejana es un viaje y un funcionario más. Prueba los atajos en un país inventado: elige 10 casillas y estima su población. La estimación es: habitantes por nacimiento en tus casillas × nacimientos de todo el país.</p>
+      <div class="viz">
+        <div class="seg" id="mu-seg" role="group" aria-label="Cómo elegir las casillas">
+          <button type="button" data-s="ciudades">Solo ciudades</button>
+          <button type="button" data-s="capital">Cerca de la capital</button>
+          <button type="button" data-s="repartidas">Repartidas</button>
+          <button type="button" data-s="limpiar">Elegir a mano</button>
+        </div>
+        <div class="fig"><canvas id="mu-mapa" role="img" aria-label="Mapa de casillas de un país inventado; las elegidas se marcan con un alfiler"></canvas></div>
+        <div class="legend"><span><i class="fig" style="background:var(--tq-piedra)"></i>Campo</span><span><i class="fig" style="background:var(--tq-anil-gris)"></i>Ciudad</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Elegida</span></div>
+        <div class="stats">
+          <div class="stat"><small>Elegidas</small><span class="big" id="mu-k">0/10</span></div>
+          <div class="stat"><small>Gente contada</small><span class="big" id="mu-g">—</span></div>
+          <div class="stat"><small>Estimación</small><span class="big" id="mu-e">—</span></div>
+          <div class="stat"><small>Te equivocas</small><span class="big" id="mu-x">—</span></div>
+        </div>
+        <span class="simu">País inventado de 20 millones; en sus ciudades nacen menos niños por habitante que en el campo. No son los datos de Laplace.</span>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="mu1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Muestra</h3>
+      <div class="body">
+        <p>Una <b>muestra</b> es la parte de la población que de verdad observas. Sirve para hablar del todo solo si se parece al todo en lo que importa para tu pregunta. Aquí lo que importa es cuántos habitantes hay por nacimiento, y eso cambia entre ciudad y campo.</p>
+        <p>Sortea muchas muestras en el mismo país inventado. Cada punto es una estimación. Mueve el tamaño y mira qué arregla el tamaño y qué no:</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Casillas por muestra: <output id="mu-tkout">10</output><input type="range" id="mu-tk" min="3" max="40" value="10"></label>
+        <div class="row">
+          <button class="btn" type="button" id="mu-s1">Sortear 1</button>
+          <button class="btn ghost" type="button" id="mu-s20">Sortear 20</button>
+          <button class="btn ghost" type="button" id="mu-sc">Solo ciudades</button>
+        </div>
+        <div class="fig"><svg id="mu-tiras" viewBox="0 0 360 160" role="img" aria-label="Estimaciones de muestras al azar y de solo ciudades frente a la población real del país inventado"></svg></div>
+        <div class="legend"><span><i style="background:var(--tq-anil)"></i>Muestra al azar</span><span><i style="background:var(--tq-salsa)"></i>Solo ciudades</span><span><i style="background:var(--ink)"></i>Población real: 20 M</span></div>
+        <div class="stats">
+          <div class="stat"><small>Muestras</small><span class="big" id="mu-ns">0</span></div>
+          <div class="stat"><small>Error al azar</small><span class="big" id="mu-ea">—</span></div>
+          <div class="stat"><small>Error ciudades</small><span class="big" id="mu-ec">—</span></div>
+        </div>
+        <p class="fb" id="mu-fb" aria-live="polite">Sortea unas cuantas muestras de 10 y luego súbele a 40.</p>
+        <span class="simu">El mismo país inventado de 20 millones.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Muestra</dt><dd>El subconjunto de la población que observas. Puede ser chico y bueno, o enorme y engañoso.</dd>
+        <dt>Representativa</dt><dd>Que se parece a la población en lo que importa para la pregunta. No se logra con tamaño, sino con cómo se elige.</dd>
+        <dt>Estimación por razón</dt><dd>Medir una proporción en la muestra (habitantes por nacimiento) y multiplicarla por un total conocido de toda la población (los nacimientos del país).</dd>
+        <dt>Sesgo de selección</dt><dd>Cuando la forma de elegir deja fuera, de manera sistemática, a una parte de la población. Lo viste en la clase 1.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="mu1" data-firma-paso="muestra" data-apuesta="mu1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Laplace. ¿Qué comunas mandas contar?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Las grandes ciudades</button>
+        <button type="button" data-dec aria-pressed="false">Las cercanas a París</button>
+        <button type="button" data-dec aria-pressed="false">Repartidas por el país</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de confiar en una muestra…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-muestra">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Treinta departamentos</h3>
+      <div class="escena" data-escena="francia" data-modo="despues" data-alt="El mismo estudio: caen alfileres repartidos por todo el mapa de Francia y aparece el letrero 28.35 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="muestra">—</b>. Laplace pidió contar comunas en 30 departamentos «repartidos por igual en toda Francia», para que el resultado no dependiera de las circunstancias de un solo lugar. En septiembre de 1802 se contaron <b>2,037,615</b> habitantes. En esas comunas hubo 215,599 nacimientos en tres años, unos 71,866 por año: unas <b>28.35</b> personas por cada nacimiento.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Por nacimiento</small><span class="big" data-hud="28.35">—</span></div>
+        <div class="stat"><small>Estimación</small><span class="big" data-hud="28,352,845">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Suponiendo un millón de nacimientos al año en Francia, Laplace estimó <b>28,352,845</b> habitantes. En su <i>Ensayo filosófico</i> escribió que había «cerca de trescientos mil contra uno» a que el error no llegara a medio millón. En la <i>Teoría analítica</i> (1812) hizo la cuenta con otro supuesto, 1.5 millones de nacimientos (42.5 millones de habitantes), y ahí la apuesta le dio unas 1,161 contra 1. La seguridad depende de los supuestos, no solo de la muestra.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Las ciudades daban mucha gente con pocos viajes, pero con otra razón de habitantes por nacimiento. Más filas del mismo tipo de lugar no arreglan una muestra que no se parece al país.</p>
+      <p class="veredicto" data-veredicto="mu1"></p>
+      <p class="veredicto" data-eco-frase="muestra"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Los aviones que volvían eran una muestra que se eligió sola. Laplace eligió la suya a propósito.</span></div>
+      <p class="frase">Antes de confiar en una muestra, pregunta cómo se eligió, no solo cuántas filas tiene.</p>
+      <p class="src">Fuentes: Laplace, <i>Essai philosophique sur les probabilités</i>, <a href="https://archive.org/details/essaiphilosophiq00lapluoft">edición digitalizada</a>; J. Auerbach, <a href="https://jauerbach.github.io/teaching/lecture_4b.pdf">notas sobre la estimación de Laplace</a>; J.-P. Kahane, <a href="https://arxiv.org/abs/0709.4382">«Hasard et déterminisme chez Laplace»</a>; Laplace, <i>Théorie analytique des probabilités</i>, libro II, cap. 6, <a href="https://gtfp.cs.rhul.ac.uk/pulskamp/Laplace/TAP/TAP_book2_chap6.pdf">traducción de R. Pulskamp</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-muestra">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Más picante?</h3>
+      <p class="body">Don Juan quiere saber si sus clientes quieren una salsa más picante. Paco propone preguntar solo a los que se sirven en la barra de salsas, porque ahí junta más respuestas. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="mu2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="muestra" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 1 · Alfabetización de datos</footer>
+
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N1·T1"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n, d = 0) => Number(n).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const REDUCIR = window.REDUCIR, hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REG = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    ta1: { a: 1, opts: [
+      "Poco: lo lento es leer cada hoja, y eso nadie lo acelera",
+      "Mucho, si cada dato queda en un lugar fijo que una máquina pueda leer",
+      "Nada: con el triple de empleados se llega igual",
+      "Lo que diga el gerente, que jura contar más rápido que cualquier máquina" ],
+      fb: [REG, REG, REG, "El gerente ya pidió un cronómetro y un testigo. " + REG] },
+    ta2: { a: 2, opts: [
+      "Saber que es menor que 5: con eso ya se sabe que es poco",
+      "Pasarlo a una hoja de cálculo: ahí ya cuenta como dato",
+      "Su renglón (de qué pedido es) y su encabezado (de qué columna es)",
+      "Imprimir la foto en tamaño póster y darle al 3 el premio al dato del mes" ],
+      fb: ["La magnitud no dice qué es. Tres tacos, mesa 3 o pedido 3 son «poco» por razones distintas.", "Cambiarlo de lugar no le devuelve su fila ni su columna. Sigue siendo un 3 huérfano.", "El 3 significa algo por su cruce. Con el renglón y el encabezado, Don Juan sabe que son 3 tacos del pedido P-002.", "El discurso de premiación ya está escrito. El 3 sigue sin decir qué es."] },
+    ob1: { a: 2, opts: [
+      "Error de la balanza: se arregla promediando",
+      "Mala suerte en algunas pesadas: hay que tirar las raras",
+      "El nitrógeno no pesa igual según de dónde sale",
+      "Que la balanza se pone nerviosa cuando el jefe la mira" ],
+      fb: [REG, REG, REG, "La balanza pidió trabajar desde casa. " + REG] },
+    ob2: { a: 1, opts: [
+      "Que reporte 8 minutos: es el tiempo típico de la cocina",
+      "Que anote junto a cada orden quién la preparó, a qué hora y qué llevaba, y compare grupos",
+      "Que borre las órdenes de 12 minutos: son las raras",
+      "Que forme un comité de tiempos que se reúna cada vez que una orden tarde" ],
+      fb: ["Ese promedio cae donde casi no hay órdenes: mezcla dos grupos distintos.", "Con la fila completa se ve qué separa a las de 4 de las de 12: el turno, quién cocina o qué se pidió.", "Las de 12 no son ruido: son justo las que hay que explicar.", "El comité se reunió 40 minutos para hablar de 12."] },
+    va1: { a: 0, opts: ["8", "9", "12", "Más de 50", "Los que alcance a nombrar el director antes de que se acabe el café"],
+      fb: [REG, REG, REG, REG, "Se acabó el café en el cuarto planeta. " + REG] },
+    va2: { a: 0, opts: [
+      "Escribe qué cuenta como «grande» (10 tacos o más) y aplica esa regla a num_tacos",
+      "Promedia la columna ticket: los números más altos son los pedidos grandes",
+      "Suma todos los tacos del día y divide el total entre el número de mesas",
+      "Manda a cada cliente una encuesta de clima: «¿Tu pedido se sintió grande?»" ],
+      fb: ["Primero la pregunta exacta que llena la columna; después cuentas. Si Don Juan cambia el umbral, cambia el resultado, y se sabe por qué.", "El ticket es un identificador: un número alto solo dice que llegó después, no que fue grande.", "Eso responde otra pregunta (cuántos tacos por mesa), no cuántos pedidos fueron grandes.", "Una encuesta sin regla da tantas respuestas como clientes. Y nadie la contesta."] },
+    po1: { a: 3, opts: [
+      "Sí: 22,071 personas son muchísimas",
+      "Sí, pero con media dosis por ser mujer",
+      "Lo que diga el póster motivacional de la sala de juntas",
+      "No se sabe: depende de quiénes entraron al estudio" ],
+      fb: [REG, REG, "El póster dice «Trabajo en equipo». No dice nada de aspirinas. " + REG, REG] },
+    po2: { a: 3, opts: [
+      "Que sirve: un pedido es un pedido, sea la hora que sea",
+      "Que sirve si junta más sábados en la noche, para tener más filas",
+      "Que compre lo que diga el recién creado Gerente Regional de Pastor",
+      "Que primero vea si los clientes del domingo en la mañana se parecen a los del sábado" ],
+      fb: ["Si en la mañana llegan otros clientes con otros antojos, el sábado en la noche no los representa.", "Más noches de sábado no agregan ningún domingo en la mañana.", "El puesto no existe. El pastor tampoco se compró solo.", "Primero la población de la pregunta (domingos en la mañana); después revisas si tus filas salieron de ahí."] },
+    mu1: { a: 2, opts: [
+      "No: con 2 millones cualquier muestra sirve",
+      "Solo importaría si fueran menos de mil personas",
+      "Sí: importa que se parezcan al país en lo que mides",
+      "Solo si lo aprueba el comité regional de huertas" ],
+      fb: [REG, REG, REG, "El comité ya marcó tres huertas. Todas son de sus primos. " + REG] },
+    mu2: { a: 1, opts: [
+      "Que pregunte en la barra: ahí junta más respuestas, más rápido",
+      "Que pregunte a clientes repartidos por día, hora y mesa, no solo en la barra",
+      "Que pregunte solo a los clientes de siempre, que conocen bien la salsa",
+      "Que lo someta al comité de picor, que decide por antigüedad" ],
+      fb: ["Quien va a la barra de salsas ya es fan del picante: más respuestas de ahí repiten la misma inclinación.", "Así la muestra se parece a todos los clientes en lo que importa: quién viene, cuándo y qué pide.", "Los de siempre son una parte de los clientes, no todos. Les falta justo quien casi no viene.", "El comité votó por posponer la votación."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(":scope > .cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.inert = false;
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("desbloqueado"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.inert = true;
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance y bits ----------
+  const terminados = new Set();
+  const total = $$("[data-terminar]").length;
+  let bits = 0;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso"));
+    bits += +(b.dataset.bits || 10);
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${total} · ${bits} bits`; $("#barra").style.width = (terminados.size / total * 100) + "%";
+  }));
+  $("#avance").textContent = `0 de ${total}`;
+
+  async function vsGolpe(vs, ganador) {
+    if (!vs) return;
+    await new Promise((r) => setTimeout(r, 500));
+    await golpe($(".vsx", vs), { alto: 26, escena: { sacudir: () => vs.animate && vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    if (ganador) ganador.classList.add("win");
+  }
+  const alDesbloquear = (sel, fn) => { const p = $(sel); if (p) p.addEventListener("desbloqueado", fn, { once: true }); };
+
+  // ================= 1 · TABLA (seis personas inventadas) =================
+  const PLANTILLA = ["Hombre", "Mujer", "0–19", "20–39", "40–59", "60+", "Nació en EUA", "Nació fuera", "Sabe leer", "No sabe leer", "Casado/a", "Soltero/a"];
+  const CORTA = ["H", "M", "0–19", "20–39", "40–59", "60+", "EUA", "Fuera", "Lee", "No lee", "Casado", "Soltero"];
+  const TARJETAS = [[1, 3, 6, 8, 10], [0, 4, 7, 8, 10], [1, 2, 6, 9, 11], [0, 5, 6, 9, 10], [1, 4, 7, 8, 11], [0, 3, 7, 8, 11]];
+  let conPlantilla = false;
+  const cajaT = $("#ta-cards");
+  function pintarTarjetas() {
+    const cab = conPlantilla ? `<div class="tarjeta plantilla" aria-label="Plantilla: qué significa cada lugar"><b>PLANTILLA</b><div class="hoyos">${CORTA.map((l) => `<span class="et">${l}</span>`).join("")}</div></div>` : "";
+    cajaT.innerHTML = cab + TARJETAS.map((h, i) => `<div class="tarjeta" data-i="${i}" aria-label="Tarjeta ${i + 1}: ${conPlantilla ? h.map((k) => PLANTILLA[k]).join(", ") : "agujeros sin plantilla"}"><b>${i + 1}</b><div class="hoyos">${PLANTILLA.map((_, k) => `<span class="${h.includes(k) ? "h" : ""}"></span>`).join("")}</div></div>`).join("");
+  }
+  pintarTarjetas();
+  $("#ta-plant").onclick = (e) => {
+    conPlantilla = !conPlantilla; e.currentTarget.setAttribute("aria-pressed", String(conPlantilla));
+    e.currentTarget.textContent = conPlantilla ? "Quitar plantilla" : "Poner plantilla";
+    $("#ta-leer").disabled = !conPlantilla; pintarTarjetas();
+    if (!conPlantilla) { hud($("#ta-m"), "?"); hud($("#ta-l"), "?"); }
+  };
+  let leyendo = false;
+  $("#ta-leer").onclick = async () => {
+    if (leyendo) return; leyendo = true; $("#ta-leer").disabled = true;
+    let n = 0, m = 0, l = 0; hud($("#ta-n"), 0); hud($("#ta-m"), 0); hud($("#ta-l"), 0);
+    for (let i = 0; i < TARJETAS.length; i++) {
+      const el = $(`.tarjeta[data-i="${i}"]`, cajaT); if (el) el.classList.add("leida");
+      n++; if (TARJETAS[i].includes(1)) m++; if (TARJETAS[i].includes(8)) l++;
+      hud($("#ta-n"), n); hud($("#ta-m"), m); hud($("#ta-l"), l);
+      await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 380));
+    }
+    leyendo = false; $("#ta-leer").disabled = false;
+  };
+  // Fricción: rayitas por categoría (solo totales) frente a una ficha por persona (la fila completa)
+  const nM = TARJETAS.filter((h) => h.includes(1)).length, nL = TARJETAS.filter((h) => h.includes(8)).length, nML = TARJETAS.filter((h) => h.includes(1) && h.includes(8)).length;
+  let metodo = "1880", releidas = 0;
+  function cruzar() {
+    hud($("#ta-m2"), nM); hud($("#ta-l2"), nL);
+    const fb = $("#ta-fb2"); $("#ta-releer").hidden = metodo !== "1880";
+    if (metodo === "1880") {
+      hud($("#ta-x2"), releidas ? nML : "?");
+      fb.className = "fb " + (releidas ? "" : "bad");
+      fb.innerHTML = releidas ? `<b>Ya tienes la respuesta, pero releíste ${releidas} hojas.</b>Y para la siguiente pregunta («¿cuántos nacidos fuera saben leer?») habrá que releerlas otra vez.` : "<b>Con las rayitas no se puede.</b>Tienes cuántas mujeres y cuántas saben leer, pero no cuáles son las mismas: cada marca perdió su fila.";
+    } else {
+      hud($("#ta-x2"), nML);
+      fb.className = "fb ok"; fb.innerHTML = "<b>Sale sin releer nada.</b>Cada ficha guarda la fila completa: apartas las de mujer y cuentas cuántas dicen «sabe leer». Para otra pregunta, vuelves a pasar las mismas fichas.";
+    }
+  }
+  $$("#ta-seg button").forEach((b) => (b.onclick = () => { $$("#ta-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); metodo = b.dataset.p; cruzar(); }));
+  $("#ta-releer").onclick = () => { releidas += TARJETAS.length; hud($("#ta-r2"), releidas); cruzar(); };
+  cruzar();
+  const COLS = [["Sexo", [0, 1]], ["Edad", [2, 3, 4, 5]], ["Nació", [6, 7]], ["Lee", [8, 9]], ["Estado civil", [10, 11]]];
+  const tablaT = $("#ta-tabla");
+  tablaT.innerHTML = `<thead><tr><th>#</th>${COLS.map(([c]) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${TARJETAS.map((h, i) => `<tr><th scope="row">${i + 1}</th>${COLS.map(([c, ks], j) => { const k = ks.find((x) => h.includes(x)); return `<td><button type="button" class="celda" data-f="${i}" data-c="${j}">${CORTA[k].replace("H", "Hombre").replace(/^M$/, "Mujer")}</button></td>`; }).join("")}</tr>`).join("")}</tbody>`;
+  $$(".celda", tablaT).forEach((b) => (b.onclick = () => {
+    const f = +b.dataset.f, c = +b.dataset.c;
+    $$("td,th", tablaT).forEach((x) => x.classList.remove("cruce", "linea"));
+    $$("tbody tr", tablaT)[f].querySelectorAll("td,th").forEach((x) => x.classList.add("linea"));
+    $$("tr", tablaT).forEach((tr) => { const x = tr.children[c + 1]; if (x) x.classList.add("linea"); });
+    b.parentElement.classList.add("cruce");
+    $("#ta-celda").innerHTML = `<b>Fila: tarjeta ${f + 1} · Columna: ${COLS[c][0]}</b>El valor «${b.textContent}» solo significa algo por ese cruce.`;
+  }));
+  alDesbloquear("#tabla .revela", () => vsGolpe($("#ta-vs"), $("#ta-vr")));
+
+  // ================= 2 · OBSERVACIÓN =================
+  const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  // Gráfica de puntos apilados: [valor, grupo]; grupo "a" o "b" se colorea si color = true.
+  function puntos(svg, datos, { x0, x1, ticks, dec, unidad, color, conMedia, claro }) {
+    svg.replaceChildren();
+    const W = 360, H = 150, L = 14, Rr = 14, base = 100, tinta = claro ? "#e6edf3" : css("--ink"), gris = claro ? "#c7d2dc" : css("--muted");
+    const x = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - Rr);
+    sv("line", { x1: L, x2: W - Rr, y1: base + 6, y2: base + 6, stroke: tinta, "stroke-width": 1.5 }, svg);
+    ticks.forEach((v) => { sv("line", { x1: x(v), x2: x(v), y1: base + 6, y2: base + 11, stroke: tinta }, svg); const t = sv("text", { x: x(v), y: base + 26, "text-anchor": "middle", "font-size": 12, fill: gris, "font-family": "Inter" }, svg); t.textContent = v.toFixed(dec); });
+    const t = sv("text", { x: W - Rr, y: H - 4, "text-anchor": "end", "font-size": 12, fill: gris, "font-family": "Inter" }, svg); t.textContent = unidad;
+    const pilas = {};
+    datos.forEach(([v, o], i) => {
+      const k = Math.round(x(v) / 9); pilas[k] = (pilas[k] || 0) + 1;
+      const r = sv("rect", { x: Math.round(x(v) - 4), y: base - pilas[k] * 10, width: 9, height: 9, fill: color ? (o === "a" ? css("--tq-anil") : css("--tq-comal")) : css("--tq-gris"), stroke: css("--tq-sombra"), "stroke-width": 1 }, svg);
+      if (!REDUCIR && r.animate) r.animate([{ transform: "translateY(-30px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 360, delay: i * 40, easing: "steps(6,end)", fill: "backwards" });
+    });
+    if (conMedia != null) {
+      sv("line", { x1: x(conMedia), x2: x(conMedia), y1: 10, y2: base + 6, stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+      const tt = sv("text", { x: x(conMedia), y: 14, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--coral"), "font-family": "Inter" }, svg); tt.textContent = "promedio";
+    }
+  }
+  // Herramienta: 15 bolsas de café inventadas, de dos máquinas.
+  const BOLSAS = [[502.1, "a", "Mañana"], [498.6, "b", "Noche"], [501.8, "a", "Mañana"], [499.1, "b", "Noche"], [502.3, "a", "Mañana"], [498.9, "b", "Noche"], [502.0, "a", "Mañana"], [499.3, "b", "Noche"], [501.9, "a", "Mañana"], [498.8, "b", "Noche"], [502.4, "a", "Mañana"], [499.0, "b", "Noche"], [502.2, "a", "Mañana"], [498.7, "b", "Noche"], [499.2, "b", "Noche"]];
+  const mB = media(BOLSAS.map((b) => b[0]));
+  const optB = { x0: 498, x1: 503, ticks: [498, 499, 500, 501, 502, 503], dec: 0, unidad: "gramos" };
+  let conProm = false, conFila = false;
+  const pintaB = () => puntos($("#ob-plot"), BOLSAS, { ...optB, color: conFila, conMedia: conProm ? mB : null });
+  pintaB();
+  $("#ob-prom").onclick = () => {
+    conProm = true; pintaB();
+    hud($("#ob-m"), fmt(mB, 1) + " g");
+    hud($("#ob-c"), String(BOLSAS.filter((b) => Math.abs(b[0] - mB) < 0.5).length));
+  };
+  $("#ob-tabla tbody").innerHTML = BOLSAS.map(([v, o, t], i) => `<tr><td>${i + 1}</td><td class="n">${v.toFixed(1)}</td><td>${o === "a" ? "A" : "B"}</td><td>${t}</td></tr>`).join("");
+  $("#ob-full").onclick = (e) => {
+    conFila = !conFila;
+    e.currentTarget.setAttribute("aria-pressed", String(conFila)); e.currentTarget.textContent = conFila ? "Ver solo la masa" : "Ver la fila completa";
+    pintaB(); $("#ob-tw").hidden = !conFila; $("#ob-ley").hidden = !conFila;
+    if (conFila) { hud($("#ob-a"), fmt(media(BOLSAS.filter((b) => b[1] === "a").map((b) => b[0])), 1) + " g"); hud($("#ob-q"), fmt(media(BOLSAS.filter((b) => b[1] === "b").map((b) => b[0])), 2) + " g"); }
+  };
+  // Revelación: las 15 pesadas reales de Rayleigh (Larsen, 1990).
+  const PESADAS = [[2.31017, "a"], [2.30986, "a"], [2.31010, "a"], [2.31001, "a"], [2.31024, "a"], [2.31010, "a"], [2.31028, "a"], [2.30143, "b"], [2.29890, "b"], [2.29816, "b"], [2.30182, "b"], [2.29869, "b"], [2.29940, "b"], [2.29849, "b"], [2.29889, "b"]];
+  const pintaR = () => puntos($("#ob-real"), PESADAS, { x0: 2.297, x1: 2.312, ticks: [2.298, 2.302, 2.306, 2.310], dec: 3, unidad: "gramos", color: true, conMedia: null, claro: true });
+  pintaR();
+  alDesbloquear("#observacion .revela", pintaR);
+
+  // ================= 3 · VARIABLE =================
+  // Herramienta: diez localidades inventadas. [nombre, clave, habitantes, gobierno propio, mayoría fuera del campo]
+  const LOC = [["San Isidro", "0101", 48200, 1, 1], ["El Mirador", "0102", 16900, 0, 1], ["Tlacotal", "0103", 9400, 1, 0], ["Santa Rita", "0104", 22300, 1, 0], ["Los Pinos", "0105", 3100, 0, 0], ["Villa Nueva", "0106", 61000, 1, 1], ["La Cañada", "0107", 15800, 0, 0], ["Rancho Viejo", "0108", 1200, 0, 0], ["Puerto Azul", "0109", 12700, 1, 1], ["Cerro Prieto", "0110", 30500, 0, 1]];
+  const si = (v, t1 = "Sí", t0 = "No") => `<span class="${v ? "si" : "no"}">${v ? t1 : t0}</span>`;
+  function miRegla() {
+    const c = {}; $$("#va-chk input").forEach((i) => (c[i.dataset.c] = i.checked));
+    const nada = !c.a && !c.b && !c.c;
+    const es = (o) => (!c.a || o[2] > 15000) && (!c.b || o[3]) && (!c.c || o[4]);
+    $("#va-loc tbody").innerHTML = LOC.map((o) => `<tr class="${!nada && es(o) ? "hi" : ""}"><td>${o[0]}</td><td>${o[1]}</td><td class="n">${fmt(o[2])}</td><td class="pill">${si(o[3])}</td><td class="pill">${si(o[4])}</td><td class="pill">${nada ? "?" : si(es(o))}</td></tr>`).join("");
+    if (nada) { hud($("#va-n2"), "?"); $("#va-msg").textContent = "Sin ninguna condición, la columna no se puede llenar: no hay pregunta."; return; }
+    const n = LOC.filter(es).length; hud($("#va-n2"), String(n));
+    $("#va-msg").textContent = `Con tu regla hay ${n} de 10. Cambia una condición y cambia la cuenta, aunque las localidades sean las mismas.`;
+  }
+  $$("#va-chk input").forEach((i) => i.addEventListener("change", miRegla)); miRegla();
+  // Revelación: los 13 objetos reales y las tres reglas. a: gira alrededor del Sol sin ser luna · b: casi redondo · c: limpió su órbita
+  const OBJ = [["Mercurio", 1, 1, 1], ["Venus", 1, 1, 1], ["Tierra", 1, 1, 1], ["Marte", 1, 1, 1], ["Ceres", 1, 1, 0], ["Júpiter", 1, 1, 1], ["Saturno", 1, 1, 1], ["Urano", 1, 1, 1], ["Neptuno", 1, 1, 1], ["Plutón", 1, 1, 0], ["Caronte", 0, 1, 0], ["Eris", 1, 1, 0], ["Luna", 0, 1, 0]];
+  const REGLAS = {
+    lista: { es: (o) => !["Ceres", "Caronte", "Eris", "Luna"].includes(o[0]), nota: "La lista tradicional era eso: una lista de nombres, no una regla. Plutón estaba desde que se descubrió, en 1930." },
+    borrador: { es: (o) => (o[1] && o[2]) || o[0] === "Caronte", nota: "La propuesta pedía girar alrededor del Sol y ser casi redondo. Contaba a Caronte porque lo veía como planeta doble con Plutón, no como su luna." },
+    final: { es: (o) => o[1] && o[2] && o[3], nota: "La resolución agregó una tercera condición: haber limpiado su órbita de otros objetos." },
+  };
+  function pintarVar(r) {
+    const regla = REGLAS[r]; let n = 0;
+    $("#va-tabla tbody").innerHTML = OBJ.map((o) => { const es = regla.es(o); if (es) n++; return `<tr class="${es ? "hi" : ""}"><td>${o[0]}</td><td class="pill">${si(o[1], "Sí", o[0] === "Caronte" ? "Gira con Plutón" : "Es luna")}</td><td class="pill">${si(o[2])}</td><td class="pill">${si(o[3])}</td><td class="pill">${si(es)}</td></tr>`; }).join("");
+    hud($("#va-n"), String(n)); $("#va-nota").textContent = regla.nota;
+  }
+  $$("#va-seg button").forEach((b) => (b.onclick = () => { $$("#va-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarVar(b.dataset.r); }));
+  pintarVar("final");
+
+  // ================= 4 · POBLACIÓN =================
+  const EMB = [["Invitados por carta", 261248], ["Aceptaron participar", 59285], ["Entraron a la fase de prueba", 33223], ["Sorteados al final", 22071]];
+  $("#po-emb").innerHTML = EMB.map(([t, v]) => `<div class="barra navy"><span>${t}</span><span class="tr"><i style="width:0%" data-w="${(v / EMB[0][1]) * 100}"></i></span><span class="v">${fmt(v)}</span></div>`).join("");
+  const llenar = () => $$("#po-emb i").forEach((i, k) => setTimeout(() => (i.style.width = i.dataset.w + "%"), REDUCIR ? 0 : k * 260));
+  alDesbloquear("#poblacion .friccion", llenar);
+  function tia() {
+    const s = $("#po-sexo").value, e = +$("#po-edad").value, m = $("#po-med").value;
+    const fb = $("#po-fb"); fb.hidden = false;
+    if (s === "m") { fb.className = "fb bad"; fb.innerHTML = "<b>Fuera desde la primera carta.</b>Solo se invitó a médicos hombres. En las 22,071 filas no hay ninguna mujer."; }
+    else if (m === "no") { fb.className = "fb bad"; fb.innerHTML = "<b>Fuera desde la primera carta.</b>Solo se invitó a médicos registrados en la asociación médica del país."; }
+    else if (e < 40) { fb.className = "fb bad"; fb.innerHTML = "<b>Fuera desde la primera carta.</b>Solo se invitó a médicos de 40 a 84 años."; }
+    else { fb.className = "fb ok"; fb.innerHTML = "<b>Habría recibido la carta.</b>Esta persona sí se parece a las filas del estudio. Cambia el sexo a «Mujer» para ver qué pasa con tu tía."; }
+  }
+  ["#po-sexo", "#po-edad", "#po-med"].forEach((s) => $(s).addEventListener("change", tia)); tia();
+  // Herramienta: estudio inventado de una app de ejercicio (5,000 corredores universitarios de 18 a 30 años).
+  const QUIEN = {
+    uni: { t: "universitaria, 22", traslape: 0.75, msg: "Tiene la edad, estudia y corre: cae dentro de lo que el estudio puede decir." },
+    ofi: { t: "oficinista, 28, corre", traslape: 0.3, msg: "Comparte la edad y el ejercicio, no la escuela. El estudio dice algo de ella, pero hay que justificarlo." },
+    abu: { t: "abuelo, 75", traslape: 0, msg: "Nadie de su edad entró al estudio. Más corredores universitarios no agregarían a nadie como él." },
+  };
+  function venn(e) {
+    const d = QUIEN[e], s = $("#po-venn"); s.replaceChildren();
+    const r = 60, dist = 2 * r + 20 - d.traslape * 2 * r * 0.9, cx1 = 180 - dist / 2, cx2 = 180 + dist / 2, cy = 118;
+    sv("circle", { cx: cx1, cy, r, fill: css("--tq-comal"), "fill-opacity": 0.35, stroke: css("--tq-comal"), "stroke-width": 3 }, s);
+    sv("circle", { cx: cx2, cy, r, fill: css("--tq-anil"), "fill-opacity": 0.3, stroke: css("--tq-anil"), "stroke-width": 3 }, s);
+    const tx = (x, y, t, o = {}) => { const n = sv("text", Object.assign({ x, y, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: css("--ink"), "font-family": "Inter, system-ui, sans-serif" }, o), s); n.textContent = t; };
+    const sub = { "font-size": 16, "font-weight": 500, fill: css("--muted") };
+    tx(8, 20, "Tu pregunta", { "text-anchor": "start", fill: css("--tq-comal-texto") }); tx(8, 40, d.t, Object.assign({ "text-anchor": "start" }, sub));
+    tx(352, 22, "El estudio", { "text-anchor": "end", fill: css("--tq-anil-gris") }); tx(352, 40, "18 a 30, corren", Object.assign({ "text-anchor": "end" }, sub));
+    sv("rect", { x: 8, y: 47, width: 26, height: 3, fill: css("--tq-comal") }, s); sv("rect", { x: 326, y: 47, width: 26, height: 3, fill: css("--tq-anil") }, s);
+    tx(180, 204, d.traslape ? "Se traslapan: el estudio dice algo" : "No se tocan: el estudio no habla de él", { "font-size": 16, "font-weight": 700, fill: d.traslape ? css("--teal-dark") : css("--coral") });
+    $("#po-quien").textContent = d.msg;
+  }
+  $$("#po-seg button").forEach((b) => (b.onclick = () => { $$("#po-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); venn(b.dataset.e); }));
+  venn("uni");
+  alDesbloquear("#poblacion .revela", () => vsGolpe($("#po-vs"), null));
+
+  // ================= 5 · MUESTRA (país inventado de 20 millones) =================
+  const MAPA = ["....###.....", "...######...", "..########..", ".##########.", "############", ".###########", ".##########.", "..#########.", "..########..", "...#######..", "....#####...", ".....##....."];
+  const CIUDADES = ["0,5", "2,5", "2,3", "3,10", "5,2", "7,8", "8,3", "9,5", "10,7", "10,5"]; // fila,columna
+  let semilla = 7; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const CEL = [];
+  MAPA.forEach((f, y) => [...f].forEach((ch, x) => { if (ch === "#") CEL.push({ x, y, ciudad: CIUDADES.includes(`${y},${x}`) }); }));
+  const REAL = 20e6, nCampo = CEL.filter((c) => !c.ciudad).length;
+  CEL.forEach((c) => { c.pob = c.ciudad ? 430000 * (0.85 + azar() * 0.3) : (15.7e6 / nCampo) * (0.85 + azar() * 0.3); c.razon = c.ciudad ? 33 + azar() * 2 : 26.5 + azar() * 1.6; });
+  const kR = REAL / CEL.reduce((a, c) => a + c.pob, 0); CEL.forEach((c) => { c.pob *= kR; c.nac = c.pob / c.razon; });
+  const NAC = CEL.reduce((a, c) => a + c.nac, 0);
+  const M = (v) => (v / 1e6).toLocaleString("es-MX", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " M";
+  const sel = new Set();
+  const cv = $("#mu-mapa"), cx = cv.getContext("2d");
+  let lado = 0;
+  function medirMapa() { const w = Math.min(420, cv.parentElement.getBoundingClientRect().width || 320); lado = Math.max(8, Math.floor(w / 12)); const dpr = Math.min(2, devicePixelRatio || 1); cv.width = lado * 12 * dpr; cv.height = lado * 12 * dpr; cv.style.width = lado * 12 + "px"; cv.style.height = lado * 12 + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function dibujarMapa() {
+    cx.clearRect(0, 0, lado * 12, lado * 12);
+    CEL.forEach((c, i) => {
+      const X = c.x * lado, Y = c.y * lado, u = Math.max(1, Math.floor(lado / 8));
+      cx.fillStyle = c.ciudad ? css("--tq-anil-gris") : ((c.x + c.y) % 2 ? css("--tq-piedra") : css("--tq-arena"));
+      cx.fillRect(X + 1, Y + 1, lado - 2, lado - 2);
+      if (c.ciudad) { cx.fillStyle = css("--tq-crema"); cx.fillRect(X + 3 * u, Y + 3 * u, u * 2, u * 2); cx.fillRect(X + 5 * u, Y + 4 * u, u, u * 2); }
+      if (sel.has(i)) { cx.fillStyle = css("--tq-salsa"); cx.fillRect(X + lado / 2 - 2 * u, Y + 2 * u, 4 * u, 3 * u); cx.fillStyle = css("--tq-sombra"); cx.fillRect(X + lado / 2 - u / 2, Y + 5 * u, u, lado - 7 * u); }
+    });
+  }
+  function calcularMuestra() {
+    const s = [...sel].map((i) => CEL[i]);
+    hud($("#mu-k"), `${s.length}/10`);
+    if (!s.length) { hud($("#mu-g"), "—"); hud($("#mu-e"), "—"); hud($("#mu-x"), "—"); return; }
+    const pob = s.reduce((a, c) => a + c.pob, 0), nac = s.reduce((a, c) => a + c.nac, 0), est = (pob / nac) * NAC, err = est - REAL;
+    hud($("#mu-g"), M(pob)); hud($("#mu-e"), M(est)); hud($("#mu-x"), Math.abs(err) < 5e4 ? "CASI 0" : (err >= 0 ? "+" : "-") + M(Math.abs(err)));
+  }
+  function estrategia(s) {
+    sel.clear();
+    const idx = CEL.map((_, i) => i);
+    if (s === "ciudades") idx.filter((i) => CEL[i].ciudad).slice(0, 10).forEach((i) => sel.add(i));
+    if (s === "capital") { const p = { x: 5, y: 2 }; idx.sort((a, b) => Math.hypot(CEL[a].x - p.x, CEL[a].y - p.y) - Math.hypot(CEL[b].x - p.x, CEL[b].y - p.y)).slice(0, 10).forEach((i) => sel.add(i)); }
+    if (s === "repartidas") [3, 13, 22, 33, 44, 55, 66, 76, 86, 95].forEach((k) => sel.add(Math.min(CEL.length - 1, Math.round(k * (CEL.length - 1) / 95))));
+    dibujarMapa(); calcularMuestra();
+  }
+  $$("#mu-seg button").forEach((b) => (b.onclick = () => { $$("#mu-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); estrategia(b.dataset.s); }));
+  cv.addEventListener("click", (e) => {
+    const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / lado), y = Math.floor((e.clientY - r.top) / lado);
+    const i = CEL.findIndex((c) => c.x === x && c.y === y); if (i < 0) return;
+    if (sel.has(i)) sel.delete(i); else if (sel.size < 10) sel.add(i);
+    $$("#mu-seg button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    dibujarMapa(); calcularMuestra();
+  });
+  medirMapa(); dibujarMapa(); calcularMuestra();
+  const roMapa = new ResizeObserver(() => { medirMapa(); dibujarMapa(); }); roMapa.observe(cv.parentElement);
+  // Herramienta: muchas muestras del mismo país inventado
+  let pts = [];
+  const CIU = CEL.map((c, i) => (c.ciudad ? i : -1)).filter((i) => i >= 0);
+  const sortear = (pool, k) => { const p = [...pool]; for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p.slice(0, Math.min(k, p.length)); };
+  const estimar = (idx) => { const pob = idx.reduce((a, i) => a + CEL[i].pob, 0), nac = idx.reduce((a, i) => a + CEL[i].nac, 0); return (pob / nac) * NAC; };
+  function tiras() {
+    const svg = $("#mu-tiras"); svg.replaceChildren();
+    const W = 360, L = 70, Rr = 14, x0 = 17e6, x1 = 25e6, x = (v) => L + ((Math.max(x0, Math.min(x1, v)) - x0) / (x1 - x0)) * (W - L - Rr);
+    [["Al azar", 48], ["Ciudades", 104]].forEach(([t, y]) => { sv("line", { x1: L, x2: W - Rr, y1: y, y2: y, stroke: css("--line") }, svg); const e = sv("text", { x: L - 8, y: y + 4, "text-anchor": "end", "font-size": 11.5, "font-weight": 600, fill: css("--muted"), "font-family": "Inter" }, svg); e.textContent = t; });
+    [17, 19, 21, 23, 25].forEach((m) => { const e = sv("text", { x: x(m * 1e6), y: 152, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); e.textContent = m + " M"; });
+    sv("line", { x1: x(REAL), x2: x(REAL), y1: 18, y2: 134, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+    pts.forEach(([v, tipo], i) => sv("rect", { x: Math.round(x(v) - 3), y: (tipo === "a" ? 48 : 104) - 3 + ((i * 7) % 5 - 2) * 4, width: 6, height: 6, fill: tipo === "a" ? css("--tq-anil") : css("--tq-salsa"), opacity: 0.85 }, svg));
+    const ea = pts.filter((p) => p[1] === "a"), ec = pts.filter((p) => p[1] === "c");
+    const err = (l) => l.reduce((a, p) => a + Math.abs(p[0] - REAL), 0) / l.length;
+    hud($("#mu-ns"), String(pts.length)); hud($("#mu-ea"), ea.length ? M(err(ea)) : "—"); hud($("#mu-ec"), ec.length ? M(err(ec)) : "—");
+    const k = +$("#mu-tk").value, fb = $("#mu-fb");
+    if (ea.length >= 5 && ec.length >= 3) { fb.className = "fb ok"; fb.innerHTML = `<b>Las ciudades fallan siempre hacia el mismo lado.</b>Al azar, con ${k} casillas, te equivocas en promedio ${M(err(ea))}; «solo ciudades» se queda lejos aunque sortees mil veces. Más tamaño junta los puntos azules; no mueve los rojos.`; }
+    else if (ea.length >= 5) { fb.className = "fb"; fb.innerHTML = "<b>Los puntos azules caen a los dos lados de la línea.</b>Con más casillas se juntan. Ahora prueba «Solo ciudades»."; }
+  }
+  $("#mu-tk").addEventListener("input", () => { $("#mu-tkout").textContent = $("#mu-tk").value; pts = []; tiras(); });
+  const todos = CEL.map((_, i) => i);
+  $("#mu-s1").onclick = () => { pts.push([estimar(sortear(todos, +$("#mu-tk").value)), "a"]); tiras(); };
+  $("#mu-s20").onclick = () => { for (let i = 0; i < 20; i++) pts.push([estimar(sortear(todos, +$("#mu-tk").value)), "a"]); tiras(); };
+  $("#mu-sc").onclick = () => { for (let i = 0; i < 5; i++) pts.push([estimar(sortear(CIU, +$("#mu-tk").value)), "c"]); tiras(); };
+  tiras();
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

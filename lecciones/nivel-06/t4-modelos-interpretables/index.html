@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 6 · Modelos interpretables</title>
+<meta name="claude:search" content="Lección interactiva del curso The Agentic Data Scientist sobre modelos interpretables para principiantes: árbol de decisión, reglas de puntos e importancia de variables. Cada concepto es un caso real con el final tapado: apuestas, juntas pistas, pruebas una herramienta con datos simulados y firmas tu decisión antes de ver qué pasó. Estilo de videojuego de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 6 · Modelos interpretables, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 6) ===== */
+.when.libre{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.toggles button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.toggles button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.barras{display:grid;gap:8px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.barra .pista{height:18px;background:var(--tq-vacio);border-radius:3px;overflow:hidden;position:relative}
+.barra .pista i{display:block;height:100%;background:var(--tq-comal);transition:width .35s steps(6,end)}
+.barra .pista i.neg{background:var(--tq-anil)}
+.barra b{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.matriz{display:grid;gap:3px;margin:10px auto 0;max-width:420px;font-size:12px}
+.matriz span{display:grid;place-items:center;min-height:40px;border-radius:4px;font-family:var(--mono);font-weight:600;text-align:center;padding:2px}
+.matriz .h{background:transparent;color:var(--muted);font-family:var(--font);font-weight:700;min-height:28px}
+.matriz .c{color:var(--tq-crema)}
+.paciente{display:grid;gap:6px;margin-top:8px}
+.paciente label{display:flex;gap:10px;align-items:center;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--paper);font-size:15px;cursor:pointer}
+.paciente input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.paciente label b{margin-left:auto;font-family:var(--mono)}
+.correos{display:grid;gap:6px;margin-top:8px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 6 · Modelos interpretables<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 6 · Modelos que se pueden leer</p>
+    <h1>Nivel 6 · Modelos interpretables</h1>
+    <p class="lede">Tres casos reales con el final tapado. Un modelo que decide sobre pacientes tiene que poder leerse: en un árbol, en una tarjeta de puntos o en una lista de lo que más pesa. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tus clases y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min"></span></a><a href="#arbol"><span class="when despues">DESPUÉS</span><span class="what"><b>Árbol de decisión</b><span>Diecinueve datos por paciente · San Diego</span></span><span class="min" data-min="arbol">~15 min</span></a><a href="#reglas"><span class="when despues">DESPUÉS</span><span class="what"><b>Reglas</b><span>Una tarjeta para la warfarina · 2001</span></span><span class="min" data-min="reglas">~15 min</span></a><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo"><span class="when clase">CLASE 21</span><span class="what"><b>Clase 21</b><span>Vie 7 may 2027</span></span><span class="min"></span></a><a href="#importancia"><span class="when despues">DESPUÉS</span><span class="what"><b>Importancia</b><span>Quién se va a casa · años noventa</span></span><span class="min" data-min="importancia">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">Árbol de decisión y reglas van después de la clase 14; importancia, después de la clase 21. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · ÁRBOL DE DECISIÓN ============ -->
+  <article class="concepto" id="arbol" aria-labelledby="t-arbol">
+    <div class="escena" data-escena="urgencias" data-modo="antes" data-alt="Sala de cardiología en San Diego: un paciente en cama con monitor y un pizarrón con una lista de 19 datos"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 14</p>
+      <h2 id="t-arbol">Diecinueve datos por paciente</h2>
+      <p class="caso">San Diego, finales de los años setenta</p>
+      <div class="chips"><span class="chip lime">Árbol de decisión</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuántas preguntas bastan?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>En el Centro Médico de la Universidad de California en San Diego, un equipo registra <b>19 datos</b> de cada paciente que llega con un infarto durante sus primeras 24 horas: edad, presión, ritmo del corazón y más. Junta 215 pacientes y anota quién sobrevivió más de 30 días.</p>
+<p>La pregunta es práctica: ¿a quién vigilar de forma intensiva desde el primer día? Los estadísticos <b>Leo Breiman</b>, Jerome Friedman, Richard Olshen y Charles Stone trabajan en un método que aprende de los datos una serie de preguntas de sí o no.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuántas preguntas hacen falta para separar a los pacientes de alto riesgo?</h3>
+      <div class="mc" data-mc="arbol1"></div>
+    </div>
+
+    <div class="paso locked" data-after="arbol1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que traía el estudio</h3>
+      <ol class="pistas"><li>Con 19 datos y 215 pacientes, un árbol con muchas ramas puede acabar con una rama para casi cada paciente.</li><li>Dejar ir como «de bajo riesgo» a un paciente que iba a morir se consideró más grave que lo contrario: 8 a 3.</li><li>Cuantos más datos mira el modelo de cada paciente, más información tiene para decidir.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="arbol1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un árbol grande se aprende de memoria</h3>
+      <div class="body"><p>Cada pregunta nueva separa mejor a los 215 pacientes que ya tienes. Pero un árbol que memoriza a esos 215 falla con el paciente 216. Y una pregunta de más es una pregunta que alguien tiene que hacer de noche, en urgencias.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="arbol1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Árbol de decisión</h3>
+      <div class="body"><p>Un <b>árbol de decisión</b> clasifica con preguntas de sí o no, una tras otra. Cada pregunta corta los datos en dos grupos lo más distintos posible; al final de cada rama, una <b>hoja</b> dice la clase. Se puede leer completo, y su tamaño se escoge para que funcione con casos nuevos, no solo con los que ya viste.</p>
+<p>Pruébalo con 400 pacientes inventados. Mueve los cortes y decide si usas una tercera pregunta. El costo cuenta 8 por cada muerte no detectada y 3 por cada falsa alarma.</p></div>
+      <div class="viz"><label class="slider">Corte de presión mínima (mmHg): <output id="a-paout">90</output><input type="range" id="a-pa" min="70" max="130" step="5" value="90"></label>
+ <label class="slider">Corte de edad (años): <output id="a-edout">65</output><input type="range" id="a-ed" min="40" max="85" step="5" value="65"></label>
+ <div class="seg" role="group" aria-label="Tercera pregunta">
+  <button type="button" data-taq="1" aria-pressed="true">Con pregunta de taquicardia</button>
+  <button type="button" data-taq="0" aria-pressed="false">Sin ella</button>
+ </div>
+ <svg id="a-graf" viewBox="0 0 360 240" role="img" aria-label="Árbol de decisión con pacientes simulados en cada hoja"></svg>
+ <div class="stats">
+  <div class="stat"><small>Detectadas</small><span class="big" id="a-det">—</span></div>
+  <div class="stat"><small>Falsas alarmas</small><span class="big" id="a-fal">—</span></div>
+  <div class="stat"><small>Costo 8 a 3</small><span class="big" id="a-costo">—</span></div>
+ </div>
+ <span class="simu">Pacientes simulados: la forma del árbol imita la idea del estudio, pero los números no son los de San Diego.</span></div>
+<pre><span class="c"># Delegas el ajuste; tú verificas la profundidad con pacientes que el árbol no vio.</span>
+from sklearn.tree import DecisionTreeClassifier, export_text
+arbol = DecisionTreeClassifier(max_depth=3, class_weight={1: 8, 0: 3}).fit(X_entreno, y_entreno)
+print(export_text(arbol, feature_names=list(X_entreno.columns)))   <span class="c"># se lee completo</span>
+print(arbol.score(X_prueba, y_prueba))   <span class="c"># ¿funciona con pacientes nuevos?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Árbol de decisión</dt><dd>Modelo que clasifica con una serie de preguntas de sí o no. Cada camino termina en una hoja con una clase.</dd><dt>Nodo y hoja</dt><dd>Un nodo hace una pregunta; una hoja ya no pregunta: da la respuesta.</dd><dt>Sobreajuste</dt><dd>Cuando el modelo se aprende de memoria los datos que vio y falla con datos nuevos.</dd><dt>Podar</dt><dd>Quitar ramas que no ayudan con datos nuevos, para dejar un árbol más corto.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="arbol1" data-firma-paso="arbol" data-apuesta="arbol1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres jefe de cardiología. ¿Con qué decides quién va a vigilancia intensiva?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">Un árbol de pocas preguntas</button><button type="button" data-dec aria-pressed="false">Un modelo con los 19 datos</button><button type="button" data-dec aria-pressed="false">El criterio de cada médico</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de agregar otra pregunta…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-arbol">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Presión, edad, taquicardia</h3>
+      <div class="escena" data-escena="urgencias" data-modo="despues" data-alt="La misma sala: el pizarrón muestra un árbol de tres preguntas, presión, edad y taquicardia, que se ilumina paso a paso"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="arbol">—</b>. El árbol que salió usaba <b>3 de los 19 datos</b>. Primero preguntaba por la presión sistólica mínima en las primeras 24 horas (¿más de 91?); luego, por la edad (¿más de 62.5 años?); al final, si había taquicardia sinusal. Con presión de 91 o menos, el paciente quedaba de una vez como de alto riesgo; con presión arriba de 91, solo si tenía más de 62.5 años y taquicardia. Los demás quedaban como de bajo riesgo de morir en 30 días.</p></div>
+      <div class="stats"><div class="stat"><small>Pacientes</small><span class="big" data-hud="215">—</span></div><div class="stat"><small>Datos usados</small><span class="big" data-hud="3 de 19">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>Según Breiman y sus colegas, esa prueba de tres preguntas resultó más precisa que las que existían. El ejemplo abre su libro <i>Classification and Regression Trees</i> (1984), que convirtió los árboles CART en una herramienta de uso diario en estadística y aprendizaje automático.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Más datos por paciente parecen más información, pero con 215 pacientes también son más oportunidades de encontrar patrones de casualidad. Tres preguntas bien escogidas generalizan mejor que diecinueve.</p>
+      <p class="veredicto" data-veredicto="arbol1"></p>
+      <p class="veredicto" data-eco-frase="arbol"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Valores atípicos.</b> Allí unos pocos puntos raros podían mover un promedio. En un árbol grande, unos pocos pacientes raros pueden ganarse su propia rama. Podar es no dejar que manden.</span></div>
+      <p class="frase">Antes de agregar otra pregunta, comprueba que sirve con casos que no viste.</p>
+      <p class="src">Fuentes: <a href="https://www.ams.org/samplings/feature-column/fc-2014-12">American Mathematical Society, «How to Grow and Prune a Classification Tree» (2014)</a>; <a href="https://sites.oxy.edu/lengyel/m150/textbook/stclatre.html">StatSoft, «Classification Trees»</a> (cita la regla de Breiman y colegas); Breiman, Friedman, Olshen y Stone, <i>Classification and Regression Trees</i> (Wadsworth, 1984).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-arbol">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El suadero que se acaba</h3>
+      <p class="body">Paco quiere predecir qué días se acaba el suadero antes de las 10 de la noche, para preparar más. Tiene datos de un año. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="arbol2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="arbol" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · REGLAS ============ -->
+  <article class="concepto" id="reglas" aria-labelledby="t-reglas">
+    <div class="escena" data-escena="consultorio" data-modo="antes" data-alt="Consultorio: un médico sostiene una tarjeta con cinco letras y casillas de puntos vacías junto a un paciente"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 14</p>
+      <h2 id="t-reglas">Una tarjeta para la warfarina</h2>
+      <p class="caso">San Luis, Misuri, 2001</p>
+      <div class="chips"><span class="chip lime">Reglas</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿esto cabe en la cabeza de quien decide?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>La fibrilación auricular hace que el corazón lata desordenado y se formen coágulos que pueden causar una embolia cerebral. La <b>warfarina</b>, un anticoagulante, previene muchas embolias, pero puede provocar sangrados graves y exige análisis frecuentes. ¿A quién dársela?</p>
+<p>El médico <b>Brian Gage</b>, de la Universidad Washington en San Luis, y sus colegas juntan los factores de riesgo de dos estudios anteriores en una regla que cabe en una tarjeta. Cada letra suma puntos: <b>C</b> insuficiencia cardiaca, <b>H</b> hipertensión, <b>A</b> 75 años o más, <b>D</b> diabetes y <b>S2</b> embolia o isquemia previa. La prueban con 1,733 pacientes de Medicare de 65 a 95 años que no tomaban warfarina.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una regla de puntos enteros contra un modelo con pesos exactos. ¿Cuánto pierdes al redondear?</h3>
+      <div class="mc" data-mc="reglas1"></div>
+    </div>
+
+    <div class="paso locked" data-after="reglas1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de la regla</h3>
+      <ol class="pistas"><li>Cada factor suma 1 punto; la embolia previa suma 2, porque era el predictor más fuerte.</li><li>Los factores venían de dos estudios grandes, donde cada uno había predicho embolias por su cuenta.</li><li>Con 0 puntos, la regla no recomendaba warfarina.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="reglas1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Los decimales no llegan al consultorio</h3>
+      <div class="body"><p>Un modelo de regresión da pesos como 0.55 o 1.2. En una consulta de 15 minutos, nadie multiplica y suma decimales. Una regla de puntos se aprende en una tarde, pero redondea.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="reglas1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Reglas</h3>
+      <div class="body"><p>Una <b>regla de puntos</b> es un modelo que se calcula de cabeza: cada factor suma puntos enteros y el total se traduce en un nivel de riesgo. Se construye redondeando los pesos de un modelo. Para ordenar pacientes, el redondeo suele costar poco; a cambio, cualquiera puede usarla y ver por qué salió lo que salió.</p>
+<p>Pruébalo con 4,000 pacientes inventados. Marca factores y compara los dos modelos.</p></div>
+      <div class="viz"><div class="paciente" id="r-pac" role="group" aria-label="Factores del paciente"></div>
+ <div class="stats">
+  <div class="stat"><small>Puntos</small><span class="big" id="r-pts">—</span></div>
+  <div class="stat"><small>Riesgo, pesos</small><span class="big" id="r-ex">—</span></div>
+  <div class="stat"><small>Riesgo, puntos</small><span class="big" id="r-pt">—</span></div>
+ </div>
+ <p class="fine">Embolias en un año, según los puntos, en los 4,000 pacientes simulados:</p>
+ <div class="barras" id="r-tabla"></div>
+ <div class="stats">
+  <div class="stat"><small>AUC exacto</small><span class="big" id="r-aucex">—</span></div>
+  <div class="stat"><small>AUC puntos</small><span class="big" id="r-aucpt">—</span></div>
+ </div>
+ <span class="simu">Pacientes y pesos simulados. No son los datos de Gage ni sus tasas.</span></div>
+<pre><span class="c"># Delegas el redondeo; tú verificas cuánto ordena peor la regla.</span>
+from sklearn.metrics import roc_auc_score
+pesos = modelo.coef_[0]
+puntos = np.round(pesos / pesos.min())   <span class="c"># el factor más débil vale 1 punto</span>
+print(roc_auc_score(y, X @ pesos), roc_auc_score(y, X @ puntos))</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Regla de puntos</dt><dd>Modelo donde cada factor suma un número entero de puntos. Se calcula sin computadora.</dd><dt>Modelo interpretable</dt><dd>Uno que una persona puede leer y seguir paso a paso para saber por qué dio esa respuesta.</dd><dt>Pacientes-año</dt><dd>Forma de medir tasas: 100 pacientes seguidos un año, o 50 seguidos dos años.</dd><dt>Validar</dt><dd>Probar la regla con pacientes distintos a los que se usaron para armarla.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="reglas1" data-firma-paso="reglas" data-apuesta="reglas1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Tienes un paciente de 78 años con hipertensión. ¿Cómo decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">Con la regla de puntos</button><button type="button" data-dec aria-pressed="false">Con el modelo completo</button><button type="button" data-dec aria-pressed="false">Con mi experiencia</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de cambiar una regla por un modelo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-reglas">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>De 1.9 a 18.2</h3>
+      <div class="escena" data-escena="consultorio" data-modo="despues" data-alt="El mismo consultorio: la tarjeta suma puntos y aparece el letrero 0 puntos 1.9, 6 puntos 18.2"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="reglas">—</b>. En junio de 2001, Gage y sus colegas publicaron la regla <b>CHADS2</b> en la revista JAMA. Con 0 puntos, los pacientes tenían 1.9 embolias por cada 100 pacientes-año; con 6 puntos, 18.2. Cada punto multiplicaba la tasa por cerca de 1.5. (Tu paciente de 78 años con hipertensión suma 2 puntos.)</p></div>
+      <div class="stats"><div class="stat"><small>0 puntos</small><span class="big" data-hud="1.9">—</span></div><div class="stat"><small>6 puntos</small><span class="big" data-hud="18.2">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>La regla se volvió estándar para decidir anticoagulantes en todo el mundo. Con los años se vio su límite: «0 puntos» no quería decir «sin riesgo». En 2010 apareció una versión ampliada, CHA2DS2-VASc, que agrega factores como el sexo femenino y la edad de 65 a 74 años para separar mejor a los de riesgo bajo.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Que la regla no recomendara warfarina con 0 puntos no quería decir que no hubiera riesgo: era de 1.9 embolias por cada 100 pacientes-año. La regla ordenaba bien; leer su tramo más bajo como «cero» fue lo que se corrigió después.</p>
+      <p class="veredicto" data-veredicto="reglas1"></p>
+      <p class="veredicto" data-eco-frase="reglas"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Árbol de decisión.</b> El árbol y la regla de puntos son dos formas de un modelo que se lee: uno pregunta en orden, la otra suma. En los dos, alguien puede ver por qué salió lo que salió.</span></div>
+      <p class="frase">Un modelo que nadie puede usar en el consultorio no decide nada.</p>
+      <p class="src">Fuentes: Gage y colegas, <a href="https://pubmed.ncbi.nlm.nih.gov/11401607/">«Validation of Clinical Classification Schemes for Predicting Stroke»</a>, JAMA (2001); <a href="https://www.acc.org/Latest-in-Cardiology/Articles/2013/11/22/14/43/ACCEL-1-2">American College of Cardiology, «Assessing Stroke Risk: CHADS2 versus CHA2DS2-VASc» (2013)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-reglas">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Pedidos que salen mal</h3>
+      <p class="body">Lupe propone una regla para revisar dos veces un pedido antes de que salga: +1 si es de más de 10 tacos, +1 si lleva salsas aparte, +2 si es para un evento. Paco quiere una fórmula con decimales. ¿Qué le recomiendas a Don Juan?</p>
+      <div class="mc" data-mc="reglas2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="reglas" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · IMPORTANCIA ============ -->
+  <article class="concepto" id="importancia" aria-labelledby="t-importancia">
+    <div class="escena" data-escena="neumonia" data-modo="antes" data-alt="Laboratorio de cómputo de los noventa: una computadora entrena un modelo y en la pantalla aparecen barras de variables de pacientes con neumonía"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 21</p>
+      <h2 id="t-importancia">Quién se va a casa</h2>
+      <p class="caso">Estados Unidos, mediados de los años noventa</p>
+      <div class="chips"><span class="chip lime">Importancia</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿por qué pesa esta variable?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>A mediados de los noventa, un proyecto financiado por la organización Cost-Effective HealthCare junta a varias universidades para una pregunta concreta: con los datos de un paciente con <b>neumonía</b>, ¿se puede predecir su riesgo de morir? Los de bajo riesgo podrían tratarse en casa con antibióticos; los de alto riesgo, internarse.</p>
+<p>El equipo prueba varios modelos con los mismos datos: reglas, regresión logística y <b>redes neuronales</b>. Entre los investigadores está <b>Rich Caruana</b>, quien contó la historia en 2015. Las redes neuronales resultan las más precisas.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La red neuronal es el modelo más preciso. ¿La usas para decidir quién se va a casa?</h3>
+      <div class="mc" data-mc="importancia1"></div>
+    </div>
+
+    <div class="paso locked" data-after="importancia1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que encontraron en los modelos</h3>
+      <ol class="pistas"><li>Un modelo de reglas, entrenado con los mismos datos, aprendió: «si tiene asma, entonces menor riesgo».</li><li>En esos hospitales, los pacientes con asma y neumonía solían ingresar directo a terapia intensiva.</li><li>La regla del asma salía de datos reales de miles de pacientes, no de la opinión de alguien.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="importancia1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que la red no te enseña</h3>
+      <div class="body"><p>Si la regla aprendió que el asma protege, la red neuronal, entrenada con los mismos datos, probablemente aprendió lo mismo. Pero en la red no hay una regla que leer: el error, si está, está escondido entre miles de números.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="importancia1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Importancia</h3>
+      <div class="body"><p>La <b>importancia</b> de una variable dice cuánto se apoya el modelo en ella para predecir, y en qué dirección. Es la mejor forma de revisar lo que aprendió. Pero importancia no es causa: una variable puede pesar porque viaja con algo que no está en el modelo, como un tratamiento.</p>
+<p>Pruébalo con 3,000 pacientes inventados. Mira hacia dónde empuja el asma y luego agrega la variable que faltaba.</p></div>
+      <div class="viz"><div class="seg" role="group" aria-label="Variables del modelo">
+  <button type="button" data-uci="0" aria-pressed="true">Sin «fue a terapia intensiva»</button>
+  <button type="button" data-uci="1" aria-pressed="false">Con esa variable</button>
+ </div>
+ <div class="barras" id="m-barras"></div>
+ <div class="legend"><span><i style="background:var(--tq-comal)"></i>Sube el riesgo</span><span><i style="background:var(--tq-anil)"></i>Baja el riesgo</span></div>
+ <div class="stats">
+  <div class="stat"><small>Efecto del asma</small><span class="big" id="m-asma">—</span></div>
+  <div class="stat"><small>Pesa más</small><span class="big" id="m-top">—</span></div>
+ </div>
+ <p class="fine">Importancia: tamaño del coeficiente de una regresión logística por la variación de la variable.</p>
+ <span class="simu">Pacientes simulados: el asma sube el riesgo, pero 85 % de quienes la tienen va a terapia intensiva, que lo baja mucho. No son los datos del estudio.</span></div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que cada dirección tenga sentido clínico.</span>
+from sklearn.inspection import permutation_importance
+imp = permutation_importance(modelo, X_prueba, y_prueba, n_repeats=20)
+for nombre, valor in sorted(zip(X_prueba.columns, imp.importances_mean), key=lambda t: -t[1]):
+    print(nombre, round(valor, 3))   <span class="c"># y luego: ¿por qué pesa?, ¿hacia dónde empuja?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Importancia de una variable</dt><dd>Cuánto depende la predicción de esa variable. Una forma: desordenarla al azar y ver cuánto empeora el modelo.</dd><dt>Dirección del efecto</dt><dd>Si la variable sube o baja la predicción.</dd><dt>Caja negra</dt><dd>Modelo que predice pero no deja ver cómo, como una red neuronal grande.</dd><dt>Variable de tratamiento</dt><dd>Algo que se hizo por el paciente (terapia intensiva) y que cambia el resultado. Si falta en los datos, el modelo culpa o premia a otras variables.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="importancia1" data-firma-paso="importancia" data-apuesta="importancia1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo. ¿Qué modelo recomiendas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">La red neuronal</button><button type="button" data-dec aria-pressed="false">Un modelo que se pueda leer</button><button type="button" data-dec aria-pressed="false">Ninguno</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de confiar en lo que más pesa…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-importancia">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Demasiado riesgoso</h3>
+      <div class="escena" data-escena="neumonia" data-modo="despues" data-alt="El mismo laboratorio: la barra del asma aparece del lado de menor riesgo con una alerta, y el letrero dice que la red neuronal no se usa"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="importancia">—</b>. El equipo decidió <b>no usar las redes neuronales</b>. En palabras del artículo de 2015: usar redes «que no se podían entender se consideró demasiado riesgoso». Se quedaron con modelos que se pueden leer, como la regresión logística.</p>
+<p>La regla del asma era cierta en los datos y peligrosa en la práctica: los asmáticos morían menos <b>porque</b> se les trataba de forma más agresiva. Un modelo que los mandara a casa les quitaría justo lo que los protegía.</p></div>
+      
+      <div class="body" style="margin-top:12px"><p>Veinte años después, Caruana y sus colegas, en Microsoft Research, crearon modelos precisos que se pueden leer variable por variable, y usaron este caso para mostrar por qué hacen falta.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Que la regla saliera de datos reales no la hacía segura. Los datos registraban lo que pasó con tratamiento; el modelo iba a decidir quién recibía tratamiento. La importancia te enseña lo que aprendió el modelo; el criterio decide si eso tiene sentido.</p>
+      <p class="veredicto" data-veredicto="importancia1"></p>
+      <p class="veredicto" data-eco-frase="importancia"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Confusión.</b> Allí una tercera variable fingía un efecto. Aquí la terapia intensiva hace que el asma parezca proteger. Un modelo con mucha precisión puede estar aprendiendo una confusión.</span></div>
+      <p class="frase">Lo que más pesa en un modelo dice qué aprendió, no qué causa.</p>
+      <p class="src">Fuentes: Caruana y colegas, <a href="https://people.dbmi.columbia.edu/noemie/papers/15kdd.pdf">«Intelligible Models for HealthCare: Predicting Pneumonia Risk and Hospital 30-day Readmission»</a>, KDD (2015); <a href="https://www.microsoft.com/en-us/research/?p=393368">Microsoft Research, ficha del artículo</a>; Cooper y colegas, <a href="https://www.cmu.edu/dietrich/philosophy/docs/glymour/cooperetal1997.pdf">«An evaluation of machine-learning methods for predicting pneumonia mortality»</a> (1997).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-importancia">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El postre y la propina</h3>
+      <p class="body">Paco entrenó un modelo para predecir propinas altas. La variable que más pesa es «pidió postre». Propone ofrecer postre gratis para subir las propinas. ¿Qué le dices a Don Juan?</p>
+      <div class="mc" data-mc="importancia2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="importancia" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 6 · Modelos interpretables</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  const MC = {
+ "arbol1": {
+  "a": 2,
+  "opts": [
+   "Las 19: cada dato que se tira es información perdida",
+   "Una sola: la edad lo dice casi todo",
+   "Unas pocas, bien escogidas y en el orden correcto",
+   "Las que quepan en un formulario de 14 páginas con copia al carbón"
+  ],
+  "fb": [
+   "§",
+   "§",
+   "§",
+   "El formulario ya va en la versión 7. §"
+  ]
+ },
+ "arbol2": {
+  "a": 0,
+  "opts": [
+   "Un árbol corto (¿es viernes?, ¿hay partido?) probado con semanas que no usó para armarlo",
+   "Un árbol con una rama por cada día del año pasado",
+   "Que Paco adivine: tiene buen ojo",
+   "Que lo decida el que cierre la caja"
+  ],
+  "fb": [
+   "Eso. Pocas preguntas que se puedan leer, y comprobadas con datos nuevos.",
+   "Ese árbol se aprende de memoria el año pasado y falla el que viene.",
+   "El ojo de Paco también es un modelo, pero nadie lo puede revisar.",
+   "El que cierra la caja ya se fue a su casa."
+  ]
+ },
+ "reglas1": {
+  "a": 1,
+  "opts": [
+   "Mucho: redondear los pesos destruye la precisión",
+   "Poco al ordenar pacientes, y a cambio todos la pueden usar y revisar",
+   "Nada si la tarjeta está enmicada",
+   "Nada: dan exactamente lo mismo"
+  ],
+  "fb": [
+   "§",
+   "§",
+   "La tarjeta enmicada se ve muy profesional. §",
+   "§"
+  ]
+ },
+ "reglas2": {
+  "a": 3,
+  "opts": [
+   "Que Paco haga la fórmula con decimales: es más exacta",
+   "Que revisen todos los pedidos dos veces",
+   "Que no revisen ninguno: el que se equivoca aprende",
+   "Que usen la regla de puntos y cada mes comprueben si los pedidos con 3 o más son los que salen mal"
+  ],
+  "fb": [
+   "Un poco más exacta, pero en la hora pico nadie la va a calcular.",
+   "Revisar todo es revisar nada: no alcanza el tiempo en la hora pico.",
+   "Aprende el taquero; el cliente se queda sin su orden.",
+   "Eso. La regla se usa porque cabe en la cabeza, y se vigila con datos."
+  ]
+ },
+ "importancia1": {
+  "a": 3,
+  "opts": [
+   "Sí: lo más preciso es lo más seguro",
+   "Solo si la presentación del modelo tiene suficientes diapositivas",
+   "No: los modelos no deben decidir nada sobre pacientes",
+   "Antes reviso qué variables pesan y en qué dirección"
+  ],
+  "fb": [
+   "§",
+   "Ya van 84 diapositivas. §",
+   "§",
+   "§"
+  ]
+ },
+ "importancia2": {
+  "a": 1,
+  "opts": [
+   "Sí: es la variable que más pesa en el modelo",
+   "No: importancia no es causa; quien pide postre quizá ya venía a celebrar. Mejor probarlo con un experimento",
+   "Sí, y además prohibir que se vayan sin postre",
+   "Mandar el análisis al chat de la familia para que opinen"
+  ],
+  "fb": [
+   "Pesa para predecir, no necesariamente para causar. Puede ser una señal de otra cosa, como una celebración.",
+   "Eso. El modelo dice qué variables ayudan a predecir; para saber qué pasa si cambias algo, hace falta un experimento.",
+   "Los clientes no vuelven si los obligas.",
+   "La tía ya respondió con tres audios."
+  ]
+ }
+};
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  Object.values(MC).forEach((d) => { if (!d.fb) d.fb = d.opts.map(() => REGISTRADA); d.fb = d.fb.map((t) => t.replace("§", REGISTRADA)); });
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- utilidades ----------
+  function resolver(A, b) {
+    const k = b.length, M = A.map((f, i) => [...f, b[i]]);
+    for (let c = 0; c < k; c++) {
+      let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < k; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let j = c; j <= k; j++) M[r][j] -= f * M[c][j]; }
+    }
+    return M.map((f, i) => f[k] / f[i]);
+  }
+  // Regresión logística por Newton (pocas variables). X con 1 al inicio.
+  function logit(X, y) {
+    const k = X[0].length; let b = new Array(k).fill(0);
+    for (let it = 0; it < 12; it++) {
+      const H = Array.from({ length: k }, () => new Array(k).fill(0)), g = new Array(k).fill(0);
+      X.forEach((f, n) => { const z = f.reduce((a, v, i) => a + v * b[i], 0), p = 1 / (1 + Math.exp(-z)), w = p * (1 - p); for (let i = 0; i < k; i++) { g[i] += f[i] * (y[n] - p); for (let j = 0; j < k; j++) H[i][j] += f[i] * f[j] * w; } });
+      for (let i = 0; i < k; i++) H[i][i] += 1e-6;
+      const d = resolver(H, g); b = b.map((v, i) => v + d[i]);
+    }
+    return b;
+  }
+  // AUC: probabilidad de que un positivo tenga más puntaje que un negativo (empates cuentan medio).
+  function auc(s, y) {
+    const o = s.map((v, i) => [v, y[i]]).sort((a, c) => a[0] - c[0]); let rango = 0, i = 0, pos = 0;
+    while (i < o.length) { let j = i; while (j < o.length && o[j][0] === o[i][0]) j++; const r = (i + j + 1) / 2; for (let k = i; k < j; k++) if (o[k][1]) { rango += r; pos++; } i = j; }
+    const neg = o.length - pos; return (rango - pos * (pos + 1) / 2) / (pos * neg);
+  }
+  const barrasH = (caja, filas) => { caja.innerHTML = filas.map(([et, v, max, txtv, cls]) => `<div class="barra"><span>${et}</span><span class="pista"><i class="${cls || ""}" style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></span><b>${txtv}</b></div>`).join(""); };
+
+  // ---------- 1 · Árbol de decisión: 400 pacientes inventados ----------
+  // Presión mínima, edad y taquicardia. La presión baja pesa mucho; edad y taquicardia, juntas.
+  const PAC = Array.from({ length: 400 }, () => {
+    const pa = Math.round(112 + 20 * gauss()), edad = Math.round(Math.max(30, Math.min(90, 61 + 12 * gauss()))), taq = Math.random() < 0.3 ? 1 : 0;
+    const z = -3.2 + (pa <= 90 ? 2.6 : 0) + (edad > 65 ? 0.9 : 0) + (taq ? 0.7 : 0) + (edad > 65 && taq ? 0.9 : 0);
+    return { pa, edad, taq, muere: Math.random() < 1 / (1 + Math.exp(-z)) ? 1 : 0 };
+  });
+  let usaTaq = 1;
+  function arbol() {
+    const cpa = +$("#a-pa").value, ced = +$("#a-ed").value; $("#a-paout").textContent = cpa; $("#a-edout").textContent = ced;
+    const hojas = { h1: [], h2: [], h3: [], h4: [] };
+    PAC.forEach((p) => { if (p.pa <= cpa) hojas.h1.push(p); else if (p.edad <= ced) hojas.h2.push(p); else if (!usaTaq || p.taq) hojas.h3.push(p); else hojas.h4.push(p); });
+    const alto = { h1: 1, h2: 0, h3: 1, h4: 0 };
+    const svg = $("#a-graf"); svg.replaceChildren();
+    const nodo = (x, y, t1, t2, color) => { sv("rect", { x: x - 52, y: y - 15, width: 104, height: 30, rx: 4, fill: color }, svg); txt(svg, x, y - 2, t1, { fill: "#fff", "font-weight": 700 }); if (t2) txt(svg, x, y + 11, t2, { fill: "#fff", "font-size": 10 }); };
+    const lin = (x1, y1, x2, y2, et) => { sv("line", { x1, y1, x2, y2, stroke: css("--muted"), "stroke-width": 1.5 }, svg); txt(svg, (x1 + x2) / 2 + (x2 < x1 ? -8 : 8), (y1 + y2) / 2, et, { "font-size": 10, "text-anchor": x2 < x1 ? "end" : "start" }); };
+    const hoja = (x, y, k) => { const g = hojas[k], m = g.filter((p) => p.muere).length; nodo(x, y, alto[k] ? "ALTO RIESGO" : "bajo riesgo", `${g.length} pac. · ${m} mueren`, alto[k] ? css("--coral") : css("--teal")); };
+    lin(180, 30, 70, 85, "sí"); lin(180, 30, 250, 85, "no");
+    nodo(180, 26, `¿PA ≤ ${cpa}?`, "", css("--navy"));
+    hoja(70, 92, "h1");
+    lin(250, 92, 160, 150, "sí"); lin(250, 92, 300, 150, "no");
+    nodo(250, 92, `¿edad ≤ ${ced}?`, "", css("--navy"));
+    hoja(140, 158, "h2");
+    if (usaTaq) { nodo(300, 158, "¿taquicardia?", "", css("--navy")); lin(300, 172, 205, 208, "sí"); lin(300, 172, 306, 208, "no"); hoja(200, 222, "h3"); hoja(306, 222, "h4"); }
+    else hoja(300, 158, "h3");
+    const muertes = PAC.filter((p) => p.muere).length;
+    let det = 0, falsas = 0; ["h1", "h3"].forEach((k) => hojas[k].forEach((p) => (p.muere ? det++ : falsas++)));
+    const perdidos = muertes - det;
+    hud($("#a-det"), `${det} de ${muertes}`); hud($("#a-fal"), String(falsas)); hud($("#a-costo"), fmt(8 * perdidos + 3 * falsas));
+  }
+  $("#a-pa").addEventListener("input", arbol); $("#a-ed").addEventListener("input", arbol);
+  $$("[data-taq]").forEach((b) => (b.onclick = () => { usaTaq = +b.dataset.taq; $$("[data-taq]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); arbol(); }));
+  arbol();
+
+  // ---------- 2 · Reglas de puntos: 4,000 pacientes inventados ----------
+  const FAC = [["Insuficiencia cardiaca", 0.55, 1], ["Hipertensión", 0.45, 1], ["75 años o más", 0.6, 1], ["Diabetes", 0.5, 1], ["Embolia previa", 1.2, 2]];
+  const PREV = [0.2, 0.6, 0.35, 0.2, 0.1];
+  const RPAC = Array.from({ length: 4000 }, () => {
+    const f = PREV.map((q) => (Math.random() < q ? 1 : 0));
+    const z = -3.6 + f.reduce((a, v, i) => a + v * FAC[i][1], 0);
+    return { f, y: Math.random() < 1 / (1 + Math.exp(-z)) ? 1 : 0 };
+  });
+  const exacto = (f) => f.reduce((a, v, i) => a + v * FAC[i][1], 0), puntos = (f) => f.reduce((a, v, i) => a + v * FAC[i][2], 0);
+  const aucEx = auc(RPAC.map((p) => exacto(p.f) + Math.random() * 1e-9), RPAC.map((p) => p.y));
+  const aucPt = auc(RPAC.map((p) => puntos(p.f)), RPAC.map((p) => p.y));
+  $("#r-pac").innerHTML = FAC.map(([n, w, pt], i) => `<label><input type="checkbox" data-f="${i}">${n}<b>${num(w, 2)} → ${pt} pt${pt > 1 ? "s" : ""}</b></label>`).join("");
+  function reglas() {
+    const f = FAC.map((_, i) => ($(`[data-f="${i}"]`).checked ? 1 : 0)), pts = puntos(f);
+    const pEx = 1 / (1 + Math.exp(-(-3.6 + exacto(f))));
+    const mismos = RPAC.filter((p) => puntos(p.f) === pts), pPt = mismos.length ? mismos.filter((p) => p.y).length / mismos.length : 0;
+    hud($("#r-pts"), `${pts} pts`); hud($("#r-ex"), pct(pEx, 1)); hud($("#r-pt"), mismos.length >= 20 ? pct(pPt, 1) : "pocos");
+    const porPts = [0, 1, 2, 3, 4, 5, 6].map((k) => { const g = RPAC.filter((p) => puntos(p.f) === k); return [k, g.length, g.length ? g.filter((p) => p.y).length / g.length : 0]; });
+    const mx = Math.max(...porPts.map((r) => r[2]));
+    barrasH($("#r-tabla"), porPts.map(([k, n, t]) => [`${k} pts · ${fmt(n)} pac.`, t, mx, n >= 20 ? pct(t, 0) : "—", k === pts ? "" : "neg"]));
+  }
+  $$("[data-f]").forEach((c) => c.addEventListener("change", reglas));
+  hud($("#r-aucex"), num(aucEx, 3)); hud($("#r-aucpt"), num(aucPt, 3));
+  reglas();
+
+  // ---------- 3 · Importancia: 3,000 pacientes con neumonía, inventados ----------
+  // Quien tiene asma casi siempre va a terapia intensiva, y la terapia baja mucho el riesgo de morir.
+  const NEU = Array.from({ length: 3000 }, () => {
+    const edad = (Math.max(18, Math.min(100, 65 + 15 * gauss())) - 65) / 15, asma = Math.random() < 0.12 ? 1 : 0, pab = Math.random() < 0.2 ? 1 : 0, fie = Math.random() < 0.3 ? 1 : 0;
+    const uci = Math.random() < (asma ? 0.85 : pab ? 0.3 : 0.1) ? 1 : 0;
+    const z = -2.6 + 0.8 * edad + 1.0 * pab + 0.4 * fie + 0.5 * asma - 1.8 * uci;
+    return { v: [edad, asma, pab, fie, uci], y: Math.random() < 1 / (1 + Math.exp(-z)) ? 1 : 0 };
+  });
+  const NOMBRES = ["Edad", "Asma", "Presión baja", "Fiebre alta", "Fue a terapia intensiva"];
+  let conUCI = 0;
+  function importancia() {
+    const k = conUCI ? 5 : 4, X = NEU.map((p) => [1, ...p.v.slice(0, k)]), y = NEU.map((p) => p.y), b = logit(X, y);
+    // importancia: |coeficiente| × desviación estándar de la variable
+    const sd = (j) => { const xs = NEU.map((p) => p.v[j]), m = xs.reduce((a, v) => a + v, 0) / xs.length; return Math.sqrt(xs.reduce((a, v) => a + (v - m) ** 2, 0) / xs.length); };
+    const imp = Array.from({ length: k }, (_, j) => ({ n: NOMBRES[j], c: b[j + 1], i: Math.abs(b[j + 1]) * sd(j) }));
+    const mx = Math.max(...imp.map((o) => o.i));
+    barrasH($("#m-barras"), imp.map((o) => [o.n, o.i, mx, (o.c > 0 ? "sube " : "baja ") + num(o.i, 2), o.c > 0 ? "" : "neg"]));
+    const or = Math.exp(b[2]);
+    hud($("#m-asma"), or >= 1 ? `×${num(or, 1)} riesgo` : `÷${num(1 / or, 1)} riesgo`);
+    const CORTO = { "Edad": "Edad", "Asma": "Asma", "Presión baja": "Presión", "Fiebre alta": "Fiebre", "Fue a terapia intensiva": "Terapia" };
+    hud($("#m-top"), CORTO[imp.slice().sort((a, c) => c.i - a.i)[0].n]);
+  }
+  $$("[data-uci]").forEach((b) => (b.onclick = () => { conUCI = +b.dataset.uci; $$("[data-uci]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); importancia(); }));
+  importancia();
+
+  // ---------- avance ----------
+  const TOTAL = 3, terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const mm = $(`[data-min="${id}"]`); if (mm) { mm.textContent = "✓ hecho"; mm.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

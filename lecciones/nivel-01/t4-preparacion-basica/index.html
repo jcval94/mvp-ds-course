@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 1 · Preparación básica</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre preparación básica de tablas: filtrar, ordenar, agrupar y transformar. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Paleta de los laboratorios actuales (generated/.../styles.css), que el autor decidió conservar. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== piezas del Nivel 1 ===== */
+/* controles segmentados (elegir una regla, un orden, un criterio) */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}
+.seg button:hover{border-color:var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl tr.hi td{background:var(--teal-soft)}
+.tbl tr.off td{color:#9aa5b1;text-decoration:line-through}
+.tbl td.pill span{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.si{background:var(--teal-soft);color:var(--teal-dark)}
+.no{background:var(--coral-soft);color:var(--coral)}
+.nota-supuesto{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 10px;margin-top:10px}
+.puente .ic{font-family:var(--pixel);font-size:12px;color:var(--lime);line-height:1.6}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+.barras{display:grid;gap:8px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+.barra .tr{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barra .tr i{display:block;height:100%;background:var(--teal);transition:width .45s steps(8,end)}
+.barra .v{font-family:var(--mono);font-size:13px;white-space:nowrap;text-align:right;min-width:4.5em}
+.barra.coral .tr i{background:var(--coral)}
+.barra.amber .tr i{background:var(--amber)}
+.barra.navy .tr i{background:var(--navy)}
+.ia li button{min-height:44px}
+.firma select,.firma input,.razon input{min-height:44px;font-size:16px}
+.slider input[type=range]{height:44px}
+
+/* ===== piezas de este tema ===== */
+.ranking{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;counter-reset:r}
+.ranking li{counter-increment:r;display:grid;grid-template-columns:2.2em 1fr auto auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
+.ranking li::before{content:counter(r);font-family:var(--pixel);font-size:10px;color:var(--muted)}
+.ranking li.chica{border-color:var(--tq-comal);background:var(--amber-soft)}
+.ranking li.chica span:first-child::after{content:" · chica";color:var(--amber);font-weight:700}
+.ranking .al{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.ranking b{font-family:var(--mono);white-space:nowrap}
+.barra.coral .tr i{background:var(--tq-salsa)}
+.vs .lado .big{font-size:clamp(13px,4.4vw,24px)}
+.medallas{display:grid;gap:6px;margin-top:4px}
+.medallas .suelta{display:flex;flex-wrap:wrap;gap:2px}
+.medallas .grupo{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+.medallas .grupo .fichas{display:flex;flex-wrap:wrap;gap:2px}
+.medallas .grupo b{font-family:var(--mono);white-space:nowrap}
+.medallas i{display:block;width:9px;height:9px;border-radius:2px;box-shadow:inset -1px -1px 0 rgba(0,0,0,.25)}
+.medallas i.o{background:var(--tq-oro)}.medallas i.p{background:var(--tq-crema-suave)}.medallas i.b{background:var(--tq-naranja)}
+.medallas .grupo.top{background:var(--amber-soft);border-radius:8px;padding:4px 6px}
+
+/* ===== formato con suspenso (estilo v2) ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+.paso.revela .viz{background:#ffffff0d;border-color:#ffffff26}
+.paso.revela .viz svg text{fill:#c7d2dc}
+.paso.revela .fine,.paso.revela .nota-sup,.paso.revela .nota-supuesto{color:#9fb0c0;background:transparent}
+.paso.revela code{color:var(--lime)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 1 · Preparación básica<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 1 · Datos que mienten</p>
+    <h1>Nivel 1 · Preparación básica</h1>
+    <p class="lede">Filtrar, ordenar, agrupar y transformar: cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#filtrar"><span class="when antes">ANTES</span><span class="what"><b>Filtrar</b><span>Antes del huracán · 2004</span></span><span class="min" data-min="filtrar">~15 min</span></a>
+        <a href="#ordenar"><span class="when antes">ANTES</span><span class="what"><b>Ordenar</b><span>El ranking de escuelas · 2006</span></span><span class="min" data-min="ordenar">~15 min</span></a>
+        <a href="#agrupar"><span class="when antes">ANTES</span><span class="what"><b>Agrupar</b><span>¿Quién ganó los Juegos? · 2008</span></span><span class="min" data-min="agrupar">~15 min</span></a>
+        <a href="#transformar"><span class="when antes">ANTES</span><span class="what"><b>Transformar</b><span>El umbral de 1998</span></span><span class="min" data-min="transformar">~15 min</span></a>
+        <a href="#clase3" aria-label="Clase 3, viernes 26 de febrero"><span class="when clase5">CLASE 3</span><span class="what"><b>El mapa que detuvo una epidemia</b><span>Vie 26 feb · John Snow y el Challenger</span></span><span class="min">3 h</span></a>
+      </div>
+      <p class="fine" id="clase3">Las cuatro operaciones son prerrequisito de la clase 3: ahí vas a contar, comparar grupos y graficar, y vas a necesitar decir qué filas usaste y qué cálculo hiciste. Hazlas antes del viernes 26 de febrero. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · FILTRAR ============ -->
+  <article class="concepto" id="filtrar" aria-labelledby="t-fil">
+    <div class="escena" data-escena="bodega" data-modo="antes" data-alt="Centro de datos con un radar donde gira un huracán; afuera llueve y pasa un camión vacío"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Antes de la clase 3</p>
+      <h2 id="t-fil">Antes del huracán</h2>
+      <p class="caso">Walmart y el huracán Frances · Florida, 2004</p>
+      <div class="chips"><span class="chip lime">Filtrar</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué decisión cambia?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Septiembre de 2004. El huracán Frances se acerca a Florida. Walmart tiene registros de lo que vendió cada tienda, cada día, durante años, y tiene que decidir qué mandar en los camiones antes de que llegue la tormenta.</p>
+        <p>Lo obvio: agua, linternas, pilas. Pero ese año Linda Dillman, directora de sistemas de la empresa, y su equipo empezaron a usar los datos de huracanes anteriores para ver qué se vende de verdad antes de uno.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué producto sube más, contra lo normal, antes de un huracán?</h3>
+      <div class="mc" data-mc="fi1"></div>
+    </div>
+
+    <div class="paso locked" data-after="fi1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Agua, pilas y linternas suben antes de cualquier tormenta: las tiendas ya las surten de más.</li>
+        <li>En los días antes de un huracán, el producto que más se vende en las tiendas es la cerveza.</li>
+        <li>Los datos tienen años de ventas, tienda por tienda y día por día, incluidos los días antes de huracanes anteriores.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="fi1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Demasiadas filas</h3>
+      <p class="body">Años de ventas de miles de tiendas. Si los miras todos juntos, cualquier subida antes de una tormenta se pierde entre cientos de días normales. Y si miras solo lo que más se vende, ganan los de siempre. La pregunta es qué <b>sube</b>, y para eso hay que elegir bien qué filas mirar.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="fi1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Filtrar</h3>
+      <div class="body">
+        <p><b>Filtrar</b> conserva las filas que cumplen una condición escrita. No borra nada del archivo original: crea una vista. Todo lo que calcules después describe solo esa vista, así que el resultado viaja con su condición y con cuántas filas entraron.</p>
+        <p>Un caso chico, con ventas simuladas: tres tienditas, una semana normal y un día de partido en el estadio. Prende las condiciones y mira qué queda.</p>
+      </div>
+      <div class="viz">
+        <div class="chk" id="fi-f">
+          <label><input type="checkbox" data-k="antes">Solo día de partido</label>
+          <label><input type="checkbox" data-k="ruta">Solo cerca del estadio</label>
+        </div>
+        <div class="scroll"><table class="tbl" id="fi-tabla"><thead><tr><th>Tienda</th><th>Día</th><th>Producto</th><th style="text-align:right">Vendidas</th><th style="text-align:right">Normal</th></tr></thead><tbody></tbody></table></div>
+        <div class="stats">
+          <div class="stat"><small>En la vista</small><span class="big" id="fi-n">—</span></div>
+          <div class="stat"><small>Fuera</small><span class="big" id="fi-x">—</span></div>
+        </div>
+        <div class="barras" id="fi-bar"></div>
+        <p class="fb" id="fi-etq" aria-live="polite"></p>
+        <p class="nota-supuesto">Tienditas y ventas simuladas.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente una vista, sin tocar el archivo original.</span>
+<span class="c"># Tú verificas que te diga cuántas filas había antes y cuántas quedaron.</span>
+vista = ventas[ventas["dia_de_partido"] &amp; ventas["cerca_del_estadio"]]
+print(len(ventas), "→", len(vista))</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Filtrar</dt><dd>Quedarte con las filas que cumplen una condición (por ejemplo, «días antes de un huracán»).</dd>
+        <dt>Condición</dt><dd>La regla que decide qué fila entra. Debe quedar escrita para que otro la repita.</dd>
+        <dt>Vista</dt><dd>El resultado del filtro. El archivo original sigue igual, por si hay que revisar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="fi1" data-firma-paso="filtrar" data-apuesta="fi1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Linda Dillman. ¿Con qué decides qué mandar?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo de siempre: agua y pilas</button>
+        <button type="button" data-dec aria-pressed="false">Lo que más se vende en el año</button>
+        <button type="button" data-dec aria-pressed="false">Lo que más sube antes de huracanes</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando un resultado sale de un filtro…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-filtrar">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Pop-Tarts de fresa, siete veces</h3>
+      <div class="escena" data-escena="bodega" data-modo="despues" data-alt="El mismo centro de datos: cajas de pastelitos de fresa suben al camión y el letrero marca siete veces lo normal"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="filtrar">—</b>. Según contó Linda Dillman al <i>New York Times</i>, antes de un huracán los <b>Pop-Tarts de fresa</b>, unos pastelitos para tostador, subían «como siete veces su ritmo normal de venta». Antes de Frances, camiones con pastelitos y cerveza salieron hacia las tiendas en el camino de la tormenta.</p>
+      </div>
+      <div class="vs" id="fi-vs" aria-label="Pop-Tarts de fresa: día normal frente a antes del huracán">
+        <div class="lado l" id="fi-vl"><small>DÍA NORMAL</small><span class="big">×1</span><span class="gana">POP-TARTS</span></div>
+        <div class="lado r" id="fi-vr"><small>ANTES DEL HURACÁN</small><span class="big">×7</span><span class="gana">POP-TARTS</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La cerveza sí era lo que más se vendía antes de la tormenta, pero esa es otra pregunta. «Qué se vende más» y «qué sube más contra lo normal» se calculan sobre la misma vista y dan respuestas distintas.</p>
+      <p class="veredicto" data-veredicto="fi1"></p>
+      <p class="veredicto" data-eco-frase="filtrar"></p>
+      <p class="frase">Un resultado filtrado viaja con su condición: «siete veces», sí, pero antes de un huracán.</p>
+      <p class="src">Fuentes: C. L. Hays, <a href="https://www.nytimes.com/2004/11/14/business/yourmoney/what-walmart-knows-about-customers-habits.html">«What Wal-Mart Knows About Customers' Habits»</a>, <i>The New York Times</i> (14 nov 2004); Centro Nacional de Huracanes de EUA, <a href="https://www.nhc.noaa.gov/data/tcr/AL062004_Frances.pdf">reporte del huracán Frances</a> (2004).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-filtrar">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>7 de 9 pedidos</h3>
+      <p class="body">Paco filtra los pedidos válidos y completos: quedan 7 de 9. Le dice a Don Juan: «El promedio es de 6 tacos por pedido». ¿Qué le falta a esa frase?</p>
+      <div class="mc" data-mc="fi2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="filtrar" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · ORDENAR ============ -->
+  <article class="concepto" id="ordenar" aria-labelledby="t-ord">
+    <div class="escena" data-escena="escuelas" data-modo="antes" data-alt="Escuelas chicas y grandes con marcadores de puntaje; las chicas marcan puntajes altos"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Antes de la clase 3</p>
+      <h2 id="t-ord">El ranking de escuelas</h2>
+      <p class="caso">Escuelas pequeñas · Estados Unidos, 1990 a 2006</p>
+      <div class="chips"><span class="chip lime">Ordenar</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>A finales de los noventa, varias fundaciones empezaron a apoyar escuelas pequeñas en Estados Unidos. Una de las más grandes, la Fundación Bill y Melinda Gates, había dado para 2001 unos <b>1,700 millones de dólares</b> en becas para educación, con las escuelas pequeñas entre sus apuestas.</p>
+        <p>La razón parecía clara: si ordenas las escuelas por resultados, arriba aparecen muchas chicas. En Pensilvania, de las 50 escuelas con mejor puntaje (de 1,662), seis estaban entre las 50 más pequeñas: cuatro veces más de lo esperado. Los estadísticos Howard Wainer y Harris Zwerling tomaron esos mismos datos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Las escuelas chicas tienen mejores resultados?</h3>
+      <div class="mc" data-mc="or1"></div>
+    </div>
+
+    <div class="paso locked" data-after="or1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>En una escuela chica, el promedio de la escuela sale de pocos alumnos.</li>
+        <li>La idea no salía de una sola lista: varias listas de «mejores escuelas» traían muchas chicas arriba.</li>
+        <li>Los rankings que circulaban mostraban los primeros lugares. Casi nadie miraba los últimos.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="or1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una lista, una decisión cara</h3>
+      <p class="body">La Fundación ya estaba repartiendo dinero para partir escuelas grandes en varias chicas. Pero una lista ordenada solo dice quién quedó arriba según una regla: no dice por qué quedó ahí, ni quién quedó abajo.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="or1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Ordenar</h3>
+      <div class="body">
+        <p><b>Ordenar</b> reorganiza las filas según una o más columnas. No cambia ningún valor ni dice nada nuevo por sí mismo: la primera fila es la primera <i>según esa regla</i>. Antes de concluir algo de los primeros lugares, mira el resto de la lista con la misma regla y con otras.</p>
+        <p>Abajo hay 120 escuelas simuladas, todas con el mismo puntaje esperado; solo que las chicas tienen pocos alumnos. Cambia la regla de orden y mira quién queda en las primeras diez.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" id="or-seg" role="group" aria-label="Regla de orden">
+          <button type="button" data-o="desc" aria-pressed="true">Mejor primero</button>
+          <button type="button" data-o="asc" aria-pressed="false">Peor primero</button>
+          <button type="button" data-o="tam" aria-pressed="false">Por tamaño</button>
+        </div>
+        <ol class="ranking" id="or-lista"></ol>
+        <div class="stats">
+          <div class="stat"><small>Chicas en el top 10</small><span class="big" id="or-k">—</span></div>
+          <div class="stat"><small>Chicas en total</small><span class="big">20 %</span></div>
+        </div>
+        <p class="nota-supuesto">Escuelas simuladas.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente el orden y que te muestre las dos puntas.</span>
+<span class="c"># Tú verificas que la columna y el sentido del orden sean los que pediste.</span>
+orden = escuelas.sort_values("puntaje", ascending=False)
+orden.head(10), orden.tail(10)</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Ordenar</dt><dd>Acomodar las filas de mayor a menor (descendente) o de menor a mayor (ascendente) según una columna.</dd>
+        <dt>Ranking</dt><dd>Una lista ordenada. Su primer lugar depende de la regla, y en grupos chicos, también del azar.</dd>
+        <dt>Variabilidad</dt><dd>Cuánto brinca un promedio de una muestra a otra. Con pocos datos brinca más; lo viste en la clase 2.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="or1" data-firma-paso="ordenar" data-apuesta="or1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges la Fundación en 2001. ¿Qué haces con esta lista?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Financiar escuelas chicas</button>
+        <button type="button" data-dec aria-pressed="false">Mirar la lista completa antes</button>
+        <button type="button" data-dec aria-pressed="false">Financiar escuelas grandes</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de sacar conclusiones del primer lugar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-ordenar">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Las peores también eran chicas</h3>
+      <div class="escena" data-escena="escuelas" data-modo="despues" data-alt="Las mismas escuelas: los marcadores de las chicas brincan de muy alto a muy bajo; los de las grandes casi no se mueven"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="ordenar">—</b>. Wainer y Zwerling revisaron las 1,662 escuelas de Pensilvania. Arriba, 6 de las 50 mejores estaban entre las 50 más chicas (12 %). Abajo, <b>9 de las 50 peores también</b> (18 %). Con todas las escuelas, en quinto de primaria, la relación entre tamaño y puntaje era prácticamente plana. Las chicas no eran mejores: eran más variables.</p>
+        <p>Y en 11.º grado (penúltimo de preparatoria) la relación iba al revés: en promedio, a los alumnos de las escuelas <b>grandes</b> les iba mejor; una escuela muy chica no puede ofrecer tantas materias ni tantos maestros especializados. En 2005, la Fundación Gates anunció que dejaba de enfocarse en convertir escuelas grandes en pequeñas.</p>
+      </div>
+      <div class="vs" id="or-vs" aria-label="Escuelas chicas entre las 50 mejores y entre las 50 peores">
+        <div class="lado l" id="or-vl"><small>50 MEJORES</small><span class="big">6</span><span class="gana">CHICAS</span></div>
+        <div class="lado r" id="or-vr"><small>50 PEORES</small><span class="big">9</span><span class="gana">CHICAS</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Muchas listas con chicas arriba no prueban nada si nadie mira abajo. Las chicas aparecen en las dos puntas porque su promedio brinca más, no porque enseñen mejor.</p>
+      <p class="veredicto" data-veredicto="or1"></p>
+      <p class="veredicto" data-eco-frase="ordenar"></p>
+      <p class="frase">El primer lugar de una lista ordenada depende de la regla: mira las dos puntas antes de concluir.</p>
+      <p class="src">Fuentes: H. Wainer, «The Most Dangerous Equation», <i>American Scientist</i> (2007), <a href="https://sites.stat.washington.edu/people/peter/498.Sp16/Equation.pdf">copia del artículo</a>; <i>Washington Monthly</i>, <a href="https://washingtonmonthly.com/2013/06/20/why-the-best-performing-schools-are-small-schools-just-like-the-worst-performing-ones/">«Why the best performing schools are small schools, just like the worst performing ones»</a>; H. Wainer y H. Zwerling, «Evidence that smaller schools do not improve student achievement», <i>Phi Delta Kappan</i> 88 (2006).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-ordenar">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El taco favorito</h3>
+      <p class="body">Paco ordena los tacos del menú por calificación promedio en la app. El primero es el de lengua, con 3 reseñas; el último, el de tripa, con 2. El de pastor, con 140 reseñas, quedó a media tabla. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="or2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ordenar" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · AGRUPAR ============ -->
+  <article class="concepto" id="agrupar" aria-labelledby="t-agr">
+    <div class="escena" data-escena="estadio" data-modo="antes" data-alt="Estadio de Pekín de noche con fuegos artificiales; caen medallas sobre el podio"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Antes de la clase 3</p>
+      <h2 id="t-agr">¿Quién ganó los Juegos?</h2>
+      <p class="caso">Juegos Olímpicos de Pekín, 2008</p>
+      <div class="chips"><span class="chip lime">Agrupar</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Agosto de 2008, Juegos Olímpicos de Pekín. Cada día, los medios publican el medallero. En Estados Unidos, <i>USA Today</i>, CNN, <i>Sports Illustrated</i>, ESPN y NBC ponen a su país en primer lugar. En los sitios de periódicos británicos, canadienses y japoneses, el primero es China.</p>
+        <p>Los dos lados dicen tener la tabla correcta.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Quién ganó los Juegos de Pekín?</h3>
+      <div class="mc" data-mc="ag1"></div>
+    </div>
+
+    <div class="paso locked" data-after="ag1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>En la tabla oficial, cada fila es una medalla: un país y un tipo, oro, plata o bronce.</li>
+        <li>Todos los medios usaban exactamente las mismas medallas, de la misma tabla oficial. Con los mismos datos, debería salir un solo ganador.</li>
+        <li>La Carta Olímpica de entonces decía que el Comité Olímpico no debía armar ninguna clasificación por país.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="ag1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Misma tabla, dos campeones</h3>
+      <p class="body">Medios serios, con la misma tabla, publican ganadores distintos. Nadie está inventando medallas. «Agrupar por país» se hizo igual en todas partes; algo de la instrucción quedó a medias.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="ag1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Agrupar</h3>
+      <div class="body">
+        <p><b>Agrupar</b> reúne las filas que comparten un valor de una columna (la clave) y calcula un resumen por grupo (contar, sumar, promediar). La clave forma los grupos; el cálculo responde la pregunta. Si cambias el cálculo, cambias la pregunta.</p>
+        <p>Un caso chico: las medallas de unos juegos interescolares simulados, revueltas como llegan de las competencias. Agrúpalas por escuela y elige el cálculo.</p>
+      </div>
+      <div class="viz">
+        <div class="medallas" id="ag-filas" aria-label="Medallas sueltas de cuatro escuelas"></div>
+        <div class="row"><button class="btn" type="button" id="ag-agr" aria-pressed="false">Agrupar por escuela</button></div>
+        <div class="seg" id="ag-seg" role="group" aria-label="Cálculo por grupo">
+          <button type="button" data-c="oros" aria-pressed="true">Contar oros</button>
+          <button type="button" data-c="total" aria-pressed="false">Contar todas</button>
+          <button type="button" data-c="p321" aria-pressed="false">Puntos 3-2-1</button>
+        </div>
+        <div class="stats"><div class="stat"><small>Primer lugar</small><span class="big" id="ag-1">—</span></div></div>
+        <div class="legend"><span><i class="fig" style="background:var(--tq-oro)"></i>Oro</span><span><i class="fig" style="background:var(--tq-crema-suave)"></i>Plata</span><span><i class="fig" style="background:var(--tq-naranja)"></i>Bronce</span></div>
+        <p class="nota-supuesto">Escuelas y medallas simuladas.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente el resumen por grupo, nombrando el cálculo.</span>
+<span class="c"># Tú verificas un grupo a mano antes de creerle a la tabla.</span>
+medallas[medallas["tipo"] == "oro"].groupby("escuela").size()</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Agrupar</dt><dd>Juntar filas que comparten un valor (país, tipo de taco) para calcular algo por grupo.</dd>
+        <dt>Clave de agrupación</dt><dd>La columna que define los grupos.</dd>
+        <dt>Función de resumen</dt><dd>Lo que se calcula en cada grupo: contar filas, sumar una columna, sacar el promedio.</dd>
+        <dt>Ponderar</dt><dd>Darle más peso a unas filas que a otras, como 3 puntos al oro y 1 al bronce. Los pesos son una decisión que hay que declarar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="ag1" data-firma-paso="agrupar" data-apuesta="ag1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Editas deportes en agosto de 2008. ¿Cómo ordenas el medallero?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Por oros</button>
+        <button type="button" data-dec aria-pressed="false">Las dos, con el cálculo escrito</button>
+        <button type="button" data-dec aria-pressed="false">Por total</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando agrupo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-agrupar">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Dos ganadores, un medallero</h3>
+      <div class="escena" data-escena="estadio" data-modo="despues" data-alt="El mismo estadio: el marcador alterna China, 48 oros, y Estados Unidos, 112 medallas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="agrupar">—</b>. Según el medallero oficial de hoy, China ganó más oros (<b>48</b> contra 36) y Estados Unidos más medallas (<b>112</b> contra 100). Con 3 puntos por oro, 2 por plata y 1 por bronce, gana Estados Unidos por cinco puntos. Una carta de un lector al <i>Washington Post</i>, citada por <i>Foreign Policy</i>, propuso otros pesos: 1.0, 0.9 y 0.8; con ellos también gana Estados Unidos, 100.7 contra 91.8. No hay un ganador «verdadero»: hay un cálculo elegido.</p>
+      </div>
+      <div class="vs" id="ag-vs" aria-label="China frente a Estados Unidos">
+        <div class="lado l" id="ag-vl"><small>CHINA · OROS</small><span class="big">48</span><span class="gana">GANA</span></div>
+        <div class="lado r" id="ag-vr"><small>EUA · TOTAL</small><span class="big">112</span><span class="gana">GANA</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="fine">Cifras oficiales actuales, después de las reasignaciones por dopaje; en agosto de 2008 eran un poco distintas.</p>
+      <p class="aclara"><b>La pista engañosa (2).</b> Mismos datos no garantizan una sola respuesta. Agrupar por país junta las filas igual en todas partes; el cálculo dentro de cada grupo decide quién gana.</p>
+      <p class="veredicto" data-veredicto="ag1"></p>
+      <p class="veredicto" data-eco-frase="agrupar"></p>
+      <p class="frase">«Agrupar por» es media instrucción: di también qué cuentas o sumas en cada grupo.</p>
+      <p class="src">Fuentes: <i>Christian Science Monitor</i>, <a href="https://www.csmonitor.com/World/Asia-Pacific/2008/0813/quality-v-quantity-in-medals-race">«Quality vs. quantity in medals race»</a> (2008); <i>Foreign Policy</i>, <a href="https://foreignpolicy.com/2008/08/22/how-many-ways-are-there-to-count-olympic-medals/">«How many ways are there to count Olympic medals?»</a> (2008); Wikipedia, <a href="https://en.wikipedia.org/wiki/2008_Summer_Olympics_medal_table">medallero de Pekín 2008</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-agrupar">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>12 o 41</h3>
+      <p class="body">Paco tiene dos resúmenes de pastor de la noche: uno dice 12 y el otro 41. Don Juan necesita saber cuánta carne de pastor preparar. ¿Cuál le sirve?</p>
+      <div class="mc" data-mc="ag2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="agrupar" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · TRANSFORMAR ============ -->
+  <article class="concepto" id="transformar" aria-labelledby="t-tra">
+    <div class="escena" data-escena="consultorio" data-modo="antes" data-alt="Consultorio con báscula: una persona se pesa y en la tabla aparece la línea del umbral"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Antes de la clase 3</p>
+      <h2 id="t-tra">El umbral de 1998</h2>
+      <p class="caso">Guías de peso · Estados Unidos, junio de 1998</p>
+      <div class="chips"><span class="chip lime">Transformar</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién firma la decisión?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El índice de masa corporal (IMC) es el peso en kilos dividido entre la estatura en metros al cuadrado. Las estadísticas de salud de Estados Unidos lo usaban para decidir quién tiene «sobrepeso», con un umbral de alrededor de 27 en mujeres y 28 en hombres.</p>
+        <p>En junio de 1998, los Institutos Nacionales de Salud publicaron nuevas guías: los riesgos pueden empezar antes, así que el sobrepeso empezaría en un IMC de <b>25</b>, para todos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué pasó con la cifra de personas con sobrepeso?</h3>
+      <div class="mc" data-mc="tr1"></div>
+    </div>
+
+    <div class="paso locked" data-after="tr1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>El umbral bajó entre 2 y 3 puntos de IMC: para alguien de 1.70 m, son unos 6 a 9 kilos.</li>
+        <li>Nadie cambió de peso de un día para otro: las básculas marcaban lo mismo.</li>
+        <li>Las encuestas de salud guardaban el peso y la estatura de cada persona, no solo la etiqueta.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="tr1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Comparar con la regla vieja</h3>
+      <p class="body">Si en 1999 alguien compara «sobrepeso» con 1997 sin saber que cambió la regla, va a ver una epidemia nueva. Y si la tabla guardó solo la etiqueta y tiró el IMC, ya no hay forma de recalcular con la regla vieja.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="tr1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Transformar</h3>
+      <div class="body">
+        <p><b>Transformar</b> crea o cambia una representación de los datos con una regla explícita: «sobrepeso = IMC ≥ 25». La regla buena es reproducible: conserva el dato de origen (el IMC), dice la regla y su versión, y deja comparar con la anterior.</p>
+        <p>Mil adultos simulados. Cada barra cuenta cuántos tienen ese IMC; a la derecha de la línea, la columna nueva dice «sobrepeso». Mueve el umbral.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Umbral: IMC <output id="tr-uout">27.5</output><input type="range" id="tr-u" min="23" max="30" step="0.5" value="27.5"></label>
+        <div class="fig"><svg id="tr-h" viewBox="0 0 360 200" role="img" aria-label="Histograma del IMC de mil adultos con la línea del umbral"></svg></div>
+        <div class="stats">
+          <div class="stat"><small>Sobrepeso o más</small><span class="big" id="tr-n">—</span></div>
+          <div class="stat"><small>Pesos que cambiaron</small><span class="big">0</span></div>
+        </div>
+        <div class="scroll"><table class="tbl" id="tr-tabla"><thead><tr><th>Persona</th><th style="text-align:right">IMC</th><th>Regla 27.5</th><th>Regla 25</th></tr></thead><tbody></tbody></table></div>
+        <p class="nota-supuesto">Adultos simulados; regla anterior simplificada a 27.5 para todos.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente una columna NUEVA con la regla y la versión en el nombre.</span>
+<span class="c"># Tú verificas con una fila conocida: IMC 26 debe salir True con la regla 25.</span>
+adultos["sobrepeso_v1998"] = adultos["imc"] &gt;= 25</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Transformar</dt><dd>Crear o cambiar una columna con una regla: calcular, recodificar, poner un umbral.</dd>
+        <dt>Variable derivada</dt><dd>Una columna que se calcula de otra (sobrepeso a partir del IMC). La original se queda.</dd>
+        <dt>Umbral</dt><dd>El valor que separa una categoría de otra. Cambiarlo cambia los conteos aunque los datos no cambien.</dd>
+        <dt>Versión</dt><dd>Qué regla se usó y desde cuándo. Sin ella, dos años con reglas distintas parecen comparables.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="tr1" data-firma-paso="transformar" data-apuesta="tr1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Llevas las estadísticas de salud. ¿Qué haces con la columna?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Reemplazarla con la regla nueva</button>
+        <button type="button" data-dec aria-pressed="false">Columna nueva con versión</button>
+        <button type="button" data-dec aria-pressed="false">Seguir con la regla vieja</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando creo una columna con una regla…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-transformar">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>29 millones sin subir un gramo</h3>
+      <div class="escena" data-escena="consultorio" data-modo="despues" data-alt="El mismo consultorio: la línea del umbral baja, aparece el sello de sobrepeso y el contador marca 29 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="transformar">—</b>. Con la nueva regla, millones de estadounidenses quedaron clasificados con sobrepeso sin cambiar de peso: la prensa de junio de 1998 calculó unos <b>29 millones</b>. Según el informe de los Institutos, 97 millones de adultos, cerca del 55 %, tenían sobrepeso u obesidad.</p>
+        <p>La regla tenía razones médicas, y quien la firmó fue un panel de expertos de los Institutos Nacionales de Salud. Lo que cambió de un día para otro fue la columna, no la gente.</p>
+      </div>
+      <div class="vs" id="tr-vs" aria-label="Cambio de peso frente a cambio en la cuenta">
+        <div class="lado l" id="tr-vl"><small>KILOS</small><span class="big">0</span><span class="gana">NADA</span></div>
+        <div class="lado r" id="tr-vr"><small>NUEVOS «SOBREPESO»</small><span class="big">29 M</span><span class="gana">REGLA</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que nadie cambiara de peso no quiere decir que la cuenta no cambie: la etiqueta depende de la regla. Con el umbral más bajo, millones cruzaron la línea sin moverse.</p>
+      <p class="veredicto" data-veredicto="tr1"></p>
+      <p class="veredicto" data-eco-frase="transformar"></p>
+      <p class="frase">Toda columna nueva lleva su regla y su versión, y la original se queda para poder rehacerla.</p>
+      <p class="src">Fuentes: Instituto Nacional del Corazón, los Pulmones y la Sangre (NHLBI), <a href="https://www.ncbi.nlm.nih.gov/books/NBK2003/">«Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults: The Evidence Report»</a> (1998); <i>American Family Physician</i>, <a href="https://www.aafp.org/afp/2001/0601/p2139.html">resumen de las guías publicadas en junio de 1998</a> (2001); Strawbridge, Wallhagen y Shema, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1446174/">«New NHLBI clinical guidelines for obesity and overweight: will they promote health?»</a>, <i>Am J Public Health</i> 90 (2000).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-transformar">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Qué es un pedido grande?</h3>
+      <p class="body">Don Juan definió: «grande» es 10 tacos o más. Le pides al asistente la columna <code>es_pedido_grande</code> y te propone reemplazar <code>num_tacos</code> por la nueva, «para ahorrar espacio». ¿Qué le dices?</p>
+      <div class="mc" data-mc="tr2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="transformar" data-bits="20" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 1 · Preparación básica</footer>
+
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N1·T4"></script>
+<script>
+(() => {
+  const MC = {
+    fi1: { a: 1, opts: ["Agua embotellada", "Pastelitos de fresa para tostador", "Linternas y pilas", "Las sillas giratorias que el gerente compra en cada oferta"],
+      fb: [null, null, null, "Las sillas no flotan. Se revisa en la revelación, después de que firmes."] },
+    fi2: { a: 1, opts: [
+      "Nada: un promedio es un promedio, venga de las filas que venga",
+      "La condición y el conteo: «de los 7 pedidos válidos y completos (de 9), es 6»",
+      "Más decimales: «6.14 tacos» se ve más serio en el reporte del sábado",
+      "Una gráfica de pastel en 3D, con transiciones y música de fondo" ],
+      fb: ["Sin la condición, Don Juan creería que habla de todos los pedidos, incluidos el faltante y el inválido.", "Eso: el resultado viaja con su filtro. Si mañana cambia la condición, se nota.", "Los decimales no dicen de qué filas salió el número.", "La música era buena. El pastel tampoco dice qué filas se usaron."] },
+    or1: { a: 2, opts: [
+      "Sí: los rankings lo muestran",
+      "Sí, pero solo en matemáticas",
+      "No necesariamente: hay que ver toda la lista, no solo el principio",
+      "Depende de si el director también da clases de karate en la tarde" ],
+      fb: [null, null, null, "El director se puso diez a sí mismo. Se revisa en la revelación, después de que firmes."] },
+    or2: { a: 3, opts: [
+      "Anunciar la lengua como «el favorito de la casa»",
+      "Quitar del menú el de tripa: quedó hasta abajo",
+      "Votar en la junta del lunes cuál taco merece el primer lugar",
+      "Ver cuántas reseñas tiene cada uno y mirar las dos puntas antes de anunciar nada" ],
+      fb: ["Con 3 reseñas, un par de clientes muy contentos lo suben a la cima. Ese primer lugar brinca mucho.", "Con 2 reseñas, un cliente de mal humor lo hunde. El último lugar también brinca.", "La junta se pospuso por falta de tacos.", "Eso: arriba y abajo quedaron los que tienen pocas reseñas. El pastor, con 140, es el promedio más confiable."] },
+    ag1: { a: 0, opts: ["Depende de cómo cuentes", "China", "Estados Unidos", "Contabilidad, campeona de las olimpiadas internas con medallas de tapa de yogur"],
+      fb: [null, null, null, "Las tapas de yogur no cuentan en ningún medallero. Se revisa en la revelación, después de que firmes."] },
+    ag2: { a: 2, opts: [
+      "El de 12: cuenta cuántos pedidos traían pastor",
+      "Cualquiera: los dos agrupan por pastor y dicen lo mismo",
+      "El de 41: suma cuántos tacos de pastor se pidieron",
+      "El que tenga el número más bonito, según el comité de diseño" ],
+      fb: ["Ese responde «cuántos pedidos llevaron pastor». Para la carne importa cuántos tacos.", "Agrupan igual, pero calculan distinto. El cálculo decide qué pregunta responden.", "Eso: para preparar carne se suman tacos. El 12 cuenta pedidos y responde otra pregunta.", "El comité eligió el 12 por redondo. Faltó carne."] },
+    tr1: { a: 3, opts: [
+      "Nada: la gente pesaba lo mismo",
+      "Subió un poco, unos cuantos miles",
+      "La decidió Recursos Humanos con una encuesta voluntaria y anónima",
+      "Subió en millones de un día para otro" ],
+      fb: [null, null, "Nadie contestó la encuesta. Se revisa en la revelación, después de que firmes.", null] },
+    tr2: { a: 0, opts: [
+      "Que agregue la columna nueva con la regla y la fecha, y conserve num_tacos",
+      "Que sí: si ya sabemos cuáles son grandes, num_tacos sobra",
+      "Que mejor guarde solo «grande» o «chico» como texto",
+      "Que lo consulte con el comité de columnas, que no se ha reunido desde marzo" ],
+      fb: ["Eso: si mañana Don Juan decide que grande es 8, se recalcula con num_tacos. La columna nueva se agrega; la original se queda.", "Sin num_tacos ya no se puede revisar la regla, ni cambiarla si mañana grande es 8.", "Es lo mismo que reemplazarla: se pierde el dato de origen.", "El comité sigue sin quórum. La tabla sigue sin columna."] },
+  };
+  // ---------- motor común del formato con suspenso ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n, d = 0) => Number(n).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const REDUCIR = window.REDUCIR;
+  const LETRA = "ABCDE";
+  // Las opciones que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i] || REGISTRADA}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(":scope > .cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.inert = false;
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("desbloqueado"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.inert = true;
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance y bits ----------
+  const terminados = new Set();
+  const TOTAL = $$("[data-terminar]").length;
+  let bits = 0;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso"));
+    bits += +(b.dataset.bits || 10);
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL} · ${bits} bits`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+  $("#avance").textContent = `0 de ${TOTAL}`;
+  const alDesbloquear = (sel, fn) => { const p = $(sel); if (p) p.addEventListener("desbloqueado", fn, { once: true }); };
+  async function vsGolpe(vs, ganador) {
+    if (!vs) return;
+    await new Promise((r) => setTimeout(r, 500));
+    await golpe($(".vsx", vs), { alto: 26, escena: { sacudir: () => vs.animate && vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    if (ganador) ganador.classList.add("win");
+  }
+
+  const barras = (caja, filas, max) => { caja.innerHTML = filas.map(([t, v, txt, c]) => `<div class="barra ${c || ""}"><span>${t}</span><span class="tr"><i style="width:${Math.max(0.6, (v / max) * 100)}%"></i></span><span class="v">${txt ?? fmt(v)}</span></div>`).join(""); };
+  let semilla = 23; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const normal = () => { let u = 0, v = 0; while (!u) u = azar(); while (!v) v = azar(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  // ================= 1 · FILTRAR =================
+  // Herramienta: 18 filas simuladas de tres tienditas. [tienda, cerca del estadio, día de partido, producto, vendidas, normal]
+  const NORMAL = { "Hielo": 30, "Refrescos": 120, "Pan": 60 };
+  const SUBE = { cerca: { "Hielo": 6, "Refrescos": 3, "Pan": 1.1 }, lejos: { "Hielo": 1.3, "Refrescos": 1.2, "Pan": 1 } };
+  const FILAS = [];
+  [["A", true], ["B", true], ["C", false]].forEach(([t, cerca]) => [false, true].forEach((partido) => Object.keys(NORMAL).forEach((p) => {
+    const n = NORMAL[p] + (t === "B" ? 6 : 0), k = partido ? SUBE[cerca ? "cerca" : "lejos"][p] : 1;
+    FILAS.push([t, cerca, partido, p, Math.round(n * k), n]);
+  })));
+  function filtro() {
+    const c = {}; $$("#fi-f input").forEach((i) => (c[i.dataset.k] = i.checked));
+    const dentro = (f) => (!c.antes || f[2]) && (!c.ruta || f[1]);
+    $("#fi-tabla tbody").innerHTML = FILAS.map((f) => `<tr class="${dentro(f) ? "" : "off"}"><td>${f[0]}${f[1] ? " · estadio" : ""}</td><td>${f[2] ? "Partido" : "Normal"}</td><td>${f[3]}</td><td class="n">${f[4]}</td><td class="n">${f[5]}</td></tr>`).join("");
+    const vis = FILAS.filter(dentro);
+    hud($("#fi-n"), `${vis.length} de ${FILAS.length}`); hud($("#fi-x"), String(FILAS.length - vis.length));
+    const sube = {};
+    barras($("#fi-bar"), Object.keys(NORMAL).map((p) => { const r = vis.filter((f) => f[3] === p), v = r.reduce((a, f) => a + f[4], 0) / r.reduce((a, f) => a + f[5], 0); sube[p] = v; return [p, v, "×" + v.toFixed(1), p === "Hielo" ? "coral" : ""]; }), 6.5);
+    const partes = []; if (c.antes) partes.push("en día de partido"); if (c.ruta) partes.push("cerca del estadio");
+    const fb = $("#fi-etq"), ok = c.antes && c.ruta;
+    fb.className = "fb " + (ok ? "ok" : "");
+    fb.innerHTML = `<b>${ok ? "Así sí se puede repetir:" : partes.length ? "Le falta una condición:" : "Sin filtro, el hielo es un producto más:"}</b>«El hielo se vende ×${sube.Hielo.toFixed(1)}${partes.length ? " " + partes.join(" y ") : " en todas las filas"} (vista: ${vis.length} de ${FILAS.length} filas)».`;
+  }
+  $$("#fi-f input").forEach((i) => i.addEventListener("change", filtro)); filtro();
+  alDesbloquear('[data-after="f-filtrar"].revela', () => vsGolpe($("#fi-vs"), $("#fi-vr")));
+
+  // ================= 2 · ORDENAR =================
+  const ESC = Array.from({ length: 120 }, (_, i) => { const chica = i % 5 === 0; return { id: i + 1, chica, alumnos: chica ? 40 + Math.round(azar() * 40) : 300 + Math.round(azar() * 700), p: 70 + normal() * (chica ? 11 : 3.5) }; });
+  function ordenar(o) {
+    const l = [...ESC].sort((a, b) => (o === "desc" ? b.p - a.p : o === "asc" ? a.p - b.p : a.alumnos - b.alumnos)).slice(0, 10);
+    $("#or-lista").innerHTML = l.map((e) => `<li class="${e.chica ? "chica" : ""}"><span>Escuela ${e.id}</span><span class="al">${e.alumnos} alumnos</span><b>${e.p.toFixed(1)}</b></li>`).join("");
+    hud($("#or-k"), `${l.filter((e) => e.chica).length} de 10`);
+  }
+  $$("#or-seg button").forEach((b) => (b.onclick = () => { $$("#or-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); ordenar(b.dataset.o); }));
+  ordenar("desc");
+  alDesbloquear('[data-after="f-ordenar"].revela', () => vsGolpe($("#or-vs"), $("#or-vr")));
+
+  // ================= 3 · AGRUPAR =================
+  // Herramienta: juegos interescolares simulados. [escuela, oros, platas, bronces]
+  const CUATRO = [["Norte", 10, 4, 5], ["Sur", 7, 9, 8], ["Oriente", 6, 5, 9], ["Poniente", 4, 6, 5]];
+  const CALC = { oros: (m) => m[1], total: (m) => m[1] + m[2] + m[3], p321: (m) => 3 * m[1] + 2 * m[2] + m[3] };
+  const SUELTAS = [];
+  CUATRO.forEach((m, ip) => [["o", m[1]], ["p", m[2]], ["b", m[3]]].forEach(([t, n]) => { for (let i = 0; i < n; i++) SUELTAS.push([ip, t]); }));
+  for (let i = SUELTAS.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [SUELTAS[i], SUELTAS[j]] = [SUELTAS[j], SUELTAS[i]]; }
+  let agrupado = false, calc = "oros";
+  function agrupar() {
+    const caja = $("#ag-filas");
+    if (!agrupado) { caja.innerHTML = `<div class="suelta">${SUELTAS.map(([ip, t]) => `<i class="${t}" title="${CUATRO[ip][0]}"></i>`).join("")}</div>`; hud($("#ag-1"), "?"); return; }
+    const orden = CUATRO.map((m) => [m, CALC[calc](m)]).sort((a, b) => b[1] - a[1]);
+    caja.innerHTML = orden.map(([m, v], k) => `<div class="grupo ${k === 0 ? "top" : ""}"><span>${m[0]}</span><span class="fichas">${[["o", m[1]], ["p", m[2]], ["b", m[3]]].map(([t, n]) => `<i class="${t}"></i>`.repeat(n)).join("")}</span><b>${v}</b></div>`).join("");
+    if (!REDUCIR && caja.animate) caja.animate([{ opacity: 0.2, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "steps(6,end)" });
+    hud($("#ag-1"), orden[0][0][0].toUpperCase());
+  }
+  $("#ag-agr").onclick = (e) => { agrupado = !agrupado; e.currentTarget.setAttribute("aria-pressed", String(agrupado)); e.currentTarget.textContent = agrupado ? "Soltar las filas" : "Agrupar por escuela"; agrupar(); };
+  $$("#ag-seg button").forEach((b) => (b.onclick = () => { $$("#ag-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); calc = b.dataset.c; if (!agrupado) { agrupado = true; $("#ag-agr").setAttribute("aria-pressed", "true"); $("#ag-agr").textContent = "Soltar las filas"; } agrupar(); }));
+  agrupar();
+  alDesbloquear('[data-after="f-agrupar"].revela', () => vsGolpe($("#ag-vs"), null));
+
+  // ================= 4 · TRANSFORMAR =================
+  const IMC = Array.from({ length: 1000 }, () => Math.max(16, Math.min(41.9, 26.6 + normal() * 4.6)));
+  function histo() {
+    const u = +$("#tr-u").value; $("#tr-uout").textContent = u.toFixed(1);
+    const s = $("#tr-h"); s.replaceChildren();
+    const W = 360, H = 200, L = 30, Rr = 10, T0 = 10, B = 26, x0 = 16, x1 = 42;
+    const x = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - Rr);
+    const cub = Array(x1 - x0).fill(0); IMC.forEach((v) => cub[Math.floor(v) - x0]++);
+    const mx = Math.max(...cub), y = (n) => H - B - (n / mx) * (H - T0 - B);
+    cub.forEach((n, i) => sv("rect", { x: x(x0 + i) + 0.5, y: y(n), width: x(x0 + 1) - x(x0) - 1, height: H - B - y(n), fill: x0 + i >= u ? css("--tq-salsa") : css("--tq-anil") }, s));
+    [16, 20, 25, 30, 35, 40].forEach((v) => { const t = sv("text", { x: x(v), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, s); t.textContent = v; });
+    sv("line", { x1: x(u), x2: x(u), y1: T0, y2: H - B, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "4 3" }, s);
+    hud($("#tr-n"), fmt(IMC.filter((v) => v >= u).length));
+  }
+  $("#tr-u").addEventListener("input", histo); histo();
+  const PERS = [["A", 22.4], ["B", 25.3], ["C", 26.1], ["D", 27.2], ["E", 28.4], ["F", 31.0]];
+  const si = (v) => `<span class="${v ? "no" : "si"}">${v ? "Sí" : "No"}</span>`;
+  $("#tr-tabla tbody").innerHTML = PERS.map(([p, v]) => `<tr class="${v >= 25 && v < 27.5 ? "hi" : ""}"><td>${p}</td><td class="n">${v.toFixed(1)}</td><td class="pill">${si(v >= 27.5)}</td><td class="pill">${si(v >= 25)}</td></tr>`).join("");
+  alDesbloquear('[data-after="f-transformar"].revela', () => vsGolpe($("#tr-vs"), $("#tr-vr")));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

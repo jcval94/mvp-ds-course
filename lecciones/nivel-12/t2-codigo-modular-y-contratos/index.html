@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · Código modular y contratos</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre contratos de entrada y salida, funciones y módulos, y manejo de configuración y secretos. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 12 · Código modular y contratos: estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 4: código paso a paso y visuales de ingeniería ===== */
+.stepper{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px;color:#e6edf3}
+.stepper .st-tit{font-family:var(--mono);font-size:12px;color:var(--lime);font-weight:600;margin-bottom:8px}
+.stepper ol.cod{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:13px;line-height:1.5;overflow-x:auto}
+.stepper ol.cod li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:2px 6px;border-radius:6px;white-space:pre;cursor:pointer}
+.stepper ol.cod li span.n{color:#6f8398;text-align:right;user-select:none}
+.stepper ol.cod li.hecha{color:#b8c6d4}
+.stepper ol.cod li.actual{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--lime)}
+.stepper ol.cod li.pend{color:#6f8398}
+.stepper .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper .expl b{color:var(--lime)}
+.stepper .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:520px){.stepper .paneles{grid-template-columns:1fr}}
+.stepper .panel{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:6px;padding:8px;min-height:74px}
+.stepper .panel h4{margin:0 0 6px;font-family:var(--pixel);font-size:8px;color:var(--tq-comal-claro);letter-spacing:.04em}
+.stepper .mem{display:flex;flex-wrap:wrap;gap:6px}
+.stepper .var{font-family:var(--mono);font-size:12px;background:var(--tq-tinta);border:1px solid var(--tq-gris);border-radius:4px;padding:3px 6px;max-width:100%;overflow-wrap:anywhere}
+.stepper .var b{color:var(--tq-comal-claro);font-weight:600}
+.stepper .var.nueva{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.stepper .var.mal{border-color:var(--tq-salsa);box-shadow:0 0 0 1px var(--tq-salsa)}
+.stepper .out{font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--tq-crema);overflow-wrap:anywhere}
+.stepper .out .err{color:var(--tq-salsa-clara)}
+.stepper .out .ok{color:var(--lime)}
+.stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
+.grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
+.grid-px i.v{background:var(--teal)}
+.grid-px i.r{background:var(--tq-salsa)}
+.grid-px i.a{background:var(--tq-comal)}
+.grid-px i.g{background:var(--tq-anil)}
+.toggles{display:grid;gap:6px;margin-top:6px}
+.toggles label{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.toggles input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.toggles label>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){.stepper ol.cod{font-size:12px}}
+.celdas{display:grid;gap:6px;margin-top:10px}
+.celda{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12.5px}
+.celda .cnt{color:var(--muted)}
+.celda .est{font-weight:700;font-size:12px;white-space:nowrap}
+.celda.ok{border-color:var(--teal);background:var(--teal-soft)}
+.celda.ok .est{color:var(--teal-dark)}
+.celda.mal{border-color:var(--coral);background:var(--coral-soft)}
+.celda.mal .est{color:var(--coral)}
+.celda code{white-space:pre-wrap;overflow-wrap:anywhere}
+.chk-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.chk-tbl th,.chk-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.chk-tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.chk-tbl td.res{font-weight:700;white-space:nowrap}
+.chk-tbl td.res.ok{color:var(--teal-dark)}
+.chk-tbl td.res.mal{color:var(--coral)}
+.chk-tbl code{font-size:12px;overflow-wrap:anywhere}
+.lineas-sec{display:grid;gap:4px;margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.lineas-sec button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px;min-height:40px}
+.lineas-sec button.si{border-color:var(--coral);background:var(--coral-soft)}
+.lineas-sec button.no{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+.tag-ok{color:var(--teal-dark);font-weight:700}
+.tag-mal{color:var(--coral);font-weight:700}
+
+/* ===== código en receta: cada línea con su traducción ===== */
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.rc{padding:12px 10px}
+.rc .st-tit{font-size:13px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc .expl{font-size:15px}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.cajas{display:flex;flex-wrap:wrap;gap:6px}
+.cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px}
+.cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
+.cx.vendida{background:transparent;border:2px dashed var(--tq-gris)}
+.cx.fantasma{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
+.cx.rara{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
+.folio{display:flex;gap:4px}
+.folio i{font-style:normal;font-family:var(--pixel);font-size:18px;width:34px;height:40px;display:grid;place-items:center;background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);color:var(--tq-comal-claro)}
+.salida{font-family:var(--mono);font-size:15px}
+.salida .ok{color:var(--lime)}.salida .err{color:var(--tq-salsa-clara)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+.lineas-sec,.lineas-sec button{font-size:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · Código modular y contratos<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Código que otros pueden usar</p>
+    <h1>Nivel 12 · Código modular y contratos</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril de 2027"><span class="when clase">CLASE 13</span><span class="what"><b>Clase 13</b><span>Vie 9 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#contrato"><span class="when despues">DESPUÉS</span><span class="what"><b>Contrato de entrada y salida</b><span>Un cambio en Año Nuevo · 2011</span></span><span class="min" data-min="contrato">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril de 2027"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#modulos"><span class="when despues">DESPUÉS</span><span class="what"><b>Funciones y módulos</b><span>Once líneas de relleno · 2016</span></span><span class="min" data-min="modulos">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min">3 h</span></a>
+        <a href="#secretos"><span class="when despues">DESPUÉS</span><span class="what"><b>Configuración y secretos</b><span>Un repositorio privado · 2016</span></span><span class="min" data-min="secretos">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Estos tres temas son vocabulario del taller con IA: cuando le encargas a Codex una función, un módulo o la conexión con un servicio, tú revisas qué acepta, de qué depende y dónde quedan las llaves. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CONTRATO DE ENTRADA Y SALIDA ============ -->
+  <article class="concepto" id="contrato" aria-labelledby="t-co">
+    <div class="escena" data-escena="latido" data-modo="antes" data-alt="Un servidor recibe un paquete con un texto y un número que dice cuánto mide, y responde con el mismo texto"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 13</p>
+      <h2 id="t-co">Un cambio en Año Nuevo</h2>
+      <p class="caso">OpenSSL, 31 de diciembre de 2011</p>
+      <div class="chips"><span class="chip lime">Contrato de entrada y salida</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué entra y qué rechazo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>OpenSSL</b> es la librería gratuita y abierta que cifra la conexión de una gran parte de los sitios web: el candadito del navegador. El programador alemán <b>Robin Seggelmann</b> propone agregarle una función nueva, el «latido» (<i>heartbeat</i>): una computadora le manda a otra un texto corto y un número que dice cuánto mide; la otra le responde con el mismo texto, para confirmar que la conexión sigue viva.</p>
+        <p>El 31 de diciembre de 2011, en la noche de Año Nuevo, <b>Stephen Henson</b>, del equipo de OpenSSL, revisa el cambio. Con mensajes normales, funciona.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La función responde con tantos bytes como dice el número que manda el otro. ¿Qué tan grave es confiar en ese número?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en la revisión</h3>
+      <ol class="pistas">
+        <li>OpenSSL lo mantenía un equipo pequeño, casi todo de voluntarios.</li>
+        <li>OpenSSL es código abierto: cualquiera en el mundo podía leer la función nueva.</li>
+        <li>Las pruebas del cambio usaron latidos normales: en todos, el número coincidía con lo que de verdad medía el texto.</li>
+      </ol>
+      <p class="body">Pista 4: una copiadora de oficina simulada. Dejas tus hojas en la charola, encima de las que dejaron otros, y escribes cuántas copias quieres. Prueba con y sin revisión.</p>
+      <div class="viz">
+        <label class="slider">Hojas que pides: <output id="c-nout">2</output><input type="range" id="c-n" min="1" max="12" step="1" value="2"></label>
+        <div class="toggles"><label><input type="checkbox" id="c-rev"> <span>La copiadora cuenta cuántas hojas dejaste tú</span></label></div>
+        <svg id="c-charola" viewBox="0 0 360 150" role="img" aria-label="Charola de la copiadora: tus hojas y las de otros"></svg>
+        <div class="stats">
+          <div class="stat"><small>Tuyas</small><span class="big" id="c-tuyas">—</span></div>
+          <div class="stat"><small>Ajenas</small><span class="big" id="c-ajenas">—</span></div>
+        </div>
+        <span class="simu">Copiadora simulada: dejas 3 hojas sobre 9 de otras personas. No es OpenSSL.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que nadie escribió</h3>
+      <div class="body">
+        <p>Piensa en un formulario de banco con el campo «monto en número» y otro «monto en letra». Casi siempre coinciden, pero el banco tiene una regla escrita para cuando no. En el cambio del latido, la regla para un número que no cuadra con el texto no aparece por ningún lado.</p>
+        <p>Y el revisor tiene un cambio que pasa las pruebas con mensajes normales, una noche de fin de año.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Contrato de entrada y salida</h3>
+      <div class="body">
+        <p>Un <b>contrato</b> dice qué acepta una función (tipos, rangos, cómo se relacionan sus entradas) y qué promete devolver. Se cumple <b>en la puerta</b>: la función revisa sus entradas antes de hacer nada y rechaza con un error claro lo que no cumple. Así, un dato mal formado se detiene en la primera función y no viaja por todo el programa.</p>
+        <p>Abajo, la función inventada <code>surtir(existencias, cantidad)</code> de una tienda: recibe cuántas cajas de agua hay y cuántas piden, y devuelve cuántas quedan. Hay 4 en bodega. No necesitas leer Python: cada línea trae su traducción. Cambia cuántas cajas piden y avanza paso a paso.</p>
+      </div>
+      <div data-receta="surtir"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Contrato</dt><dd>Lo que una función exige de sus entradas y lo que promete de su salida.</dd>
+        <dt>Precondición</dt><dd>Una regla que las entradas deben cumplir antes de que la función empiece, como «cantidad entre 0 y las existencias».</dd>
+        <dt>Validar en la frontera</dt><dd>Revisar los datos donde entran a tu código (un archivo, un formulario, otra computadora), no después.</dd>
+        <dt>Rechazar en la puerta (<code>raise</code>)</dt><dd>La función se detiene y avisa qué estuvo mal, sin hacer nada más. Como el cajero que te dice «no hay tantas» en lugar de cobrarte lo que no tiene.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="contrato" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Stephen Henson, 31 de diciembre de 2011. El cambio funciona con mensajes normales. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo apruebo como está</button>
+        <button type="button" data-dec aria-pressed="false">Pido comparar el largo con el real</button>
+        <button type="button" data-dec aria-pressed="false">Lo reviso en enero</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una función confía en sus entradas cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-contrato">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Heartbleed</h3>
+      <div class="escena" data-escena="latido" data-modo="despues" data-alt="El mismo servidor: llega un paquete con un texto de una letra que dice medir 500, y el servidor responde con contraseñas y llaves que estaban en su memoria"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="contrato">—</b>. El cambio entró a OpenSSL y salió al mundo en la versión 1.0.1, en marzo de 2012. Durante más de dos años, cualquiera podía mandar un latido con un texto de una letra y decir que medía 64 KB: el servidor respondía con 64 KB de su memoria, con lo que hubiera ahí. Contraseñas, cookies de sesión y hasta llaves privadas.</p>
+        <p>Lo encontraron por separado Neel Mehta, de Google, y la empresa finlandesa Codenomicon. Se hizo público el 7 de abril de 2014 con el nombre <b>Heartbleed</b>. Ese día, Netcraft estimó que el 17.5 % de los sitios seguros que mide tenían activada la función: cerca de medio millón de sitios con certificados de confianza.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Por cada latido</small><span class="big" data-hud="64 KB">—</span></div>
+        <div class="stat"><small>Sitios expuestos</small><span class="big" data-hud="17.5 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Seggelmann explicó que olvidó revisar el tamaño del mensaje recibido, y que el revisor tampoco notó que faltaba esa verificación. La corrección fueron unas líneas: comparar el largo declarado con el largo real y descartar el latido si no cuadra.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que cualquiera pueda leer el código no significa que alguien lo revise con cuidado. Durante más de dos años nadie notó la verificación faltante: el contrato tiene que estar escrito en la función, no confiado a los ojos de otros.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="contrato"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con IA.</b> Cuando Codex te escribe una función, pregúntale qué pasa con la entrada que «nunca va a llegar»: negativa, vacía, enorme o de otro tipo. Esa es la que hay que rechazar en la puerta.</span></div>
+      <p class="frase">Una función no confía en lo que le dicen: revisa en la puerta.</p>
+      <p class="src">Fuentes: <a href="https://netcraft.com/blog/half-a-million-widely-trusted-websites-vulnerable-to-heartbleed-bug">Netcraft, «Half a million widely trusted websites vulnerable to Heartbleed bug»</a> (7 de abril de 2014); <a href="https://www.theregister.co.uk/Print/2014/04/11/openssl_heartbleed_robin_seggelmann/">The Register, entrevista sobre Robin Seggelmann</a> (11 de abril de 2014); Durumeric y otros, <a href="https://faculty.cc.gatech.edu/~mbailey/publications/imc14-heartbleed.pdf">«The Matter of Heartbleed»</a>, IMC 2014.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-contrato">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Menos tres tacos</h3>
+      <p class="body">La app de Tacos Don Juan le manda a la función <code>cobrar(tacos, precio)</code> un pedido con −3 tacos, y el ticket sale con saldo a favor del cliente. ¿Qué le recomiendas a Beto?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="contrato" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · FUNCIONES Y MÓDULOS ============ -->
+  <article class="concepto" id="modulos" aria-labelledby="t-mo">
+    <div class="escena" data-escena="torre" data-modo="antes" data-alt="Una torre de bloques de código se arma pieza por pieza; abajo, un bloque chiquito sostiene a varios"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 14</p>
+      <h2 id="t-mo">Once líneas de relleno</h2>
+      <p class="caso">npm, 22 de marzo de 2016</p>
+      <div class="chips"><span class="chip lime">Funciones y módulos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿de quién depende mi código?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>npm</b> es el registro donde millones de proyectos de JavaScript descargan piezas de código ajenas, llamadas paquetes. El programador <b>Azer Koçulu</b> había publicado ahí 273. Uno de ellos, <b>left-pad</b>, tenía 11 líneas: rellena un texto con espacios o ceros a la izquierda, para que <code>42</code> se vea como <code>00042</code>.</p>
+        <p>La empresa de mensajería Kik le reclamó el nombre de otro de sus paquetes, «kik», y npm se lo asignó a la empresa. Molesto, Koçulu retira de npm sus 273 paquetes, sin avisar. Poco después de las 2:30 de la tarde, hora del Pacífico, empiezan a fallar compilaciones en todo el mundo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un paquete de 11 líneas desaparece del registro. ¿Cuánto daño puede hacer?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que pasaba en las compilaciones</h3>
+      <ol class="pistas">
+        <li>Muchos proyectos no instalaban left-pad directamente: lo traían otros paquetes que lo usaban por dentro.</li>
+        <li>A los diez minutos, otro programador publicó un left-pad nuevo, idéntico.</li>
+        <li>Cada vez que un proyecto se compilaba desde cero, descargaba otra vez sus paquetes desde npm.</li>
+      </ol>
+      <p class="body">Pista 4: una cadena de taquerías simulada. Doce recetas usan salsas, y varias salsas usan la «sal de chile» de un solo proveedor. Haz que el proveedor deje de venderla.</p>
+      <div class="viz">
+        <div class="toggles"><label><input type="checkbox" id="m-frasco"> <span>Cada local guarda su propio frasco de sal de chile</span></label></div>
+        <svg id="m-arbol" viewBox="0 0 360 230" role="img" aria-label="Recetas, salsas y el proveedor de sal de chile"></svg>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="m-quitar">El proveedor deja de venderla</button><button class="btn ghost" type="button" id="m-volver">Volver a empezar</button></div>
+        <div class="stats">
+          <div class="stat"><small>La usaban directo</small><span class="big" id="m-directo">—</span></div>
+          <div class="stat"><small>Se caen</small><span class="big" id="m-caen">—</span></div>
+        </div>
+        <span class="simu">Cadena simulada de 12 recetas y 4 salsas. No es npm.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Fallan proyectos que nunca lo instalaron</h3>
+      <div class="body">
+        <p>Las compilaciones fallan en cadena con un error que dice que no encuentra «left-pad», en proyectos cuyos autores nunca habían oído ese nombre. npm recibe cientos de fallas por minuto.</p>
+        <p>En npm, lo que un autor retira, retirado queda: nadie puede volver a publicar esa misma versión. Y el autor no quiere que vuelva.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Funciones y módulos</h3>
+      <div class="body">
+        <p>Una <b>función</b> es una pieza con nombre que recibe entradas y devuelve un resultado. Un <b>módulo</b> agrupa funciones en un archivo, y un paquete es un módulo de otra persona que instalas. Cada <code>import</code> ajeno es una <b>dependencia</b>, y las dependencias de tus dependencias también son tuyas.</p>
+        <p>Antes de agregar una, pregúntate: ¿ya lo trae Python?, ¿son tres líneas que puedo escribir?, ¿fijé la versión? Elige cómo consigues la función de relleno en tu proyecto y aplica un evento.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo consigues la función">
+          <button type="button" data-mf="libre" aria-pressed="true">Paquete sin versión fija</button>
+          <button type="button" data-mf="fija" aria-pressed="false">Paquete con versión fija y copia guardada</button>
+          <button type="button" data-mf="python" aria-pressed="false">Lo que trae Python</button>
+          <button type="button" data-mf="propia" aria-pressed="false">Mi función de 3 líneas</button>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Evento</th><th>Tu proyecto</th></tr></thead><tbody id="m-eventos"></tbody></table>
+        <span class="simu">Eventos simulados; ninguno es de un paquete real de Python.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve una función de relleno propia: tres líneas, con su traducción. Elige un número de folio y avanza paso a paso.</p>
+      <div data-receta="rellenar"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Función</dt><dd>Un bloque con nombre (<code>def</code>) que recibe argumentos y devuelve un resultado con <code>return</code>.</dd>
+        <dt>Módulo y paquete</dt><dd>Un módulo es un archivo <code>.py</code> con funciones; un paquete es un módulo, o varios, que alguien publica para que otros lo instalen.</dd>
+        <dt>Dependencia indirecta</dt><dd>Un paquete que no instalaste tú, pero que trae uno de los que sí instalaste.</dd>
+        <dt>Fijar versiones</dt><dd>Anotar la versión exacta de cada paquete (<code>requirements.txt</code>, un archivo de bloqueo) para que mañana se instale lo mismo que hoy.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="modulos" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de npm, tarde del 22 de marzo de 2016. Miles de compilaciones fallan. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Respeto al autor: no vuelve</button>
+        <button type="button" data-dec aria-pressed="false">Republico la versión original</button>
+        <button type="button" data-dec aria-pressed="false">Espero a que cada proyecto cambie</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de agregar una dependencia…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-modulos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un paso sin precedente</h3>
+      <div class="escena" data-escena="torre" data-modo="despues" data-alt="La misma torre: el bloque chiquito de abajo desaparece y todo se viene abajo; luego el bloque vuelve y la torre se rearma"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="modulos">—</b>. El left-pad nuevo no sirvió: Babel, una herramienta muy usada para compilar JavaScript, y el editor Atom pedían exactamente la versión 0.0.3, a través de otro paquete llamado <code>line-numbers</code>. Después de hablar con el programador que había publicado la copia, npm dio un paso «sin precedente»: volvió a publicar la versión original 0.0.3 desde un respaldo. Lo anunció a las 4:05 y terminó a las 4:55 de la tarde.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Líneas de código</small><span class="big" data-hud="11">—</span></div>
+        <div class="stat"><small>Interrupción</small><span class="big" data-hud="2.5 h">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Al día siguiente, npm anunció cambios: hacer más difícil retirar una versión si con eso se rompen otros paquetes, y apartar los nombres retirados que otros usaban. «Retirar sin restricciones causó mucho dolor», escribió.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Una copia idéntica con otro número de versión no es la misma dependencia. Los proyectos no pedían «algo que rellene a la izquierda»: pedían left-pad 0.0.3, por medio de un paquete que ni siquiera habían instalado ellos.</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="modulos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con IA.</b> Cuando Codex agrega un <code>import</code>, pregunta qué es, quién lo mantiene y si Python ya lo trae. Y fija su versión en <code>requirements.txt</code>.</span></div>
+      <p class="frase">Cada import es una promesa de alguien más: sabe de quién y fíjala.</p>
+      <p class="src">Fuentes: npm, <a href="https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm">«kik, left-pad, and npm»</a> (23 de marzo de 2016); <a href="https://www.theregister.com/2016/03/23/npm_left_pad_chaos/">The Register</a> (23 de marzo de 2016); <a href="https://qz.com/646467/how-one-programmer-broke-the-internet-by-deleting-a-tiny-piece-of-code/">Quartz</a> (2016).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-modulos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿La mesa es par?</h3>
+      <p class="body">Beto quiere instalar un paquete para saber si un número de mesa es par, porque las mesas pares están en la terraza. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="modulos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · CONFIGURACIÓN Y SECRETOS ============ -->
+  <article class="concepto" id="secretos" aria-labelledby="t-se">
+    <div class="escena" data-escena="llave" data-modo="antes" data-alt="Oficina en San Francisco: un ingeniero escribe código en su laptop; en una de las líneas brilla una llave dorada"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 20</p>
+      <h2 id="t-se">Un repositorio privado</h2>
+      <p class="caso">Uber, San Francisco, noviembre de 2016</p>
+      <div class="chips"><span class="chip lime">Configuración y secretos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿dónde vive cada llave?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>14 de noviembre de 2016. <b>Joe Sullivan</b>, jefe de seguridad de Uber, recibe un correo: alguien dice que tiene datos de usuarios de Uber y pide dinero a cambio.</p>
+        <p>Diez días antes, Sullivan había declarado bajo juramento ante la Comisión Federal de Comercio (FTC) de Estados Unidos, que investigaba a Uber por una filtración de 2014. Uber guarda su código en repositorios privados en GitHub, y los datos de sus usuarios, en la nube de un proveedor externo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Nadie de fuera debería poder entrar. ¿Por dónde es más probable que hayan entrado?</h3>
+      <div class="mc" data-mc="s1"></div>
+    </div>
+
+    <div class="paso locked" data-after="s1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en Uber</h3>
+      <ol class="pistas">
+        <li>En la filtración de 2014, la puerta de entrada había sido una llave de acceso que quedó a la vista en internet.</li>
+        <li>El repositorio de código de 2016 era privado: solo lo abrían ingenieros de Uber con su cuenta.</li>
+        <li>Para entrar a la cuenta de Uber en GitHub no se pedía un segundo paso de verificación.</li>
+      </ol>
+      <p class="body">Pista 4: una cadena de cafeterías simulada. La clave del candado de la bodega está escrita en la libreta de recetas, y cada sucursal nueva recibe una copia de la libreta. Cada año, una de cada 20 libretas se pierde o alguien la fotografía.</p>
+      <div class="viz">
+        <label class="slider">Sucursales con copia de la libreta: <output id="s-cout">1</output><input type="range" id="s-copias" min="1" max="40" step="1" value="1"></label>
+        <div class="toggles"><label><input type="checkbox" id="s-caja"> <span>La clave vive aparte, en la caja fuerte del gerente</span></label></div>
+        <div class="grid-px" id="s-libretas" style="grid-template-columns:repeat(20,minmax(0,1fr))" role="img" aria-label="Libretas con la clave"></div>
+        <div class="stats">
+          <div class="stat"><small>Copias de la clave</small><span class="big" id="s-ncl">—</span></div>
+          <div class="stat"><small>Riesgo en un año</small><span class="big" id="s-riesgo">—</span></div>
+        </div>
+        <span class="simu">Cadena simulada; supone que cada libreta tiene 5 % de perderse al año.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="s1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una llave en cada copia</h3>
+      <div class="body">
+        <p>En la cadena simulada, la clave viaja con la libreta: cada sucursal nueva es otra copia que se puede perder o fotografiar. Tachar la clave en una libreta no la borra de las copias que ya andan por ahí.</p>
+        <p>Y Sullivan tiene que decidir qué hacer con el atacante, en plena investigación de la FTC por la filtración anterior.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="s1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Configuración y secretos</h3>
+      <div class="body">
+        <p>La <b>configuración</b> (rutas, umbrales, nombres de tablas) va en un archivo aparte, para cambiarla sin tocar el código. Los <b>secretos</b> (contraseñas, llaves de servicios) no van ni en el código ni en Git: se leen de una variable de entorno, del panel de Secretos de Colab (el ícono de llave) o de un gestor de secretos. El archivo local con secretos, <code>.env</code>, se anota en <code>.gitignore</code>. Si una llave llega a Git, se <b>revoca</b> y se crea otra.</p>
+        <p>Toca las líneas de este archivo inventado que son secretos.</p>
+      </div>
+      <div class="viz">
+        <div class="lineas-sec" id="s-lineas"></div>
+        <div class="stats">
+          <div class="stat"><small>Secretos</small><span class="big" id="s-enc">—</span></div>
+          <div class="stat"><small>Falsas alarmas</small><span class="big" id="s-fal">—</span></div>
+        </div>
+        <div class="row"><button class="btn" type="button" id="s-arreglar">Ver la versión arreglada</button></div>
+        <pre id="s-arreglo" hidden></pre>
+        <p class="mini" id="s-arreglo-tx" hidden>En llano: la ruta y el umbral se quedan en el archivo. Las tres llaves se leen de afuera (del panel de Secretos de Colab o de un <code>.env</code> anotado en <code>.gitignore</code>). Y como ya estuvieron escritas, se revocan y se crean nuevas.</p>
+        <span class="simu">Archivo inventado; las llaves son falsas.</span>
+      </div>
+      <p class="body" style="margin-top:14px">¿Y cómo lee el código una llave que no está escrita en él? Elige si la guardaste en Secretos y avanza paso a paso.</p>
+      <div data-receta="llave"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Secreto</dt><dd>Cualquier dato que da acceso: contraseñas, llaves de API, tokens. Quien lo tiene, entra.</dd>
+        <dt>Variable de entorno</dt><dd>Un valor que el sistema le pasa al programa al correr, fuera del código: <code>os.environ["API_PAGOS"]</code>.</dd>
+        <dt>.gitignore</dt><dd>Un archivo que le dice a Git qué no guardar nunca, como <code>.env</code>.</dd>
+        <dt>Revocar y rotar</dt><dd>Desactivar una llave expuesta y emitir una nueva. Borrarla del código no basta.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="s1" data-firma-paso="secretos" data-apuesta="s1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Joe Sullivan, noviembre de 2016. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Pago como recompensa, con confidencialidad</button>
+        <button type="button" data-dec aria-pressed="false">Revoco llaves y aviso a usuarios y FTC</button>
+        <button type="button" data-dec aria-pressed="false">Revoco llaves y no digo nada</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una llave está segura cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-secretos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>57 millones y un año de silencio</h3>
+      <div class="escena" data-escena="llave" data-modo="despues" data-alt="La misma oficina: la llave dorada viaja de la laptop a la nube, la nube se abre y salen bloques de datos; aparece el letrero 57 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="secretos">—</b>. Los atacantes entraron a un repositorio privado de ingenieros de Uber en GitHub y encontraron, escrita dentro del código, una llave de acceso a la nube. Con ella bajaron archivos sin cifrar: datos de unos <b>57 millones</b> de usuarios y 600,000 números de licencia de conductores.</p>
+        <p>En diciembre de 2016, Uber pagó <b>100,000 dólares</b> en bitcoin a los atacantes, como si fuera una recompensa de su programa para reportar fallas, y les hizo firmar acuerdos de confidencialidad. La nueva dirección de la empresa lo hizo público en noviembre de 2017.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Usuarios</small><span class="big" data-hud="57 M">—</span></div>
+        <div class="stat"><small>Pago</small><span class="big" data-hud="100,000 USD">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En octubre de 2022, un jurado federal declaró culpable a Sullivan de obstruir a la FTC y de ocultar un delito; en 2023 lo sentenciaron a tres años de libertad condicional. Uber activó la verificación en dos pasos en GitHub, cambió la llave y dejó en su código solo credenciales que caducan solas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Privado no es secreto. El repositorio lo abría cualquier cuenta de ingeniero y, sin segundo paso de verificación, bastaba con una contraseña. Una llave en el código está tan protegida como la cuenta más débil que puede leerlo.</p>
+      <p class="veredicto" data-veredicto="s1"></p>
+      <p class="veredicto" data-eco-frase="secretos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con IA.</b> Colab, GitHub y Codex son tres lugares donde una llave pegada en una celda se copia sola. Usa el panel de Secretos de Colab y pídele a Codex que lea las llaves de variables de entorno.</span></div>
+      <p class="frase">Un secreto en el código deja de ser secreto en cuanto alguien hace una copia.</p>
+      <p class="src">Fuentes: Departamento de Justicia de EE. UU., <a href="https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach">condena de Joseph Sullivan</a> (5 de octubre de 2022) y <a href="https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-sentenced-three-years-probation-covering-data">sentencia</a> (2023); <a href="https://www.ftc.gov/news-events/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security">FTC, acuerdo ampliado con Uber</a> (abril de 2018); <a href="https://www.theregister.com/2018/02/07/uber_quit_github_for_custom_code_after_2016_data_breach/">The Register, testimonio de Uber ante el Senado</a> (febrero de 2018).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-secretos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La llave de los pagos</h3>
+      <p class="body">Paco pegó la llave de la API de pagos de Tacos Don Juan en una celda de su notebook y lo subió a GitHub. Se dio cuenta, borró la celda y volvió a subirlo. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="s2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="secretos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · Código modular y contratos</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 0) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+
+  const MC = {
+    c1: { a: 2, opts: [
+      "Nada grave: el otro lado no tiene por qué mentir sobre el largo",
+      "Poco grave: en el peor caso, la respuesta llega cortada",
+      "Grave: si el número miente, responde lo que no debe",
+      "Depende de si el cambio llega antes o después del brindis" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El brindis se adelantó y el cambio sigue en la bandeja. " + REGISTRADA] },
+    c2: { a: 1, opts: [
+      "Que la app nunca mande negativos y la función siga igual",
+      "Que cobrar rechace tacos negativos o que no sean enteros",
+      "Que reste el negativo al final del día en la hoja de caja",
+      "Que agende una llamada de 30 minutos para hablar de signos" ],
+      fb: ["Hoy es la app; mañana será otra pantalla, un archivo o un error de dedo. La función tiene que defenderse sola.", "El contrato se cumple en la puerta: si llega algo que no tiene sentido, la función lo rechaza con un error claro y no cobra.", "Arreglar a mano después no evita el error; solo lo esconde hasta que alguien revisa la caja.", "La llamada duró 50 minutos y terminó en otra llamada. El ticket sigue saliendo a favor."] },
+    m1: { a: 0, opts: [
+      "Mucho: miles de proyectos lo usan a través de otros",
+      "Poco: quien lo use lo reescribe en un par de minutos",
+      "Ninguno: cada proyecto guarda su copia de cada paquete",
+      "El que marque el tablero de indicadores del piso cinco" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El tablero lleva tres semanas en «actualizando». " + REGISTRADA] },
+    m2: { a: 2, opts: [
+      "Que lo instale: si alguien ya lo publicó, estará mejor hecho",
+      "Que instale ese paquete y otro más que lo revise por si acaso",
+      "Que escriba mesa % 2 == 0: es una línea y no depende de nadie",
+      "Que lo pregunte por correo con copia a todos y espere votos" ],
+      fb: ["Para una línea de código, un paquete ajeno solo suma alguien más de quien dependes, y sus dependencias.", "Dos dependencias para algo que Python hace en una línea: el doble de cosas que pueden fallar.", "Si Python ya lo resuelve en una línea, no hace falta depender de nadie. Las dependencias se guardan para lo que de verdad cuesta escribir.", "Llegaron 23 respuestas de «Responder a todos». Ninguna dice si la mesa 8 es par."] },
+    s1: { a: 3, opts: [
+      "Rompieron el cifrado de los servidores de la nube",
+      "Un empleado vendió por su cuenta la base de datos",
+      "Por la impresora conectada al wifi de invitados",
+      "Hallaron una llave de acceso escrita en el código" ],
+      fb: [REGISTRADA, REGISTRADA, "La impresora sigue pidiendo que cambien el papel. " + REGISTRADA, REGISTRADA] },
+    s2: { a: 1, opts: [
+      "Que haga privado el repositorio y listo, ya nadie la ve",
+      "Que revoque la llave, cree otra y la guarde en Secretos",
+      "Que borre el historial de Git y no le comente a nadie",
+      "Que imprima la llave nueva y la pegue al monitor con cinta" ],
+      fb: ["La llave ya estuvo a la vista, y sigue en el historial y en cualquier copia que alguien haya bajado.", "Una llave expuesta se da por perdida: se revoca, se crea otra y la nueva vive fuera del código, en el panel de Secretos o en una variable de entorno.", "Reescribir el historial no recupera las copias que otros ya bajaron, y callar impide que alguien revise si la usaron.", "La cinta se despegó y la llave quedó en el piso del pasillo."] },
+  };
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato?, lineas: [[código, traducción]], control, toggle?, correr(valor, sinRevision) → { pasos: [{ l, msg }], res } , pinta(res, valor) → html }
+  const E = 4; // cajas en bodega (tienda inventada)
+  const sg = (n) => String(n).replace("-", "−");
+  const caja = (cls, t = "") => `<i class="cx ${cls}">${t}</i>`;
+  const RC = {
+    surtir: {
+      tit: "surtir.py · una función con contrato",
+      contrato: [["Recibe", "cuántas cajas hay y cuántas piden"], ["Devuelve", "cuántas cajas quedan"], ["Si piden de más", "se niega con un aviso y no toca la bodega"]],
+      lineas: [
+        ["def surtir(existencias, cantidad):", "Receta «surtir». Recibe dos números: las cajas que hay y las que piden."],
+        ["    if cantidad < 0:", "Revisión 1: ¿piden menos de cero cajas?"],
+        ["        raise ValueError(\"Negativo\")", "Si es así: se detiene aquí y avisa «Negativo»."],
+        ["    if cantidad > existencias:", "Revisión 2: ¿piden más cajas de las que hay?"],
+        ["        raise ValueError(\"No hay\")", "Si es así: se detiene aquí y avisa «No hay»."],
+        ["    return existencias - cantidad", "Entrega las cajas que quedan: las que hay menos las que piden."],
+      ],
+      control: { tipo: "num", etiqueta: "Cajas que piden", min: -3, max: 9, inicial: 2, llamada: (v) => `surtir(${E}, ${sg(v)})` },
+      toggle: { etiqueta: "Quitar las revisiones de la puerta (líneas 2 a 5)", lineas: [1, 2, 3, 4] },
+      pista: "Prueba 2, luego 7, luego −3. Después quita las revisiones y vuelve a probar 7.",
+      correr(c, sin) {
+        const p = [{ l: 0, msg: `Llamas <b>surtir(${E}, ${sg(c)})</b>: existencias vale ${E} y cantidad vale ${sg(c)}.` }];
+        const raro = c < 0 || c > E;
+        if (!sin) {
+          p.push({ l: 1, msg: c < 0 ? `¿${sg(c)} es menor que 0? <b>Sí.</b>` : `¿${c} es menor que 0? No. Sigue a la revisión 2.` });
+          if (c < 0) { p.push({ l: 2, msg: "Se detiene y avisa <b>«Negativo»</b>. La última línea nunca se ejecuta: la bodega no cambia." }); return { pasos: p, res: { tipo: "rech", aviso: "Negativo" } }; }
+          p.push({ l: 3, msg: c > E ? `¿${c} es mayor que ${E}? <b>Sí.</b>` : `¿${c} es mayor que ${E}? No. Pasó las dos revisiones.` });
+          if (c > E) { p.push({ l: 4, msg: "Se detiene y avisa <b>«No hay»</b>. La última línea nunca se ejecuta: la bodega no cambia." }); return { pasos: p, res: { tipo: "rech", aviso: "No hay" } }; }
+        }
+        p.push({ l: 5, msg: `Devuelve ${E} − ${c < 0 ? "(" + sg(c) + ")" : c} = <b>${sg(E - c)}</b>.` + (raro ? " Nadie revisó la entrada, así que el resultado es imposible." : "") });
+        return { pasos: p, res: { tipo: raro ? "mal" : "ok", n: E - c } };
+      },
+      pinta(r, c) {
+        if (r.tipo === "rech") return `<div class="cajas">${caja("llena").repeat(E)}</div><p class="rc-msg ok">Rechazada en la puerta: «${r.aviso}». La bodega sigue con ${E} cajas.</p>`;
+        if (c > E) return `<div class="cajas">${caja("vendida").repeat(E)}${caja("fantasma", "?").repeat(c - E)}</div><p class="rc-msg mal">Devuelve ${sg(r.n)}: vendió ${c - E} cajas que no existen.</p>`;
+        if (c < 0) return `<div class="cajas">${caja("llena").repeat(E)}${caja("rara", "?").repeat(-c)}</div><p class="rc-msg mal">Devuelve ${r.n}: aparecieron ${-c} cajas que nadie entregó.</p>`;
+        return `<div class="cajas">${caja("llena").repeat(E - c)}${caja("vendida").repeat(c)}</div><p class="rc-msg ok">Devuelve ${r.n}: vendió ${c} y quedan ${r.n} en bodega.</p>`;
+      },
+    },
+    rellenar: {
+      tit: "folios.py · una función propia en lugar de un paquete",
+      contrato: [["Recibe", "un texto y el largo que debe tener"], ["Devuelve", "el texto con ceros adelante"]],
+      lineas: [
+        ["def rellenar(texto, largo):", "Receta «rellenar». Recibe un texto y el largo que debe tener."],
+        ["    faltan = largo - len(texto)", "Cuenta cuántos caracteres le faltan. len() dice cuántos tiene."],
+        ["    return \"0\" * faltan + texto", "Pone esa cantidad de ceros adelante y entrega el resultado."],
+      ],
+      control: { tipo: "opc", etiqueta: "Número de folio", opciones: ["7", "42", "123", "12345"], inicial: "42", llamada: (v) => `rellenar("${v}", 5)` },
+      pista: "Prueba 7 y luego 12345: ¿cuántos ceros pone?",
+      correr(t) {
+        const f = Math.max(0, 5 - t.length), r = "0".repeat(f) + t;
+        return { pasos: [
+          { l: 0, msg: `Llamas <b>rellenar("${t}", 5)</b>: texto vale "${t}" y largo vale 5.` },
+          { l: 1, msg: `"${t}" tiene ${t.length} caracteres. faltan = 5 − ${t.length} = <b>${f}</b>.` },
+          { l: 2, msg: f ? `Pone ${f} ceros adelante: devuelve <b>"${r}"</b>.` : `No falta ninguno: devuelve <b>"${r}"</b> tal cual.` },
+        ], res: { r } };
+      },
+      pinta: (x) => `<div class="folio">${x.r.split("").map((ch) => `<i>${ch}</i>`).join("")}</div><p class="rc-msg ok">Folio listo. Y Python ya lo traía: <code>"42".rjust(5, "0")</code> da lo mismo sin instalar nada.</p>`,
+    },
+    llave: {
+      tit: "pagos.py · la llave vive fuera del código",
+      lineas: [
+        ["import os", "Trae la herramienta os, que lee valores del sistema."],
+        ["llave = os.environ.get(\"API_PAGOS\")", "Busca, fuera del código, la llave llamada API_PAGOS."],
+        ["if llave is None:", "¿No la encontró?"],
+        ["    raise RuntimeError(\"Falta la llave\")", "Si es así: se detiene ya, con un aviso claro, antes de cobrar."],
+        ["print(\"Llave lista\")", "La encontró: sigue. La llave nunca aparece escrita en el archivo."],
+      ],
+      control: { tipo: "opc", etiqueta: "¿Guardaste la llave en Secretos?", opciones: ["Sí", "No"], inicial: "Sí" },
+      correr(v) {
+        const si = v === "Sí";
+        const p = [
+          { l: 0, msg: "Trae la herramienta <b>os</b>." },
+          { l: 1, msg: si ? "Busca API_PAGOS fuera del código y la encuentra (llave simulada)." : "Busca API_PAGOS fuera del código y no existe: llave queda vacía (<b>None</b>)." },
+          { l: 2, msg: si ? "¿Está vacía? No." : "¿Está vacía? <b>Sí.</b>" },
+        ];
+        p.push(si ? { l: 4, msg: "Imprime «Llave lista». Puedes subir este archivo a Git: no trae ninguna llave." } : { l: 3, msg: "Se detiene con el aviso <b>«Falta la llave»</b>. Mejor fallar aquí que a la mitad de un cobro." });
+        return { pasos: p, res: { si } };
+      },
+      pinta: (x) => `<div class="salida">${x.si ? '<span class="ok">Llave lista</span>' : '<span class="err">RuntimeError: Falta la llave</span>'}</div>`,
+    },
+  };
+
+  function receta(box) {
+    const d = RC[box.dataset.receta], ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run;
+    box.classList.add("stepper", "rc");
+    const lineasHTML = d.lineas.map(([c, t], i) => {
+      const ind = (c.match(/^ */)[0].length) / 4;
+      return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+    }).join("");
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="Una caja menos">−</button><output aria-live="polite">${val}</output><button type="button" class="btn ghost" data-d="1" aria-label="Una caja más">+</button></div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod">${lineasHTML}</ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const lis = $$(".rc-cod li", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function recalcular() {
+      run = d.correr(val, sin); k = -1;
+      if (ctl.tipo === "num") $("output", box).textContent = String(val).replace("-", "−");
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val);
+      pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + +b.dataset.d)); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  $$("[data-receta]").forEach(receta);
+
+  // ---------- 1 · Contrato: la copiadora ----------
+  // Simulado: tus 3 hojas encima de 9 de otras personas.
+  const HOJAS = ["Tu hoja 1", "Tu hoja 2", "Tu hoja 3", "Nómina", "Claves wifi", "Receta secreta", "Expediente", "Contrato", "Recibos", "Evaluaciones", "Agenda", "Estado de cuenta"];
+  function copiadora() {
+    const n = +$("#c-n").value, rev = $("#c-rev").checked; $("#c-nout").textContent = n;
+    const rechaza = rev && n > 3, copia = rechaza ? 0 : n;
+    const svg = $("#c-charola"); svg.replaceChildren();
+    const W = 360, w = 27, x0 = 8;
+    txt(svg, x0, 14, "Charola", { "text-anchor": "start", "font-size": 10.5, "font-weight": 700, fill: css("--ink") });
+    HOJAS.forEach((h, i) => {
+      const x = x0 + i * (w + 2.4), tuya = i < 3, sale = i < copia;
+      sv("rect", { x, y: 22, width: w, height: 36, rx: 2, fill: tuya ? css("--teal-soft") : css("--paper"), stroke: sale ? (tuya ? css("--teal") : css("--coral")) : css("--line"), "stroke-width": sale ? 2.2 : 1 }, svg);
+      const t = txt(svg, x + w / 2, 44, String(i + 1), { "font-size": 10, fill: tuya ? css("--teal-dark") : css("--muted"), "font-weight": 700 });
+      sv("title", {}, t).textContent = h;
+    });
+    txt(svg, x0, 76, "Copias que salen", { "text-anchor": "start", "font-size": 10.5, "font-weight": 700, fill: css("--ink") });
+    if (rechaza) {
+      sv("rect", { x: x0, y: 86, width: W - 16, height: 40, rx: 6, fill: css("--teal-soft"), stroke: css("--teal") }, svg);
+      txt(svg, W / 2, 104, `Pediste ${n} hojas y dejaste 3.`, { "font-size": 11.5, fill: css("--teal-dark"), "font-weight": 700 });
+      txt(svg, W / 2, 119, "La copiadora no copia nada.", { "font-size": 11, fill: css("--teal-dark") });
+    } else {
+      for (let i = 0; i < copia; i++) {
+        const x = x0 + i * (w + 2.4), tuya = i < 3;
+        sv("rect", { x, y: 86, width: w, height: 36, rx: 2, fill: tuya ? css("--teal") : css("--coral") }, svg);
+        txt(svg, x + w / 2, 108, String(i + 1), { "font-size": 10, fill: "#fff", "font-weight": 700 });
+      }
+      const ajenas = HOJAS.slice(3, copia).join(", ");
+      if (ajenas) txt(svg, x0, 140, ("Se llevan: " + ajenas).slice(0, 62) + (ajenas.length > 50 ? "…" : ""), { "text-anchor": "start", "font-size": 9.5, fill: css("--coral"), "font-weight": 600 });
+    }
+    hud($("#c-tuyas"), String(Math.min(copia, 3))); hud($("#c-ajenas"), String(Math.max(0, copia - 3)));
+  }
+  $("#c-n").addEventListener("input", copiadora); $("#c-rev").addEventListener("change", copiadora); copiadora();
+
+  // ---------- 2 · Módulos: el proveedor de sal de chile ----------
+  // Simulado: 4 salsas (3 usan la sal), 12 recetas; 2 recetas usan la sal directo.
+  const SALSAS = [["Roja", 1], ["Verde", 1], ["Macha", 1], ["Pico", 0]];
+  const RECETAS = [["Pastor", [0]], ["Suadero", [1]], ["Bistec", [3]], ["Campechano", [0, 1]], ["Tripa", [2]], ["Chorizo", [0]], ["Nopal", [3]], ["Costilla", [2]], ["Pollo", [1]], ["Gringa", ["sal"]], ["Quesadilla", [3]], ["Esquites", ["sal"]]];
+  let mQuitado = false;
+  function arbol() {
+    const frasco = $("#m-frasco").checked, falla = mQuitado && !frasco;
+    const svg = $("#m-arbol"); svg.replaceChildren();
+    const P = [180, 22], S = SALSAS.map((_, i) => [48 + i * 88, 84]), Rc = RECETAS.map((_, i) => [48 + (i % 4) * 88, 146 + Math.floor(i / 4) * 32]);
+    const caeS = SALSAS.map(([, usa]) => falla && usa), caeR = RECETAS.map(([, us]) => us.some((u) => (u === "sal" ? falla : caeS[u])));
+    const linea = (a, b, roja) => sv("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: roja ? css("--coral") : css("--line"), "stroke-width": roja ? 2 : 1.2 }, svg);
+    SALSAS.forEach(([, usa], i) => usa && linea(P, S[i], caeS[i]));
+    RECETAS.forEach(([, us], i) => us.forEach((u) => linea(u === "sal" ? P : S[u], Rc[i], caeR[i])));
+    const nodo = ([x, y], s, w, cae, fuerte) => { sv("rect", { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 6, fill: cae ? css("--coral") : fuerte ? css("--navy") : css("--paper"), stroke: css("--ink"), "stroke-width": 1 }, svg); txt(svg, x, y + 4, s, { fill: cae || fuerte ? "#fff" : css("--ink"), "font-size": 10.5, "font-weight": 600 }); };
+    nodo(P, mQuitado ? "Proveedor: agotado" : "Proveedor: sal de chile", 150, mQuitado, !mQuitado);
+    SALSAS.forEach(([s], i) => nodo(S[i], "Salsa " + s.toLowerCase(), 82, caeS[i]));
+    RECETAS.forEach(([s], i) => nodo(Rc[i], s, 80, caeR[i]));
+    hud($("#m-directo"), "2 de 12");
+    hud($("#m-caen"), mQuitado ? `${caeR.filter(Boolean).length} de 12` : "—");
+  }
+  $("#m-quitar").onclick = () => { mQuitado = true; arbol(); if (!$("#m-frasco").checked) golpe($("#m-arbol"), { alto: 6 }); };
+  $("#m-volver").onclick = () => { mQuitado = false; arbol(); };
+  $("#m-frasco").addEventListener("change", arbol); arbol();
+
+  // Herramienta: cómo consigues la función de relleno
+  const EVENTOS = ["El autor retira el paquete", "Sale una versión 2 que cambia el resultado", "El registro de paquetes está caído", "Quién la mantiene"];
+  const RESP = {
+    libre: [["No compila", "mal"], ["Cambia sin aviso", "mal"], ["No compila", "mal"], ["Su autor", ""]],
+    fija: [["Sigue: usa su copia", "ok"], ["Sigue igual: versión fija", "ok"], ["Sigue: usa su copia", "ok"], ["Su autor; tú decides cuándo actualizar", ""]],
+    python: [["No aplica", "ok"], ["No aplica", "ok"], ["No aplica", "ok"], ["El equipo de Python", ""]],
+    propia: [["No aplica", "ok"], ["No aplica", "ok"], ["No aplica", "ok"], ["Tú: también sus errores", ""]],
+  };
+  let mf = "libre";
+  const eventos = () => { $("#m-eventos").innerHTML = EVENTOS.map((e, i) => `<tr><td>${e}</td><td class="res ${RESP[mf][i][1]}">${RESP[mf][i][0]}</td></tr>`).join(""); brinca($("#m-eventos")); };
+  $$("[data-mf]").forEach((b) => (b.onclick = () => { mf = b.dataset.mf; $$("[data-mf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); eventos(); }));
+  eventos();
+
+  // ---------- 3 · Secretos: la libreta con la clave ----------
+  const lib = $("#s-libretas"); for (let i = 0; i < 40; i++) lib.appendChild(document.createElement("i"));
+  function libretas() {
+    const n = +$("#s-copias").value, caja = $("#s-caja").checked; $("#s-cout").textContent = n;
+    const copias = caja ? 0 : n;
+    $$("i", lib).forEach((c, i) => (c.className = i < n ? (caja ? "v" : "a") : ""));
+    hud($("#s-ncl"), String(copias));
+    hud($("#s-riesgo"), caja ? "0 %" : pct(1 - Math.pow(0.95, n)));
+  }
+  $("#s-copias").addEventListener("input", libretas); $("#s-caja").addEventListener("change", libretas); libretas();
+
+  // Herramienta: encuentra los secretos
+  const LINEAS = [
+    ["RUTA_DATOS = \"datos/ventas.csv\"", 0], ["API_PAGOS = \"sk_live_51Hq8xFALSA0000\"", 1], ["UMBRAL_ALERTA = 0.8", 0], ["DB_URL = \"postgres://admin:Tacos2027@db.local/ventas\"", 1],
+    ["ZONA_HORARIA = \"America/Mexico_City\"", 0], ["AWS_SECRET = \"wJalrXUtnFEMI/K7MDENG/FALSA\"", 1], ["MODELO = \"pronostico_v3\"", 0], ["CORREO_SOPORTE = \"soporte@ejemplo.com\"", 0],
+  ];
+  const marcadas = new Set();
+  $("#s-lineas").innerHTML = LINEAS.map(([l], i) => `<button type="button" data-ln="${i}" aria-pressed="false">${esc(l)}</button>`).join("");
+  function secretos() {
+    let enc = 0, fal = 0;
+    $$("[data-ln]").forEach((b) => { const i = +b.dataset.ln, m = marcadas.has(i); b.setAttribute("aria-pressed", String(m)); b.className = m ? (LINEAS[i][1] ? "si" : "no") : ""; if (m && LINEAS[i][1]) enc++; if (m && !LINEAS[i][1]) fal++; });
+    hud($("#s-enc"), `${enc} de 3`); hud($("#s-fal"), String(fal));
+  }
+  $$("[data-ln]").forEach((b) => (b.onclick = () => { const i = +b.dataset.ln; marcadas.has(i) ? marcadas.delete(i) : marcadas.add(i); secretos(); brinca(b); }));
+  secretos();
+  $("#s-arreglar").onclick = () => {
+    const pre = $("#s-arreglo"); pre.hidden = false; $("#s-arreglo-tx").hidden = false;
+    pre.innerHTML = `<span class="c"># Esto sí va en Git: configuración</span>
+RUTA_DATOS = "datos/ventas.csv"
+UMBRAL_ALERTA = 0.8
+<span class="c"># Los secretos se leen de afuera</span>
+API_PAGOS = os.environ["API_PAGOS"]
+DB_URL = os.environ["DB_URL"]
+AWS_SECRET = os.environ["AWS_SECRET"]`;
+  };
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

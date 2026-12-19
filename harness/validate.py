@@ -356,6 +356,43 @@ def validate_repo_hygiene(course: dict[str, Any], root: Path = ROOT) -> tuple[li
     return errors, report
 
 
+# Lecciones del formato nuevo (lecciones/). El build las publica en labs/level-N/lecciones/.
+LESSON_FOLDER = re.compile(r"^nivel-(\d{2})/t(\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def validate_lessons(root: Path = ROOT) -> list[str]:
+    base = root / "lecciones"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    index = json.loads((base / "lecciones.json").read_text(encoding="utf-8"))
+    listed: set[str] = set()
+    for lesson in index["lecciones"]:
+        folder = lesson["carpeta"]
+        match = LESSON_FOLDER.match(folder)
+        if not match or int(match.group(1)) != lesson["nivel"] or int(match.group(2)) != lesson["tema"]:
+            errors.append(f"lecciones/{folder}: la carpeta no coincide con nivel {lesson['nivel']} y tema {lesson['tema']}")
+            continue
+        if folder in listed:
+            errors.append(f"lecciones/{folder}: repetida en lecciones.json")
+        listed.add(folder)
+        page = base / folder / "index.html"
+        if not page.is_file() or not (base / folder / "arcade.js").is_file():
+            errors.append(f"lecciones/{folder}: faltan index.html o arcade.js")
+            continue
+        text = page.read_text(encoding="utf-8")
+        if f"<title>Nivel {lesson['nivel']} · {lesson['titulo']}</title>" not in text:
+            errors.append(f"lecciones/{folder}: el título no es «Nivel {lesson['nivel']} · {lesson['titulo']}»")
+        if ('src="celebracion.js"' in text) != lesson["celebracion"]:
+            errors.append(f"lecciones/{folder}: el campo celebracion no coincide con la página")
+        if lesson["celebracion"] and not (base / "comun" / "celebracion.js").is_file():
+            errors.append("lecciones/comun/celebracion.js no existe")
+    on_disk = {path.parent.relative_to(base).as_posix() for path in base.glob("nivel-*/*/index.html")}
+    for folder in sorted(on_disk - listed):
+        errors.append(f"lecciones/{folder}: no está en lecciones.json y no se publicaría")
+    return errors
+
+
 def run(root: Path = ROOT) -> dict[str, Any]:
     course_errors = _schema_errors(load_course(root), "course.schema.json", "course.yaml")
     if course_errors:
@@ -366,6 +403,7 @@ def run(root: Path = ROOT) -> dict[str, Any]:
     errors += validate_case_media(root)
     errors += validate_case_voice(root)
     errors += validate_notebook_links(root)
+    errors += validate_lessons(root)
     hygiene_errors, report = validate_repo_hygiene(load_course(root), root)
     errors += hygiene_errors
     if errors:

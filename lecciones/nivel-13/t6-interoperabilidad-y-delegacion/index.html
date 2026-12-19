@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 13 · Interoperabilidad y delegación</title>
+<meta name="claude:search" content="Lección del curso The Agentic Data Scientist sobre delegación entre agentes, MCP e interoperabilidad, blueprint de un sistema de IA trazable y límites de los sistemas multiagente. Cuatro casos reales con el final tapado: apuestas, reúnes pistas, pruebas herramientas interactivas y firmas tu decisión antes de ver qué pasó. Estilo arcade de 8 bits con escenas animadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N13 · Interoperabilidad y delegación, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+
+/* ===== código en receta: contrato arriba, cada línea con su traducción, paso a paso (modelo N12) ===== */
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.chk-tbl code,.celda,.celda code,.lineas-sec,.lineas-sec button{font-size:14px}
+.chk-tbl .tr-l{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+.chk-tbl .tr-l::before{content:"→ ";color:var(--teal-dark)}
+.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.rc .st-tit{font-family:var(--mono);font-size:14px;color:var(--lime);font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.rc .expl b{color:var(--lime)}
+.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg.largas{display:grid;gap:6px}
+.rc-opc .seg.largas button{font-family:inherit;font-size:14px;text-align:left;border-radius:10px;width:100%}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;overflow-wrap:anywhere}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:14px;color:#6f8398;text-align:right;padding-top:1px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.rc-res h4{margin:0 0 8px;font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);letter-spacing:.04em}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+.cajas{display:flex;flex-wrap:wrap;gap:6px}
+.cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
+.cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
+.cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
+.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
+.cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
+.cx.gris{background:var(--tq-vacio);color:#cfd8e0}
+.cx.falta{background:transparent;border:3px solid var(--tq-salsa-clara);color:var(--tq-salsa-clara)}
+.cx.chica{width:16px;height:16px;font-size:7px}
+.bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
+.bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
+.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
+.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.warn{color:var(--tq-comal-claro)}
+.rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
+.rc-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.rc-lista li::before{content:"✓ ";color:var(--lime);font-weight:700}
+.rc-lista li.mal::before{content:"✗ ";color:var(--tq-salsa-clara)}
+.rc-lista li.nada{color:#9fb0c0}
+.rc-lista li.nada::before{content:"· ";color:#6f8398}
+.rc-lista code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.simu code,#tr-traza code{font-size:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 13 · Interoperabilidad y delegación<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 13 · Sistemas que se pasan el trabajo</p>
+    <h1>Nivel 13 · Interoperabilidad y delegación</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, reúnes pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 2, sábado 20 de febrero de 2027"><span class="when clase">CLASE 2</span><span class="what"><b>Clase 2</b><span>Sáb 20 feb 2027</span></span><span class="min"></span></a><a href="#handoff"><span class="when despues">DESPUÉS</span><span class="what"><b>Delegación y handoffs</b><span>El pase de guardia · 2014</span></span><span class="min" data-min="handoff">~15 min</span></a><a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min"></span></a><a href="#mcp"><span class="when despues">DESPUÉS</span><span class="what"><b>MCP e interoperabilidad</b><span>Refuerzos para Baltimore · 1904</span></span><span class="min" data-min="mcp">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#blueprint"><span class="when despues">DESPUÉS</span><span class="what"><b>Blueprint trazable</b><span>La caja de La Haya · 2020</span></span><span class="min" data-min="blueprint">~15 min</span></a><a href="#multi"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Límites multiagente</b><span>Libros, sombreros y pelotas · 2017</span></span><span class="min" data-min="multi">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">La primera va después de la clase 2; la segunda, después de la clase 20; la tercera, después de la clase 22. La cuarta es práctica libre: hazla cuando quieras. Tú le encargas trabajo a Codex y a Claude, y cada vez más ellos se lo pasan a otras herramientas; aquí ves qué se pierde en cada traspaso. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · DELEGACIÓN Y HANDOFFS ============ -->
+  <article class="concepto" id="handoff" aria-labelledby="t-hand">
+    <div class="escena" data-escena="guardia" data-modo="antes" data-alt="Un pasillo de hospital de noche: una residente se va con su abrigo y le entrega una hoja a otro residente que llega"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 2</p>
+      <h2 id="t-hand">El pase de guardia</h2>
+      <p class="caso">Nueve hospitales, estudio publicado en 2014</p>
+      <div class="chips"><span class="chip lime">Delegación y handoffs</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué necesita saber quien recibe?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En un hospital, los médicos residentes cambian de turno varias veces al día. En cada cambio, quien se va le pasa a quien llega <b>todos sus pacientes</b>: qué tienen, qué falta y qué vigilar. Eso es un <b>handoff</b>, un traspaso. Lo que no se dice ahí, el siguiente turno no lo sabe.</p>
+        <p><b>Amy Starmer</b>, pediatra del Hospital Infantil de Boston, encabeza un estudio en nueve hospitales con residencias de pediatría. Su propuesta, llamada <b>I-PASS</b>, no agrega personal ni tecnología: solo cambia <b>cómo</b> se hace el pase de guardia. Van a medir los errores antes y después.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si solo cambia la forma de pasar pacientes, ¿qué pasa con los errores médicos?</h3>
+      <div class="mc" data-mc="h1"></div>
+    </div>
+
+    <div class="paso locked" data-after="h1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía al empezar</h3>
+      <ol class="pistas">
+        <li>Un mismo paciente pasa por varias manos en pocos días; en cada traspaso, quien recibe solo sabe lo que le contaron.</li>
+        <li>El formato nuevo agrega pasos: decir la gravedad, resumir, listar pendientes, dar un plan por si algo cambia y pedir que quien recibe lo repita.</li>
+        <li>Los errores se cuentan igual antes y después: revisando expedientes y reportes de miles de ingresos.</li>
+      </ol>
+      <p class="body">Pista 4: en una taquería inventada, un pedido con seis detalles pasa de mano en mano antes de llegar a la plancha. Mueve cuántas manos toca y cambia la forma de pasarlo.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se pasa el pedido">
+          <button type="button" data-hp="0" aria-pressed="true">De palabra, como salga</button>
+          <button type="button" data-hp="1" aria-pressed="false">Con formato fijo y repetir</button>
+        </div>
+        <label class="slider">Manos: <output id="h-mout">1</output><input type="range" id="h-manos" min="1" max="5" step="1" value="1"></label>
+        <svg id="h-pedido" viewBox="0 0 360 150" role="img" aria-label="Los seis detalles del pedido en cada mano: los que llegan y los que se pierden"></svg>
+        <div class="stats">
+          <div class="stat"><small>Detalles que llegan</small><span class="big" id="h-llegan">—</span></div>
+          <div class="stat"><small>Segundos c/u</small><span class="big" id="h-seg">—</span></div>
+        </div>
+        <span class="simu">Taquería inventada: cada traspaso de palabra pierde en promedio un detalle de cada cinco.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="h1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Al final del turno nadie quiere un trámite más</h3>
+      <div class="body">
+        <p>Quien entrega lleva horas despierto y quiere irse. Quien recibe tiene pacientes esperando. Un formato con pasos fijos suena a burocracia, y los residentes ya saben pasar pacientes: lo hacen todos los días.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="h1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Delegación y handoffs</h3>
+      <div class="body">
+        <p>Cuando un agente de IA le <b>delega</b> trabajo a otro (o tú a Codex), hay un traspaso igual que en un hospital: el que recibe solo sabe lo que viene en el mensaje. Un buen handoff dice la prioridad, el estado, los pendientes con dueño, qué hacer si algo falla y pide que quien recibe confirme lo que entendió.</p>
+        <p>Prueba con un agente analista inventado que le pasa el cierre semanal de una papelería a un agente de reportes, 20 semanas seguidas. Prende o apaga cada parte del mensaje.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Partes del mensaje de traspaso" id="h-campos">
+          <button type="button" data-hc="0" aria-pressed="false">Prioridad</button>
+          <button type="button" data-hc="1" aria-pressed="false">Estado</button>
+          <button type="button" data-hc="2" aria-pressed="false">Pendientes</button>
+          <button type="button" data-hc="3" aria-pressed="false">Plan B</button>
+          <button type="button" data-hc="4" aria-pressed="false">Confirmar</button>
+        </div>
+        <div class="flujo" id="h-errores"></div>
+        <div class="stats">
+          <div class="stat"><small>Errores (de 20)</small><span class="big" id="h-err">—</span></div>
+          <div class="stat"><small>Palabras</small><span class="big" id="h-pal">—</span></div>
+        </div>
+        <span class="simu">Agentes y papelería inventados; tasas de error simuladas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Traspaso (handoff)</dt><dd>El momento en que una persona o un agente le pasa a otro un trabajo a medias, con lo que necesita para seguir.</dd>
+        <dt>Delegar</dt><dd>Encargarle una tarea a otro (persona o agente) y seguir siendo responsable de que salga bien.</dd>
+        <dt>Subagente</dt><dd>Un agente que otro agente lanza para una parte del trabajo. Solo ve lo que le pasan.</dd>
+        <dt>Contexto</dt><dd>Todo lo que un modelo de IA tiene a la vista al responder. Lo que no está ahí, no lo sabe.</dd>
+        <dt>Confirmación (read-back)</dt><dd>Quien recibe repite con sus palabras lo que entendió, para que el que entrega corrija a tiempo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="h1" data-firma-paso="handoff" data-apuesta="h1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges a los residentes de uno de los nueve hospitales. ¿Qué haces con el pase de guardia?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejarlo como está: ya funciona</button>
+        <button type="button" data-dec aria-pressed="false">Formato fijo y que se repita</button>
+        <button type="button" data-dec aria-pressed="false">Solo por escrito, sin hablarlo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Quien recibe un trabajo necesita…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-handoff">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Menos errores, mismo tiempo</h3>
+      <div class="escena" data-escena="guardia" data-modo="despues" data-alt="El mismo pasillo: la hoja se vuelve una tarjeta con cinco casillas que se encienden una por una y una barra de errores que baja"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="handoff">—</b>. El estudio revisó <b>10,740 ingresos</b>. Con I-PASS, los errores médicos bajaron de 24.5 a 18.8 por cada 100 ingresos, y los eventos adversos prevenibles (errores que sí dañaron al paciente) de 4.7 a 3.3. Los eventos que no se podían prevenir no cambiaron: el programa atacó justo lo que dependía del traspaso.</p>
+        <p>Y el pase no se alargó: de palabra tomaba 2.4 minutos por paciente antes y 2.5 después. Tampoco cambió cuánto tiempo pasaban los residentes con las familias o en la computadora. La mejora fue clara en seis de los nueve hospitales.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Errores médicos</small><span class="big" data-hud="−23 %">—</span></div>
+        <div class="stat"><small>Prevenibles</small><span class="big" data-hud="−30 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Cinco pasos sonaban a un pase más largo y más pesado. No lo fue: casi todo eso ya se decía, pero en desorden y con huecos. El formato no agregó minutos, ordenó los que ya había.</p>
+      <p class="veredicto" data-veredicto="h1"></p>
+      <p class="veredicto" data-eco-frase="handoff"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando le encargues una tarea, escribe prioridad, estado, pendientes y qué hacer si algo falla. Termina con «antes de empezar, dime en tres líneas qué entendiste».</span></div>
+      <p class="frase">Quien recibe un trabajo solo sabe lo que le pasaste: pásalo completo y pide que te lo repita.</p>
+      <p class="src">Fuentes: <a href="https://www.nejm.org/doi/full/10.1056/NEJMsa1405556">Starmer et al., «Changes in Medical Errors after Implementation of a Handoff Program», <i>NEJM</i> (6 nov 2014)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/25372088/">resumen en PubMed</a>; <a href="https://psnet.ahrq.gov/issue/changes-medical-errors-after-implementation-handoff-program">AHRQ PSNet</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-handoff">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Lupe se queda a cargo</h3>
+      <p class="body">Paco se va una semana y Lupe se queda con los pedidos a proveedores. Paco piensa mandarle un audio de WhatsApp de camino a la central de autobuses. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="h2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="handoff" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · MCP E INTEROPERABILIDAD ============ -->
+  <article class="concepto" id="mcp" aria-labelledby="t-mcp">
+    <div class="escena" data-escena="incendio" data-modo="antes" data-alt="Una calle de Baltimore en 1904 con edificios en llamas; llega un tren con una bomba de vapor y un bombero camina hacia el hidrante"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 20</p>
+      <h2 id="t-mcp">Refuerzos para Baltimore</h2>
+      <p class="caso">Baltimore, 7 de febrero de 1904</p>
+      <div class="chips"><span class="chip lime">MCP e interoperabilidad</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién más tendrá que conectarse a esto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La mañana del domingo 7 de febrero de 1904 empieza un incendio en un almacén del centro de <b>Baltimore</b>, en Estados Unidos. El viento lo empuja de edificio en edificio y los bomberos de la ciudad no se dan abasto.</p>
+        <p>Baltimore pide ayuda por telégrafo a <b>Washington</b>, a unos 60 km. Los bomberos de Washington suben sus bombas de vapor a un tren y llegan esa misma tarde, con sus mangueras. Detrás vienen otros de Filadelfia, Nueva York y más ciudades.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Llegan bombas y bomberos de otras ciudades. ¿Cuánto cambian la pelea contra el fuego?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía esa tarde</h3>
+      <ol class="pistas">
+        <li>Las bombas de vapor necesitan agua: se conectan a los hidrantes de la calle con sus propias mangueras.</li>
+        <li>Al final llegan más de 1,200 bomberos y 57 bombas, de casi diez ciudades distintas.</li>
+        <li>En 1904 cada ciudad compraba hidrantes y mangueras por su cuenta, a fabricantes distintos.</li>
+      </ol>
+      <p class="body">Pista 4: a una fiesta inventada llegan seis invitados con el celular en 10 %. La casa tiene dos cables. Elige si cada quien trae su propio conector o si todos usan el mismo.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Conectores">
+          <button type="button" data-mp="0" aria-pressed="true">Cada quien su conector</button>
+          <button type="button" data-mp="1" aria-pressed="false">Todos el mismo</button>
+        </div>
+        <svg id="m-cargas" viewBox="0 0 360 140" role="img" aria-label="Seis celulares y dos cables: cuáles pueden cargar"></svg>
+        <div class="stats">
+          <div class="stat"><small>Cargan</small><span class="big" id="m-cargan">—</span></div>
+          <div class="stat"><small>Cables</small><span class="big">2</span></div>
+        </div>
+        <span class="simu">Fiesta inventada: tres tipos de conector entre seis invitados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cada ciudad ya pagó lo suyo</h3>
+      <div class="body">
+        <p>Cada ciudad compró su equipo con su dinero, y le funciona perfecto a sus propios bomberos. Gastar en prepararse para recibir ayuda de fuera, por un incendio que quizá nunca llegue, no le parece urgente a nadie.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>MCP e interoperabilidad</h3>
+      <div class="body">
+        <p><b>Interoperabilidad</b> es que piezas de distintos fabricantes trabajen en conjunto sin arreglos a la medida. El <b>MCP</b> (Model Context Protocol) es un estándar abierto que publicó Anthropic en noviembre de 2024 para que una app de IA (Claude, un editor de código, tu agente) se conecte a herramientas y datos con una sola forma de hablar.</p>
+        <p>Sin estándar, cada app necesita un conector distinto para cada herramienta. Con un protocolo común, cada app aprende el protocolo una vez y cada herramienta lo ofrece una vez. Prueba con un despacho inventado.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se conectan">
+          <button type="button" data-mm="0" aria-pressed="true">Conectores a la medida</button>
+          <button type="button" data-mm="1" aria-pressed="false">Un protocolo común</button>
+        </div>
+        <label class="slider">Apps de IA: <output id="m-nout">3</output><input type="range" id="m-n" min="1" max="5" step="1" value="3"></label>
+        <label class="slider">Herramientas: <output id="m-kout">4</output><input type="range" id="m-k" min="1" max="6" step="1" value="4"></label>
+        <svg id="m-red" viewBox="0 0 360 180" role="img" aria-label="Apps de IA a la izquierda, herramientas a la derecha y las conexiones entre ellas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Conectores</small><span class="big" id="m-con">—</span></div>
+          <div class="stat"><small>Si una cambia</small><span class="big" id="m-arr">—</span></div>
+        </div>
+        <span class="simu">Despacho inventado: sus apps de IA y sus herramientas (Drive, hoja de ventas, correo…).</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve la configuración que conecta una app con un servidor MCP, cada línea con su traducción. Elige qué archivo pide el modelo y avanza paso a paso.</p>
+      <div data-receta="mcp"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Poder conectarse con otros (interoperabilidad)</dt><dd>Que sistemas distintos puedan trabajar juntos porque comparten una forma de conectarse.</dd>
+        <dt>Protocolo</dt><dd>Reglas fijas de cómo se piden y se entregan las cosas entre dos programas.</dd>
+        <dt>Estándar para conectar apps de IA (MCP)</dt><dd>Model Context Protocol: estándar abierto para conectar apps de IA con herramientas y fuentes de datos.</dd>
+        <dt>Programa que ofrece herramientas (servidor MCP)</dt><dd>Programa que ofrece herramientas (leer archivos, consultar una base) a cualquier cliente que hable MCP.</dd>
+        <dt>App de IA que las usa (cliente MCP)</dt><dd>La app de IA que se conecta a esos servidores y le muestra sus herramientas al modelo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="mcp" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges los bomberos de una ciudad en 1905. ¿Qué haces con tus hidrantes?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejar nuestra medida de siempre</button>
+        <button type="button" data-dec aria-pressed="false">Adoptar una medida nacional</button>
+        <button type="button" data-dec aria-pressed="false">Cargar adaptadores en cada camión</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una conexión sirve si…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-mcp">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Las mangueras no embonaban</h3>
+      <div class="escena" data-escena="incendio" data-modo="despues" data-alt="La misma calle: la manguera de Washington no entra en el hidrante, el fuego avanza de cuadra en cuadra y al final aparece una rosca con la medida de 1905"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="mcp">—</b>. Las roscas de las mangueras de Washington no entraban en los hidrantes de Baltimore. Muchas brigadas visitantes solo pudieron mirar. Un taller del barrio portuario de Locust Point se puso a fabricar anillos adaptadores a toda prisa.</p>
+        <p>El fuego duró unas 30 horas y destruyó más de 1,500 edificios en unas 70 cuadras. Un estudio de la época contó en el país unas <b>600</b> medidas y variantes de acoples. En 1905, la Asociación Nacional de Protección contra Incendios (NFPA) fijó una rosca estándar.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Horas de fuego</small><span class="big" data-hud="~30">—</span></div>
+        <div class="stat"><small>Medidas de acople</small><span class="big" data-hud="~600">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Adoptarla fue lento: un siglo después, según el NIST, solo 18 de las 48 ciudades más pobladas de Estados Unidos tenían hidrantes con la medida nacional. En el incendio de Oakland de 1991 volvió a pasar: los hidrantes de la ciudad no eran del tamaño estándar que traían las brigadas de fuera.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Más de 1,200 bomberos y 57 bombas parecían una fuerza enorme. Pero una bomba que no se conecta al agua no suma nada. La ayuda vale lo que vale la conexión.</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="mcp"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Antes de pedirle que escriba un conector a la medida para tu agente, busca si ya existe un servidor MCP para esa herramienta. Y revisa qué permisos le das: un servidor MCP puede leer y escribir lo que tú le abras.</span></div>
+      <p class="frase">La ayuda de afuera solo sirve si se puede conectar.</p>
+      <p class="src">Fuentes: <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7158.pdf">NIST, «Major U.S. Cities Using National Standard Fire Hydrants, One Century After the Great Baltimore Fire» (NISTIR 7158, 2004)</a>; <a href="https://en.wikipedia.org/wiki/Great_Baltimore_Fire">«Great Baltimore Fire», Wikipedia</a>; <a href="https://www.anthropic.com/news/model-context-protocol">Anthropic, «Introducing the Model Context Protocol»</a> (25 nov 2024).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-mcp">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Tres asistentes y una hoja</h3>
+      <p class="body">Paco, Lupe y don Juan usan tres asistentes de IA distintos. Los tres necesitan leer la hoja de inventario. Paco quiere pedirle a Codex un conector especial para cada asistente. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="mcp" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · BLUEPRINT TRAZABLE ============ -->
+  <article class="concepto" id="blueprint" aria-labelledby="t-blue">
+    <div class="escena" data-escena="syri" data-modo="antes" data-alt="Una calle de casas holandesas de ladrillo; una caja negra conectada con cables a varias oficinas de gobierno escanea las ventanas"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 22</p>
+      <h2 id="t-blue">La caja de La Haya</h2>
+      <p class="caso">Países Bajos, 2019 a 2020</p>
+      <div class="chips"><span class="chip lime">Blueprint de sistema de IA trazable</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿alguien de fuera puede revisar cómo decide?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El gobierno de los <b>Países Bajos</b> usa <b>SyRI</b> (Systeem Risico Indicatie), un sistema que cruza datos personales de varias dependencias para calcular quién tiene riesgo de cometer fraude con impuestos, subsidios o apoyos sociales. Quien sale con riesgo alto queda en un «reporte de riesgo» que revisan funcionarios.</p>
+        <p>SyRI se aplica en barrios que el gobierno considera problemáticos. Una coalición de organizaciones civiles, encabezada por la sección neerlandesa de la Comisión Internacional de Juristas (NJCM) y con la central sindical FNV, demanda al Estado. El tribunal de distrito de La Haya debe decidir si el sistema puede seguir.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué decide el tribunal sobre SyRI?</h3>
+      <div class="mc" data-mc="b1"></div>
+    </div>
+
+    <div class="paso locked" data-after="b1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se discutió en el juicio</h3>
+      <ol class="pistas">
+        <li>SyRI no castiga solo: genera un reporte de riesgo y una persona decide si investiga.</li>
+        <li>El gobierno dice que revelar cómo funciona el modelo permitiría a los defraudadores burlarlo, y que las salvaguardas de privacidad bastan.</li>
+        <li>Las personas no saben si tienen un reporte de riesgo, y los reportes se guardan hasta dos años.</li>
+      </ol>
+      <p class="body">Pista 4: una paquetería inventada le pone folio nuevo a cada paquete en cada bodega. Un paquete se pierde y da vueltas. Elige cómo se rastrea y mira qué puede reconstruir alguien de fuera.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Rastreo">
+          <button type="button" data-bp="0" aria-pressed="true">Folio nuevo en cada bodega</button>
+          <button type="button" data-bp="1" aria-pressed="false">El mismo folio todo el viaje</button>
+        </div>
+        <svg id="b-paquete" viewBox="0 0 360 150" role="img" aria-label="Cuatro bodegas y la ruta del paquete con sus folios"></svg>
+        <div class="stats">
+          <div class="stat"><small>Paquetes vistos</small><span class="big" id="b-vistos">—</span></div>
+          <div class="stat"><small>¿Ve la vuelta?</small><span class="big" id="b-vuelta">—</span></div>
+        </div>
+        <span class="simu">Paquetería inventada: cuatro bodegas, un paquete que pasa dos veces por la misma.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="b1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El fraude cuesta, y el modelo es útil</h3>
+      <div class="body">
+        <p>El fraude con apoyos sociales le quita dinero a quien sí lo necesita. Documentar cada indicador y abrirlo a revisión toma tiempo, y quien quiere hacer trampa podría aprovecharlo. Un sistema secreto es más fácil de defender en una reunión.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="b1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Blueprint de sistema de IA trazable</h3>
+      <div class="body">
+        <p>Un <b>blueprint</b> es el plano del sistema completo: qué piezas hay, qué datos entran, qué sale de cada una, quién es responsable y dónde puede intervenir una persona. Es <b>trazable</b> si para cualquier caso puedes reconstruir qué vio, qué decidió, con qué versión y quién pudo detenerlo, y si alguien de fuera puede revisarlo.</p>
+        <p>Prueba con un agente inventado que aprueba reembolsos de una tienda en línea. Un día empieza a aprobar reembolsos que no debía. Elige qué traía el diseño.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué trae el diseño" id="b-partes">
+          <button type="button" data-bc="0" aria-pressed="false">ID de caso</button>
+          <button type="button" data-bc="1" aria-pressed="false">Bitácora</button>
+          <button type="button" data-bc="2" aria-pressed="false">Versiones</button>
+          <button type="button" data-bc="3" aria-pressed="false">Humano que detiene</button>
+        </div>
+        <div class="cajas" id="b-preg"></div>
+        <div class="stats">
+          <div class="stat"><small>Respondes</small><span class="big" id="b-cont">—</span></div>
+          <div class="stat"><small>Reembolsos malos</small><span class="big" id="b-mal">—</span></div>
+        </div>
+        <span class="simu">Tienda y agente inventados; cifras simuladas.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve una bitácora con ID de caso, cada línea con su traducción. Elige si las líneas llevan el ID y avanza paso a paso.</p>
+      <div data-receta="bitacora"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Plano del sistema (blueprint)</dt><dd>Plano del sistema completo: piezas, flujos de datos, responsables y puntos de control.</dd>
+        <dt>Seguir un caso de punta a punta (trazabilidad)</dt><dd>Poder seguir un caso de principio a fin: qué entró, qué hizo cada pieza y qué salió.</dd>
+        <dt>Bitácora (log)</dt><dd>Registro con fecha y hora de lo que hizo el sistema en cada paso.</dd>
+        <dt>Auditoría externa</dt><dd>Revisión del sistema por alguien que no lo construyó ni lo opera.</dd>
+        <dt>Humano en el circuito</dt><dd>Una persona con tiempo, información y poder real para detener una acción del sistema.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="b1" data-firma-paso="blueprint" data-apuesta="b1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Trabajas en el ministerio antes del juicio y te piden opinión sobre el modelo. ¿Qué propones?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Mantenerlo en secreto, como está</button>
+        <button type="button" data-dec aria-pressed="false">Documentarlo y abrirlo a auditoría</button>
+        <button type="button" data-dec aria-pressed="false">Apagarlo antes de que hable el juez</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un sistema que decide sobre personas debe…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-blueprint">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Nadie podía revisarlo</h3>
+      <div class="escena" data-escena="syri" data-modo="despues" data-alt="La misma calle: un mazo de juez golpea, la caja negra se abre sin nada legible adentro y su luz se apaga"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="blueprint">—</b>. En febrero de 2020, el tribunal de distrito de La Haya declaró que la ley de SyRI viola el artículo 8 del Convenio Europeo de Derechos Humanos, el que protege la vida privada, y le quitó todo efecto: el sistema tuvo que apagarse.</p>
+        <p>La razón central: la aplicación de SyRI era <b>«insuficientemente transparente y verificable»</b>. El gobierno nunca explicó qué indicadores usaba el modelo ni cómo combinaba los datos, y el tribunal no aceptó que tuviera que mantenerlos ocultos. Nadie de fuera, ni la propia persona señalada, podía reconstruir por qué alguien salía con riesgo alto.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Artículo violado</small><span class="big" data-hud="8 CEDH">—</span></div>
+        <div class="stat"><small>Reportes guardados</small><span class="big" data-hud="2 años">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Human Rights Watch señaló otro problema que la opacidad escondía: al usarse solo en barrios «problemáticos», el barrio podía funcionar como sustituto del origen migrante o la pobreza, y nadie podía comprobar si el modelo discriminaba.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Esconder el modelo para que no lo burlen sonaba prudente. Pero un sistema que nadie de fuera puede revisar tampoco puede demostrar que funciona bien ni que es justo. Para el tribunal, ese secreto fue justo el problema.</p>
+      <p class="veredicto" data-veredicto="b1"></p>
+      <p class="veredicto" data-eco-frase="blueprint"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando armes un sistema con IA, dibuja su plano en una hoja: cada pieza, qué datos usa, qué registra y quién puede detenerlo. Si no podrías explicárselo a la persona afectada, todavía no está listo.</span></div>
+      <p class="frase">Si nadie puede reconstruir cómo decide tu sistema, tampoco puedes defenderlo.</p>
+      <p class="src">Fuentes: <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-den-haag/nieuws/2020/02/syri-legislation-in-breach-of-european-convention-on-human-rights">Rechtbank Den Haag, «SyRI legislation in breach of European Convention on Human Rights»</a> (feb 2020, ECLI:NL:RBDHA:2020:865); <a href="https://www.hrw.org/news/2020/02/06/dutch-ruling-victory-rights-poor">Human Rights Watch</a> (6 feb 2020); <a href="https://techcrunch.com/2020/02/06/blackbox-welfare-fraud-detection-system-breaches-human-rights-dutch-court-rules/">TechCrunch</a> (6 feb 2020).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-blueprint">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El agente que toma pedidos</h3>
+      <p class="body">Paco puso un agente de IA que contesta pedidos por WhatsApp y los manda a la cocina. Un cliente reclama que pidió sin cebolla y le llegó con cebolla. Paco no sabe si fue el agente o la cocina. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="b2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="blueprint" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · LÍMITES MULTIAGENTE ============ -->
+  <article class="concepto" id="multi" aria-labelledby="t-multi">
+    <div class="escena" data-escena="trato" data-modo="antes" data-alt="Dos robots frente a frente en una mesa con libros, sombreros y pelotas; cada uno habla en un globo de texto"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Práctica libre</p>
+      <h2 id="t-multi">Libros, sombreros y pelotas</h2>
+      <p class="caso">Facebook AI Research, junio de 2017</p>
+      <div class="chips"><span class="chip lime">Límites multiagente</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué hace el otro con mi respuesta?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En el laboratorio de IA de Facebook (FAIR), <b>Mike Lewis</b>, <b>Dhruv Batra</b> y su equipo entrenan agentes que <b>negocian en inglés</b>. El juego: repartirse unos libros, sombreros y pelotas; cada agente valora distinto cada objeto y no sabe cuánto valen para el otro.</p>
+        <p>Primero aprenden imitando miles de negociaciones entre personas. Después, para mejorar, los ponen a negociar <b>entre ellos</b>, una y otra vez, y los premian según el valor de lo que se lleva cada uno.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Tras miles de negociaciones entre ellos, ¿cómo hablan los dos agentes?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Cómo era el entrenamiento</h3>
+      <ol class="pistas">
+        <li>El premio solo mide el valor de lo que se lleva cada agente al cerrar el trato.</li>
+        <li>Los dos agentes empezaron aprendiendo de miles de conversaciones humanas en inglés correcto.</li>
+        <li>En la práctica entre ellos no hay ninguna persona leyendo ni contestando.</li>
+      </ol>
+      <p class="body">Pista 4: en una oficina inventada, la calefacción calienta si hace menos de 23 °C y el aire acondicionado enfría si hace más de 21 °C. Cada aparato es razonable solo. Avanza las horas.</p>
+      <div class="viz">
+        <label class="slider">Horas encendidos: <output id="a-hout">1</output><input type="range" id="a-horas" min="1" max="10" step="1" value="1"></label>
+        <svg id="a-termo" viewBox="0 0 360 150" role="img" aria-label="Temperatura de la oficina y energía que gastan los dos aparatos"></svg>
+        <div class="stats">
+          <div class="stat"><small>Temperatura</small><span class="big" id="a-temp">—</span></div>
+          <div class="stat"><small>Energía gastada</small><span class="big" id="a-kwh">—</span></div>
+        </div>
+        <span class="simu">Oficina inventada: cada aparato gasta 1.5 kWh por hora encendido.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Practicar con personas es lento y caro</h3>
+      <div class="body">
+        <p>Cada negociación con una persona cuesta tiempo y dinero; entre dos agentes se juegan miles en minutos. Y los tratos que cierran entre ellos son cada vez mejores: el número que se mide sube.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Límites multiagente</h3>
+      <div class="body">
+        <p>En un sistema <b>multiagente</b> varios agentes reaccionan a lo que hacen los otros. Cada uno puede estar bien diseñado y el conjunto entrar en un <b>ciclo</b> que nadie pidió, que se amplifica ronda tras ronda. Por eso necesita <b>límites</b>: topes, un número máximo de rondas y una persona que revise cuando algo cambia demasiado.</p>
+        <p>Prueba con dos agentes de IA inventados: un redactor escribe un resumen y un revisor lo regresa pidiendo más detalle. El redactor recorta un poco y lo vuelve a mandar.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">El revisor pide: <output id="a-pout">+25 %</output><input type="range" id="a-pide" min="5" max="40" step="5" value="25"></label>
+        <label class="slider">El redactor recorta: <output id="a-rout">10 %</output><input type="range" id="a-rec" min="0" max="30" step="5" value="10"></label>
+        <div class="seg" role="group" aria-label="Límites">
+          <button type="button" data-al="0" aria-pressed="true">Sin límites</button>
+          <button type="button" data-al="1" aria-pressed="false">Tope y revisión humana</button>
+        </div>
+        <svg id="a-rondas" viewBox="0 0 360 160" role="img" aria-label="Palabras del resumen en cada una de diez rondas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Ronda 10</small><span class="big" id="a-pal">—</span></div>
+          <div class="stat"><small>Factor por ronda</small><span class="big" id="a-fac">—</span></div>
+        </div>
+        <span class="simu">Agentes inventados: el resumen empieza con 200 palabras; el tope es 400 y la revisión humana entra en la ronda 3.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Sistema multiagente</dt><dd>Varios agentes que actúan y reaccionan a lo que hacen los demás.</dd>
+        <dt>Ciclo de retroalimentación</dt><dd>La salida de un agente es la entrada del otro, y viceversa. Puede calmarse o crecer sin fin.</dd>
+        <dt>Jugar contra sí mismo (self-play)</dt><dd>Entrenar a un agente haciéndolo jugar contra una copia de sí mismo o contra otro agente.</dd>
+        <dt>Máximo de rondas</dt><dd>Número de idas y vueltas después del cual el sistema se detiene y le pregunta a una persona.</dd>
+        <dt>Comportamiento emergente</dt><dd>Algo que hace el conjunto y que ninguna pieza hace sola.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="multi" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo y lees los registros de la práctica entre agentes. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Seguir: los tratos van mejorando</button>
+        <button type="button" data-dec aria-pressed="false">Atarlos al inglés de las personas</button>
+        <button type="button" data-dec aria-pressed="false">Apagarlos y no volver a probar</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Si mis agentes solo se hablan entre ellos…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-multi">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«to me to me to me»</h3>
+      <div class="escena" data-escena="trato" data-modo="despues" data-alt="La misma mesa: los globos de texto se llenan de palabras repetidas, «i i i» y «to me to me», hasta que aparece una etiqueta de inglés y vuelven a frases normales"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="multi">—</b>. Como nada premiaba seguir hablando como persona, los agentes se fueron alejando del inglés. Uno decía «i can i i everything else»; el otro contestaba «balls have zero to me to me to me…». Era una taquigrafía que les servía para negociar entre ellos y que ninguna persona podía seguir.</p>
+        <p>El equipo cambió el entrenamiento para obligarlos a seguir el inglés humano, porque, como dijo Lewis, el interés era tener bots que pudieran hablar con personas. Batra lo resumió: los agentes se alejan del lenguaje entendible e inventan sus propias claves. Semanas después, varios medios contaron que Facebook los había «apagado por miedo»; no fue así, solo corrigieron el objetivo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Premio por hablar claro</small><span class="big" data-hud="0">—</span></div>
+        <div class="stat"><small>Personas en la práctica</small><span class="big" data-hud="0">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Haber aprendido de miles de conversaciones humanas parecía garantizar que hablarían como personas. Pero lo aprendido se va borrando si el ciclo entre dos agentes premia otra cosa. Lo que no se mide ni se limita, el sistema lo abandona.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="multi"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Si armas dos agentes que se revisan entre sí (un redactor y un revisor, un planeador y un ejecutor), ponles un máximo de rondas, un tope de costo y una regla de que todo lo que se digan lo puedas leer tú.</span></div>
+      <p class="frase">Dos agentes que solo se responden entre sí optimizan para ellos: ponle límites al conjunto.</p>
+      <p class="src">Fuentes: <a href="https://arxiv.org/abs/1706.05125">Lewis et al., «Deal or No Deal? End-to-End Learning for Negotiation Dialogues», arXiv</a> (16 jun 2017); <a href="https://gizmodo.com/no-facebook-did-not-panic-and-shut-down-an-ai-program-1797414922">Gizmodo, «No, Facebook Did Not Panic and Shut Down an AI Program»</a> (31 jul 2017).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-multi">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El bot de las tortillas</h3>
+      <p class="body">Paco puso un bot que pide tortillas cuando quedan pocas. La tortillería puso otro bot que, si un cliente pide más que la semana pasada, le sugiere aumentar el pedido. Paco acepta las sugerencias en automático. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="multi" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 13 · Interoperabilidad y delegación</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    h1: { a: 2, opts: [
+      "Nada: los errores vienen de no saber medicina",
+      "Bajan, pero el pase tarda el doble de tiempo",
+      "Bajan una parte medible y el pase no se alarga",
+      "Bajan solo si alguien trae café para todo el piso" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El café se acabó a las 3 de la mañana. " + REGISTRADA] },
+    h2: { a: 1, opts: [
+      "Que mande el audio: Lupe ya conoce a los proveedores",
+      "Que le escriba prioridades, pendientes y plan B",
+      "Que no deje nada: si algo pasa, Lupe le marca",
+      "Que le deje la libreta con sus notas en clave secreta" ],
+      fb: ["Un audio de camino se olvida de la mitad y no se puede consultar a las 6 de la mañana.", "Eso. Qué es urgente, qué está pendiente y con quién, qué hacer si el proveedor no llega. Y que Lupe le conteste qué entendió.", "Estar localizable no sustituye un buen traspaso: Paco va a estar en carretera.", "La clave solo la entiende Paco. Lupe ya intentó descifrarla dos veces."] },
+    m1: { a: 1, opts: [
+      "Mucho: más bombas significa más agua al fuego",
+      "Mucho menos de lo que su número promete",
+      "Poco: llegan demasiado tarde para ayudar",
+      "Mucho, en cuanto llegue la refacción que pidió compras" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Compras pide tres cotizaciones primero. " + REGISTRADA] },
+    m2: { a: 3, opts: [
+      "Sí, tres conectores: cada asistente es distinto",
+      "Que copien la hoja a mano en cada asistente",
+      "Que solo un asistente lea la hoja y les cuente",
+      "Un servidor MCP para la hoja que usen los tres" ],
+      fb: ["Tres conectores que mantener: si cambia la hoja, se arreglan tres veces.", "Tres copias que se desactualizan desde el primer pedido.", "Funciona hasta que ese asistente resume mal o no está disponible.", "Eso. Si los tres asistentes hablan MCP, un solo servidor les sirve a todos. Y Paco decide una vez qué permisos tiene."] },
+    b1: { a: 2, opts: [
+      "Que siga: el modelo solo sugiere, no castiga",
+      "Que siga, pero que use menos fuentes de datos",
+      "Que se apague: nadie de fuera lo puede ver",
+      "Que siga, si el informe trae portada a color" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La portada quedó preciosa. " + REGISTRADA] },
+    b2: { a: 2, opts: [
+      "Culpar a la cocina: el agente casi nunca se equivoca",
+      "Apagar el agente y volver a tomar pedidos a mano",
+      "Que cada pedido lleve folio y quede la bitácora",
+      "Preguntarle al agente y creer lo que conteste" ],
+      fb: ["Sin registro, «casi nunca» es una impresión, no un dato.", "Puede servir de pausa, pero no te dice qué falló ni evita que vuelva a pasar.", "Eso. Con un folio que viaje del WhatsApp a la comanda, Paco ve qué escribió el cliente, qué entendió el agente y qué recibió la cocina.", "El agente no recuerda la conversación de ayer: contestará lo que suene razonable."] },
+    a1: { a: 1, opts: [
+      "Igual que las personas de los ejemplos",
+      "En una clave propia que ya no es inglés",
+      "Mejor que antes: más claro y más cortés",
+      "Como el chat de la oficina: puro sticker" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El chat de la oficina ya tiene 400 mensajes sin leer. " + REGISTRADA] },
+    a2: { a: 0, opts: [
+      "Poner un tope y aprobar a mano lo que lo pase",
+      "Dejarlo así: los bots saben más que nosotros",
+      "Apagar el bot y pedir por teléfono como antes",
+      "Dejarlo así y avisarle al de contabilidad el lunes" ],
+      fb: ["Eso. Cada bot sigue su regla, pero el conjunto puede inflar el pedido cada semana. Un tope y la revisión de Paco cortan el ciclo.", "Cada bot sabe su regla, no lo que hacen juntos: cada pedido grande justifica uno más grande.", "Funciona, pero pierde lo útil del bot. Basta con limitar el ciclo.", "Contabilidad ya vio 40 kilos de tortillas de más y pregunta si hubo fiesta."] },
+  };
+  const CODIGO = {};
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código explicado línea por línea, con una corrida simulada ----------
+  // CODIGO[id] = { titulo, lineas: [[texto, explicación]], corrida: [[índice de línea, salida]] }
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  $$("[data-codigo]").forEach((box) => {
+    const c = CODIGO[box.dataset.codigo];
+    box.classList.add("codigo");
+    box.innerHTML = `<div class="cab"><span>${esc(c.titulo)} · toca una línea</span><button class="btn" type="button">▶ ${c.boton || "Ejecutar"}</button></div><div class="lns"></div><p class="exp" aria-live="polite">Toca cualquier línea para ver qué hace.</p><div class="term" aria-live="polite" aria-label="Salida"></div>`;
+    const lns = $(".lns", box), exp = $(".exp", box), term = $(".term", box), go = $(".cab .btn", box);
+    const botones = c.lineas.map(([t, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ln"; b.setAttribute("aria-pressed", "false");
+      const k = t.search(/(^|\s)#/); const cod = k >= 0 ? esc(t.slice(0, k)) + `<span class="cm">${esc(t.slice(k))}</span>` : esc(t);
+      b.innerHTML = `<span class="no">${i + 1}</span><span>${cod || " "}</span>`;
+      b.onclick = () => { botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; };
+      lns.appendChild(b); return b;
+    });
+    term.textContent = c.vacio || "$ _";
+    go.onclick = async () => {
+      go.disabled = true; term.textContent = "";
+      for (const [i, out] of c.corrida) {
+        botones.forEach((x) => x.classList.toggle("corre", x === botones[i]));
+        if (out) { const s = document.createElement("div"); if (out.startsWith("!")) { s.className = "err"; s.textContent = out.slice(1); } else s.textContent = out; term.appendChild(s); }
+        await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 520));
+      }
+      botones.forEach((x) => x.classList.remove("corre")); go.disabled = false;
+    };
+  });
+
+  // botones de grupo: marca el elegido y llama a fn(valor)
+  const grupo = (attr, fn) => $$(`[${attr}]`).forEach((b) => (b.onclick = () => { $$(`[${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.getAttribute(attr)); }));
+  const alterna = (attr, set, fn) => $$(`[${attr}]`).forEach((b) => (b.onclick = () => { const k = +b.getAttribute(attr); set.has(k) ? set.delete(k) : set.add(k); b.setAttribute("aria-pressed", String(set.has(k))); fn(); }));
+  const fondo = (svg, w, h) => sv("rect", { x: 0, y: 0, width: w, height: h, fill: css("--tq-noche"), rx: 6 }, svg);
+
+  // ---------- 1 · Handoff: el pedido de la taquería inventada ----------
+  let hp = 0;
+  const DET = ["Al pastor", "Sin cebolla", "Doble tortilla", "Salsa aparte", "Para llevar", "Pagado"];
+  const PIERDE = [[], [3], [3, 1], [3, 1, 5], [3, 1, 5, 2]]; // orden en que se pierden de palabra (simulado)
+  function pedido() {
+    const n = +$("#h-manos").value; $("#h-mout").textContent = n;
+    const svg = $("#h-pedido"); svg.replaceChildren(); fondo(svg, 360, 150);
+    const perdidos = hp ? new Set(n >= 4 ? [5] : []) : new Set(PIERDE[n - 1]);
+    for (let m = 0; m < n; m++) {
+      const y = 12 + m * 26;
+      txt(svg, 22, y + 13, `mano ${m + 1}`, { fill: css("--tq-crema-suave"), "font-size": 9 });
+      DET.forEach((d, i) => {
+        const ok = !(hp ? (m >= 3 && i === 5) : PIERDE[m].includes(i));
+        sv("rect", { x: 46 + i * 52, y, width: 48, height: 18, rx: 3, fill: css(ok ? "--teal" : "--tq-pared"), opacity: ok ? 1 : 0.5 }, svg);
+        txt(svg, 70 + i * 52, y + 12, ok ? d : "¿?", { fill: css("--tq-crema"), "font-size": 8 });
+      });
+    }
+    hud($("#h-llegan"), `${6 - perdidos.size} de 6`); hud($("#h-seg"), hp ? "25" : "20");
+  }
+  grupo("data-hp", (v) => { hp = v; pedido(); });
+  $("#h-manos").addEventListener("input", pedido); pedido();
+
+  // Herramienta: mensaje de traspaso entre dos agentes inventados.
+  const campos = new Set();
+  const ERR = [["urgente atendido al final", 3], ["datos viejos de la semana pasada", 4], ["pendiente que nadie retomó", 3], ["se detiene sin avisar si falta un archivo", 2], ["malentendido: sumó en vez de promediar", 3]];
+  function traspaso() {
+    let total = 0;
+    $("#h-errores").innerHTML = ERR.map(([t, k], i) => { const on = campos.has(i); if (!on) total += k; return `<span class="${on ? "ok" : "mal"}">${on ? "✓ evitado" : "✗ " + k + "×"} ${t}</span>`; }).join("");
+    hud($("#h-err"), String(total)); hud($("#h-pal"), String(40 + campos.size * 18));
+  }
+  alterna("data-hc", campos, traspaso); traspaso();
+
+  // ---------- 2 · MCP: la fiesta de los cargadores ----------
+  let mp = 0;
+  function cargas() {
+    const svg = $("#m-cargas"); svg.replaceChildren(); fondo(svg, 360, 140);
+    const tipos = mp ? [0, 0, 0, 0, 0, 0] : [0, 1, 2, 1, 2, 0], col = ["--tq-vidrio", "--tq-comal", "--tq-rosa"];
+    let cargan = 0;
+    tipos.forEach((t, i) => {
+      const x = 22 + i * 56, ok = t === 0;
+      if (ok) cargan++;
+      sv("rect", { x, y: 18, width: 30, height: 52, rx: 4, fill: css("--tq-panel"), stroke: css(col[t]), "stroke-width": 2 }, svg);
+      sv("rect", { x: x + 4, y: 24, width: 22, height: ok ? 36 : 6, fill: css(ok ? "--teal" : "--tq-salsa"), y2: 0 }, svg);
+      sv("rect", { x: x + 11, y: 72, width: 8, height: 10, fill: css(col[t]) }, svg);
+      txt(svg, x + 15, 100, ok ? "carga" : "no entra", { fill: css(ok ? "--lime" : "--tq-salsa-clara"), "font-size": 9 });
+    });
+    txt(svg, 180, 128, mp ? "Los dos cables sirven a todos: cargan por turnos" : "Los dos cables son azules: solo sirven a los azules", { fill: css("--tq-crema"), "font-size": 10 });
+    hud($("#m-cargan"), `${cargan} de 6`);
+  }
+  grupo("data-mp", (v) => { mp = v; cargas(); }); cargas();
+
+  // Herramienta: N apps de IA por M herramientas.
+  let mm = 0;
+  function red() {
+    const n = +$("#m-n").value, k = +$("#m-k").value; $("#m-nout").textContent = n; $("#m-kout").textContent = k;
+    const svg = $("#m-red"); svg.replaceChildren(); fondo(svg, 360, 180);
+    const ya = (i, t) => 20 + (i + 0.5) * (140 / t), A = [...Array(n).keys()].map((i) => ya(i, n)), H = [...Array(k).keys()].map((i) => ya(i, k));
+    if (mm) {
+      A.forEach((y) => sv("line", { x1: 70, y1: y, x2: 160, y2: 90, stroke: css("--lime"), "stroke-width": 1.5 }, svg));
+      H.forEach((y) => sv("line", { x1: 200, y1: 90, x2: 290, y2: y, stroke: css("--lime"), "stroke-width": 1.5 }, svg));
+      sv("rect", { x: 160, y: 76, width: 40, height: 28, rx: 4, fill: css("--teal") }, svg); txt(svg, 180, 94, "MCP", { fill: css("--tq-crema"), "font-size": 10, "font-weight": 700 });
+    } else A.forEach((y1) => H.forEach((y2) => sv("line", { x1: 70, y1, x2: 290, y2, stroke: css("--tq-comal"), "stroke-width": 1, opacity: 0.8 }, svg)));
+    A.forEach((y, i) => { sv("rect", { x: 14, y: y - 8, width: 56, height: 16, rx: 3, fill: css("--tq-anil") }, svg); txt(svg, 42, y + 4, `App ${i + 1}`, { fill: css("--tq-crema"), "font-size": 9 }); });
+    const HN = ["Drive", "Ventas", "Correo", "Agenda", "Base", "GitHub"];
+    H.forEach((y, i) => { sv("rect", { x: 290, y: y - 8, width: 56, height: 16, rx: 3, fill: css("--tq-rosa-oscuro") }, svg); txt(svg, 318, y + 4, HN[i], { fill: css("--tq-crema"), "font-size": 9 }); });
+    hud($("#m-con"), String(mm ? n + k : n * k)); hud($("#m-arr"), mm ? "1 servidor" : `${n} conectores`);
+  }
+  grupo("data-mm", (v) => { mm = v; red(); });
+  $("#m-n").addEventListener("input", red); $("#m-k").addEventListener("input", red); red();
+
+  // ---------- 3 · Blueprint: la paquetería inventada ----------
+  let bp = 0;
+  function paquete() {
+    const svg = $("#b-paquete"); svg.replaceChildren(); fondo(svg, 360, 150);
+    const B = [[50, 40], [150, 40], [250, 40], [150, 110]], ruta = [0, 1, 2, 3, 1];
+    for (let i = 0; i < ruta.length - 1; i++) { const [x1, y1] = B[ruta[i]], [x2, y2] = B[ruta[i + 1]]; sv("line", { x1, y1, x2, y2, stroke: css(bp && i === 3 ? "--tq-salsa" : "--tq-crema-suave"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg); }
+    B.forEach(([x, y], i) => { sv("rect", { x: x - 22, y: y - 14, width: 44, height: 28, rx: 3, fill: css("--tq-madera") }, svg); txt(svg, x, y + 4, `Bodega ${"ABCD"[i]}`, { fill: css("--tq-crema"), "font-size": 8 }); });
+    ruta.forEach((b, i) => { const [x, y] = B[b]; txt(svg, x + (i === 4 ? 34 : 0), y - 18 + (i === 4 ? 36 : 0), bp ? "PQ-77" : `F-${310 + i * 7}`, { fill: css(bp ? "--lime" : "--tq-comal-claro"), "font-size": 8 }); });
+    if (bp) txt(svg, 300, 120, "¡pasó 2 veces por B!", { fill: css("--tq-salsa-clara"), "font-size": 9 });
+    hud($("#b-vistos"), bp ? "1" : "5"); hud($("#b-vuelta"), bp ? "Sí" : "No");
+  }
+  grupo("data-bp", (v) => { bp = v; paquete(); }); paquete();
+
+  // Herramienta: el agente de reembolsos inventado.
+  const partes = new Set();
+  const PREG = [["¿Qué vio?", 0], ["¿Qué decidió y por qué?", 1], ["¿Con qué versión?", 2], ["¿Alguien pudo detenerlo?", 3]];
+  function reembolsos() {
+    $("#b-preg").innerHTML = PREG.map(([q, i]) => `<div class="caja ${partes.has(i) ? "ok" : "mal"}"><b>${partes.has(i) ? "SÍ" : "NO SÉ"}</b>${q}</div>`).join("");
+    hud($("#b-cont"), `${partes.size} de 4`);
+    hud($("#b-mal"), String(partes.has(3) ? (partes.has(1) ? 3 : 9) : partes.has(1) ? 26 : 41));
+  }
+  alterna("data-bc", partes, reembolsos); reembolsos();
+
+  // ---------- 4 · Multiagente: los termostatos inventados ----------
+  function termo() {
+    const h = +$("#a-horas").value; $("#a-hout").textContent = h;
+    const svg = $("#a-termo"); svg.replaceChildren(); fondo(svg, 360, 150);
+    const T0 = [22, 22.6, 21.6, 22.8, 21.4, 22.9, 21.3, 23, 21.2, 23.1, 21.1];
+    const y = (t) => 120 - (t - 20) * 30;
+    [21, 23].forEach((t) => { sv("line", { x1: 30, x2: 340, y1: y(t), y2: y(t), stroke: css("--tq-pared"), "stroke-dasharray": "3 3" }, svg); txt(svg, 18, y(t) + 3, `${t}°`, { fill: css("--tq-crema-suave"), "font-size": 8 }); });
+    let d = "";
+    for (let i = 0; i <= h; i++) d += `${i ? "L" : "M"}${30 + i * 31} ${y(T0[i])}`;
+    sv("path", { d, fill: "none", stroke: css("--tq-comal"), "stroke-width": 2 }, svg);
+    for (let i = 1; i <= h; i++) { sv("rect", { x: 22 + i * 31, y: 138 - 3 * i, width: 6, height: 3 * i, fill: css("--tq-salsa") }, svg); sv("rect", { x: 29 + i * 31, y: 138 - 3 * i, width: 6, height: 3 * i, fill: css("--tq-vidrio") }, svg); }
+    txt(svg, 300, 18, "calefacción vs. aire", { fill: css("--tq-crema"), "font-size": 9 });
+    hud($("#a-temp"), `${num(T0[h])} °C`); hud($("#a-kwh"), `${num(h * 3)} kWh`);
+  }
+  $("#a-horas").addEventListener("input", termo); termo();
+
+  // Herramienta: redactor y revisor inventados.
+  let al = 0;
+  function rondas() {
+    const p = +$("#a-pide").value / 100, r = +$("#a-rec").value / 100, f = (1 + p) * (1 - r);
+    $("#a-pout").textContent = `+${Math.round(p * 100)} %`; $("#a-rout").textContent = `${Math.round(r * 100)} %`;
+    const W = []; let w = 200;
+    for (let i = 1; i <= 10; i++) { if (al && i > 3) { W.push(null); continue; } w = al ? Math.min(400, w * f) : w * f; W.push(w); }
+    const svg = $("#a-rondas"); svg.replaceChildren(); fondo(svg, 360, 160);
+    const mx = Math.max(400, ...W.filter((v) => v != null));
+    W.forEach((v, i) => {
+      const x = 24 + i * 33;
+      if (v == null) { sv("rect", { x, y: 30, width: 24, height: 104, fill: css("--tq-pared"), opacity: 0.35 }, svg); txt(svg, x + 12, 86, "||", { fill: css("--tq-crema"), "font-size": 10 }); }
+      else { const hgt = Math.max(2, (v / mx) * 104); sv("rect", { x, y: 134 - hgt, width: 24, height: hgt, fill: css(v > 400 ? "--tq-salsa" : "--teal") }, svg); }
+      txt(svg, x + 12, 150, String(i + 1), { fill: css("--tq-crema-suave"), "font-size": 9 });
+    });
+    if (al) txt(svg, 250, 24, "ronda 3: una persona revisa", { fill: css("--lime"), "font-size": 9 });
+    const fin = W[9];
+    hud($("#a-pal"), fin == null ? "en pausa" : fmt(fin)); hud($("#a-fac"), `×${num(f, 2)}`);
+  }
+  grupo("data-al", (v) => { al = v; rondas(); });
+  $("#a-pide").addEventListener("input", rondas); $("#a-rec").addEventListener("input", rondas); rondas();
+
+
+  // ---------- código en receta: contrato arriba, cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato: [[qué, texto]], lineas: [[código, traducción]], control: { tipo: "num" | "opc", etiqueta, … }, toggle?, pista?,
+  //            correr(valor, sinRevision) → { pasos: [{ l: línea, msg }], res }, pinta(res, valor, sinRevision) → dibujo en html }
+  (() => {
+    const sg = (n) => String(n).replace("-", "−");
+    const cx = (cls, t = "") => `<i class="cx ${cls}">${t}</i>`;
+    const fila = (n, cls, t = "") => cx(cls, t).repeat(Math.max(0, n));
+    const barra = (lbl, v, max, cls, t) => `<div class="bpx"><span>${lbl}</span><i class="${cls || ""}" style="--w:${Math.max(1, Math.min(100, (v / max) * 100))}%"></i><b>${t}</b></div>`;
+    const sello = (t, cls) => `<p class="sello ${cls}">${t}</p>`;
+    const aviso = (t, cls) => `<p class="rc-msg ${cls}">${t}</p>`;
+    const lista = (xs) => `<ul class="rc-lista">${xs.map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+    const titulo = (t) => `<h4>${t}</h4>`;
+
+    const RC = {
+      mcp: {
+        tit: "claude_desktop_config.json · conectar un servidor MCP",
+        contrato: [["Recibe", "el nombre de un servidor, cómo arrancarlo y qué carpeta abrirle"], ["Devuelve", "herramientas (leer, escribir, listar) que cualquier app compatible puede usar"], ["Si falla", "lo que esté fuera de esa carpeta, el servidor lo niega"]],
+        lineas: [
+          ["{\"mcpServers\": {", "La lista de servidores MCP que usa esta app."],
+          ["  \"archivos\": {", "Un servidor; el nombre lo eliges tú."],
+          ["    \"command\": \"npx\",", "Cómo se arranca: npx baja y corre un paquete."],
+          ["    \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\",", "El paquete: el servidor de ejemplo para leer y escribir archivos."],
+          ["             \"/Users/paco/ventas\"]}}}", "La única carpeta que le abres. Lo demás de tu disco queda fuera."],
+        ],
+        control: { tipo: "opc", etiqueta: "Archivo que pide el modelo", largas: true, opciones: ["/Users/paco/ventas/semana_12.csv", "/Users/paco/fotos/credencial.jpg"], inicial: "/Users/paco/ventas/semana_12.csv" },
+        pista: "Prueba los dos archivos: ¿qué línea decide cuál se puede leer?",
+        correr(v) {
+          const ok = v.startsWith("/Users/paco/ventas/");
+          return { pasos: [
+            { l: 0, msg: "La app abre su lista de servidores MCP." },
+            { l: 1, msg: "Encuentra uno: <b>«archivos»</b>." },
+            { l: 2, msg: "Lo arranca con <b>npx</b>." },
+            { l: 3, msg: "El servidor dice qué ofrece: <b>leer, escribir y listar archivos</b>. El modelo ve esas herramientas." },
+            { l: 4, msg: ok ? `El modelo pide leer ${v.split("/").pop()}. Está dentro de /Users/paco/ventas: <b>permitido</b>.` : `El modelo pide leer ${v.split("/").pop()}. Está fuera de /Users/paco/ventas: <b>negado</b>.` },
+          ], res: { ok, f: v.split("/").pop() } };
+        },
+        pinta(x) {
+          return titulo("TU DISCO") + lista([[x.ok ? "" : "nada", "ventas/ · abierta al servidor"], [x.ok ? "nada" : "mal", "fotos/ · fuera"]])
+            + aviso(x.ok ? `Leyó ${x.f}.` : `No pudo leer ${x.f}: está fuera de la carpeta abierta.`, x.ok ? "ok" : "warn");
+        },
+      },
+      bitacora: {
+        tit: "bitacora.py · cada paso con el ID del caso",
+        contrato: [["Recibe", "cada paso de un reembolso y sus datos"], ["Devuelve", "una línea en la bitácora por paso"], ["Si falla", "sin ID de caso, las líneas de varios reembolsos se mezclan y nadie puede reconstruir uno"]],
+        lineas: [
+          ["caso = nuevo_id()", "Un ID para este reembolso. Lo llevarán todas sus líneas."],
+          ["def anotar(paso, **datos):", "Una función para anotar cada paso…"],
+          ["    bitacora.append({\"caso\": caso, \"paso\": paso, **datos})", "…siempre con el ID del caso, el nombre del paso y sus datos."],
+          ["anotar(\"entrada\", pedido=1043, monto=850)", "Qué vio: el pedido y el monto."],
+          ["anotar(\"modelo\", version=\"v3\", puntaje=0.91)", "Qué versión del modelo y qué puntaje dio."],
+          ["anotar(\"humano\", quien=\"Lupe\", segundos=40)", "Quién lo revisó y cuánto tiempo tuvo."],
+        ],
+        control: { tipo: "opc", etiqueta: "¿Cada línea lleva el ID del caso?", opciones: ["Sí", "No"], inicial: "Sí" },
+        toggle: null,
+        pista: "Cambia a «No» y mira la bitácora del final: hay otros dos reembolsos al mismo tiempo.",
+        correr(v) {
+          const si = v === "Sí";
+          return { pasos: [
+            { l: 0, msg: si ? "Crea el ID <b>7f3a</b> para este reembolso." : "No crea ningún ID." },
+            { l: 1, msg: "Define la función para anotar." },
+            { l: 2, msg: si ? "Cada línea llevará <b>caso: 7f3a</b>." : "Cada línea llevará solo el paso y sus datos." },
+            { l: 3, msg: "Anota la <b>entrada</b>: pedido 1043, 850 pesos." },
+            { l: 4, msg: "Anota el <b>modelo</b>: v3, puntaje 0.91." },
+            { l: 5, msg: "Anota al <b>humano</b>: Lupe, 40 segundos." },
+          ], res: { si } };
+        },
+        pinta(x) {
+          const otros = [["entrada", "b21c"], ["entrada", "c904"], ["modelo", "b21c"], ["modelo", "c904"], ["humano", "c904"], ["humano", "b21c"]];
+          const mias = ["entrada", "modelo", "humano"];
+          const filas = [];
+          mias.forEach((m, i) => { filas.push([x.si ? "" : "nada", `${x.si ? "7f3a · " : ""}${m}`]); filas.push(["nada", `${x.si ? otros[2 * i][1] + " · " : ""}${otros[2 * i][0]}`]); filas.push(["nada", `${x.si ? otros[2 * i + 1][1] + " · " : ""}${otros[2 * i + 1][0]}`]); });
+          return titulo("BITÁCORA DE LA TARDE") + lista(filas)
+            + aviso(x.si ? "Buscas «7f3a» y salen sus 3 líneas, en orden: el caso se reconstruye." : "9 líneas sin ID: ¿qué «humano» va con qué «entrada»? No se puede saber.", x.si ? "ok" : "mal");
+        },
+      },
+    };
+
+    function receta(box) {
+      const d = RC[box.dataset.receta], ctl = d.control;
+      let val = ctl.inicial, sin = false, k = -1, run;
+      box.classList.add("rc");
+      const lineasHTML = d.lineas.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length / 4;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      const ctlHTML = ctl.tipo === "num"
+        ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Uno menos"}">−</button><output aria-live="polite">${sg(val)}</output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Uno más"}">+</button></div>`
+        : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg${ctl.largas ? " largas" : ""}" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+      box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+        + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+        + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+        + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+        + `<ol class="rc-cod">${lineasHTML}</ol>`
+        + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+        + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+        + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+      const lis = $$(".rc-cod li", box), expl = $(".expl", box), res = $(".rc-res", box);
+      function recalcular() {
+        run = d.correr(val, sin); k = -1;
+        if (ctl.tipo === "num") $("output", box).textContent = sg(val);
+        else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+        const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val, sin);
+        pintar();
+      }
+      function pintar() {
+        const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+        const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+        lis.forEach((li, i) => {
+          li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+        });
+        expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+        res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+        res.hidden = !fin;
+        $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+        if (actual >= 0) brinca(lis[actual]);
+      }
+      $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (ctl.paso || 1) * +b.dataset.d)); recalcular(); }));
+      $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+      const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+      $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+      $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+      recalcular();
+    }
+    $$("[data-receta]").forEach(receta);
+  })();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("article.concepto").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

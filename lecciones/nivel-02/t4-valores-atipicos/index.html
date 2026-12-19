@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 2 · Valores atípicos</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre valores atípicos: errores de captura, outliers, datos raros y leverage. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 2 · Valores atípicos: caso con el final tapado (ajuste de estilo v2). Misma paleta y capa arcade. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados del Nivel 2 (mismo lenguaje visual) ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.viz canvas.puntos{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.lista-medidas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;list-style:none;font-size:13px}
+.lista-medidas li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--muted)}
+.lista-medidas li.hecha{background:var(--navy);color:var(--lime);border-color:var(--navy)}
+.tarjetas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:52px}
+.tarjeta{min-width:58px;min-height:44px;border:0;border-radius:4px;background:var(--tq-papel);color:var(--tq-tinta);font-family:var(--mono);font-weight:600;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 var(--tq-papel-sombra),inset 0 -2px 0 var(--tq-papel-sombra);padding:6px 8px}
+.tarjeta:hover{outline:2px solid var(--teal)}
+.tarjeta.enmedio{background:var(--tq-comal);box-shadow:2px 2px 0 var(--tq-sombra)}
+.tarjeta.broma{background:var(--tq-salsa-clara)}
+.tarjeta:disabled{cursor:default}
+.fila-caja{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.temblor{animation:temblor .3s steps(6,end)}
+@keyframes temblor{0%,100%{transform:none}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.barras{display:grid;gap:6px;margin-top:12px}
+.barras .b{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13.5px}
+.barras .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barras .pista i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s steps(6,end)}
+.barras .b.top .pista i{background:var(--tq-comal)}
+.barras .b b{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.nota-sup{font-size:12.5px;color:var(--muted);margin-top:8px;font-style:italic}
+.dato{font-family:var(--mono);font-weight:600}
+.lleva{margin-top:14px;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.lleva b{color:#fff}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.paso.revela .viz{color:var(--ink)}
+.juego{display:grid;gap:8px;margin-top:4px}
+.pj{border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 12px}
+.pj p{font-size:14.5px}
+.pj .seg{margin-top:6px}
+.pj.ok{border-color:var(--teal);background:var(--teal-soft)}
+.pj.bad{border-color:var(--coral);background:var(--coral-soft)}
+.tbl td.imp{color:var(--coral);font-weight:600}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 2 · Valores atípicos<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 2 · Ver para decidir</p>
+    <h1>Nivel 2 · Valores atípicos</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#clase2" aria-label="Clase 2, sábado 20 de febrero"><span class="when clase">CLASE 2</span><span class="what"><b>2.4 millones de boletas equivocadas</b><span>Sáb 20 feb · Literary Digest y Gimli</span></span><span class="min">3 h</span></a>
+        <a href="#captura"><span class="when despues">DESPUÉS</span><span class="what"><b>Error de captura</b><span>610,000 acciones a un yen · Tokio, 2005</span></span><span class="min" data-min="captura">~15 min</span></a>
+        <a href="#clase4" aria-label="Clase 4, sábado 27 de febrero"><span class="when clase">CLASE 4</span><span class="what"><b>La rosa que cambió un hospital</b><span>Sáb 27 feb · Nightingale y Shipman</span></span><span class="min">3 h</span></a>
+        <a href="#outliers"><span class="when despues">DESPUÉS</span><span class="what"><b>Outliers</b><span>El garabato del papel · Cambridge, 1967</span></span><span class="min" data-min="outliers">~15 min</span></a>
+        <a href="#raro"><span class="when despues">DESPUÉS</span><span class="what"><b>Caso raro válido</b><span>La ola de Año Nuevo · Mar del Norte, 1995</span></span><span class="min" data-min="raro">~15 min</span></a>
+        <a href="#clase11" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>La métrica que mentía</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#leverage"><span class="when despues">DESPUÉS</span><span class="what"><b>Leverage</b><span>La boleta mariposa · Florida, 2000</span></span><span class="min" data-min="leverage">~15 min</span></a>
+      </div>
+      <p class="fine" id="clase2">Clase 2: el error de captura se nombra en el caso del planeador de Gimli; aquí lo practicas después, con otro caso.</p>
+      <p class="fine" id="clase4">Clase 4: outliers y caso raro válido se nombran en el caso Shipman; aquí los practicas después, con otros casos.</p>
+      <p class="fine" id="clase11">Clase 11: leverage es práctica para después, cuando ya hayas ajustado una recta. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · ERROR DE CAPTURA ============ -->
+  <article class="concepto" id="captura" aria-labelledby="t-cap">
+    <div class="escena" data-escena="tokio" data-modo="antes" data-alt="Mesa de operaciones en Tokio: el operador teclea VENDER 1 X 610,000 y los campos se cruzan a 610,000 X 1"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 2</p>
+      <h2 id="t-cap">610,000 acciones a un yen</h2>
+      <p class="caso">Bolsa de Tokio, 8 de diciembre de 2005</p>
+      <div class="chips"><span class="chip lime">Error de captura</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El 8 de diciembre de 2005, la empresa de reclutamiento <b>J-Com</b> empezó a cotizar en la Bolsa de Tokio. Un operador de la casa de bolsa <b>Mizuho Securities</b> quería vender <b>1 acción a 610,000 yenes</b>.</p>
+        <p>El sistema recibió otra orden: vender <b>610,000 acciones a 1 yen</b>. La orden pasó.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué regla sencilla habría frenado esa orden antes de entrar?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía esa mañana</h3>
+      <ol class="pistas">
+        <li>J-Com tenía unas 14,500 acciones en circulación.</li>
+        <li>Mizuho se dio cuenta del error e intentó cancelar la orden.</li>
+        <li>Era el primer día que J-Com cotizaba en la bolsa.</li>
+      </ol>
+      <p class="body">Pista 4: tú pones las reglas de la ventanilla. Enciende reglas y mira qué órdenes pasan.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Reglas de validación">
+          <button type="button" data-regla="existe" aria-pressed="false">No más acciones de las que existen</button>
+          <button type="button" data-regla="precio" aria-pressed="false">Precio a menos de 30 % del último</button>
+          <button type="button" data-regla="monto" aria-pressed="false">Monto menor a ¥1,000 millones</button>
+        </div>
+        <div style="overflow-x:auto"><table class="tbl" id="c-tabla"><thead><tr><th>Orden</th><th style="text-align:right">Acciones</th><th style="text-align:right">Precio</th><th>Sale</th></tr></thead><tbody></tbody></table></div>
+        <div class="stats">
+          <div class="stat"><small>Pasan</small><span class="big" id="c-pasan">—</span></div>
+          <div class="stat"><small>Se detienen</small><span class="big" id="c-det">—</span></div>
+        </div>
+        <span class="simu">Supuesto: un último precio de ¥610,000. Las otras órdenes son inventadas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>«Seguro quiso decir lo otro»</h3>
+      <div class="body">
+        <p>Ver el error es fácil: más acciones de las que la empresa tiene. La tentación es corregirlo adivinando: «invirtió los campos». Pero ¿y si quería 61,000 a 10? Quien adivina convierte un error visible en uno invisible.</p>
+        <p>Y mientras alguien adivina, la orden ya está en el mercado.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Error de captura</h3>
+      <div class="body">
+        <p>Un <b>error de captura</b> es un valor que no puede ser, según cómo se genera el dato: una edad de 250 años, una fecha del 31 de febrero, un peso negativo. No es un extremo raro: <b>contradice el dominio</b>. Se detecta con reglas escritas antes de mirar los datos, y no se corrige adivinando: se marca y se pregunta a la fuente.</p>
+        <p>Prueba tres reglas con los registros de una clínica inventada. Ojo con quien tiene 102 años:</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Reglas de la clínica">
+          <button type="button" data-rc="edad" aria-pressed="false">Edad de 0 a 120</button>
+          <button type="button" data-rc="fecha" aria-pressed="false">Fecha que existe</button>
+          <button type="button" data-rc="peso" aria-pressed="false">Peso mayor a 0</button>
+        </div>
+        <div style="overflow-x:auto"><table class="tbl" id="c-clin"><thead><tr><th>Paciente</th><th style="text-align:right">Edad</th><th>Fecha</th><th style="text-align:right">Kg</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+        <div class="stats">
+          <div class="stat"><small>Marcados</small><span class="big" id="c-marc">—</span></div>
+          <div class="stat"><small>Imposibles</small><span class="big" id="c-imp">3</span></div>
+        </div>
+        <span class="simu">Registros inventados para practicar.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: marcar órdenes que violan reglas del dominio; no corregirlas.</span>
+<span class="c"># Tú verificas: prueba la regla con una orden imposible y con una orden normal.</span>
+import pandas as pd
+ordenes = pd.read_csv("ordenes.csv")                 <span class="c"># acciones, precio, emisora</span>
+existen = 14_500                                     <span class="c"># acciones de J-Com en circulación</span>
+ordenes["imposible"] = ordenes["acciones"] &gt; existen
+print(ordenes[ordenes["imposible"]])                 <span class="c"># se revisan con la fuente, no se adivinan</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Error de captura</dt><dd>Un valor que viola reglas del proceso, del formato o del dominio.</dd>
+        <dt>Regla de validación</dt><dd>Una condición que todo dato debe cumplir para aceptarse, escrita antes de verlo.</dd>
+        <dt>Dominio</dt><dd>Lo que puede pasar en el mundo real que mide la variable.</dd>
+        <dt>Imputar</dt><dd>Llenar o cambiar un valor con una estimación. Con errores de captura, solo con evidencia de la fuente.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="captura" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges la ventanilla de Mizuho. ¿Qué instalas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Nada: confío en los operadores</button>
+        <button type="button" data-dec aria-pressed="false">Un tope de acciones existentes</button>
+        <button type="button" data-dec aria-pressed="false">Un botón rápido para cancelar</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de aceptar un dato…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-captura">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>¥40,700 millones</h3>
+      <div class="escena" data-escena="tokio" data-modo="despues" data-alt="Mesa de operaciones en Tokio: la orden cruzada pasa, la gráfica se desploma, suena la alarma y aparece la pérdida"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="captura">—</b>. La orden era más de <b>41 veces</b> el total de acciones de J-Com que existían (610,000 contra unas 14,500), y el sistema la aceptó. Mizuho intentó cancelarla y la cancelación no entró a tiempo. Para deshacer el daño tuvo que recomprar acciones, y perdió alrededor de <b>40,700 millones de yenes</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Orden / existentes</small><span class="big" data-hud="41 veces">—</span></div>
+        <div class="stat"><small>Pérdida</small><span class="big" data-hud="¥40,700 M">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px"><p>El primer ministro Junichiro Koizumi dijo que había que tomar medidas para evitar otro error así. En 2006 Mizuho demandó a la Bolsa de Tokio por 41,500 millones de yenes, alegando que su sistema tardó en procesar la cancelación.</p></div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Mizuho sí intentó cancelar, y eso no bastó: la cancelación no entró a tiempo. Un botón de deshacer llega tarde; una regla escrita antes de que la orden entre la habría frenado.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="captura"></p>
+      <div class="puente"><span>🔁</span><span><b>Ya lo viste en clase.</b> El error de captura apareció en la clase 2, en el caso del planeador de Gimli. Aquí lo practicas con otro caso.</span></div>
+      <p class="frase">Escribe las reglas de lo imposible antes de mirar los datos, y lo que las rompa se pregunta a la fuente, no se adivina.</p>
+      <p class="src">Fuentes: Al Jazeera (AFP), <a href="https://www.aljazeera.com/news/2005/12/9/224m-typo-shakes-tokyo-exchange">«$224m typo shakes Tokyo exchange»</a> (9 de diciembre de 2005); <i>The Japan Times</i>, <a href="https://www.japantimes.co.jp/news/2006/10/28/business/mizuho-securities-sues-tse-over-41-billion-yen-trade-fiasco/">«Mizuho Securities sues TSE over 41 billion yen trade fiasco»</a> (28 de octubre de 2006); <i>The Japan Times</i>, <a href="https://japantimes.co.jp/news/2005/12/09/business/mizuho-securities-mars-j-coms-market-debut">«Mizuho Securities mars J-Com's market debut»</a> (9 de diciembre de 2005); Phys.org, <a href="https://phys.org/news/2005-12-wrong-slams-mizuho.html">«Wrong order slams Mizuho's finances»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-captura">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El ticket de $0</h3>
+      <p class="body">Aparece un ticket de 300 órdenes de suadero a $0. Paco propone cambiarlo por «3 a $25», que «seguro es lo que quiso decir». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="captura" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · OUTLIERS ============ -->
+  <article class="concepto" id="outliers" aria-labelledby="t-out">
+    <div class="escena" data-escena="cambridge" data-modo="antes" data-alt="Campo de antenas de noche en Cambridge: la pluma traza el papel, Bell lo recorre y el letrero pregunta si es ruido"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 4</p>
+      <h2 id="t-out">El garabato del papel</h2>
+      <p class="caso">Cambridge, Inglaterra, 1967</p>
+      <div class="chips"><span class="chip lime">Outliers</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos y por qué?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1967, <b>Jocelyn Bell</b> (hoy Bell Burnell), estudiante de doctorado en Cambridge, operaba con su director, <b>Antony Hewish</b>, un radiotelescopio nuevo del Observatorio Mullard: miles de antenas de alambre sobre unas dos hectáreas de campo. Una pluma trazaba la señal en un rollo de papel, unos <b>30 metros cada día</b>, y ella lo revisaba a mano.</p>
+        <p>El papel se llenaba de interferencias, ruido de origen humano que había que descartar. En agosto apareció un garabato raro: ocupaba <b>un cuarto de pulgada</b> (unos 6 mm) en un rollo de unos 120 metros.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un garabato de 6 mm entre 120 metros de papel. ¿Qué haces?</h3>
+      <div class="mc" data-mc="u1"></div>
+    </div>
+
+    <div class="paso locked" data-after="u1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el rollo</h3>
+      <ol class="pistas">
+        <li>El garabato no aparecía todos los días.</li>
+        <li>Por su forma, se parecía a las interferencias de origen humano que llenaban el papel.</li>
+        <li>Una estrella pasa cada día unos 4 minutos antes por el reloj de pared.</li>
+      </ol>
+      <p class="body">Pista 4: treinta días de papel simulado. Cada renglón es un día; cada cuadrito, un pico. La regla marca en rojo los que saltan demasiado. Mueve la regla y cambia de reloj.</p>
+      <div class="viz">
+        <svg id="u-svg" viewBox="0 0 360 220" role="img" aria-label="Picos de señal por día y hora; los que pasan la regla se marcan en rojo"></svg>
+        <label class="slider">Marcar un salto mayor a: <output id="u-tout">3 desviaciones</output><input type="range" id="u-t" min="2" max="6" step="0.5" value="3"></label>
+        <div class="seg" role="group" aria-label="Reloj"><button type="button" data-reloj="pared" aria-pressed="true">Reloj de pared</button><button type="button" data-reloj="estrellas" aria-pressed="false">Reloj de estrellas</button></div>
+        <div class="stats">
+          <div class="stat"><small>Picos marcados</small><span class="big" id="u-n">—</span></div>
+          <div class="stat"><small>Se repiten</small><span class="big" id="u-base">—</span></div>
+        </div>
+        <span class="simu">Simulación: interferencias al azar y una fuente que pasa cada día unos 4 minutos antes. No son los registros de Bell.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="u1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La regla no distingue</h3>
+      <div class="body">
+        <p>En la simulación, la regla marca la señal junto con el ruido, y con una regla estricta ni siquiera la marca. Lo que la separa no es qué tan alto salta, sino <b>cuándo vuelve</b>.</p>
+        <p>Y Bell tiene 30 metros de papel nuevos cada día. Si la regla decide sola, la señal se va a la basura con el ruido.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="u1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Outliers</h3>
+      <div class="body">
+        <p>Un <b>outlier</b> (valor atípico) es una observación inusualmente lejos del resto, según una regla y un contexto. Reglas comunes: más de 3 desviaciones estándar, o fuera de 1.5 veces la caja del boxplot. La regla <b>encuentra candidatos</b>; no decide.</p>
+        <p>Pruébalo con las lecturas de un refrigerador: una salta porque abrieron la puerta (pasó de verdad) y otra porque falló el sensor. La regla no sabe cuál es cuál.</p>
+      </div>
+      <div class="viz">
+        <svg id="u-tool" viewBox="0 0 360 180" role="img" aria-label="Lecturas de temperatura de un refrigerador con las marcadas por la regla"></svg>
+        <label class="slider">Marcar a más de: <output id="u-zout">3 desviaciones</output><input type="range" id="u-z" min="1" max="5" step="0.5" value="3"></label>
+        <div class="stats">
+          <div class="stat"><small>Marcadas</small><span class="big" id="u-mz">—</span></div>
+          <div class="stat"><small>Promedio, todas</small><span class="big" id="u-m1">—</span></div>
+          <div class="stat"><small>Sin marcadas</small><span class="big" id="u-m2">—</span></div>
+        </div>
+        <p class="fine">Toca un punto rojo para saber qué pasó.</p>
+        <p class="fb" id="u-que" hidden></p>
+        <span class="simu">Lecturas simuladas de un refrigerador, una por hora.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: marcar los picos de más de 3 desviaciones estándar, sin borrarlos.</span>
+<span class="c"># Tú verificas: ¿algún marcado se repite a la misma hora sideral en días distintos?</span>
+import pandas as pd
+r = pd.read_csv("registro.csv")                    <span class="c"># dia, minuto_reloj, senal</span>
+z = (r["senal"] - r["senal"].mean()) / r["senal"].std()
+r["marcado"] = z.abs() &gt; 3                         <span class="c"># candidatos, no errores</span>
+r["min_sideral"] = (r["minuto_reloj"] + 3.93 * r["dia"]) % 1440   <span class="c"># deshace los 4 min diarios</span>
+m = r[r["marcado"]]
+print(m.groupby(m["min_sideral"] // 10)["dia"].nunique().nlargest(3))  <span class="c"># ¿días distintos, misma hora?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Outlier</dt><dd>Observación inusualmente lejana según una regla y un contexto.</dd>
+        <dt>Regla de 3 desviaciones</dt><dd>Atípico si se aleja de la media más de 3 desviaciones estándar.</dd>
+        <dt>Bandera de calidad</dt><dd>Una marca que dice «revisar este dato». Debe acompañarse de alguien que lo revise.</dd>
+        <dt>Hora sideral</dt><dd>La hora medida contra las estrellas. Un día sideral dura unas 23 h 56 min: por eso una estrella pasa cada día unos 4 minutos antes por el reloj de pared.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="u1" data-firma-paso="outliers" data-apuesta="u1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Jocelyn Bell. ¿Qué haces con el garabato?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo descarto como ruido</button>
+        <button type="button" data-dec aria-pressed="false">Lo sigo y lo registro más rápido</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de borrar un valor atípico…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-outliers">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una estrella que late</h3>
+      <div class="escena" data-escena="cambridge" data-modo="despues" data-alt="Campo de antenas de noche: el garabato vuelve cada noche un poco antes y el letrero pasa de RUIDO a LGM-1"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="outliers">—</b>. Bell no lo tiró. Hacia finales de agosto notó que el garabato volvía a la misma hora sideral, aunque no todos los días: estaba fijo entre las estrellas. El 28 de noviembre, con un registro más rápido, vio pulsos separados por unos <b>1.3 segundos</b>.</p>
+        <p>Revisaron si era interferencia humana y, medio en broma, lo llamaron LGM, por «hombrecitos verdes» en inglés. En diciembre Bell encontró una segunda fuente en otra parte del cielo: era un fenómeno natural, no un mensaje. Lo publicaron en <i>Nature</i> el 24 de febrero de 1968; hoy esas fuentes se llaman <b>púlsares</b>. El Nobel de Física de 1974 por su descubrimiento fue para Antony Hewish y Martin Ryle.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Entre pulsos</small><span class="big" data-hud="~1.3 s">—</span></div>
+        <div class="stat"><small>En Nature</small><span class="big" data-hud="1968">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Por su forma sí se parecía a una interferencia. Lo que lo separaba era su horario: volvía al paso de las estrellas, unos 4 minutos antes cada día, algo que el ruido humano no hace.</p>
+      <p class="veredicto" data-veredicto="u1"></p>
+      <p class="veredicto" data-eco-frase="outliers"></p>
+      <div class="puente"><span>🔁</span><span><b>Ya lo viste en clase.</b> Los outliers aparecieron en la clase 4, en el caso Shipman. Aquí los practicas con otro caso.</span></div>
+      <p class="frase">Una regla encuentra candidatos; una persona decide. Antes de borrar, pregunta si se repite con un patrón que el ruido no tendría.</p>
+      <p class="src">Fuentes: University of Cambridge, <a href="https://www.cam.ac.uk/stories/journeysofdiscovery-pulsars">«Journeys of discovery: pulsars»</a>; Alan Penny, <a href="https://arxiv.org/abs/1302.0641">«The SETI Episode in the 1967 Discovery of Pulsars»</a>, <i>The European Physical Journal H</i> (2013); APS News, <a href="https://www.aps.org/apsnews/2024/02/jocelyn-bell-burnell-discovery-pulsars">sobre Jocelyn Bell Burnell y el descubrimiento de los púlsares</a> (febrero de 2024); A. Hewish, S. J. Bell y coautores, «Observation of a Rapidly Pulsating Radio Source», <i>Nature</i> 217, 709–713 (1968).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-outliers">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El día que siempre sale raro</h3>
+      <p class="body">La regla de Paco marca como raro cualquier día que vende tres veces el promedio. Revisando cinco años, el marcado cae siempre en la misma fecha: el 12 de diciembre. Paco quiere borrar esos días. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="u2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="outliers" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · CASO RARO VÁLIDO ============ -->
+  <article class="concepto" id="raro" aria-labelledby="t-raro">
+    <div class="escena" data-escena="draupner" data-modo="antes" data-alt="Plataforma en el Mar del Norte: pasan olas de unos 12 metros bajo el láser y llega una enorme; el letrero pregunta si es falla"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 4</p>
+      <h2 id="t-raro">La ola de Año Nuevo</h2>
+      <p class="caso">Mar del Norte, frente a Noruega, 1 de enero de 1995</p>
+      <div class="chips"><span class="chip lime">Caso raro válido</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuánto me puedo equivocar y cuánto cuesta?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La plataforma <b>Draupner</b> sostiene gasoductos en el Mar del Norte, a unos 160 km de la costa sur de Noruega. Debajo tiene un láser que apunta al agua y mide cada ola.</p>
+        <p>El 1 de enero de 1995 había tormenta: la altura significativa de las olas (el promedio del tercio más alto) era de unos <b>12 metros</b>. A las 15:24 el láser registró una ola de <b>25.6 metros</b>. La plataforma estaba diseñada para resistir una ola de unos 20 metros, calculada como la de una vez cada 10,000 años.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué harías con ese registro de 25.6 metros?</h3>
+      <div class="mc" data-mc="q1"></div>
+    </div>
+
+    <div class="paso locked" data-after="q1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había esa tarde</h3>
+      <ol class="pistas">
+        <li>La ola mide más del doble que la altura significativa de esa tarde.</li>
+        <li>Quienes analizaron primero los datos pensaron que había sido una falla técnica.</li>
+        <li>Los marineros hablaban desde hacía mucho de olas gigantes que aparecían de la nada; para muchos científicos eran historias.</li>
+      </ol>
+      <p class="body">Pista 4: las olas de esa tarde, una tras otra. Toca una barra para ver su altura.</p>
+      <div class="viz">
+        <svg id="q-svg" viewBox="0 0 360 180" role="img" aria-label="Alturas de olas sucesivas con una ola de 25.6 metros"></svg>
+        <div class="stats">
+          <div class="stat"><small>Ola tocada</small><span class="big" id="q-ola">—</span></div>
+          <div class="stat"><small>Contra la significativa</small><span class="big" id="q-x">—</span></div>
+        </div>
+        <span class="simu">Las olas pequeñas son simuladas, ajustadas a una altura significativa de 12 m. La de 25.6 m es la registrada.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="q1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Raro no es imposible</h3>
+      <div class="body">
+        <p>Con las reglas del caso anterior, la ola es un outlier enorme. Si la tratas como error, la gráfica queda limpia y el diseño de la plataforma parece seguro.</p>
+        <p>Si es real, el diseño estaba calculado para olas que no cubrían lo que el mar sí hace. Borrar o conservar cambia qué se construye después.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="q1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Caso raro válido</h3>
+      <div class="body">
+        <p>Un <b>caso raro válido</b> es infrecuente, pero consistente con el dominio y con la medición. Se reconoce por <b>evidencia independiente</b>: otros instrumentos, efectos físicos, contexto que lo hace posible. Y suele ser el dato más valioso: dice dónde termina lo que creías saber.</p>
+        <p>Practica con otro caso: el sismógrafo de una escuela registra un salto enorme. Para cada pista, decide hacia dónde empuja.</p>
+      </div>
+      <div class="viz">
+        <div id="q-juego" class="juego"></div>
+        <div class="stats">
+          <div class="stat"><small>Pistas bien leídas</small><span class="big" id="q-v">0 de 4</span></div>
+        </div>
+        <div class="row" id="q-final" hidden><button class="btn ghost" type="button" data-qd="borrar">Borrar el registro</button><button class="btn ghost" type="button" data-qd="guardar">Conservarlo marcado</button></div>
+        <p class="fb" id="q-fb" hidden></p>
+        <span class="simu">Caso inventado para practicar.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: marca las olas mayores a 2 veces la altura significativa y cruza con otros sensores.</span>
+<span class="c"># Tú verificas: ninguna fila se borra; cada marcada lleva su evidencia en otra columna.</span>
+import pandas as pd
+olas = pd.read_csv("draupner.csv")               <span class="c"># hora, altura_m, hs_m, confirma_otro_sensor</span>
+olas["extrema"] = olas["altura_m"] &gt; 2 * olas["hs_m"]
+print(olas[olas["extrema"]][["hora", "altura_m", "confirma_otro_sensor"]])</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Caso raro válido</dt><dd>Infrecuente pero consistente con el dominio y con el proceso de medición.</dd>
+        <dt>Altura significativa</dt><dd>El promedio de la tercera parte más alta de las olas en un periodo.</dd>
+        <dt>Ola anómala</dt><dd>Una ola de más del doble de la altura significativa. En inglés, <i>rogue wave</i> o <i>freak wave</i>.</dd>
+        <dt>Evidencia independiente</dt><dd>Una confirmación que no depende del mismo instrumento que dio el dato raro.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="q1" data-firma-paso="raro" data-apuesta="q1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Revisas los datos de Draupner. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo borro: falla del láser</button>
+        <button type="button" data-dec aria-pressed="false">Lo marco y busco confirmación</button>
+        <button type="button" data-dec aria-pressed="false">Lo cambio por 20 m</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Si un dato raro tiene evidencia…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-raro">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La primera ola anómala medida</h3>
+      <div class="escena" data-escena="draupner" data-modo="despues" data-alt="Plataforma en el Mar del Norte: la ola de 25.6 metros pasa bajo el láser y el letrero dice CONFIRMADA"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="raro">—</b>. Otros sensores confirmaron la lectura y la plataforma tuvo daños menores. El análisis posterior concluyó que los datos eran correctos.</p>
+        <p>Fue la primera ola anómala registrada por un instrumento de medición, y ayudó a aceptar que esas olas existen en la naturaleza: ya no eran solo historias de marineros.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Ola registrada</small><span class="big" data-hud="25.6 m">—</span></div>
+        <div class="stat"><small>Ola de diseño</small><span class="big" data-hud="~20 m">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Al principio sí pensaron que era una falla técnica. La sospecha se resolvió con evidencia independiente: otros sensores y los daños en la plataforma. Si la hubieran borrado, la gráfica habría quedado limpia y equivocada.</p>
+      <p class="veredicto" data-veredicto="q1"></p>
+      <p class="veredicto" data-eco-frase="raro"></p>
+      <div class="puente"><span>🔁</span><span><b>Ya lo viste en clase.</b> El caso raro válido apareció en la clase 4, en el caso Shipman. Aquí lo practicas con otro caso.</span></div>
+      <p class="frase">Antes de quitar un dato raro, busca evidencia independiente; si se confirma, es el dato que más te enseña.</p>
+      <p class="src">Fuentes: Wikipedia, <a href="https://en.wikipedia.org/wiki/Draupner_wave">«Draupner wave»</a>; ECMWF, <a href="https://www.ecmwf.int/sites/default/files/elibrary/2016/18039-what-conditions-led-draupner-freak-wave.pdf">«What conditions led to the Draupner freak wave?»</a> (2016).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-raro">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los 400 tacos del martes</h3>
+      <p class="body">Un martes llega un pedido de 400 tacos para una boda, pagado por adelantado. Paco lo quiere borrar porque «arruina el promedio». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="q2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="raro" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · LEVERAGE ============ -->
+  <article class="concepto" id="leverage" aria-labelledby="t-lev">
+    <div class="escena" data-escena="florida" data-modo="antes" data-alt="Pizarrón con los condados de Florida: los puntos caen, Palm Beach aparece muy arriba y Miami-Dade llega sola a la derecha"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 11</p>
+      <h2 id="t-lev">La boleta mariposa</h2>
+      <p class="caso">Florida, EE. UU., elección presidencial de 2000</p>
+      <div class="chips"><span class="chip lime">Leverage</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En la elección presidencial de 2000, Florida decidió el resultado nacional por muy pocos votos. En el condado de <b>Palm Beach</b> la boleta tenía los candidatos en dos columnas, con los agujeros para marcar en medio: la llamaron «boleta mariposa».</p>
+        <p>Ahí, <b>Pat Buchanan</b>, un candidato de un partido pequeño, sacó <b>3,407 votos</b>. En ningún otro condado pasó de 1,010. Aquí no se trata de quién debía ganar, sino de qué hace un solo punto con una recta: votos por Buchanan contra votos por George W. Bush, condado por condado.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si ajustas una recta de votos por Buchanan contra votos por Bush en los 67 condados, ¿qué condado la jala más?</h3>
+      <div class="mc" data-mc="l1"></div>
+    </div>
+
+    <div class="paso locked" data-after="l1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el conteo</h3>
+      <ol class="pistas">
+        <li>Miami-Dade es el condado con más votos por Bush: queda solo en el extremo derecho de la gráfica.</li>
+        <li>Palm Beach es, por mucho, el punto que más se aleja de cualquier recta razonable.</li>
+        <li>En Palm Beach, Buchanan sacó más del triple de votos que en cualquier otro condado.</li>
+      </ol>
+      <p class="body">Pista 4: cada punto es un condado. Toca uno, o elígelo en la lista, para ver sus votos.</p>
+      <div class="viz">
+        <svg id="l-svg" viewBox="0 0 360 230" role="img" aria-label="Votos por Buchanan contra votos por Bush en 67 condados"></svg>
+        <label class="slider">Condado: <select id="l-sel" style="border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);min-height:44px"></select></label>
+        <div class="stats">
+          <div class="stat"><small>Por Bush</small><span class="big" id="l-bu">—</span></div>
+          <div class="stat"><small>Por Buchanan</small><span class="big" id="l-bc">—</span></div>
+        </div>
+        <span class="simu">Datos reales por condado (Adams y Fastnow, 2000, paquete carData de R). Conteos de esos días, no los certificados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="l1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Dos rarezas distintas</h3>
+      <div class="body">
+        <p>Palm Beach queda lejos hacia arriba. Miami-Dade queda lejos hacia la derecha. Una recta de mínimos cuadrados se deja jalar por puntos lejanos, pero no todos los «lejos» empujan igual.</p>
+        <p>Si solo vigilas el punto más alejado de la recta, puede que se te escape el otro.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="l1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Leverage</h3>
+      <div class="body">
+        <p>El <b>leverage</b> (palanca) mide qué tan alejado está un punto en el eje <i>x</i>, el de la variable que explica. Un punto solitario en un extremo de <i>x</i> puede mover la recta como una palanca. El <b>residuo</b> es otra cosa: qué tan lejos queda el punto de la recta en el eje <i>y</i>. La <b>influencia</b> combina las dos.</p>
+        <p>Mueve el punto naranja de este mercado inventado y mira cuánto cambia la pendiente:</p>
+      </div>
+      <div class="viz">
+        <svg id="l-tool" viewBox="0 0 360 210" role="img" aria-label="Doce puntos con una recta; un punto naranja movible y la recta sin él"></svg>
+        <label class="slider">Punto naranja en x: <output id="l-xout">50</output><input type="range" id="l-x" min="10" max="150" step="5" value="50"></label>
+        <label class="slider">Arriba o abajo de la recta: <output id="l-yout">0</output><input type="range" id="l-y" min="-60" max="60" step="5" value="0"></label>
+        <div class="stats">
+          <div class="stat"><small>Palanca</small><span class="big" id="l-h">—</span></div>
+          <div class="stat"><small>Residuo</small><span class="big" id="l-r">—</span></div>
+          <div class="stat"><small>Pendiente cambia</small><span class="big" id="l-dp">—</span></div>
+        </div>
+        <p class="fine">Línea continua: recta con todos. Punteada: recta sin el punto naranja.</p>
+        <span class="simu">Datos inventados: clientes (x) y ventas (y) de 12 puestos más uno movible.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: leverage y residuo de cada condado en la recta Buchanan ~ Bush.</span>
+<span class="c"># Tú verificas: los leverages suman 2 (número de parámetros), y el de mayor leverage es el de x más extremo.</span>
+import statsmodels.api as sm
+X = sm.add_constant(fl["BUSH"]); m = sm.OLS(fl["BUCHANAN"], X).fit()
+inf = m.get_influence()
+fl["leverage"], fl["residuo"] = inf.hat_matrix_diag, m.resid
+print(fl.sort_values("leverage").tail(3), fl["leverage"].sum())   <span class="c"># suma ≈ 2</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Leverage (palanca)</dt><dd>Qué tan lejos está un punto del centro de los valores de <i>x</i>. Va de 0 a 1.</dd>
+        <dt>Residuo</dt><dd>Valor observado menos el que predice la recta.</dd>
+        <dt>Influencia</dt><dd>Cuánto cambia la recta si quitas el punto. Crece con leverage y residuo juntos.</dd>
+        <dt>Distancia de Cook</dt><dd>Una medida de influencia que combina las dos cosas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="l1" data-firma-paso="leverage" data-apuesta="l1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres analista en 2000. ¿Qué condado reportas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Solo Palm Beach</button>
+        <button type="button" data-dec aria-pressed="false">Solo Miami-Dade</button>
+        <button type="button" data-dec aria-pressed="false">Los dos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando un punto parece raro en una recta…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-leverage">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Dos condados, casi el mismo empujón</h3>
+      <div class="escena" data-escena="florida" data-modo="despues" data-alt="Pizarrón con los condados de Florida: la recta cambia de pendiente, 4.9 con todos, 3.5 sin Palm Beach y 6.4 sin Miami-Dade"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="leverage">—</b>. Con los 67 condados, la pendiente es de <b>4.9</b> votos por Buchanan por cada 1,000 por Bush. Sin Palm Beach baja a <b>3.5</b>; sin Miami-Dade sube a <b>6.4</b>: casi el mismo empujón, en sentidos opuestos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Con todos</small><span class="big" data-hud="4.9">—</span></div>
+        <div class="stat"><small>Sin Palm Beach</small><span class="big" data-hud="3.5">—</span></div>
+        <div class="stat"><small>Sin Miami-Dade</small><span class="big" data-hud="6.4">—</span></div>
+      </div>
+      <div class="viz">
+        <svg id="l-real" viewBox="0 0 360 230" role="img" aria-label="Votos por Buchanan contra votos por Bush con la recta ajustada"></svg>
+        <div class="seg" role="group" aria-label="Condados incluidos"><button type="button" data-cond="PALM.BEACH" aria-pressed="true">Palm Beach</button><button type="button" data-cond="DADE" aria-pressed="true">Miami-Dade</button></div>
+        <div class="stats">
+          <div class="stat"><small>Pendiente</small><span class="big" id="l-pend">—</span></div>
+        </div>
+        <span class="simu">Datos reales (carData::Florida). Quita y pon condados.</span>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Palm Beach pesa por su residuo: le sobran unos 2,600 votos respecto de la recta, con palanca modesta (0.07). Miami-Dade pesa por su palanca, la más alta (0.30), y también le faltan unos 900 votos. Distancia de Cook: 2.2 y 2.0; ningún otro condado llega a 0.02.</p>
+        <p>Un estudio publicado en 2001 en la <i>American Political Science Review</i> comparó Palm Beach con los demás condados y sus votos por correo con los del día de la elección. Concluyó que la boleta mariposa hizo que más de 2,000 votantes demócratas votaran por error por Buchanan: más que el margen certificado de Bush en Florida.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Palm Beach sí es el punto más lejano de la recta, pero estar lejos en <i>y</i> no es lo mismo que jalarla más. Miami-Dade, sola en el extremo de <i>x</i>, la mueve casi igual.</p>
+      <p class="veredicto" data-veredicto="l1"></p>
+      <p class="veredicto" data-eco-frase="leverage"></p>
+      <p class="frase">Pregunta dos cosas de un punto raro: qué tan lejos está en x (palanca) y qué tan lejos queda de la recta (residuo); quítalo y mira cuánto se mueve todo.</p>
+      <p class="src">Fuentes: Jonathan N. Wand y coautores, <a href="https://www.cambridge.org/core/product/90253BB8ADFD43F862FCBFA4F0BF00A3">«The Butterfly Did It: The Aberrant Vote for Buchanan in Palm Beach County, Florida»</a>, <i>American Political Science Review</i> 95(4), 2001; datos: Adams y Fastnow (2000), conjunto <code>Florida</code> del paquete carData de R.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-leverage">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El día de 41 °C</h3>
+      <p class="body">En una recta de ventas contra temperatura, el único día de 41 °C queda justo sobre la recta. Paco dice: «Ese día es normal, no influye». ¿Qué le dices?</p>
+      <div class="mc" data-mc="l2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="leverage" data-bits="20" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 2 · Valores atípicos</footer>
+
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N2·T4"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // El odómetro del HUD separa cada carácter: los espacios normales se colapsan, así que van como espacios duros.
+  { const h0 = window.hud; window.hud = (el, v) => h0(el, String(v).replace(/ /g, " ")); }
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar, REDUCIR = window.REDUCIR;
+  const LETRA = "ABCDE";
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    c1: { a: 1, opts: [
+      "Que el precio no pueda ser menor a 1 yen",
+      "Que nadie venda más acciones de las que existen",
+      "Que el operador escriba más despacio",
+      "Que cada orden lleve tres firmas y un sello de recibido" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El sello de recibido llega el lunes. " + REGISTRADA] },
+    c2: { a: 2, opts: [
+      "Cambiarlo por «3 a $25»: es lo más probable",
+      "Borrarlo sin avisar a nadie",
+      "Marcarlo y preguntar a quien lo cobró; si nadie sabe, dejarlo fuera con una nota",
+      "Mandarlo a la junta de conciliación de tickets" ],
+      fb: ["Adivinar convierte un error visible en uno invisible: ¿y si eran 30 a $25?", "Borrar sin nota pierde la pista de que algo falló en la caja.", "Eso: rompe una regla del negocio, así que se marca y se pregunta a la fuente.", "La junta se reúne el próximo trimestre. El ticket sigue en $0."] },
+    u1: { a: 2, opts: [
+      "Lo descarto: parece interferencia y es diminuto",
+      "Lo promedio con el resto de la noche",
+      "Lo marco y reviso si vuelve, y a qué hora",
+      "Lo archivo en la carpeta «Pendientes del año pasado»" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Esa carpeta ya no cierra. " + REGISTRADA] },
+    u2: { a: 3, opts: [
+      "Borrarlos: la regla los marcó",
+      "Promediarlos con el resto de la semana",
+      "Bajar la regla a «dos veces el promedio» para que no salgan",
+      "Revisar por qué se repiten: un patrón así no es ruido, y hay que planearlo" ],
+      fb: ["La regla encuentra candidatos; no decide. Ese día vuelve cada año.", "Promediarlo esconde justo el día que más hay que preparar.", "Cambiar la regla para no ver el dato no lo quita del mundo.", "Eso: se repite cada 12 de diciembre, día de la Virgen de Guadalupe. Es un caso real que hay que planear, no borrar."] },
+    q1: { a: 0, opts: [
+      "Guardarlo marcado y buscar confirmación aparte",
+      "Borrarlo: es más del doble que todas las demás",
+      "Reemplazarlo por la ola más alta de las otras",
+      "Mandarlo al buzón de sugerencias del muelle" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El buzón se vacía cada trimestre. " + REGISTRADA] },
+    q2: { a: 1, opts: [
+      "Borrarlo: arruina el promedio",
+      "Marcarlo como evento especial y calcular el martes típico aparte, sin perder el dato",
+      "Cambiarlo por 40 tacos, que es lo normal",
+      "Esperar a que el comité de eventos lo apruebe" ],
+      fb: ["Es raro, pero real y pagado: borrarlo pierde el dato que dice cuánto puedes vender en una boda.", "Eso: es un caso raro válido. Se queda, marcado, y no contamina el promedio del martes típico.", "Cambiarlo inventa un dato que no pasó.", "El comité llegó cuando ya se habían comido los 400."] },
+    l1: { a: 3, opts: [
+      "Palm Beach: es el punto que más se aleja de la recta",
+      "Miami-Dade: es el más grande y está solo a la derecha",
+      "El de la casilla más cerca de la máquina de café",
+      "Los dos, casi igual, cada uno por una razón distinta" ],
+      fb: [REGISTRADA, REGISTRADA, "La máquina de café no vota. " + REGISTRADA, REGISTRADA] },
+    l2: { a: 0, opts: [
+      "Puede estar sobre la recta justo porque la jala: tiene mucha palanca. Quítalo y mira cuánto cambia",
+      "Tiene razón: si está sobre la recta, no influye",
+      "Quitar todos los días de calor para estar seguros",
+      "Pedir al área de clima que ajuste el termostato de la gráfica" ],
+      fb: ["Eso: un punto solo en un extremo de x puede arrastrar la recta hacia él y por eso verse «normal».", "Un residuo chico no quiere decir poca influencia: con mucha palanca, el punto se acerca a la recta porque la mueve.", "Quitar días por regla pierde información; quita uno a la vez y mira qué cambia.", "El termostato quedó en 22 °C. La recta sigue igual."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("abierto"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance ----------
+  const TOTAL = $$("[data-terminar]").length;
+  const terminados = new Set();
+  $("#avance").textContent = `0 de ${TOTAL}`;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+  const normal01 = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const semilla = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const etq = (svg, x, y, txt, ex = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, ex), svg); t.textContent = txt; return t; };
+
+  // ---------- 1 · error de captura ----------
+  // Pista 4: la ventanilla (último precio supuesto de ¥610,000; las demás órdenes son inventadas).
+  const EXISTEN = 14500, ULTIMO = 610000;
+  const ORDENES = [["Mizuho (la que entró)", 610000, 1], ["Mizuho (la que quería)", 1, 610000], ["Fondo A", 20, 615000], ["Inversionista B", 3, 590000], ["Operador C", 5, 61000], ["Fondo D", 2000, 600000]];
+  const reglas = { existe: false, precio: false, monto: false };
+  function pintarC() {
+    let pasan = 0, det = 0;
+    $("#c-tabla tbody").innerHTML = ORDENES.map(([n, a, p]) => {
+      const motivos = [];
+      if (reglas.existe && a > EXISTEN) motivos.push("no existen tantas");
+      if (reglas.precio && Math.abs(p - ULTIMO) / ULTIMO > 0.3) motivos.push("precio lejano");
+      if (reglas.monto && a * p >= 1e9) motivos.push("monto alto");
+      motivos.length ? det++ : pasan++;
+      return `<tr><td>${n}</td><td class="n">${fmt(a)}</td><td class="n">¥${fmt(p)}</td><td style="color:${motivos.length ? "var(--coral)" : "var(--teal-dark)"};font-weight:600">${motivos.length ? "Detenida (" + motivos.join(", ") + ")" : "Pasa"}</td></tr>`;
+    }).join("");
+    hud($("#c-pasan"), pasan); hud($("#c-det"), det);
+  }
+  $$("[data-regla]").forEach((b) => (b.onclick = () => { const k = b.dataset.regla; reglas[k] = !reglas[k]; b.setAttribute("aria-pressed", String(reglas[k])); pintarC(); }));
+  pintarC();
+  // Herramienta: registros inventados de una clínica; tres imposibles y uno raro pero posible.
+  const CLIN = [["Ana", 34, [2024, 3, 12], 61], ["Luis", 250, [2024, 3, 12], 80], ["Rosa", 41, [2024, 2, 31], 70], ["Tere", 29, [2024, 5, 4], -65], ["Don Memo", 102, [2024, 6, 1], 58], ["Iván", 8, [2024, 7, 19], 27], ["Sara", 63, [2024, 9, 30], 72]];
+  const existeFecha = ([a, m, d]) => { const f = new Date(a, m - 1, d); return f.getMonth() === m - 1 && f.getDate() === d; };
+  const rc = { edad: false, fecha: false, peso: false };
+  function pintarClin() {
+    let marc = 0;
+    $("#c-clin tbody").innerHTML = CLIN.map(([n, e, f, k]) => {
+      const mal = [];
+      if (rc.edad && (e < 0 || e > 120)) mal.push("edad");
+      if (rc.fecha && !existeFecha(f)) mal.push("fecha");
+      if (rc.peso && k <= 0) mal.push("peso");
+      if (mal.length) marc++;
+      return `<tr><td>${n}</td><td class="n">${e}</td><td style="white-space:nowrap">${f[2]}/${f[1]}/${f[0]}</td><td class="n">${k}</td><td class="${mal.length ? "imp" : ""}">${mal.length ? "Revisar: " + mal.join(", ") : "Pasa"}</td></tr>`;
+    }).join("");
+    hud($("#c-marc"), `${marc} de ${CLIN.length}`);
+  }
+  $$("[data-rc]").forEach((b) => (b.onclick = () => { const k = b.dataset.rc; rc[k] = !rc[k]; b.setAttribute("aria-pressed", String(rc[k])); pintarClin(); }));
+  pintarClin();
+
+  // ---------- 2 · outliers ----------
+  // Pista 4: el garabato simulado (semilla fija). No son los registros de Bell.
+  const azar = semilla(1967), DIAS = 30, SIDERAL = 3.93, FUENTE = 1180;
+  const PICOS = [];
+  for (let d = 0; d < DIAS; d++) {
+    const n = 3 + Math.floor(azar() * 4);
+    for (let k = 0; k < n; k++) PICOS.push({ d, min: Math.floor(azar() * 1440), z: 1 + -Math.log(1 - azar()) });
+    if (azar() < 0.7) PICOS.push({ d, min: Math.round(FUENTE - SIDERAL * d), z: 3.4 + azar() * 1.4 });
+  }
+  let reloj = "pared";
+  function pintarU() {
+    const t = +$("#u-t").value; $("#u-tout").textContent = t.toLocaleString("es-MX") + " desviaciones";
+    const svg = $("#u-svg"); svg.replaceChildren();
+    const L = 40, Rr = 334, T0 = 10, Bt = 184, X = (m) => L + (m / 1440) * (Rr - L), Y = (d) => T0 + (d + 0.5) * ((Bt - T0) / DIAS);
+    [0, 6, 12, 18, 24].forEach((h) => { sv("line", { x1: X(h * 60), x2: X(h * 60), y1: T0, y2: Bt, stroke: css("--line") }, svg); etq(svg, X(h * 60), Bt + 14, h + " h", { "text-anchor": "middle" }); });
+    [1, 10, 20, 30].forEach((d) => etq(svg, L - 6, Y(d - 1) + 4, "día " + d, { "text-anchor": "end", "font-size": 10 }));
+    let marcados = 0, juntos = 0;
+    PICOS.forEach((p) => {
+      const sid = (((p.min + SIDERAL * p.d) % 1440) + 1440) % 1440, m = reloj === "pared" ? p.min : sid, rojo = p.z > t;
+      if (rojo) { marcados++; if (Math.abs(sid - FUENTE) <= 10) juntos++; }
+      sv("rect", { x: X(m) - 2.5, y: Y(p.d) - 2.5, width: 5, height: 5, fill: rojo ? css("--tq-salsa") : css("--tq-anil"), opacity: rojo ? 1 : 0.35 }, svg);
+    });
+    etq(svg, (L + Rr) / 2, Bt + 29, reloj === "pared" ? "hora del reloj de pared" : "hora de las estrellas (sideral)", { "text-anchor": "middle" });
+    hud($("#u-n"), marcados); hud($("#u-base"), reloj === "estrellas" ? (juntos ? `${juntos} picos` : "ninguno") : "¿?");
+  }
+  $("#u-t").addEventListener("input", pintarU);
+  $$("[data-reloj]").forEach((b) => (b.onclick = () => { reloj = b.dataset.reloj; $$("[data-reloj]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarU(); }));
+  pintarU();
+  // Herramienta: 48 lecturas simuladas de un refrigerador; una por la puerta abierta (real), otra por el sensor (falla).
+  const azarR = semilla(4), gR = () => { let u = 0, v = 0; while (!u) u = azarR(); while (!v) v = azarR(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const TEMP = Array.from({ length: 48 }, () => +(4 + 0.5 * gR()).toFixed(1));
+  TEMP[17] = 9.8; TEMP[33] = -12;
+  const QUE = { 17: "Hora 18: abrieron la puerta para meter la carne. Pasó de verdad; quitarla escondería cuánto sube la temperatura en una descarga.", 33: "Hora 34: el sensor se desconectó y marcó −12 °C. Es una falla: un refrigerador no baja 16 grados en una hora." };
+  function pintarRef() {
+    const z = +$("#u-z").value; $("#u-zout").textContent = z.toLocaleString("es-MX") + " desviaciones";
+    const n = TEMP.length, m = TEMP.reduce((p, x) => p + x, 0) / n, sd = Math.sqrt(TEMP.reduce((p, x) => p + (x - m) ** 2, 0) / (n - 1));
+    const marca = TEMP.map((x) => Math.abs(x - m) / sd > z), resto = TEMP.filter((_, i) => !marca[i]);
+    const svg = $("#u-tool"); svg.replaceChildren();
+    const L = 40, Rr = 350, T0 = 10, Bt = 150, X = (i) => L + (i / (n - 1)) * (Rr - L), Y = (t) => Bt - ((t + 14) / 26) * (Bt - T0);
+    [-10, 0, 10].forEach((t) => { sv("line", { x1: L, x2: Rr, y1: Y(t), y2: Y(t), stroke: css("--line") }, svg); etq(svg, L - 6, Y(t) + 4, t + " °C", { "text-anchor": "end", "font-size": 10 }); });
+    TEMP.forEach((t, i) => { const r = sv("rect", { x: X(i) - 3, y: Y(t) - 3, width: 6, height: 6, fill: marca[i] ? css("--tq-salsa") : css("--tq-anil"), style: marca[i] && QUE[i] ? "cursor:pointer" : "" }, svg);
+      if (marca[i]) r.addEventListener("click", () => { const f = $("#u-que"); f.hidden = false; f.className = "fb"; f.textContent = QUE[i] || `Hora ${i + 1}: lectura normal que la regla marcó por estar un poco lejos del promedio.`; }); });
+    etq(svg, (L + Rr) / 2, Bt + 22, "horas del día (x) · temperatura (y)", { "text-anchor": "middle" });
+    const f1 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " °C";
+    hud($("#u-mz"), String(marca.filter(Boolean).length)); hud($("#u-m1"), f1(m)); hud($("#u-m2"), f1(resto.reduce((p, x) => p + x, 0) / resto.length));
+  }
+  $("#u-z").addEventListener("input", pintarRef); pintarRef();
+
+  // ---------- 3 · caso raro válido ----------
+  // Pista 4: las olas de la tarde (pequeñas simuladas con semilla fija; la de 25.6 m es la registrada).
+  const azarQ = semilla(1995);
+  const BRUTAS = Array.from({ length: 39 }, () => Math.sqrt(-2 * Math.log(1 - azarQ())));
+  const S12 = BRUTAS.slice().sort((p, q) => q - p).slice(0, 12).reduce((p, x) => p + x, 0), ESC = (12 * 13 - 25.6) / S12;
+  const OLAS = BRUTAS.map((x) => x * ESC); OLAS.splice(27, 0, 25.6);
+  const HS = OLAS.slice().sort((p, q) => q - p).slice(0, 13).reduce((p, x) => p + x, 0) / 13;
+  const m1 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  let olaSel = 27;
+  function pintarQ() {
+    const svg = $("#q-svg"); svg.replaceChildren();
+    const L = 34, Rr = 350, T0 = 12, Bt = 150, w = (Rr - L) / OLAS.length, Y = (h) => Bt - (h / 28) * (Bt - T0);
+    [0, 10, 20].forEach((h) => { sv("line", { x1: L, x2: Rr, y1: Y(h), y2: Y(h), stroke: css("--line") }, svg); etq(svg, L - 6, Y(h) + 4, h + " m", { "text-anchor": "end" }); });
+    sv("line", { x1: L, x2: Rr, y1: Y(20), y2: Y(20), stroke: css("--coral"), "stroke-dasharray": "5 4", "stroke-width": 1.5 }, svg);
+    etq(svg, L + 4, Y(20) - 4, "ola de diseño (~20 m)", { fill: css("--coral") });
+    sv("line", { x1: L, x2: Rr, y1: Y(HS), y2: Y(HS), stroke: css("--teal"), "stroke-dasharray": "3 3" }, svg);
+    etq(svg, Rr, Y(HS) - 4, "significativa 12 m", { "text-anchor": "end", fill: css("--teal-dark") });
+    OLAS.forEach((h, i) => { const r = sv("rect", { x: L + i * w + 1, y: Y(h), width: w - 2, height: Bt - Y(h), fill: i === olaSel ? css("--tq-comal") : h > 20 ? css("--tq-salsa") : css("--tq-anil"), style: "cursor:pointer" }, svg); r.addEventListener("click", () => { olaSel = i; pintarQ(); }); });
+    etq(svg, (L + Rr) / 2, Bt + 18, "olas sucesivas de la tarde · toca una", { "text-anchor": "middle" });
+    hud($("#q-ola"), m1(OLAS[olaSel]) + " m"); hud($("#q-x"), m1(OLAS[olaSel] / HS) + " veces");
+  }
+  pintarQ();
+  // Herramienta: el sismógrafo de una escuela (caso inventado).
+  const PISTAS = [
+    ["Otro sismógrafo, a 50 km, registró el mismo salto al mismo minuto.", "real", "Evidencia independiente: no depende del aparato de la escuela."],
+    ["Ese día se cayeron libros de los estantes de la escuela.", "real", "Un efecto físico que una falla del aparato no produce."],
+    ["El aparato llevaba un año sin calibrarse.", "falla", "Es una razón para sospechar del aparato. La sospecha se resuelve con evidencia de afuera, como las dos pistas de arriba."],
+    ["El salto es diez veces más grande que todo lo del mes.", "nada", "Eso solo dice que es raro; no dice si es falla o sismo."],
+  ];
+  let bienQ = 0, hechasQ = 0;
+  $("#q-juego").innerHTML = PISTAS.map(([t], i) => `<div class="pj" data-p="${i}"><p>${t}</p><div class="seg" role="group" aria-label="Hacia dónde empuja la pista"><button type="button" data-r="falla">Falla</button><button type="button" data-r="real">Sismo real</button><button type="button" data-r="nada">No decide</button></div><p class="fine" hidden></p></div>`).join("");
+  $$("#q-juego .pj").forEach((c) => $$("button", c).forEach((bt) => (bt.onclick = () => {
+    if (c.classList.contains("ok") || c.classList.contains("bad")) return;
+    const [, r, por] = PISTAS[+c.dataset.p], bien = bt.dataset.r === r; bt.setAttribute("aria-pressed", "true");
+    c.classList.add(bien ? "ok" : "bad"); const n = $(".fine", c); n.hidden = false; n.textContent = (bien ? "Bien leída. " : "Revísala: ") + por;
+    hechasQ++; if (bien) bienQ++; hud($("#q-v"), `${bienQ} de 4`);
+    if (hechasQ === 4) $("#q-final").hidden = false;
+  })));
+  $$("[data-qd]").forEach((bt) => (bt.onclick = () => {
+    const fb = $("#q-fb"); fb.hidden = false; $$("[data-qd]").forEach((x) => x.setAttribute("aria-pressed", String(x === bt)));
+    if (bt.dataset.qd === "guardar") { fb.className = "fb ok"; fb.innerHTML = "<b>Decisión sostenida por evidencia.</b>Dos pistas independientes dicen que el sismo pasó. Se queda, marcado, con su evidencia al lado."; }
+    else { fb.className = "fb bad"; fb.innerHTML = "<b>Borrarías el dato más valioso.</b>Dos pistas independientes dicen que el sismo pasó; la falta de calibración se resuelve con ellas, no borrando."; }
+  }));
+
+  // ---------- 4 · leverage: Florida 2000 (datos reales, carData::Florida) ----------
+  const FL = [["ALACHUA",34062,262],["BAKER",5610,73],["BAY",38637,248],["BRADFORD",5413,65],["BREVARD",115185,570],["BROWARD",177279,789],["CALHOUN",2873,90],["CHARLOTTE",35419,182],["CITRUS",29744,270],["CLAY",41745,186],["COLLIER",60426,122],["COLUMBIA",10964,89],["DADE",289456,561],["DE.SOTO",4256,36],["DIXIE",2698,29],["DUVAL",152082,650],["ESCAMBIA",73029,504],["FLAGLER",12608,83],["FRANKLIN",2448,33],["GADSDEN",4750,39],["GILCHRIST",3300,29],["GLADES",1840,9],["GULF",3546,71],["HAMILTON",2153,24],["HARDEE",3764,30],["HENDRY",4743,22],["HERNANDO",30646,242],["HIGHLANDS",20196,99],["HILLSBOROUGH",176967,836],["HOLMES",4985,76],["INDIAN.RIVER",28627,105],["JACKSON",9138,102],["JEFFERSON",2481,29],["LAFAYETTE",1669,10],["LAKE",49963,289],["LEE",106141,305],["LEON",39053,282],["LEVY",6860,67],["LIBERTY",1316,39],["MADISON",3038,29],["MANATEE",57948,272],["MARION",55135,563],["MARTIN",33864,108],["MONROE",16059,47],["NASSAU",16404,90],["OKALOOSA",52043,267],["OKEECHOBEE",5058,43],["ORANGE",134476,446],["OSCEOLA",26216,145],["PALM.BEACH",152846,3407],["PASCO",68581,570],["PINELLAS",184312,1010],["POLK",90101,538],["PUTNAM",13439,147],["ST.JOHNS",39497,229],["ST.LUCIE",34705,124],["SANTA.ROSA",36248,311],["SARASOTA",83100,305],["SEMINOLE",75293,194],["SUMTER",12126,114],["SUWANNEE",8014,108],["TAYLOR",4051,27],["UNION",2326,26],["VOLUSIA",82214,396],["WAKULLA",4511,46],["WALTON",12176,120],["WASHINGTON",4983,88]];
+  const NOMBRE = (n) => (n === "DADE" ? "Miami-Dade" : n.split(".").map((w) => w[0] + w.slice(1).toLowerCase()).join(" "));
+  const ajuste = (d) => { const n = d.length, mx = d.reduce((s, p) => s + p[1], 0) / n, my = d.reduce((s, p) => s + p[2], 0) / n; let sxy = 0, sxx = 0; d.forEach(([, x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return { a: my - b * mx, b, mx, sxx, n }; };
+  // Dibuja los condados; con recta solo en la revelación.
+  function nube(svg, o) {
+    svg.replaceChildren();
+    const L = 44, Rr = 350, T0 = 12, Bt = 196, X = (x) => L + (x / 300000) * (Rr - L), Y = (y) => Bt - (y / 3600) * (Bt - T0);
+    [0, 1000, 2000, 3000].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); etq(svg, L - 6, Y(v) + 4, fmt(v), { "text-anchor": "end", "font-size": 10 }); });
+    [0, 100000, 200000, 300000].forEach((v) => etq(svg, X(v), Bt + 15, v ? fmt(v / 1000) + " mil" : "0", { "text-anchor": "middle", "font-size": 10 }));
+    etq(svg, (L + Rr) / 2, Bt + 29, "votos por Bush (x) · votos por Buchanan (y)", { "text-anchor": "middle" });
+    if (o.recta) sv("line", { x1: X(0), y1: Y(o.recta.a), x2: X(300000), y2: Y(o.recta.a + o.recta.b * 300000), stroke: css("--tq-comal"), "stroke-width": 2.5 }, svg);
+    FL.forEach(([n, x, y]) => { const fuera = o.incluir && o.incluir[n] === false, esp = n === "PALM.BEACH" || n === "DADE", sel = n === o.sel;
+      const c = sv("circle", { cx: X(x), cy: Y(y), r: esp || sel ? 5 : 3.5, fill: fuera ? "none" : esp ? css("--tq-salsa") : css("--tq-anil"), stroke: sel ? css("--ink") : esp ? css("--tq-salsa") : "none", "stroke-width": sel ? 2 : 1.5, style: o.tocar ? "cursor:pointer" : "" }, svg);
+      if (o.tocar) c.addEventListener("click", () => o.tocar(n));
+      if (esp) etq(svg, X(x) + (n === "DADE" ? -8 : 8), Y(y) + (n === "DADE" ? -10 : 4), NOMBRE(n), { "text-anchor": n === "DADE" ? "end" : "start", fill: css("--ink"), "font-weight": 700, "font-size": 10 }); });
+  }
+  // Pista 4: tocar condados, sin recta.
+  let selL = "PALM.BEACH";
+  function elegirL(n) {
+    selL = n; $("#l-sel").value = n; const [, bu, bc] = FL.find((f) => f[0] === n);
+    hud($("#l-bu"), fmt(bu)); hud($("#l-bc"), fmt(bc));
+    nube($("#l-svg"), { sel: selL, tocar: elegirL });
+  }
+  $("#l-sel").innerHTML = ["PALM.BEACH", "DADE", ...FL.map(([n]) => n).filter((n) => n !== "PALM.BEACH" && n !== "DADE").sort()].map((n) => `<option value="${n}">${NOMBRE(n)}</option>`).join("");
+  $("#l-sel").addEventListener("change", (e) => elegirL(e.target.value));
+  elegirL("PALM.BEACH");
+  // Revelación: la recta real, quitando y poniendo condados.
+  const incluir = { "PALM.BEACH": true, DADE: true };
+  function pintarReal() {
+    const d = FL.filter(([n]) => incluir[n] !== false), r = ajuste(d);
+    nube($("#l-real"), { recta: r, incluir });
+    hud($("#l-pend"), (r.b * 1000).toLocaleString("es-MX", { maximumFractionDigits: 1 }));
+  }
+  $$("[data-cond]").forEach((bt) => (bt.onclick = () => { const k = bt.dataset.cond; incluir[k] = !incluir[k]; bt.setAttribute("aria-pressed", String(incluir[k])); bt.textContent = (incluir[k] ? "" : "Sin ") + NOMBRE(k); pintarReal(); }));
+  pintarReal();
+  // Herramienta: un mercado inventado con un punto movible.
+  const BASE = [[20, 52], [28, 60], [35, 63], [40, 75], [46, 74], [52, 86], [58, 88], [63, 92], [70, 104], [75, 103], [82, 118], [88, 121]];
+  const r0 = ajuste(BASE.map(([x, y]) => ["", x, y]));
+  function pintarLev() {
+    const px = +$("#l-x").value, dy = +$("#l-y").value, py = r0.a + r0.b * px + dy;
+    $("#l-xout").textContent = px; $("#l-yout").textContent = (dy > 0 ? "+" : "") + dy;
+    const todos = [...BASE, [px, py]].map(([x, y]) => ["", x, y]), r1 = ajuste(todos);
+    const h = 1 / r1.n + (px - r1.mx) ** 2 / r1.sxx, res = py - (r1.a + r1.b * px);
+    const svg = $("#l-tool"); svg.replaceChildren();
+    const L = 36, Rr = 350, T0 = 12, Bt = 176, X = (x) => L + (x / 160) * (Rr - L), Y = (y) => Bt - ((y + 10) / 240) * (Bt - T0);
+    [0, 100, 200].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); etq(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end", "font-size": 10 }); });
+    [0, 50, 100, 150].forEach((v) => etq(svg, X(v), Bt + 15, v, { "text-anchor": "middle", "font-size": 10 }));
+    sv("line", { x1: X(0), y1: Y(r0.a), x2: X(160), y2: Y(r0.a + r0.b * 160), stroke: css("--muted"), "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+    sv("line", { x1: X(0), y1: Y(r1.a), x2: X(160), y2: Y(r1.a + r1.b * 160), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    BASE.forEach(([x, y]) => sv("circle", { cx: X(x), cy: Y(y), r: 4, fill: css("--tq-anil") }, svg));
+    sv("circle", { cx: X(px), cy: Y(py), r: 6, fill: css("--tq-comal"), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+    etq(svg, (L + Rr) / 2, Bt + 29, "clientes (x) · ventas (y)", { "text-anchor": "middle" });
+    const dp = (r1.b - r0.b) / r0.b;
+    hud($("#l-h"), h.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })); hud($("#l-r"), (res > 0 ? "+" : "") + Math.round(res)); hud($("#l-dp"), (dp >= 0 ? "+" : "−") + pct(Math.abs(dp), 0));
+  }
+  $("#l-x").addEventListener("input", pintarLev); $("#l-y").addEventListener("input", pintarLev); pintarLev();
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

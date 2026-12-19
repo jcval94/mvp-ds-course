@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · Despliegue y operabilidad mínima</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre handoff versionado, servicio y configuración por entorno, y logs y fallos de arranque. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 12 · Despliegue y operabilidad mínima: estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 4: código paso a paso y visuales de ingeniería ===== */
+.stepper{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px;color:#e6edf3}
+.stepper .st-tit{font-family:var(--mono);font-size:12px;color:var(--lime);font-weight:600;margin-bottom:8px}
+.stepper ol.cod{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:13px;line-height:1.5;overflow-x:auto}
+.stepper ol.cod li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:2px 6px;border-radius:6px;white-space:pre;cursor:pointer}
+.stepper ol.cod li span.n{color:#6f8398;text-align:right;user-select:none}
+.stepper ol.cod li.hecha{color:#b8c6d4}
+.stepper ol.cod li.actual{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--lime)}
+.stepper ol.cod li.pend{color:#6f8398}
+.stepper .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper .expl b{color:var(--lime)}
+.stepper .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:520px){.stepper .paneles{grid-template-columns:1fr}}
+.stepper .panel{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:6px;padding:8px;min-height:74px}
+.stepper .panel h4{margin:0 0 6px;font-family:var(--pixel);font-size:8px;color:var(--tq-comal-claro);letter-spacing:.04em}
+.stepper .mem{display:flex;flex-wrap:wrap;gap:6px}
+.stepper .var{font-family:var(--mono);font-size:12px;background:var(--tq-tinta);border:1px solid var(--tq-gris);border-radius:4px;padding:3px 6px;max-width:100%;overflow-wrap:anywhere}
+.stepper .var b{color:var(--tq-comal-claro);font-weight:600}
+.stepper .var.nueva{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.stepper .var.mal{border-color:var(--tq-salsa);box-shadow:0 0 0 1px var(--tq-salsa)}
+.stepper .out{font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--tq-crema);overflow-wrap:anywhere}
+.stepper .out .err{color:var(--tq-salsa-clara)}
+.stepper .out .ok{color:var(--lime)}
+.stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
+.grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
+.grid-px i.v{background:var(--teal)}
+.grid-px i.r{background:var(--tq-salsa)}
+.grid-px i.a{background:var(--tq-comal)}
+.grid-px i.g{background:var(--tq-anil)}
+.toggles{display:grid;gap:6px;margin-top:6px}
+.toggles label{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.toggles input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.toggles label>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){.stepper ol.cod{font-size:12px}}
+.celdas{display:grid;gap:6px;margin-top:10px}
+.celda{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12.5px}
+.celda .cnt{color:var(--muted)}
+.celda .est{font-weight:700;font-size:12px;white-space:nowrap}
+.celda.ok{border-color:var(--teal);background:var(--teal-soft)}
+.celda.ok .est{color:var(--teal-dark)}
+.celda.mal{border-color:var(--coral);background:var(--coral-soft)}
+.celda.mal .est{color:var(--coral)}
+.celda code{white-space:pre-wrap;overflow-wrap:anywhere}
+.chk-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.chk-tbl th,.chk-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.chk-tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.chk-tbl td.res{font-weight:700;white-space:nowrap}
+.chk-tbl td.res.ok{color:var(--teal-dark)}
+.chk-tbl td.res.mal{color:var(--coral)}
+.chk-tbl code{font-size:12px;overflow-wrap:anywhere}
+.lineas-sec{display:grid;gap:4px;margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.lineas-sec button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px;min-height:40px}
+.lineas-sec button.si{border-color:var(--coral);background:var(--coral-soft)}
+.lineas-sec button.no{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+.tag-ok{color:var(--teal-dark);font-weight:700}
+.tag-mal{color:var(--coral);font-weight:700}
+
+
+/* ===== agregados de esta lección ===== */
+.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
+.logbox{margin-top:10px;background:var(--navy);color:#dfe7ee;border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:7em}
+.logbox .w{color:var(--tq-comal-claro)}.logbox .e{color:var(--tq-salsa-clara)}.logbox .d{color:#8aa0b4}.logbox .ok{color:var(--lime)}
+.chat{display:grid;gap:6px;margin-top:10px}
+.chat p{max-width:88%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.4}
+.chat .u{justify-self:end;background:var(--teal-soft);border:1px solid var(--teal)}
+.chat .b{justify-self:start;background:var(--paper);border:1px solid var(--line)}
+.chat .s{justify-self:center;background:var(--amber-soft);color:var(--amber);font-family:var(--mono);font-size:12px}
+.chat .x{opacity:.35;text-decoration:line-through}
+
+/* ===== código en receta: cada línea con su traducción (modelo N12) ===== */
+.stepper.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.stepper.rc .st-tit{font-family:var(--mono);font-size:13px;color:var(--lime);font-weight:600;margin:0 0 8px;overflow-wrap:anywhere}
+.stepper.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper.rc .expl b{color:var(--lime)}
+.stepper.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-ctit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-crema-suave);margin:0 0 6px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:20px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-uni{font-size:14px;color:#c7d2dc}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-size:14px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris);text-align:left}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;margin:0}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600;overflow-wrap:anywhere}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * .8ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * .8ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-res[hidden]{display:none}
+.rc-msg{margin:0;font-size:15px;font-weight:700;line-height:1.4}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.aviso{color:var(--tq-comal-claro)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+/* piezas de dibujo para los resultados */
+.dz-fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dz-t{width:26px;height:26px;display:inline-grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:9px;border-radius:2px;background:var(--tq-vacio);color:var(--tq-crema);box-shadow:inset -3px -3px 0 #00000040}
+.dz-t.ok{background:var(--lime);color:var(--navy)}
+.dz-t.mal{background:var(--tq-salsa);color:#fff}
+.dz-t.oro{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-t.azul{background:var(--tq-anil);color:#fff}
+.dz-t.gris{background:var(--tq-gris);color:var(--tq-crema)}
+.dz-t.hueco{background:transparent;border:2px dashed var(--tq-gris);box-shadow:none}
+.dz-t.chico{width:12px;height:12px;box-shadow:none}
+.dz-letrero{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:10px;line-height:1.5;padding:7px 10px;border:3px solid var(--tq-sombra);box-shadow:3px 3px 0 var(--tq-sombra);background:var(--tq-vacio);color:var(--tq-crema)}
+.dz-letrero.ok{background:var(--lime);color:var(--navy)}
+.dz-letrero.mal{background:var(--tq-salsa);color:#fff}
+.dz-letrero.aviso{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-letrero.azul{background:var(--tq-anil);color:#fff}
+.dz-carril{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.dz-et{flex:1 1 0;min-width:64px;display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;line-height:1.25;color:var(--tq-crema);background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);border-radius:4px;padding:8px 4px}
+.dz-et b{font-family:var(--pixel);font-size:14px;line-height:1}
+.dz-et.ok{border-color:var(--lime)}.dz-et.ok b{color:var(--lime)}
+.dz-et.mal{border-color:var(--tq-salsa)}.dz-et.mal b{color:var(--tq-salsa-clara)}
+.dz-et.gris{opacity:.45}
+.dz-et.aviso{border-color:var(--tq-comal)}.dz-et.aviso b{color:var(--tq-comal-claro)}
+.dz-flecha{align-self:center;color:var(--tq-gris);font-family:var(--pixel);font-size:10px}
+.dz-barra{display:flex;height:24px;border:2px solid var(--tq-sombra);background:var(--tq-tinta)}
+.dz-barra i{display:block;height:100%;min-width:0}
+.dz-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c7d2dc}
+.dz-ley span{display:inline-flex;align-items:center;gap:5px}
+.dz-ley i{width:10px;height:10px;display:inline-block}
+.dz-ficha{background:var(--tq-crema);color:var(--ink);border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.dz-ficha .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dashed #00000025;padding:2px 0}
+.dz-ficha .r:last-child{border-bottom:0}
+.dz-ficha .r span{overflow-wrap:anywhere}
+.dz-ficha .r.oculto{background:repeating-linear-gradient(45deg,#00000010 0 4px,transparent 4px 8px)}
+.dz-ficha .r.malo{color:#9b2d20;font-weight:700}
+.dz-ficha .tit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--muted)}
+.dz-chat{display:grid;gap:6px}
+.dz-burb{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.dz-burb.cli{justify-self:end;background:var(--tq-crema);color:var(--ink);border-bottom-right-radius:2px}
+.dz-burb.bot{justify-self:start;background:var(--tq-anil);color:#fff;border-bottom-left-radius:2px}
+.dz-burb.tachado{opacity:.55;text-decoration:line-through}
+.dz-burb small{display:block;font-family:var(--pixel);font-size:8px;line-height:1.5;opacity:.85;margin-bottom:2px;text-decoration:none}
+.dz-rejilla{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.dz-rejilla i{aspect-ratio:1;background:var(--tq-vacio)}
+.dz-rejilla i.ok{background:var(--lime)}.dz-rejilla i.mal{background:var(--tq-salsa)}
+.dz-tabla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);background:var(--tq-crema);color:var(--ink);font-size:13px}
+.dz-tabla span{padding:4px 6px;border:1px solid #00000020;overflow-wrap:anywhere}
+.dz-tabla .h{font-weight:700;background:#0000000d}
+.dz-tabla .malo{background:var(--tq-salsa);color:#fff;font-weight:700}
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · Despliegue y operabilidad mínima<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Código que otros pueden usar</p>
+    <h1>Nivel 12 · Despliegue y operabilidad mínima</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril de 2027"><span class="when clase">CLASE 11</span><span class="what"><b>Clase 11</b><span>Vie 2 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#handoff"><span class="when despues">DESPUÉS</span><span class="what"><b>Handoff versionado</b><span>Cables entre Hamburgo y Toulouse · 2006</span></span><span class="min" data-min="handoff">~15 min</span></a>
+        <a href="#entornos"><span class="when libre">LIBRE</span><span class="what"><b>Servicio y configuración por entorno</b><span>Un simulacro en Honolulu · 2018</span></span><span class="min" data-min="entornos">~15 min</span></a>
+        <a href="#logs"><span class="when libre">LIBRE</span><span class="what"><b>Logs y fallos de arranque</b><span>Reinicios en Ares Vallis · 1997</span></span><span class="min" data-min="logs">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">El primer tema va después de la clase 11 (viernes 2 de abril de 2027). Los otros dos son práctica libre: hazlos cuando quieras. Son el vocabulario para entregar y operar lo que construyes con Claude o Codex. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · HANDOFF VERSIONADO ============ -->
+  <article class="concepto" id="handoff" aria-labelledby="t-ho">
+    <div class="escena" data-escena="hangar" data-modo="antes" data-alt="Hangar en Hamburgo: una técnica tiende cables dentro de un fuselaje mientras la pantalla muestra planos que viajan de CATIA 4 a Toulouse"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 11</p>
+      <h2 id="t-ho">Cables entre Hamburgo y Toulouse</h2>
+      <p class="caso">Airbus, Alemania y Francia, 2000 a 2006</p>
+      <div class="chips"><span class="chip lime">Handoff versionado</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿con qué versión lo hiciste?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Airbus construye el <b>A380</b>, el avión de pasajeros más grande del mundo. Las piezas se hacen en varios países y se juntan en <b>Toulouse</b>, Francia. Los tramos del fuselaje que se arman en <b>Hamburgo</b>, Alemania, salen de ahí ya con su cableado puesto.</p>
+        <p>Los planos se dibujan con <b>CATIA</b>, el programa de diseño de la empresa francesa Dassault Systèmes. En Francia y en Gran Bretaña trabajan con la versión 5; en Alemania y en España, con la versión 4. Los archivos del cableado van y vienen entre unos y otros, y cada aerolínea pide su propio interior.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Los planos pasan de CATIA 4 a CATIA 5 y de regreso. ¿Qué tan seguro es ese paso?</h3>
+      <div class="mc" data-mc="h1"></div>
+    </div>
+
+    <div class="paso locked" data-after="h1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en los hangares</h3>
+      <ol class="pistas">
+        <li>CATIA 4 trabaja sobre todo con dibujos en 2D; CATIA 5 maneja modelos en 3D. En Toulouse ya tenían experiencia con la versión 5 desde el A340.</li>
+        <li>Dassault, el fabricante del programa, sostiene que las dos versiones son compatibles.</li>
+        <li>Cada cliente grande pide su propio interior, así que el cableado cambia de un avión a otro.</li>
+      </ol>
+      <p class="body">Pista 4: una receta simulada de 40 ingredientes viaja de la cocina A, que usa la versión 5 de una app de recetas, a la cocina B, que usa la versión 4. La versión 4 guarda las cantidades con un solo decimal. Entrega la receta y mira qué llega.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se entrega la receta">
+          <button type="button" data-hv="sin" aria-pressed="true">Sin fijar versión</button>
+          <button type="button" data-hv="con" aria-pressed="false">Con versión fijada</button>
+        </div>
+        <div class="grid-px" id="h-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 ingredientes de la receta: verdes si llegan iguales, rojos si cambian"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="h-entregar">Entregar la receta</button></div>
+        <div class="stats">
+          <div class="stat"><small>Llegan iguales</small><span class="big" id="h-igual">—</span></div>
+          <div class="stat"><small>Cambian sin aviso</small><span class="big" id="h-cambio">—</span></div>
+        </div>
+        <p class="fine" id="h-ej">Toca Entregar para ver un ejemplo.</p>
+        <span class="simu">Receta simulada: 7 de los 40 ingredientes llevan cantidades como 0.25 o 0.125 tazas. No es el cableado del A380.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="h1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cambiar de versión a mitad del avión</h3>
+      <div class="body">
+        <p>Pasar a todo un equipo de ingenieros a la versión 5 cuesta meses de capacitación y de rehacer planos. Seguir con la 4 permite avanzar ya, y el fabricante dice que los archivos se entienden entre versiones.</p>
+        <p>Las aerolíneas esperan sus primeros aviones y cada interior nuevo agrega cambios al cableado.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="h1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Handoff versionado</h3>
+      <div class="body">
+        <p>Un <b>handoff</b> es entregar tu trabajo a otra persona o a otra máquina para que lo use. Es <b>versionado</b> cuando la entrega dice con exactitud qué versión de todo va adentro: el código (una etiqueta de Git), los datos (una huella o <i>hash</i>), el entorno (las versiones de cada librería) y cómo correrlo. Quien lo recibe puede comprobar que tiene lo mismo que tú.</p>
+        <p>Abajo, entregas a otra persona un tablero inventado de ventas de una taquería. Elige qué incluye tu entrega y mira qué problemas detecta quien la recibe antes de usarla.</p>
+      </div>
+      <div class="viz">
+        <div class="toggles">
+          <label><input type="checkbox" data-ht="tag"> <span>Etiqueta de Git: <code>v1.3</code></span></label>
+          <label><input type="checkbox" data-ht="req"> <span><code>requirements.txt</code> con versiones exactas</span></label>
+          <label><input type="checkbox" data-ht="hash"> <span>Huella (<i>hash</i>) del archivo de datos</span></label>
+          <label><input type="checkbox" data-ht="readme"> <span>README: cómo correrlo y qué debe salir</span></label>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Problema al recibir</th><th>¿Se detecta?</th></tr></thead><tbody id="h-bugs"></tbody></table>
+        <div class="stats"><div class="stat"><small>Detectados</small><span class="big" id="h-det">—</span></div></div>
+        <span class="simu">Tablero inventado; los cinco problemas son de ejemplo.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se comprueba una entrega en código. No necesitas leer código: cada línea trae su traducción. Elige qué tienes tú y avanza paso a paso.</p>
+      <div data-receta="entrega"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Entrega (handoff)</dt><dd>Entrega de un trabajo (código, datos, modelo o reporte) a otra persona o sistema que lo va a usar.</dd>
+        <dt>Etiqueta de Git (tag)</dt><dd>Un nombre fijo, como <code>v1.3</code>, pegado a un commit exacto. No se mueve aunque el código siga cambiando.</dd>
+        <dt>Huella (hash)</dt><dd>Una huella corta calculada con el contenido de un archivo. Si cambia un solo byte, cambia la huella.</dd>
+        <dt>Fijar versiones</dt><dd>Escribir <code>pandas==2.2.2</code> en lugar de solo <code>pandas</code>, para que todos instalen lo mismo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="h1" data-firma-paso="handoff" data-apuesta="h1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges el diseño del cableado en Hamburgo. Toulouse ya trabaja en CATIA 5. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sigo en CATIA 4 y convierto</button>
+        <button type="button" data-dec aria-pressed="false">Migro a CATIA 5 antes de cablear</button>
+        <button type="button" data-dec aria-pressed="false">Sigo en CATIA 4 y reviso a mano</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de entregar un archivo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-handoff">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Los cables no cuadraban</h3>
+      <div class="escena" data-escena="hangar" data-modo="despues" data-alt="El mismo hangar: los cables quedan cortos frente al fuselaje y cae el letrero de dos años de retraso"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="handoff">—</b>. Los ingenieros de Alemania siguieron con CATIA 4. Airbus informó que se perdían datos cuando los archivos pasaban de una versión a otra en Hamburgo. Cuando los tramos llegaron a Toulouse, el cableado no encajaba: cada avión lleva unos 98,000 cables y 40,000 conectores.</p>
+        <p>Airbus anunció retrasos en junio de 2006 y otro más grande en octubre. Más de 1,000 ingenieros de Hamburgo terminaron trabajando en Toulouse para rehacer cables a mano.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Retraso del A380</small><span class="big" data-hud="2 años">—</span></div>
+        <div class="stat"><small>Golpe a la utilidad</small><span class="big" data-hud="6,100 mdd">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>EADS, la empresa dueña de Airbus, calculó que el retraso le costaría unos 6,100 millones de dólares de utilidad de operación en cuatro años. El jefe de producción, Tom Williams, lo resumió así: «Solo estábamos guardando un problema para después».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «Compatibles» quería decir que un programa podía abrir los archivos del otro, no que todo llegara igual. Nadie comprobaba, en cada entrega, que el plano recibido fuera idéntico al enviado.</p>
+      <p class="veredicto" data-veredicto="h1"></p>
+      <p class="veredicto" data-eco-frase="handoff"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller.</b> Cuando le pasas un notebook a un compañero, o cuando Codex te entrega un cambio, la pregunta es la misma: ¿con qué versión de código, datos y librerías se hizo, y cómo compruebo que tengo lo mismo?</span></div>
+      <p class="frase">Entrega con versión de todo: código, datos y entorno.</p>
+      <p class="src">Fuentes: <a href="https://spectrum.ieee.org/aerospace/aviation/manufacturing-mayday">IEEE Spectrum, «Manufacturing Mayday»</a>; <a href="https://archive.seattletimes.com/archive/20061226/airbus260/airbus-superjumbo-mess-not-just-tangled-in-wires">Chicago Tribune en The Seattle Times, «Airbus superjumbo mess not just tangled in wires» (26 dic 2006)</a>; <a href="https://www.aljazeera.com/news/2006/10/3/airbus-a380-take-off-delayed">Al Jazeera, «Airbus A380 take-off delayed» (3 oct 2006)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-handoff">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El cuaderno del pronóstico</h3>
+      <p class="body">Don Juan le pasa a su sobrino Paco el cuaderno de Colab que pronostica cuántos kilos de pastor comprar. En la compu de Paco sale un número distinto. ¿Qué le recomiendas a Don Juan para la próxima entrega?</p>
+      <div class="mc" data-mc="h2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="handoff" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · SERVICIO Y CONFIGURACIÓN POR ENTORNO ============ -->
+  <article class="concepto" id="entornos" aria-labelledby="t-en">
+    <div class="escena" data-escena="alerta" data-modo="antes" data-alt="Centro de alertas en Honolulu al amanecer: cambio de turno, una consola con una lista de plantillas y el teléfono que suena para un simulacro"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Práctica libre</p>
+      <h2 id="t-en">Un simulacro en Honolulu</h2>
+      <p class="caso">Hawái, Estados Unidos, 13 de enero de 2018</p>
+      <div class="chips"><span class="chip lime">Servicio y configuración por entorno</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿en qué entorno estoy?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Sábado 13 de enero de 2018, 8:00 de la mañana. En la Agencia de Manejo de Emergencias de Hawái (HI-EMA) hay cambio de turno. Con la tensión por los misiles de Corea del Norte, la agencia practica cómo avisar a la población de un ataque.</p>
+        <p>El supervisor del turno de medianoche prepara un <b>simulacro sorpresa</b> para el turno de día. Las alertas se mandan desde un programa que envía mensajes a todos los celulares, la radio y la televisión del estado. Ese mismo programa sirve para practicar y para avisar de verdad.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Práctica y alerta real viven en el mismo programa. ¿Qué tan riesgoso es eso?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en la consola</h3>
+      <ol class="pistas">
+        <li>Se entra con el mismo usuario para practicar y para avisar. Las plantillas de prueba y las reales aparecen en la misma lista desplegable.</li>
+        <li>Antes de enviar, el programa siempre pregunta: «¿Seguro que quieres enviar esta alerta?».</li>
+        <li>La agencia no tiene un mensaje ya escrito para corregir una alerta enviada por error.</li>
+      </ol>
+      <p class="body">Pista 4: una taquería simulada capacita a sus cajeros con la misma app que manda pedidos a la cocina. Elige cómo está configurada y corre una capacitación de 300 pedidos de práctica.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Configuración de la app">
+          <button type="button" data-ec="misma" aria-pressed="true">Misma pantalla</button>
+          <button type="button" data-ec="marca" aria-pressed="false">Marca «PRÁCTICA»</button>
+          <button type="button" data-ec="separada" aria-pressed="false">App de práctica aparte</button>
+        </div>
+        <svg id="e-cocina" viewBox="0 0 360 150" role="img" aria-label="Pedidos de práctica: cuántos llegan a la impresora de práctica y cuántos a la cocina real"></svg>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="e-correr">Correr 300 pedidos</button></div>
+        <div class="stats">
+          <div class="stat"><small>A la cocina real</small><span class="big" id="e-real">—</span></div>
+          <div class="stat"><small>Tacos de más</small><span class="big" id="e-tacos">—</span></div>
+        </div>
+        <span class="simu">Simulación: con la misma pantalla, 2 de cada 100 pedidos de práctica se mandan como reales; con la marca, 1 de cada 200; con app aparte, ninguno. Cifras inventadas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un simulacro tiene que parecer real</h3>
+      <div class="body">
+        <p>Un simulacro sorpresa sirve si la gente reacciona como lo haría de verdad. Si la práctica se ve muy distinta de la alerta real, el personal no ensaya lo que va a vivir.</p>
+        <p>Pero mientras más se parecen, más fácil es confundirlas. Y el cambio de turno es a las 8:00: el simulacro empieza a las 8:05.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Servicio y configuración por entorno</h3>
+      <div class="body">
+        <p>Un <b>servicio</b> es un programa que se queda corriendo y atiende peticiones: un bot, una API, un tablero. Su <b>configuración</b> (a dónde manda, con qué llaves, contra qué base de datos) vive fuera del código y cambia según el <b>entorno</b>: desarrollo para probar, producción para lo real. Es el mismo código con distinta configuración, y siempre se ve en qué entorno estás.</p>
+        <p>Prueba el servicio inventado de pedidos: elige el entorno y mira qué cambia.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Entorno">
+          <button type="button" data-ee="dev" aria-pressed="true">dev</button>
+          <button type="button" data-ee="staging" aria-pressed="false">staging</button>
+          <button type="button" data-ee="prod" aria-pressed="false">prod</button>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Variable</th><th>Valor en este entorno</th></tr></thead><tbody id="e-cfg"></tbody></table>
+        <p class="logbox" id="e-banner" aria-live="polite"></p>
+        <span class="simu">Servicio de pedidos inventado.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se lee el entorno en código. Elige qué entorno le pasa el sistema y avanza paso a paso.</p>
+      <div data-receta="entorno"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Servicio</dt><dd>Programa que corre todo el tiempo esperando peticiones, como una API o un bot.</dd>
+        <dt>Entorno</dt><dd>Un lugar donde corre el servicio: desarrollo (dev), pruebas (staging) o producción (prod).</dd>
+        <dt>Variable de entorno</dt><dd>Un valor que el sistema le pasa al programa al arrancar, como <code>ENTORNO=prod</code>. Así el código no cambia entre entornos.</dd>
+        <dt>Secreto</dt><dd>Una llave o contraseña. Nunca va en el código ni en el notebook: se guarda aparte, una por entorno.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="entornos" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el supervisor del turno de medianoche. A las 8:05 empieza el simulacro sorpresa. ¿Cómo lo corres?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">En el programa de siempre, sin avisar</button>
+        <button type="button" data-dec aria-pressed="false">Solo en un entorno de práctica aparte</button>
+        <button type="button" data-dec aria-pressed="false">En el programa de siempre, con aviso</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de apretar Enviar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-entornos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«This is not a drill»</h3>
+      <div class="escena" data-escena="alerta" data-modo="despues" data-alt="El mismo centro de alertas: la consola envía la alerta real de misil a todo el estado y el reloj corre 38 minutos hasta la corrección"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="entornos">—</b>. El simulacro se corrió en el programa de siempre. La grabación que se usó decía «exercise, exercise, exercise», pero también «this is not a drill» («esto no es un simulacro»). El oficial de turno creyó que el ataque era real.</p>
+        <p>A las 8:07 eligió de la lista la plantilla de alerta real, contestó que sí a «¿Seguro?» y envió a todo Hawái: «AMENAZA DE MISIL BALÍSTICO HACIA HAWÁI. BUSQUE REFUGIO DE INMEDIATO. ESTO NO ES UN SIMULACRO».</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Alerta falsa</small><span class="big" data-hud="8:07">—</span></div>
+        <div class="stat"><small>Hasta la corrección</small><span class="big" data-hud="38 min">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Como no había un mensaje de corrección preparado, la aclaración llegó a los celulares hasta las 8:45. La Comisión Federal de Comunicaciones (FCC) concluyó que el programa «no distinguía entre el entorno de prueba y el entorno de alertas reales». La agencia pidió a su proveedor separar los dos con claridad y creó una plantilla para corregir alertas falsas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La confirmación existía, pero decía lo mismo en práctica que en real. Una pregunta que no dice en qué entorno estás no protege a quien ya cree que está en el correcto.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="entornos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller.</b> Cuando un agente corre comandos por ti, la misma pregunta aplica: ¿esta llave y esta base de datos son de prueba o de producción? Que el entorno se vea siempre, y que lo de prueba no pueda tocar lo real.</span></div>
+      <p class="frase">Que el entorno se note siempre, y que la práctica no pueda tocar lo real.</p>
+      <p class="src">Fuentes: <a href="https://docs.fcc.gov/public/attachments/DOC-348923A2.pdf">FCC, reporte preliminar sobre la alerta falsa de Hawái (30 ene 2018)</a>; <a href="https://www.npr.org/sections/thetwo-way/2018/01/30/581853255/hawaii-missile-drill-stated-this-is-not-a-drill-resulting-in-false-alert">NPR, «Worker Who Sent Hawaii False Alert Thought Missile Attack Was Imminent»</a>; <a href="https://www.npr.org/sections/thetwo-way/2018/04/11/601394064/federal-communications-commission-dont-say-this-is-not-a-drill-during-drills">NPR, recomendaciones de la FCC (11 abr 2018)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-entornos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El bot de WhatsApp</h3>
+      <p class="body">Lupe programó con Claude un bot que toma pedidos por WhatsApp. Quiere probar cambios sin que le lleguen pedidos falsos a la cocina. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="entornos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · LOGS Y FALLOS DE ARRANQUE ============ -->
+  <article class="concepto" id="logs" aria-labelledby="t-lg">
+    <div class="escena" data-escena="marte" data-modo="antes" data-alt="Ares Vallis, Marte: la sonda Pathfinder junto al pequeño rover, y en la Tierra una consola que muestra reinicios"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Práctica libre</p>
+      <h2 id="t-lg">Reinicios en Ares Vallis</h2>
+      <p class="caso">Marte y Pasadena, California, julio de 1997</p>
+      <div class="chips"><span class="chip lime">Logs y fallos de arranque</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué dice el registro?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El 4 de julio de 1997, la sonda <b>Mars Pathfinder</b> de la NASA aterriza en Ares Vallis, en Marte, con el pequeño rover Sojourner. Unos días después, poco después de empezar a medir el clima, su computadora comienza a <b>reiniciarse sola</b>: apaga y vuelve a arrancar todo el software. Cada reinicio pierde datos.</p>
+        <p>En el Jet Propulsion Laboratory (JPL), en Pasadena, <b>Glenn Reeves</b> dirige al equipo de software de vuelo. La sonda está a millones de kilómetros y cada cambio que le manden viaja por radio.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La computadora se reinicia cada tanto, en otro planeta. ¿Qué te acerca más a la causa?</h3>
+      <div class="mc" data-mc="l1"></div>
+    </div>
+
+    <div class="paso locked" data-after="l1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el JPL</h3>
+      <ol class="pistas">
+        <li>Antes del lanzamiento, el reinicio se vio un par de veces en pruebas, pero no se pudo repetir. Las pruebas usaban cargas de datos de «mejor caso».</li>
+        <li>La prensa dice que la computadora intenta hacer demasiadas cosas a la vez.</li>
+        <li>El sistema operativo de la sonda, VxWorks, puede grabar un rastreo completo de sus eventos. En el JPL hay una réplica idéntica de la sonda.</li>
+      </ol>
+      <p class="body">Pista 4: el kiosco de pedidos de una taquería simulada se reinicia al arrancar. Elige qué tanto registra y arráncalo.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Nivel de registro">
+          <button type="button" data-lv="nada" aria-pressed="true">Sin registro</button>
+          <button type="button" data-lv="error" aria-pressed="false">Solo errores</button>
+          <button type="button" data-lv="todo" aria-pressed="false">Todo, con hora</button>
+        </div>
+        <div class="grid-px" id="l-boots" style="grid-template-columns:repeat(12,minmax(0,1fr))" role="img" aria-label="Arranques del kiosco: verdes si arrancó, rojos si se reinició"></div>
+        <p class="logbox" id="l-log" aria-live="polite"></p>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="l-arrancar">Arrancar el kiosco</button></div>
+        <div class="stats">
+          <div class="stat"><small>Reinicios vistos</small><span class="big" id="l-rein">—</span></div>
+          <div class="stat"><small>¿Ves la causa?</small><span class="big" id="l-causa">—</span></div>
+        </div>
+        <span class="simu">Kiosco inventado: espera 5 segundos a la impresora y, si no responde, se reinicia. No es la sonda.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="l1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una falla que no se deja ver</h3>
+      <div class="body">
+        <p>El reinicio no pasa siempre: aparece cada varios días. La sonda se recupera sola y sigue mandando fotos, así que la misión no está perdida.</p>
+        <p>Pero cada reinicio borra un día de trabajo, y mandar un cambio de software a una nave en Marte es delicado: si sale mal, no hay quién la rescate.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="l1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Logs y fallos de arranque</h3>
+      <div class="body">
+        <p>Un <b>log</b> es el registro que un programa escribe mientras corre: qué hizo, a qué hora y con qué nivel (INFO, WARNING, ERROR). Un <b>fallo de arranque</b> es cuando el servicio se cae al iniciar o entra en un ciclo de reinicios. Para diagnosticarlo se leen las últimas líneas antes de cada caída y se comparan con un arranque sano.</p>
+        <p>Abajo, un servicio inventado de pronósticos falla al arrancar 1 de cada 4 veces. Elige qué campos lleva cada línea del log y mira si alcanza para encontrar la causa.</p>
+      </div>
+      <div class="viz">
+        <div class="toggles">
+          <label><input type="checkbox" data-lf="hora" checked> <span>Hora exacta de cada línea</span></label>
+          <label><input type="checkbox" data-lf="nivel"> <span>Nivel: INFO, WARNING, ERROR</span></label>
+          <label><input type="checkbox" data-lf="paso"> <span>Paso del arranque y cuánto tardó</span></label>
+          <label><input type="checkbox" data-lf="id"> <span>Número de arranque, para comparar</span></label>
+        </div>
+        <p class="logbox" id="l-svc"></p>
+        <div class="stats"><div class="stat"><small>Diagnóstico</small><span class="big" id="l-diag">—</span></div></div>
+        <span class="simu">Servicio inventado: a veces la base de datos tarda en despertar.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se escribe un registro que sirve. Cambia cuánto tarda la base y avanza paso a paso.</p>
+      <div data-receta="registro"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Registro (log)</dt><dd>Registro, línea por línea, de lo que hace un programa mientras corre.</dd>
+        <dt>Nivel de gravedad (nivel de log)</dt><dd>Qué tan grave es cada línea: DEBUG, INFO, WARNING, ERROR. Puedes elegir desde qué nivel se guarda.</dd>
+        <dt>Rastreo (trace)</dt><dd>Un log muy detallado de cada evento interno, con su orden y su hora. Pesa mucho, pero muestra el orden exacto de las cosas.</dd>
+        <dt>Ciclo de reinicios</dt><dd>Cuando un servicio arranca, falla, lo reinician y vuelve a fallar. En inglés, <i>crash loop</i>.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="l1" data-firma-paso="logs" data-apuesta="l1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Glenn Reeves. La sonda se recupera sola, pero pierde datos en cada reinicio. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo dejo: la sonda se recupera</button>
+        <button type="button" data-dec aria-pressed="false">Le quito trabajo a la sonda</button>
+        <button type="button" data-dec aria-pressed="false">Lo reproduzco en la réplica</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando un sistema se cae al arrancar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-logs">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una variable desde la Tierra</h3>
+      <div class="escena" data-escena="marte" data-modo="despues" data-alt="La misma escena: en la réplica del JPL el rastreo muestra la tarea bloqueada; un mensaje viaja a Marte y los reinicios se detienen"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="logs">—</b>. El equipo corrió la réplica del JPL con el rastreo encendido hasta que, en menos de 18 horas, repitió el reinicio. El rastreo mostró el orden exacto de los eventos: una tarea de baja prioridad, la del clima, tenía apartado un recurso compartido que necesitaba una tarea de alta prioridad. Otras tareas de prioridad media no la dejaban terminar. La tarea importante se atrasaba y un vigilante del sistema reiniciaba todo. Se llama <b>inversión de prioridades</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Para repetirlo</small><span class="big" data-hud="< 18 h">—</span></div>
+        <div class="stat"><small>Lo que cambiaron</small><span class="big" data-hud="1 variable">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La solución ya venía en el sistema: una opción llamada «herencia de prioridad», apagada. Como el intérprete de depuración seguía en la sonda, mandaron desde la Tierra un pequeño programa que cambió esa variable de falso a verdadero. Los reinicios se detuvieron. Reeves contó después que el equipo repitió la falla en menos de 18 horas gracias al rastreo; en su resumen, Mike Jones concluyó que diagnosticarla «como caja negra habría sido imposible».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> No era exceso de trabajo, sino el orden en que las tareas se esperaban unas a otras. Quitarle trabajo a la sonda solo habría escondido la falla por un tiempo.</p>
+      <p class="veredicto" data-veredicto="l1"></p>
+      <p class="veredicto" data-eco-frase="logs"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller.</b> Cuando un servicio que desplegaste no arranca, pídele a Claude que lea las últimas líneas del log contigo antes de proponer cambios. Sin registro, el agente adivina igual que tú.</span></div>
+      <p class="frase">Antes de adivinar por qué se cayó, lee qué pasó justo antes.</p>
+      <p class="src">Fuentes: <a href="https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html">Glenn Reeves, «What really happened on Mars?» (relato del JPL, 1997)</a>; <a href="https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html">Mike Jones, «What really happened on Mars Rover Pathfinder» (resumen, 1997)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-logs">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El tablero que no arranca</h3>
+      <p class="body">El tablero de ventas que Beto subió a la nube se cae cada vez que arranca, desde el lunes. Beto quiere arreglarlo hoy. ¿Por dónde le recomiendas empezar?</p>
+      <div class="mc" data-mc="l2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="logs" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · Despliegue y operabilidad mínima</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 0) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+
+
+  const MC = {
+    h1: { a: 1, opts: [
+      "Seguro: mismo programa y mismo fabricante, solo cambia el número",
+      "Arriesgado: cada conversión puede cambiar detalles sin avisar",
+      "Seguro: un ingeniero notaría cualquier diferencia en el plano",
+      "Lo sabremos cuando alguien conteste el correo «RE: RE: planos»" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El correo ya va en «RE: RE: RE: RE:» y nadie ha abierto el adjunto. " + REGISTRADA] },
+    h2: { a: 3, opts: [
+      "Que Paco instale las librerías más nuevas, que traen mejoras",
+      "Que Don Juan mande el cuaderno por correo en lugar de Drive",
+      "Que impriman el cuaderno y lo peguen junto a la caja registradora",
+      "Que lo entregue con versiones fijas y la huella de los datos" ],
+      fb: ["Lo más nuevo es justo lo que puede cambiar el resultado: Paco tendría otra versión que la de Don Juan.", "El medio de envío no cambia nada: el cuaderno llega igual, pero sin decir con qué librerías ni con qué datos se corrió.", "El papel quedó muy bonito junto a la caja. El pronóstico sigue saliendo distinto.", "Con las versiones de cada librería y la huella del archivo de ventas, Paco puede comprobar que corre exactamente lo mismo, y si algo difiere, sabe qué."] },
+    e1: { a: 2, opts: [
+      "Poco: el programa siempre pide confirmar antes de enviar",
+      "Poco: el personal está entrenado y conoce bien el menú",
+      "Mucho: nada distingue a simple vista la práctica de lo real",
+      "Lo resolverá el chat del turno cuando alguien lea los mensajes" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El chat del turno tiene 214 mensajes sin leer y un GIF de un perrito. " + REGISTRADA] },
+    e2: { a: 0, opts: [
+      "Que pruebe con otro número de WhatsApp y otra cocina simulada",
+      "Que pruebe en el bot real, pero solo a las 3 de la mañana",
+      "Que avise a la cocina que ignore los pedidos raros un rato",
+      "Que lo anote en un post-it pegado en el refri de la cocina" ],
+      fb: ["Eso es un entorno de prueba: mismo código, otra configuración. Los pedidos de prueba no pueden llegar a la cocina real.", "A las 3 de la mañana también hay quien pide tacos, y el bot real sigue siendo el real.", "La cocina no sabe distinguir qué pedido es raro; ese es justo el problema.", "El post-it se cayó detrás del refri. La cocina preparó 12 órdenes de prueba."] },
+    l1: { a: 0, opts: [
+      "Un registro detallado de lo que pasó antes de cada reinicio",
+      "Contar cuántos reinicios hay por día durante varias semanas",
+      "Leer el código completo línea por línea hasta ver algo raro",
+      "Una presentación de 40 diapositivas con fondo de estrellas" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Las estrellas quedaron hermosas en la diapositiva 23. " + REGISTRADA] },
+    l2: { a: 2, opts: [
+      "Borrar todo, reinstalar desde cero y ver si así arranca",
+      "Pedirle a Claude que reescriba el tablero desde el principio",
+      "Leer las últimas líneas del log antes de cada caída",
+      "Mandar un sticker de «ya quedó» al grupo de la familia" ],
+      fb: ["Si arranca, no sabrás por qué; si no, perdiste lo que funcionaba. Primero hay que ver qué pasa.", "Sin saber la causa, Claude también adivina. Dale el log y pídele que lo lea contigo.", "El log dice qué hizo el tablero justo antes de caerse. Desde el lunes: ¿qué cambió ese día?", "La familia respondió con tres corazones. El tablero sigue caído."] },
+  };
+
+  const RC = {
+    entrega: {
+      tit: "revisar_entrega.py · comprobar lo que recibiste",
+      contrato: [["Recibe", "la nota de entrega y lo que tienes en tu máquina"], ["Devuelve", "un aviso por cada cosa que no coincide"], ["Si cuadra", "no avisa nada: puedes correr el tablero"]],
+      lineas: [
+        ["entrega = leer_json(\"entrega.json\")", "Lee la nota de entrega (manifiesto): qué versiones y qué huella mandaron."],
+        ["if version(\"pandas\") != entrega[\"pandas\"]:", "¿Tu pandas es distinto al de la entrega?"],
+        ["    avisar(\"pandas distinto\")", "Si es así: avisa antes de correr nada."],
+        ["if huella(\"ventas.csv\") != entrega[\"datos\"]:", "¿Tu archivo de datos tiene otra huella?"],
+        ["    avisar(\"datos distintos\")", "Si es así: avisa. No son los mismos datos."],
+      ],
+      control: { tipo: "opc", etiqueta: "Lo que tienes tú", opciones: ["Todo igual", "Otro pandas", "Otros datos"], inicial: "Otro pandas" },
+      pista: "Prueba las tres. ¿Cuál de los problemas se notaría a simple vista, sin esta revisión?",
+      correr(v) {
+        const pd = v === "Otro pandas", da = v === "Otros datos";
+        const p = [{ l: 0, msg: "La nota dice: código <b>v1.3</b>, pandas <b>2.2.2</b>, datos con huella <b>9f3a61c2</b>." }];
+        p.push({ l: 1, msg: pd ? "Tú tienes pandas <b>2.2.3</b>. ¿Distinto? <b>Sí.</b>" : "Tú tienes pandas 2.2.2. ¿Distinto? No." });
+        if (pd) p.push({ l: 2, msg: "Avisa: <b>«pandas distinto»</b>." });
+        p.push({ l: 3, msg: da ? "Tu archivo da la huella <b>51c0be7d</b>. ¿Distinta? <b>Sí.</b>" : "Tu archivo da 9f3a61c2. ¿Distinta? No." });
+        if (da) p.push({ l: 4, msg: "Avisa: <b>«datos distintos»</b>." });
+        return { pasos: p, res: { pd, da } };
+      },
+      pinta(r) {
+        const fila = (k, a, b, mal) => `<div class="r${mal ? " malo" : ""}"><span>${k}: ${a}</span><span>${mal ? "✗ " + b : "✓"}</span></div>`;
+        const ok = !r.pd && !r.da;
+        return `<div class="dz-ficha"><span class="tit">NOTA DE ENTREGA · TU MÁQUINA</span>${fila("código", "v1.3", "", false)}${fila("pandas", "2.2.2", "2.2.3", r.pd)}${fila("datos", "9f3a61c2", "51c0be7d", r.da)}</div>`
+          + (ok ? '<p class="rc-msg ok">Todo coincide: lo que corres es lo que te entregaron.</p>' : `<p class="rc-msg ok">Lo detectaste antes de correr nada. Sin la revisión, el tablero habría salido con ${r.pd ? "otra versión de pandas" : "otros datos"} sin que nadie lo notara.</p>`);
+      },
+    },
+    entorno: {
+      tit: "servicio.py · el mismo código, distinto entorno",
+      contrato: [["Recibe", "el nombre del entorno, que le pasa el sistema al arrancar"], ["Devuelve", "a dónde manda cada pedido, con el entorno a la vista"], ["Si falta", "si nadie dice el entorno, se queda en «dev»: lo seguro es practicar"]],
+      lineas: [
+        ["ENTORNO = os.environ.get(\"ENTORNO\", \"dev\")", "Lee en qué entorno está. Si nadie lo dijo, usa «dev»."],
+        ["DESTINOS = {\"dev\": \"impresora_simulada\", \"prod\": \"cocina\"}", "Un destino por entorno. El código es el mismo; solo cambia este valor."],
+        ["destino = DESTINOS[ENTORNO]", "Escoge el destino del entorno actual."],
+        ["print(f\"[{ENTORNO.upper()}] pedido → {destino}\")", "Cada mensaje dice en qué entorno está, en mayúsculas."],
+      ],
+      control: { tipo: "opc", etiqueta: "Entorno que le pasa el sistema", opciones: ["(ninguno)", "dev", "prod"], inicial: "(ninguno)" },
+      pista: "Cambia a prod. ¿En qué parte del ticket lo notarías al instante?",
+      correr(v) {
+        const e = v === "prod" ? "prod" : "dev", d = e === "prod" ? "cocina" : "impresora_simulada";
+        return { pasos: [
+          { l: 0, msg: v === "(ninguno)" ? "Nadie dijo el entorno: <b>ENTORNO = \"dev\"</b>." : `El sistema dice: <b>ENTORNO = "${e}"</b>.` },
+          { l: 1, msg: "Guarda los dos destinos posibles." },
+          { l: 2, msg: `Para «${e}», el destino es <b>${d}</b>.` },
+          { l: 3, msg: `Imprime <b>[${e.toUpperCase()}] pedido → ${d}</b>.` },
+        ], res: { e, d } };
+      },
+      pinta(r) {
+        const prod = r.e === "prod";
+        return `<div class="dz-ficha" style="max-width:280px"><span class="tit">TICKET</span><div>${dzL(prod ? "mal" : "azul", "[" + r.e.toUpperCase() + "]")}</div><div class="r"><span>1 orden de pastor</span><span>→ ${prod ? "cocina" : "simulada"}</span></div></div>`
+          + (prod ? '<p class="rc-msg aviso">Esto va a la cocina de verdad, y el ticket lo grita en rojo.</p>' : '<p class="rc-msg ok">Práctica: el pedido sale en una impresora simulada. Nadie cocina nada.</p>');
+      },
+    },
+    registro: {
+      tit: "arranque.py · un registro que sirve para diagnosticar",
+      contrato: [["Recibe", "cuánto tarda la base de datos en contestar"], ["Devuelve", "la conexión lista, y una línea en el registro"], ["Si falla", "si tarda más de 5 s, deja escrito qué paso falló y cuánto tardó, y luego se detiene"]],
+      lineas: [
+        ["log.info(\"paso 2: conectando a la base\")", "Anota en el registro qué paso empieza. El registro le pone la hora."],
+        ["inicio = time.time()", "Guarda la hora de inicio."],
+        ["try:", "Intenta lo de abajo…"],
+        ["    conectar(espera=5)", "…conectar a la base, esperando como máximo 5 segundos."],
+        ["except TimeoutError:", "Si se acabó el tiempo, entra aquí."],
+        ["    log.error(\"paso 2 falló tras %.1f s\", time.time() - inicio)", "Antes de caerse, deja escrito qué paso falló y cuánto tardó."],
+      ],
+      control: { tipo: "num", etiqueta: "Segundos que tarda la base en contestar", min: 1, max: 9, inicial: 3, menos: "Un segundo menos", mas: "Un segundo más", unidad: "segundos" },
+      pista: "Sube a 6 segundos. ¿Qué línea del registro leerías primero?",
+      correr(s) {
+        const p = [{ l: 0, msg: "Escribe: <b>08:00:01 INFO paso 2: conectando a la base</b>." }, { l: 1, msg: "Guarda la hora: 08:00:01." }, { l: 2, msg: "Entra al intento." }];
+        if (s <= 5) { p.push({ l: 3, msg: `La base contesta a los <b>${s} s</b>, antes del límite. Conectado.` }); return { pasos: p, res: { s, ok: true } }; }
+        p.push({ l: 3, msg: `Espera 5 s y la base no contesta (tardaría ${s}).` });
+        p.push({ l: 4, msg: "Se acabó el tiempo: entra aquí." });
+        p.push({ l: 5, msg: "Escribe: <b>08:00:06 ERROR paso 2 falló tras 5.0 s</b>, y se detiene." });
+        return { pasos: p, res: { s, ok: false } };
+      },
+      pinta(r) {
+        const t = Math.min(r.s, 5), w = (x) => (x / 9 * 100).toFixed(1) + "%";
+        const barra = `<div class="dz-barra" role="img" aria-label="Línea de tiempo de 0 a 9 segundos"><i style="width:${w(t)};background:${r.ok ? "var(--lime)" : "var(--tq-salsa)"}"></i><i style="width:${w(5 - t)};background:transparent"></i><i style="width:2px;background:var(--tq-comal-claro)"></i></div><div class="dz-ley"><span><i style="background:var(--tq-comal-claro)"></i>límite: 5 s</span><span>0 → 9 s</span></div>`;
+        const reg = `<div class="dz-ficha"><span class="tit">REGISTRO</span><div class="r"><span>08:00:01 · paso 2: conectando</span><span>${dzT("azul", "i")}</span></div>${r.ok ? `<div class="r"><span>08:00:0${1 + r.s} · conectado</span><span>${dzT("ok", "✓")}</span></div>` : '<div class="r malo"><span>08:00:06 · paso 2 falló tras 5.0 s</span><span>' + dzT("mal", "!") + "</span></div>"}</div>`;
+        return barra + reg + (r.ok ? '<p class="rc-msg ok">Arrancó. El registro dice cuánto tardó.</p>' : '<p class="rc-msg ok">Se cayó, pero la última línea dice qué paso y cuánto tardó. Por ahí empieza el diagnóstico.</p>');
+      },
+    },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato?: [[qué, texto]], lineas: [[código, traducción]] | (valor) => [...], control: { tipo: "num"|"opc", etiqueta, ... },
+  //            toggle?: { etiqueta, lineas: [índices] }, pista?, correr(valor, sinLineas) → { pasos: [{ l, msg }], res }, pinta(res, valor, sinLineas) → html }
+  function receta(box) {
+    const d = RC[box.dataset.receta]; if (!d) return;
+    const ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run, lis = [];
+    box.classList.add("stepper", "rc");
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Menos"}">−</button><output aria-live="polite"></output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Más"}">+</button>${ctl.unidad ? `<span class="rc-uni">${ctl.unidad}</span>` : ""}</div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${esc(ctl.etiqueta)}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<p class="rc-ctit">Antes del código, el trato:</p><dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod"></ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const ol = $(".rc-cod", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function pintarLineas() {
+      const ls = typeof d.lineas === "function" ? d.lineas(val) : d.lineas;
+      ol.innerHTML = ls.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      lis = $$("li", ol);
+    }
+    function recalcular() {
+      run = d.correr(val, sin); k = -1;
+      if (ctl.tipo === "num") $("output", box).textContent = String(val).replace("-", "−");
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val);
+      pintarLineas(); pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (+b.dataset.d) * (ctl.paso || 1))); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  // Piezas de dibujo para los resultados
+  const dzT = (cls, t = "") => `<i class="dz-t ${cls}">${t}</i>`;
+  const dzL = (cls, t) => `<span class="dz-letrero ${cls}">${t}</span>`;
+  $$("[data-receta]").forEach(receta);
+
+
+  // ---------- 1 · Handoff: la receta de 40 ingredientes ----------
+  // Simulado: 7 ingredientes con cantidades de varios decimales; la versión 4 guarda un solo decimal.
+  const FINOS = { 3: ["comino", 0.125], 8: ["clavo", 0.25], 14: ["orégano", 0.75], 19: ["pimienta", 0.125], 25: ["achiote", 0.35], 31: ["sal de ajo", 0.25], 37: ["canela", 0.05] };
+  const hg = $("#h-grid"); for (let i = 0; i < 40; i++) hg.appendChild(document.createElement("i"));
+  let hv = "sin";
+  $$("[data-hv]").forEach((b) => (b.onclick = () => { hv = b.dataset.hv; $$("[data-hv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); [...hg.children].forEach((c) => (c.className = "")); ["#h-igual", "#h-cambio"].forEach((s) => { $(s).textContent = "—"; delete $(s).dataset.v; }); $("#h-ej").textContent = "Toca Entregar para ver un ejemplo."; }));
+  $("#h-entregar").onclick = () => {
+    let malos = 0; const celdas = [...hg.children];
+    celdas.forEach((c, i) => { const mal = hv === "sin" && FINOS[i]; if (mal) malos++; setTimeout(() => { c.className = mal ? "r" : "v"; if (mal) brinca(c); }, REDUCIR ? 0 : i * 25); });
+    hud($("#h-igual"), `${40 - malos} de 40`); hud($("#h-cambio"), String(malos));
+    if (hv === "sin") { const k = [3, 8, 14, 19, 25, 31, 37][Math.floor(Math.random() * 7)], [n, q] = FINOS[k]; $("#h-ej").textContent = `Ejemplo: ${n}, ${num(q, 3).replace(/0+$/, "")} tazas en la cocina A → ${num(Math.round(q * 10) / 10, 1)} en la cocina B. Nadie recibió un aviso.`; }
+    else $("#h-ej").textContent = "Las dos cocinas abren la receta con la misma versión que dice la entrega: llega idéntica.";
+  };
+
+  // Herramienta: qué detecta cada parte de la entrega
+  const HBUGS = [["Instaló pandas 3.0 y las fechas salen en otro formato", "req"], ["Usó el archivo de ventas de la semana pasada", "hash"], ["Corrió una rama a medio terminar", "tag"], ["No sabe que primero va limpiar.py y luego tablero.py", "readme"], ["Su numpy redondea distinto y el total no cuadra", "req"]];
+  function hpruebas() {
+    const on = {}; $$("[data-ht]").forEach((x) => (on[x.dataset.ht] = x.checked));
+    let n = 0;
+    $("#h-bugs").innerHTML = HBUGS.map(([b, q]) => { const si = on[q]; if (si) n++; return `<tr><td>${b}</td><td class="res ${si ? "ok" : "mal"}">${si ? "Sí" : "No"}</td></tr>`; }).join("");
+    hud($("#h-det"), `${n} de 5`);
+  }
+  $$("[data-ht]").forEach((x) => x.addEventListener("change", hpruebas)); hpruebas();
+
+  // ---------- 2 · Entornos: la capacitación de cajeros ----------
+  const ETASA = { misma: 0.02, marca: 0.005, separada: 0 };
+  let ec = "misma";
+  function cocina(datos) {
+    const svg = $("#e-cocina"); svg.replaceChildren();
+    sv("rect", { x: 8, y: 50, width: 70, height: 50, rx: 6, fill: css("--teal-soft"), stroke: css("--teal") }, svg);
+    txt(svg, 43, 80, "Cajero", { "font-weight": 700, fill: css("--teal-dark") });
+    sv("rect", { x: 250, y: 14, width: 100, height: 44, rx: 6, fill: css("--amber-soft"), stroke: css("--amber") }, svg);
+    txt(svg, 300, 40, "Impresora de práctica", { "font-size": 10, fill: css("--amber") });
+    sv("rect", { x: 250, y: 92, width: 100, height: 44, rx: 6, fill: css("--coral-soft"), stroke: css("--coral") }, svg);
+    txt(svg, 300, 118, "Cocina real", { "font-size": 11, fill: css("--coral"), "font-weight": 700 });
+    if (ec === "separada") { sv("line", { x1: 160, x2: 160, y1: 8, y2: 142, stroke: css("--ink"), "stroke-width": 3, "stroke-dasharray": "6 4" }, svg); txt(svg, 160, 148, "apps separadas", { "font-size": 9 }); }
+    if (ec === "marca") txt(svg, 43, 44, "PRÁCTICA", { "font-family": "Press Start 2P", "font-size": 7, fill: css("--amber") });
+    if (!datos) return;
+    const n = datos.length; let real = 0;
+    datos.forEach((esReal, i) => {
+      if (esReal) real++;
+      const y = esReal ? 114 : 36, jit = (i % 7) * 2;
+      const r = sv("rect", { x: 80, y: 74, width: 4, height: 4, fill: esReal ? css("--coral") : css("--amber") }, svg);
+      if (!REDUCIR && r.animate) r.animate([{ transform: "translate(0,0)" }, { transform: `translate(${170 + jit}px,${y - 74 + (i % 5)}px)` }], { duration: 700, delay: i * 6, fill: "forwards", easing: "steps(8,end)" });
+      else { r.setAttribute("x", 250 + jit); r.setAttribute("y", y + (i % 5)); }
+    });
+    hud($("#e-real"), `${real} de ${n}`);
+    let tacos = 0; datos.forEach((x) => { if (x) tacos += 2 + Math.floor(Math.random() * 5); }); hud($("#e-tacos"), String(tacos));
+  }
+  $$("[data-ec]").forEach((b) => (b.onclick = () => { ec = b.dataset.ec; $$("[data-ec]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); cocina(null); ["#e-real", "#e-tacos"].forEach((s) => { $(s).textContent = "—"; delete $(s).dataset.v; }); }));
+  $("#e-correr").onclick = () => cocina(Array.from({ length: 300 }, () => Math.random() < ETASA[ec]));
+  cocina(null);
+
+  // Herramienta: el mismo servicio en tres entornos
+  const ECFG = {
+    dev: { ENTORNO: "dev", IMPRESORA: "impresora_simulada", BASE_DATOS: "pedidos_dev (copia vieja)", LLAVE_PAGOS: "•••• prueba, no cobra", COLOR: "verde" },
+    staging: { ENTORNO: "staging", IMPRESORA: "impresora_simulada", BASE_DATOS: "pedidos_staging (copia de ayer)", LLAVE_PAGOS: "•••• prueba, no cobra", COLOR: "ámbar" },
+    prod: { ENTORNO: "prod", IMPRESORA: "cocina", BASE_DATOS: "pedidos (la real)", LLAVE_PAGOS: "•••• real, cobra", COLOR: "rojo" },
+  };
+  function entorno(e) {
+    const c = ECFG[e];
+    $("#e-cfg").innerHTML = Object.entries(c).map(([k, v]) => `<tr><td><code>${k}</code></td><td>${esc(v)}</td></tr>`).join("");
+    const cls = e === "prod" ? "e" : e === "staging" ? "w" : "ok";
+    $("#e-banner").innerHTML = `<span class="${cls}">■ [${e.toUpperCase()}]</span> mismo código, versión v2.4\n<span class="d">pedido de 3 tacos →</span> ${esc(c.IMPRESORA)}\n<span class="d">cobro →</span> ${esc(c.LLAVE_PAGOS)}` + (e === "prod" ? `\n<span class="e">Esto llega a la cocina real y cobra de verdad.</span>` : `\n<span class="ok">Nada de esto llega a la cocina ni cobra.</span>`);
+    brinca($("#e-banner"));
+  }
+  $$("[data-ee]").forEach((b) => (b.onclick = () => { $$("[data-ee]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); entorno(b.dataset.ee); }));
+  entorno("dev");
+
+  // ---------- 3 · Logs: el kiosco que se reinicia ----------
+  let lv = "nada", arranques = 0, reinicios = 0;
+  const lb = $("#l-boots"); for (let i = 0; i < 12; i++) lb.appendChild(document.createElement("i"));
+  $$("[data-lv]").forEach((b) => (b.onclick = () => { lv = b.dataset.lv; $$("[data-lv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); arranques = 0; reinicios = 0; [...lb.children].forEach((c) => (c.className = "")); $("#l-log").innerHTML = ""; ["#l-rein", "#l-causa"].forEach((s) => { $(s).textContent = "—"; delete $(s).dataset.v; }); }));
+  $("#l-arrancar").onclick = () => {
+    if (arranques >= 12) { arranques = 0; reinicios = 0; [...lb.children].forEach((c) => (c.className = "")); }
+    const espera = 1.5 + Math.random() * 6.5, falla = espera > 5;
+    lb.children[arranques].className = falla ? "r" : "v"; brinca(lb.children[arranques]);
+    arranques++; if (falla) reinicios++;
+    const h = (s) => `08:00:${String(Math.floor(s)).padStart(2, "0")}.${Math.floor((s % 1) * 10)}`;
+    let L = [];
+    if (lv === "todo") {
+      L.push(`<span class="d">${h(0.2)}</span> INFO  arranque ${arranques}: cargando menú`);
+      L.push(`<span class="d">${h(0.9)}</span> INFO  esperando impresora (límite 5 s)`);
+      if (falla) { L.push(`<span class="d">${h(5.9)}</span> <span class="w">WARN  impresora sin respuesta tras 5.0 s</span>`); L.push(`<span class="d">${h(6.0)}</span> <span class="e">ERROR reinicio por tiempo de espera</span>`); }
+      else { L.push(`<span class="d">${h(0.9 + espera)}</span> INFO  impresora lista en ${num(espera, 1)} s`); L.push(`<span class="d">${h(1.2 + espera)}</span> <span class="ok">INFO  kiosco listo</span>`); }
+    } else if (lv === "error") L.push(falla ? `<span class="e">ERROR reinicio</span>` : `<span class="d">(sin errores)</span>`);
+    else L.push(falla ? `<span class="d">… la pantalla se apaga y vuelve a prender …</span>` : `<span class="d">… el kiosco funciona …</span>`);
+    $("#l-log").innerHTML = L.join("\n");
+    hud($("#l-rein"), `${reinicios} de ${arranques}`);
+    hud($("#l-causa"), lv === "todo" ? "Sí" : lv === "error" ? "A medias" : "No");
+  };
+
+  // Herramienta: qué campos necesita el log del servicio
+  function svcLog() {
+    const on = {}; $$("[data-lf]").forEach((x) => (on[x.dataset.lf] = x.checked));
+    const filas = [[1, "00.4", "INFO", "paso 1: leer configuración", "0.1 s"], [1, "00.6", "INFO", "paso 2: conectar a la base", "0.3 s"], [1, "01.0", "INFO", "servicio listo", ""], [2, "00.4", "INFO", "paso 1: leer configuración", "0.1 s"], [2, "00.6", "INFO", "paso 2: conectar a la base", ""], [2, "05.6", "ERROR", "paso 2: sin respuesta", "5.0 s"], [2, "05.7", "ERROR", "el servicio terminó", ""]];
+    $("#l-svc").innerHTML = filas.map(([id, t, nv, msg, dur]) => {
+      let s = "";
+      if (on.id) s += `<span class="d">#${id}</span> `;
+      if (on.hora) s += `<span class="d">08:00:${t}</span> `;
+      if (on.nivel) s += nv === "ERROR" ? `<span class="e">${nv}</span> ` : `${nv} `;
+      let m = on.paso ? msg : msg.replace(/^paso \d: /, "");
+      if (on.paso && dur) m += ` (${dur})`;
+      return s + (nv === "ERROR" && !on.nivel ? `<span class="e">${esc(m)}</span>` : esc(m));
+    }).join("\n");
+    const d = on.paso && on.hora && on.id ? "Base lenta" : on.paso && (on.hora || on.id) ? "Casi" : on.nivel || on.paso ? "Sé que falló" : "A ciegas";
+    hud($("#l-diag"), d);
+  }
+  $$("[data-lf]").forEach((x) => x.addEventListener("change", svcLog)); svcLog();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

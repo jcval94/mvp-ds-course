@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 7 · Métricas de clasificación</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre métricas de clasificación: precision, recall, specificity y F1. Dos casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 7) ===== */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px;margin:10px auto 0}
+.tile{position:relative;aspect-ratio:1;border-radius:4px;background:var(--tq-noche);border:2px solid var(--tq-sombra);overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tile b{position:absolute;right:2px;bottom:2px;font-family:var(--pixel);font-size:9px;padding:2px 3px;border-radius:2px;background:var(--tq-crema);color:var(--tq-tinta)}
+.tile b.ok{background:var(--lime);color:var(--navy)}
+.tile b.no{background:var(--tq-salsa);color:#fff}
+.tile i{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--tq-comal);color:var(--tq-comal-texto);padding:1px 3px;border-radius:2px}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.genes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.genes i{display:block;aspect-ratio:1;background:var(--tq-vacio);border-radius:1px;transition:background .2s}
+.genes i.on{background:var(--tq-comal-claro)}
+.genes i.v1{background:var(--tq-rosa-oscuro)}.genes i.v2{background:var(--tq-rosa)}.genes i.v3{background:var(--tq-naranja)}
+.genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
+.split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:12px;font-size:13px;align-items:stretch}
+.matriz .h{font-size:11px;color:var(--muted);font-weight:700;text-align:center;align-self:end}
+.matriz .v{font-size:11px;color:var(--muted);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.celda{border:0;border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;min-height:64px;display:grid;align-content:center;gap:2px;font:inherit;color:var(--tq-crema);background:var(--tq-panel);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.celda b{font-family:var(--pixel);font-size:clamp(13px,4vw,18px);line-height:1.2}
+.celda small{font-size:11px;font-weight:600;opacity:.9}
+.celda.tp{box-shadow:inset 0 0 0 3px var(--lime)}.celda.fn{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.celda.fp{box-shadow:inset 0 0 0 3px var(--tq-comal)}.celda.tn{box-shadow:inset 0 0 0 3px var(--tq-anil)}
+.celda[aria-pressed="true"]{background:var(--tq-tinta);outline:3px solid var(--tq-crema);outline-offset:-6px}
+canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
+.maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
+.maleta.amenaza.visto{background:var(--tq-salsa)}
+.maleta.alarma{outline:2px solid var(--tq-comal-claro);outline-offset:1px}
+.maleta.visto::after{content:attr(data-c);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-crema)}
+
+/* ===== Métricas de clasificación ===== */
+.ruidos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:360px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.ruido{border:0;padding:0;aspect-ratio:1;min-height:40px;border-radius:4px;background:var(--tq-pared);position:relative;cursor:default;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.ruido.alerta{background:var(--tq-comal);cursor:pointer}
+.ruido.alerta::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:12px;color:var(--tq-comal-texto)}
+.ruido.si{background:var(--lime)}.ruido.si::after{content:"✓";color:var(--navy)}
+.ruido.no{background:var(--tq-anil-gris)}.ruido.no::after{content:"·";color:var(--tq-crema)}
+.ruido.fn{background:var(--tq-salsa);opacity:1}.ruido.fn::after{content:"✗";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:11px;color:#fff}
+.ruido:disabled:not(.fn){opacity:.6}
+.ruido:focus-visible{outline:3px solid var(--lime)}
+.matriz .celda{cursor:default}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 7 · Métricas de clasificación<br><span id="avance">0 de 2</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 7 · Medir un modelo sin hacerte trampa</p>
+    <h1>Nivel 7 · Métricas de clasificación</h1>
+    <p class="lede">Dos casos reales con el final tapado. En cada uno, una sola cifra parecía decirlo todo. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 16, sábado 17 de abril de 2027"><span class="when clase">CLASE 16</span><span class="what"><b>Clase 16</b><span>Sáb 17 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#precision"><span class="when despues">DESPUÉS</span><span class="what"><b>Precision y recall</b><span>Disparos en Chicago · 2021</span></span><span class="min" data-min="precision">~15 min</span></a>
+        <a href="#specificity"><span class="when despues">DESPUÉS</span><span class="what"><b>Specificity y F1</b><span>Una prueba para casarse · 1988</span></span><span class="min" data-min="specificity">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Los dos conceptos van después de la clase 16. Usan las cuatro celdas de la matriz de confusión (TP, FP, TN y FN) para armar cuatro métricas. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · PRECISION Y RECALL ============ -->
+  <article class="concepto" id="precision" aria-labelledby="t-prec">
+    <div class="escena" data-escena="chicago" data-modo="antes" data-alt="Una calle de Chicago de noche: un sensor en un poste detecta un estruendo y llega una patrulla con la torreta encendida"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 2 · Después de la clase 16</p>
+      <h2 id="t-prec">Disparos en Chicago</h2>
+      <p class="caso">Chicago, 2021 a 2024</p>
+      <div class="chips"><span class="chip lime">Precision y recall</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Chicago paga por <b>ShotSpotter</b>, un sistema de micrófonos en postes y azoteas que escucha estruendos, decide si fueron disparos y manda una alerta a la policía con la ubicación. La patrulla sale a ese punto aunque nadie haya llamado al 911. Desde 2018 la ciudad lleva gastados unos 49 millones de dólares en el sistema.</p>
+        <p>En 2021, la Oficina del Inspector General de la ciudad, con la subinspectora <b>Deborah Witzburg</b> al frente de la revisión, cruzó las alertas con lo que la policía reportó al llegar a cada una.</p>
+        <p>En febrero de 2024 se vence el contrato. El alcalde <b>Brandon Johnson</b> tiene que decidir si lo renueva.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>De cada 100 alertas a las que llegó la policía, ¿en cuántas encontró evidencia de un delito con arma de fuego?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había sobre la mesa</h3>
+      <ol class="pistas">
+        <li>La empresa presume una exactitud de <b>97 %</b>, revisada por una auditoría externa.</li>
+        <li>Antes de mandar cada alerta, un empleado de la empresa escucha el audio y la confirma.</li>
+        <li>Los cohetes y los escapes de motocicleta también truenan. Otras ciudades, como Charlotte y San Antonio, ya habían cancelado el sistema.</li>
+      </ol>
+      <p class="body">Pista 4: eres el despachador en una noche inventada. Hubo 30 estruendos en el barrio y el sensor mandó alertas. Toca cada alerta para mandar una patrulla y ver qué encuentra.</p>
+      <div class="viz">
+        <div class="ruidos" id="p-noche" role="group" aria-label="30 estruendos de una noche simulada"></div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-comal)"></i>Alerta sin revisar</span><span><i class="fig" style="background:var(--lime)"></i>Disparo con evidencia</span><span><i class="fig" style="background:var(--tq-anil-gris)"></i>No encontró nada</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Disparo sin alerta</span></div>
+        <div class="stats">
+          <div class="stat"><small>Con evidencia</small><span class="big" id="p-prec">—</span></div>
+          <div class="stat"><small>Con alerta</small><span class="big" id="p-rec">?</span></div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="p-ver" disabled>Ver los disparos que no sonaron</button></div>
+        <span class="simu">Noche simulada: 8 disparos y 22 cohetes o escapes. No son datos de Chicago.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cada uno mide la mitad que le toca</h3>
+      <div class="body">
+        <p>El despachador solo ve las alertas: sabe cuántas terminaron en nada. Los disparos que el sensor no escuchó no aparecen en ninguna pantalla, salvo que alguien los reporte.</p>
+        <p>La empresa cuenta sus errores con lo que las policías le reclaman. La ciudad cuenta lo que encuentran sus patrullas. Son dos preguntas distintas, y el contrato se firma con una sola cifra.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Precision y recall</h3>
+      <div class="body">
+        <p><b>Precision</b> responde: de todo lo que el modelo marcó como positivo, ¿qué parte era de verdad? Es TP ÷ (TP + FP). Le importa a quien recibe la alerta.</p>
+        <p><b>Recall</b> (también llamado sensibilidad) responde: de todo lo que era positivo de verdad, ¿qué parte marcó? Es TP ÷ (TP + FN). Le importa a quien sufre lo que no se detectó.</p>
+        <p>Abajo, un sensor inventado le pone un puntaje a 1,000 estruendos de una semana. Mueve el umbral: arriba de él, se manda alerta.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Umbral del sensor: <output id="p-uout">50</output><input type="range" id="p-umbral" min="10" max="95" step="1" value="50"></label>
+        <svg id="p-hist" viewBox="0 0 360 190" role="img" aria-label="Puntajes de 1,000 estruendos simulados: disparos y otros ruidos, con la línea del umbral"></svg>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-salsa)"></i>Disparos (50)</span><span><i class="fig" style="background:var(--tq-anil-gris)"></i>Otros ruidos (950)</span></div>
+        <div class="stats">
+          <div class="stat"><small>Precision</small><span class="big" id="p-hp">—</span></div>
+          <div class="stat"><small>Recall</small><span class="big" id="p-hr">—</span></div>
+          <div class="stat"><small>Alertas</small><span class="big" id="p-ha">—</span></div>
+        </div>
+        <p class="fine">Baja el umbral y el recall sube, pero cada alerta vale menos. Súbelo y cada alerta es más confiable, pero se escapan disparos. Ninguna cifra sola cuenta toda la historia.</p>
+        <span class="simu">Semana simulada: 1,000 estruendos, 50 son disparos.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas qué cuenta como positivo y quién reportó los FN.</span>
+from sklearn.metrics import precision_score, recall_score
+precision_score(real, alerta)   <span class="c"># de las alertas, cuántas eran disparo</span>
+recall_score(real, alerta)      <span class="c"># de los disparos, cuántos tuvieron alerta</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Precision</dt><dd>TP ÷ (TP + FP). De lo que marcaste como positivo, qué parte lo era. Si es baja, la mayoría de las alarmas son falsas.</dd>
+        <dt>Recall o sensibilidad</dt><dd>TP ÷ (TP + FN). De lo que era positivo, qué parte encontraste. Si es bajo, se te escapan casos.</dd>
+        <dt>Umbral</dt><dd>El puntaje a partir del cual el modelo dice «positivo». Moverlo cambia precision y recall en sentidos contrarios.</dd>
+        <dt>Exactitud</dt><dd>(TP + TN) ÷ total. Antes de creerla, pregunta qué contaron como error y quién lo reportó.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="precision" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el alcalde en febrero de 2024. ¿Qué haces con el contrato?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Renovarlo</button>
+        <button type="button" data-dec aria-pressed="false">Renovarlo y medir cada alerta</button>
+        <button type="button" data-dec aria-pressed="false">No renovarlo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un 97 %…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-precision">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>9 de cada 100</h3>
+      <div class="escena" data-escena="chicago" data-modo="despues" data-alt="La misma calle: la patrulla llega a cada alerta y casi siempre se va sin encontrar nada; un tablero cuenta 9 de cada 100"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="precision">—</b>. El inspector general revisó <b>50,176 alertas</b> confirmadas entre enero de 2020 y mayo de 2021. De las 41,830 con resultado registrado, solo <b>4,556</b> terminaron con evidencia de un delito con arma de fuego.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Alertas revisadas</small><span class="big" data-hud="41,830">—</span></div>
+        <div class="stat"><small>Con evidencia</small><span class="big" data-hud="9.1 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El 13 de febrero de 2024, Johnson anunció que <b>no renovaría</b> el contrato; la ciudad lo extendió para apagar el sistema el 22 de septiembre. Meses antes, en octubre de 2023, el superintendente de policía, Larry Snelling, lo había defendido así: «Nada es 100 %».</p>
+        <p>Ese 9.1 % no es exactamente la precision del sensor: una alerta sin evidencia pudo ser un disparo real que no dejó rastro. Pero es la precision que vive la patrulla, y es la que nadie había medido.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> El 97 % de la empresa sale de los errores que las policías clientes le reportan: disparos que no detectó, alertas falsas o mal ubicadas. Lo que nadie reporta no cuenta como error. Es una cifra que se acerca más al recall que a la precision, y aun así depende de quién se queja.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="precision"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 16.</b> Cuando alguien te dé una sola cifra de «exactitud», pide las dos: precision y recall. Y pregunta quién contó los FN.</span></div>
+      <p class="frase">Una alerta vale lo que su precision; un sistema, lo que su recall.</p>
+      <p class="src">Fuentes: Oficina del Inspector General de Chicago, <a href="https://igchicago.org/2021/08/24/oig-finds-that-shotspotter-alerts-rarely-lead-to-evidence-of-a-gun-related-crime-and-that-presence-of-the-technology-changes-police-behavior/">«ShotSpotter alerts rarely lead to evidence of a gun-related crime»</a> (24 ago 2021); <a href="https://www.pbs.org/newshour/nation/chicago-to-stop-using-controversial-gunshot-detection-technology-this-year">PBS NewsHour / AP, «Chicago to stop using controversial gunshot detection technology this year»</a> (feb 2024); <a href="https://www.cbsnews.com/amp/chicago/news/sources-shotspotter-turned-off-at-midnight-friday-night-chicago">CBS Chicago, acuerdo para mantenerlo hasta el 22 de septiembre</a>; <a href="https://www.edgewortheconomics.com/publication-shotspotter-accuracy">Edgeworth Economics, auditoría de exactitud de ShotSpotter 2019–2022</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-precision">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La alarma de la puerta</h3>
+      <p class="body">Don Juan instaló una alarma que avisa cuando alguien se va sin pagar. En el mes sonó 40 veces y solo 4 eran de verdad. Hubo 5 clientes que se fueron sin pagar. ¿Cómo describes la alarma?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="precision" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · SPECIFICITY Y F1 ============ -->
+  <article class="concepto" id="specificity" aria-labelledby="t-spec">
+    <div class="escena" data-escena="registro" data-modo="antes" data-alt="Una oficina de registro civil en Illinois: parejas hacen fila con su solicitud de matrimonio y, al fondo, un laboratorio con tubos de ensayo"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 2 · Después de la clase 16</p>
+      <h2 id="t-spec">Una prueba para casarse</h2>
+      <p class="caso">Illinois, 1987 a 1989</p>
+      <div class="chips"><span class="chip lime">Specificity y F1</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué no estoy contando?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>1987, Estados Unidos. El VIH no tiene tratamiento eficaz y el miedo crece. En Illinois se propone una ley: toda pareja que pida licencia de matrimonio tendrá que hacerse antes la prueba del VIH, y pagarla de su bolsillo.</p>
+        <p>La idea es detectar infecciones a tiempo y avisar a la pareja. El gobernador <b>James R. Thompson</b> la firmaría como parte de un paquete de leyes sobre el sida. El director de Salud Pública del estado, <b>Bernard Turnock</b>, tendría que aplicarla.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si se le aplica a todos los que se casan en Illinois, ¿qué tan bien va a funcionar la prueba?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en 1987</h3>
+      <ol class="pistas">
+        <li>En el laboratorio, la prueba (un ELISA repetido y confirmado con Western blot) casi nunca marca como positiva a una persona sana.</li>
+        <li>Cada persona paga su prueba: entre 35 y 125 dólares.</li>
+        <li>Los estados vecinos no piden nada parecido para casarse.</li>
+      </ol>
+      <p class="body">Pista 4: otra prueba inventada, para una infección inventada que tiene 5 de cada 10,000 personas. Escoge qué tan específica es y aplícala a 10,000 personas simuladas.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Specificity de la prueba">
+          <button type="button" data-esp="0.99" aria-pressed="false">99 %</button>
+          <button type="button" data-esp="0.999" aria-pressed="true">99.9 %</button>
+          <button type="button" data-esp="0.9999" aria-pressed="false">99.99 %</button>
+        </div>
+        <canvas class="mapa" id="e-pob" width="400" height="400" aria-label="10,000 personas simuladas: verde, infectadas detectadas; naranja, sanas con resultado positivo"></canvas>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="e-aplicar">Aplicar la prueba</button></div>
+        <div class="stats">
+          <div class="stat"><small>Verdaderos +</small><span class="big" id="e-tp">—</span></div>
+          <div class="stat"><small>Falsos +</small><span class="big" id="e-fp">—</span></div>
+        </div>
+        <span class="simu">Población simulada: 5 infectados de cada 10,000. No son los datos de Illinois.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Decenas de miles en la fila</h3>
+      <div class="body">
+        <p>Una prueba que se equivoca con 1 de cada 1,000 sanos suena excelente. Pero la ley no se aplica en un laboratorio, sino en la fila del registro civil: decenas de miles de parejas al año, y ese 1 en 1,000 corre para cada persona sana. Nadie sabe todavía cuántas infecciones hay en esa fila.</p>
+        <p>Y los sanos no salen gratis: pagan la prueba, esperan resultados, y algunos reciben un susto. Ese costo no aparece en ninguna métrica que solo mire a los positivos. La votación es esta semana.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Specificity y F1</h3>
+      <div class="body">
+        <p><b>Specificity</b> (especificidad) mira el otro lado: de todos los que eran negativos de verdad, ¿a qué parte dejó en paz el modelo? Es TN ÷ (TN + FP). Es el recall de los negativos.</p>
+        <p><b>F1</b> junta precision y recall en un solo número: 2 × P × R ÷ (P + R). Si una de las dos es baja, F1 es baja. Pero fíjate: <b>no usa los TN</b>. A F1 no le importa cuántos sanos pasaron por la prueba.</p>
+        <p>Abajo hay 100 infectados simulados y una prueba con recall de 95 %. Cambia cuántos sanos se prueban y qué tan específica es.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Specificity de la prueba en la herramienta">
+          <button type="button" data-esp2="0.99" aria-pressed="false">99 %</button>
+          <button type="button" data-esp2="0.999" aria-pressed="true">99.9 %</button>
+          <button type="button" data-esp2="0.9999" aria-pressed="false">99.99 %</button>
+        </div>
+        <label class="slider">Sanos que se hacen la prueba: <output id="e-nout">10,000</output><input type="range" id="e-n" min="3" max="6" step="0.25" value="4"></label>
+        <div class="matriz" id="e-matriz" aria-live="polite"></div>
+        <div class="stats">
+          <div class="stat"><small>Specificity</small><span class="big" id="e-hs">—</span></div>
+          <div class="stat"><small>Precision</small><span class="big" id="e-hp">—</span></div>
+          <div class="stat"><small>Recall</small><span class="big" id="e-hr">—</span></div>
+          <div class="stat"><small>F1</small><span class="big" id="e-hf">—</span></div>
+        </div>
+        <p class="fine">Al sumar sanos, la specificity no se mueve: es una propiedad de la prueba. La precision y el F1 se desploman, porque cada sano más trae su probabilidad de ser FP. Y los miles de TN no aparecen en F1.</p>
+        <span class="simu">Prueba simulada: recall fijo de 95 %, 100 infectados.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que reporte los cuatro números, no uno.</span>
+from sklearn.metrics import confusion_matrix, f1_score
+tn, fp, fn, tp = confusion_matrix(real, prueba).ravel()
+specificity = tn / (tn + fp)   <span class="c"># sklearn no la trae con ese nombre: se calcula</span>
+f1_score(real, prueba)         <span class="c"># mezcla precision y recall; ignora los TN</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Specificity o especificidad</dt><dd>TN ÷ (TN + FP). De los negativos reales, qué parte salió negativa. Es la métrica de los sanos.</dd>
+        <dt>Tasa de falsos positivos</dt><dd>1 − specificity. Parece chiquita, pero se multiplica por todos los negativos.</dd>
+        <dt>F1</dt><dd>Media armónica de precision y recall. Útil para comparar modelos con un solo número cuando importan los positivos; no ve los TN.</dd>
+        <dt>Prevalencia</dt><dd>Qué fracción de la población es positiva. La misma prueba da otra precision si cambia la prevalencia de quienes la toman.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="specificity" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres legislador de Illinois en 1987. ¿Cómo votas?</h3>
+      <div class="seg" role="group" aria-label="Tu voto">
+        <button type="button" data-dec aria-pressed="false">A favor, como está escrita</button>
+        <button type="button" data-dec aria-pressed="false">A favor, si la paga el estado</button>
+        <button type="button" data-dec aria-pressed="false">En contra: prueba voluntaria</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de probar a todos…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-specificity">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>8 de 70,846</h3>
+      <div class="escena" data-escena="registro" data-modo="despues" data-alt="La misma oficina: la fila se vacía, las parejas se van al estado vecino y un letrero marca 8 positivos de 70,846"></div>
+      <div class="body">
+        <p>Tu voto: <b data-eco-dec="specificity">—</b>. La ley se aprobó y entró en vigor en enero de 1988. En los primeros seis meses se hicieron la prueba <b>70,846</b> solicitantes. Salieron positivos <b>8</b>: 0.011 %.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Positivos</small><span class="big" data-hud="8">—</span></div>
+        <div class="stat"><small>Costo por caso</small><span class="big" data-hud="$312,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El programa costó unos 2.5 millones de dólares en esos seis meses. Las licencias de matrimonio en Illinois cayeron 22.5 %, mientras subían las de residentes de Illinois en los estados vecinos. Para 1989 se habían probado unas 160,000 personas, con 23 positivos, y los funcionarios sospechaban que cerca de la mitad podían ser falsos.</p>
+        <p>El propio Turnock se opuso a mantenerla por ineficaz. En 1989, a los 18 meses, la legislatura votó derogarla.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> La prueba sí era muy específica con cada persona sana. Pero casi todos los que hacían fila estaban sanos, y una tasa de error minúscula multiplicada por decenas de miles da tantos falsos positivos como casos reales. Además, el costo lo pagaron sobre todo los TN: más de 70,000 sanos que pagaron, esperaron o se fueron a casar a otro estado. Esa gente no aparece en el F1.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="specificity"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 16.</b> Si un modelo se aplica a muchísimos negativos, reporta la specificity y el número de FP que espera. Usa F1 para comparar modelos, no para medir el daño a los negativos.</span></div>
+      <p class="frase">Antes de probar a todos, cuenta a los sanos: ellos también pagan.</p>
+      <p class="src">Fuentes: Turnock y Kelly, <a href="https://scilit.com/publications/b1b548f5f9f810ec3c23f87e3644923c">«Mandatory premarital testing for human immunodeficiency virus: the Illinois experience»</a>, JAMA 261 (1989); <a href="https://reason.com/1989/05/01/testing-aids-policy/">Reason, «Testing AIDS Policy»</a> (mayo 1989); <a href="https://ipo.lib.niu.edu/1989/ii890855.html">Illinois Issues, 1989</a>; <a href="https://www.cga.ct.gov/PS98/rpt%5Colr%5Chtm/98-R-0995.htm">Oficina de Investigación Legislativa de Connecticut, informe 98-R-0995</a>; Cleary y colegas, <a href="https://www.scilit.com/publications/ec570b8194f0a4653ae06cb335342708">«Compulsory premarital screening for the human immunodeficiency virus»</a>, JAMA 258 (1987).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-specificity">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El detector de billetes</h3>
+      <p class="body">Don Juan compra un detector de billetes falsos. A la semana recibe unos 2,000 billetes buenos y, con suerte, uno falso. El vendedor dice que detecta 99 % de los falsos y que su F1 en la prueba de fábrica fue muy alto. ¿Qué dato le falta a Don Juan?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="specificity" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 7 · Métricas de clasificación</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    p1: { a: 2, opts: [
+      "Unas 97: la empresa presume 97 % de exactitud",
+      "Unas 50: la mitad disparos, la mitad cohetes",
+      "Menos de 10: casi todas quedan en nada",
+      "Las que diga el reporte que nadie ha abierto" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El reporte sigue en el correo, sin abrir, con la etiqueta «importante». " + REGISTRADA] },
+    p2: { a: 0, opts: [
+      "Atrapa a casi todos, pero 9 de cada 10 alarmas son falsas",
+      "Muy buena: atrapó a casi todos, así que sus alarmas valen",
+      "Que la revise el sobrino que «sabe de computadoras»",
+      "Mala en todo: si 36 sonaron en falso, no atrapa a nadie" ],
+      fb: ["Eso. Recall de 80 %: 4 de los 5 que se fueron. Precision de 10 %: 4 de las 40 veces que sonó. Para decidir si Paco sale corriendo cada vez que suena, importa la precision.", "Atrapar a casi todos es recall (4 de 5). Que sus alarmas sean confiables es precision, y ahí va 4 de 40.", "El sobrino la reinició y ahora también suena cuando entra el gato.", "Atrapó a 4 de 5: su recall es bueno. Lo malo es la precision, no todo."] },
+    e1: { a: 1, opts: [
+      "Muy bien: la prueba casi nunca se equivoca con una persona sana",
+      "Va a encontrar muy pocos casos, a un costo enorme por cada uno",
+      "Mal: la prueba se le escapa a la mayoría de los infectados",
+      "Lo que concluya el grupo de WhatsApp de la oficina" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El grupo ya va en 300 mensajes, casi todos stickers. " + REGISTRADA] },
+    e2: { a: 3, opts: [
+      "Ninguno: con 99 % de recall y un F1 alto ya está todo dicho",
+      "El precio: si cuesta mucho, seguro detecta bien",
+      "Que lo pruebe el gerente de innovación en un piloto",
+      "La specificity: cuántos billetes buenos marca como falsos" ],
+      fb: ["El recall y el F1 hablan de los billetes falsos. Con 2,000 buenos por semana, lo que más va a pasar es que marque buenos como falsos, y eso no lo dicen.", "El precio no dice cuántos billetes buenos va a rechazar.", "El piloto ya va en su tercer trimestre. Mientras, un cliente se fue enojado porque le rechazaron un billete bueno.", "Eso. Si su specificity es 99 %, marcará unos 20 billetes buenos por semana como falsos, frente a un falso con suerte. El F1 de fábrica no lo dice porque no usa los TN."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const limpiar = (s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; };
+
+  // ---------- 1 · Precision y recall: una noche de alertas ----------
+  // 30 estruendos simulados: 8 disparos (6 con alerta, 2 sin) y 22 otros ruidos (10 con alerta, 12 sin).
+  const noche = barajar([
+    ...Array(6).fill({ disparo: 1, alerta: 1 }), ...Array(2).fill({ disparo: 1, alerta: 0 }),
+    ...Array(10).fill({ disparo: 0, alerta: 1 }), ...Array(12).fill({ disparo: 0, alerta: 0 }),
+  ].map((o) => ({ ...o })));
+  const ALERTAS = noche.filter((o) => o.alerta).length;
+  let revisadas = 0, conEvidencia = 0;
+  const caja = $("#p-noche");
+  noche.forEach((o, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "ruido " + (o.alerta ? "alerta" : "quieto");
+    b.setAttribute("aria-label", o.alerta ? `Alerta ${i + 1}: sin revisar` : `Estruendo ${i + 1}: sin alerta`);
+    if (!o.alerta) b.disabled = true;
+    b.onclick = () => {
+      if (!o.alerta || o.visto) return;
+      o.visto = true; revisadas++; if (o.disparo) conEvidencia++;
+      b.classList.add(o.disparo ? "si" : "no");
+      b.setAttribute("aria-label", `Alerta ${i + 1}: ${o.disparo ? "disparo, con evidencia" : "no encontró nada"}`);
+      if (!REDUCIR && b.animate) b.animate([{ transform: "translateY(-5px)" }, { transform: "none" }], { duration: 220, easing: "steps(4,end)" });
+      hud($("#p-prec"), `${conEvidencia} de ${revisadas}`);
+      if (revisadas === ALERTAS) $("#p-ver").disabled = false;
+    };
+    caja.appendChild(b);
+  });
+  $("#p-ver").onclick = () => {
+    $$(".ruido", caja).forEach((b, k) => { if (noche[k].disparo && !noche[k].alerta) { b.classList.add("fn"); b.setAttribute("aria-label", `Estruendo ${k + 1}: disparo sin alerta`); } });
+    hud($("#p-rec"), "6 de 8"); $("#p-ver").disabled = true;
+  };
+
+  // Herramienta: 1,000 estruendos simulados con puntaje del sensor.
+  const clip = (v) => Math.max(0, Math.min(99.9, v));
+  const otros = Array.from({ length: 950 }, () => clip(34 + 14 * gauss()));
+  const disparos = Array.from({ length: 50 }, () => clip(72 + 12 * gauss()));
+  function histograma() {
+    const u = +$("#p-umbral").value; $("#p-uout").textContent = u;
+    const svg = $("#p-hist"); svg.replaceChildren();
+    const W = 360, H = 190, L = 10, Rr = 10, mid = 96, bins = 20, bw = (W - L - Rr) / bins;
+    const cuenta = (arr) => { const c = Array(bins).fill(0); arr.forEach((v) => c[Math.min(bins - 1, Math.floor(v / 5))]++); return c; };
+    const cd = cuenta(disparos), co = cuenta(otros), md = Math.max(...cd, 1), mo = Math.max(...co, 1);
+    const X = (v) => L + v / 100 * (W - L - Rr);
+    for (let i = 0; i < bins; i++) {
+      const on = i * 5 + 2.5 >= u;
+      const hd = cd[i] / md * 70, ho = co[i] / mo * 70;
+      if (hd) sv("rect", { x: L + i * bw + 1, y: mid - hd, width: bw - 2, height: hd, fill: css("--tq-salsa"), opacity: on ? 1 : 0.3 }, svg);
+      if (ho) sv("rect", { x: L + i * bw + 1, y: mid + 2, width: bw - 2, height: ho, fill: css("--tq-anil-gris"), opacity: on ? 1 : 0.3 }, svg);
+    }
+    sv("line", { x1: L, x2: W - Rr, y1: mid + 1, y2: mid + 1, stroke: css("--line") }, svg);
+    sv("line", { x1: X(u), x2: X(u), y1: 12, y2: H - 18, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+    txt(svg, X(u) + 4, 20, "alerta →", { "text-anchor": "start", fill: css("--ink"), "font-weight": 700, "font-size": 10 });
+    txt(svg, L, 10, "Disparos (escala propia)", { "text-anchor": "start", "font-size": 10 });
+    txt(svg, L, H - 4, "Otros ruidos (escala propia)", { "text-anchor": "start", "font-size": 10 });
+    txt(svg, W - Rr, H - 4, "puntaje 0 a 100", { "text-anchor": "end", "font-size": 10 });
+    const tp = disparos.filter((v) => v >= u).length, fp = otros.filter((v) => v >= u).length;
+    hud($("#p-hp"), tp + fp ? pct(tp / (tp + fp), 0) : "—"); hud($("#p-hr"), pct(tp / 50, 0)); hud($("#p-ha"), fmt(tp + fp));
+  }
+  $("#p-umbral").addEventListener("input", histograma); histograma();
+
+  // ---------- 2 · Specificity: 10,000 personas simuladas ----------
+  const cv = $("#e-pob"), cx = cv.getContext("2d"), N = 10000, LADO = 100, PX = 4;
+  let esp = 0.999, infectados = new Set();
+  const COLOR = { sano: "#2c2a48", fp: "#f4a63b", tp: "#c8f36a", fn: "#e04b3a" };
+  function pintarPob(estado) {
+    cx.fillStyle = "#0e0d22"; cx.fillRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < N; i++) { cx.fillStyle = COLOR[estado ? estado[i] : "sano"]; cx.fillRect((i % LADO) * PX, Math.floor(i / LADO) * PX, PX - 1, PX - 1); }
+    // agranda los positivos para que se vean
+    if (estado) for (let i = 0; i < N; i++) if (estado[i] !== "sano") { cx.fillStyle = COLOR[estado[i]]; cx.fillRect((i % LADO) * PX - 2, Math.floor(i / LADO) * PX - 2, PX + 3, PX + 3); }
+  }
+  pintarPob(null);
+  $$("[data-esp]").forEach((b) => (b.onclick = () => { esp = +b.dataset.esp; $$("[data-esp]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarPob(null); limpiar("#e-tp"); limpiar("#e-fp"); }));
+  $("#e-aplicar").onclick = () => {
+    infectados = new Set(); while (infectados.size < 5) infectados.add(Math.floor(Math.random() * N));
+    const estado = Array.from({ length: N }, (_, i) => infectados.has(i) ? (Math.random() < 0.99 ? "tp" : "fn") : (Math.random() < 1 - esp ? "fp" : "sano"));
+    const tp = estado.filter((e) => e === "tp").length, fp = estado.filter((e) => e === "fp").length;
+    if (REDUCIR) pintarPob(estado);
+    else { let fila = 0; const tic = () => { const parcial = estado.map((e, i) => (Math.floor(i / LADO) <= fila ? e : "sano")); pintarPob(parcial); fila += 10; if (fila < LADO + 10) setTimeout(tic, 40); }; tic(); }
+    hud($("#e-tp"), String(tp)); hud($("#e-fp"), String(fp));
+  };
+
+  // Herramienta: matriz con 100 infectados, recall 95 % y N sanos.
+  let esp2 = 0.999;
+  const celda = (c, n, t) => `<div class="celda ${c}"><b>${fmt(n)}</b><small>${t}</small></div>`;
+  function matrizE() {
+    const n = Math.round(Math.pow(10, +$("#e-n").value)); $("#e-nout").textContent = fmt(n);
+    const tp = 95, fn = 5, fp = Math.round(n * (1 - esp2)), tn = n - fp;
+    $("#e-matriz").innerHTML = `<span></span><span class="h">Infectado</span><span class="h">Sano</span>` +
+      `<span class="v">Prueba +</span>${celda("tp", tp, "TP")}${celda("fp", fp, "FP")}<span class="v">Prueba −</span>${celda("fn", fn, "FN")}${celda("tn", tn, "TN · F1 no lo ve")}`;
+    const p = tp / (tp + fp), r = tp / (tp + fn), f1 = 2 * p * r / (p + r);
+    hud($("#e-hs"), pct(tn / (tn + fp), 2)); hud($("#e-hp"), pct(p, 0)); hud($("#e-hr"), pct(r, 0)); hud($("#e-hf"), num(f1, 2));
+  }
+  $$("[data-esp2]").forEach((b) => (b.onclick = () => { esp2 = +b.dataset.esp2; $$("[data-esp2]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); matrizE(); }));
+  $("#e-n").addEventListener("input", matrizE); matrizE();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

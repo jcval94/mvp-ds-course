@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 9 · Validación temporal</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre validación temporal: fuga de información del futuro, ventanas temporales y backtesting. En cada caso real el final está tapado: apuestas, revisas pistas, pruebas una gráfica interactiva con datos simulados, firmas tu decisión y luego ves qué pasó. Estilo arcade de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N9 · Validación temporal, estilo v2 copiado del patrón N3 · Muestreo: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+<style>
+/* agregados de N9 · Validación temporal */
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 9 · Validación temporal<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 9 · Tema 2</p>
+    <h1>Nivel 9 · Validación temporal</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min"></span></a>
+        <a href="#fuga"><span class="when despues">DESPUÉS</span><span class="what"><b>Leakage temporal</b><span>Juzgar a la Fed · 1970s</span></span><span class="min" data-min="fuga">~15 min</span></a>
+        <a href="#ventanas"><span class="when antes">ANTES</span><span class="what"><b>Ventanas temporales</b><span>Repartir un río · 1922</span></span><span class="min" data-min="ventanas">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Clase 18</b><span>Sáb 24 abr 2027</span></span><span class="min"></span></a>
+        <a href="#backtest"><span class="when despues">DESPUÉS</span><span class="what"><b>Backtesting</b><span>El fondo de los Nobel · 1998</span></span><span class="min" data-min="backtest">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Clases de 2027. Leakage temporal va después de la clase 15; ventanas temporales, antes de la clase 18; backtesting, después de la clase 18. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · LEAKAGE TEMPORAL ============ -->
+  <article class="concepto" id="fuga" aria-labelledby="t-fug">
+    <div class="escena" data-escena="oficina" data-modo="antes" data-alt="Una oficina en Washington: un economista revisa la hoja con la cifra que se publicó en 1975; la hoja de hoy está en blanco con un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 15</p>
+      <h2 id="t-fug">Juzgar a la Fed</h2>
+      <p class="caso">Washington, la década de 1970 vista desde 1998</p>
+      <div class="chips"><span class="chip lime">Leakage temporal</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En los años setenta, Estados Unidos vivió una inflación alta y persistente. La Reserva Federal (la Fed), presidida de 1970 a 1978 por <b>Arthur Burns</b>, mantuvo las tasas de interés bajas buena parte de esos años.</p>
+        <p>En 1993, el economista <b>John Taylor</b> propuso una regla sencilla: subir la tasa cuando sube la inflación y cuando la economía produce por encima de su capacidad (la «brecha del producto»). Al aplicar la regla hacia atrás, varios estudios concluyeron que la Fed de los setenta se había quedado muy corta.</p>
+        <p>A fines de los noventa, <b>Athanasios Orphanides</b>, economista de la Fed, prepara su propia evaluación de la regla en esos años.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con la regla y los datos de hoy, la Fed de los setenta se ve muy equivocada. ¿Es justo el juicio?</h3>
+      <div class="mc" data-mc="f1"></div>
+    </div>
+
+    <div class="paso locked" data-after="f1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que tenía Orphanides sobre la mesa</h3>
+      <ol class="pistas">
+        <li>Las cifras del PIB se revisan durante años después de publicarse, y la «capacidad» de la economía no se mide: se estima.</li>
+        <li>Con los datos de hoy, la regla de Taylor describe muy bien lo que hizo la Fed a fines de los ochenta y principios de los noventa.</li>
+        <li>En los setenta, la productividad dejó de crecer al ritmo de antes, y eso tardó años en notarse.</li>
+      </ol>
+      <p class="body">Pista 4: una tienda inventada publica sus ventas de cada día en la mañana siguiente, y las corrige semanas después cuando llegan devoluciones y cancelaciones. Mira las dos versiones.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué versión ves">
+          <button type="button" data-fv="pub" aria-pressed="true">Como se publicó</button>
+          <button type="button" data-fv="rev" aria-pressed="false">Revisada hoy</button>
+          <button type="button" data-fv="ambas" aria-pressed="false">Ambas</button>
+        </div>
+        <svg id="f-vers" viewBox="0 0 360 180" role="img" aria-label="Ventas diarias de una tienda inventada: cifra publicada al día siguiente y cifra revisada"></svg>
+        <div class="stats">
+          <div class="stat"><small>Diferencia promedio</small><span class="big" id="f-dif">—</span></div>
+          <div class="stat"><small>Días con alerta distinta</small><span class="big" id="f-alertas">—</span></div>
+        </div>
+        <p class="fine">«Alerta»: un día que queda por debajo de 900 pesos. Con la cifra publicada y con la revisada, no siempre son los mismos días.</p>
+        <span class="simu">Tienda inventada: ventas simuladas y correcciones simuladas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="f1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo fácil es la versión de hoy</h3>
+      <div class="body">
+        <p>Las series revisadas están limpias, completas y listas para descargar. Juntar lo que se publicó cada trimestre de hace 25 años exige buscar documentos viejos, uno por uno.</p>
+        <p>Y lo que concluya sobre los setenta se usará para decidir si la Fed debe seguir reglas como esa.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="f1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Leakage temporal</h3>
+      <div class="body">
+        <p>Hay <b>leakage temporal</b> (fuga de información del futuro) cuando entrenas o evalúas un modelo con datos que <b>no existían</b> en el momento de la decisión: cifras revisadas, promedios que incluyen días futuros, columnas que se llenan después. El modelo se ve brillante en la prueba y falla en la vida real.</p>
+        <p>Abajo, la misma tienda inventada quiere pronosticar las ventas de mañana. Escoge con qué lo pronostica y con qué datos lo evalúas.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Método de pronóstico">
+          <button type="button" data-fm="pasado" aria-pressed="true">Promedio de los 7 días anteriores</button>
+          <button type="button" data-fm="centrado" aria-pressed="false">Promedio de 3 días antes y 3 después</button>
+        </div>
+        <div class="seg" role="group" aria-label="Datos para evaluar">
+          <button type="button" data-fd="pub" aria-pressed="true">Datos publicados</button>
+          <button type="button" data-fd="rev" aria-pressed="false">Datos revisados</button>
+        </div>
+        <svg id="f-tool" viewBox="0 0 360 180" role="img" aria-label="Ventas reales y pronóstico del método elegido"></svg>
+        <div class="stats">
+          <div class="stat"><small>Error en tu prueba</small><span class="big" id="f-prueba">—</span></div>
+          <div class="stat"><small>Error usándolo de verdad</small><span class="big" id="f-real">—</span></div>
+        </div>
+        <p class="fine">«De verdad»: pronosticar cada mañana con lo que ya se publicó hasta ayer. El promedio centrado no se puede calcular esa mañana: necesita días que aún no pasan.</p>
+        <span class="simu">Tienda inventada: ventas simuladas en pesos.</span>
+      </div>
+<pre><span class="c"># Delegas el backtest; tú verificas qué sabía el modelo cada día.</span>
+import pandas as pd
+datos = pd.merge_asof(fechas_decision, publicaciones.sort_values("publicado"),
+                      left_on="fecha", right_on="publicado")   <span class="c"># solo lo ya publicado</span>
+media = datos["ventas"].rolling(7).mean().shift(1)   <span class="c"># nunca center=True</span>
+<span class="c"># Pregunta de verificación: ¿cada columna existía el día de la decisión?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Leakage (fuga)</dt><dd>Información que se cuela al modelo y que no tendría en el momento de usarse.</dd>
+        <dt>Dato en tiempo real</dt><dd>La cifra tal como se conocía en una fecha, antes de correcciones.</dd>
+        <dt>Vintage (versión)</dt><dd>Cada edición de una serie, con la fecha en que se publicó.</dd>
+        <dt>Promedio centrado</dt><dd>Promedio que usa días antes y después; sirve para describir el pasado, no para pronosticar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="f1" data-firma-paso="fuga" data-apuesta="f1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Orphanides. ¿Con qué datos evalúas la regla en los setenta?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Con las series revisadas de hoy</button>
+        <button type="button" data-dec aria-pressed="false">Con lo publicado en cada momento</button>
+        <button type="button" data-dec aria-pressed="false">Con ambas, y comparo los resultados</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de juzgar una decisión…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-fuga">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La Fed no tenía esos datos</h3>
+      <div class="escena" data-escena="oficina" data-modo="despues" data-alt="Aparecen las dos hojas: la cifra que se publicó entonces y la revisada de hoy, muy distintas, con un signo de diferente"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="fuga">—</b>. Orphanides juntó los datos que el Departamento de Comercio y la Fed tenían en cada momento. Con ellos, lo que la regla de Taylor recomendaba en los setenta <b>no era muy distinto</b> de lo que la Fed hizo.</p>
+        <p>En tiempo real, la Fed creía que la economía estaba muy por debajo de su capacidad. Con las cifras revisadas, no lo estaba:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Error medio de la brecha, hasta 1979</small><span class="big" data-hud="4.9 %">—</span></div>
+        <div class="stat"><small>Error de 1975 por el PIB original</small><span class="big" data-hud="~5 pts">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Su artículo de 2001 en la <i>American Economic Review</i>, «Monetary Policy Rules Based on Real-Time Data», mostró que las recomendaciones con datos en tiempo real difieren mucho de las calculadas con datos revisados, y que estimar una regla con datos revisados puede describir mal la política del pasado. El error de los setenta estuvo, sobre todo, en lo que se creía saber de la economía.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que la regla encajara tan bien con datos revisados no la validaba: el ajuste usaba información que nadie tenía cuando se decidió. Los datos de hoy se colaron en el juicio de ayer.</p>
+      <p class="veredicto" data-veredicto="f1"></p>
+      <p class="veredicto" data-eco-frase="fuga"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 15.</b> Cada vez que un modelo se vea brillante en el pasado, pregunta si cada dato que usó ya estaba publicado el día de la decisión.</span></div>
+      <p class="frase">Juzga una decisión con lo que se sabía ese día, no con lo que sabes hoy.</p>
+      <p class="src">Fuentes: Orphanides, <a href="https://www.federalreserve.gov/econres/feds/monetary-policy-rules-based-on-real-time-data.htm">«Monetary Policy Rules Based on Real-Time Data»</a> (Fed, 1998; AER, 2001); Orphanides, <a href="https://www.federalreserve.gov/econres/feds/activist-stabilization-policy-and-inflation-the-taylor-rule-in-the-1970s.htm">«Activist Stabilization Policy and Inflation: The Taylor Rule in the 1970s»</a> (Fed, 2000); Orphanides, <a href="https://users.nber.org/~confer/2001/efg01/orphanides.pdf">«Monetary Policy Rules, Macroeconomic Stability and Inflation: A View from the Trenches»</a> (2001).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-fuga">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El modelo que acierta 99 %</h3>
+      <p class="body">Paco armó un modelo para pronosticar cuántos tacos se venderán mañana. Usa el día de la semana, el clima pronosticado y el total de tortillas usadas ese día. Acierta 99 % en los datos de los últimos meses. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="f2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="fuga" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · VENTANAS TEMPORALES ============ -->
+  <article class="concepto" id="ventanas" aria-labelledby="t-ven">
+    <div class="escena" data-escena="rio" data-modo="antes" data-alt="Un cañón del río Colorado: un agrimensor mira la regla de aforo mientras el contador avanza de 1905 a 1922 con el agua alta, y termina en un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Antes de la clase 18</p>
+      <h2 id="t-ven">Repartir un río</h2>
+      <p class="caso">Santa Fe, Nuevo México, noviembre de 1922</p>
+      <div class="chips"><span class="chip lime">Ventanas temporales</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Siete estados del oeste de Estados Unidos comparten el <b>río Colorado</b>. Antes de construir grandes presas, quieren un tratado que diga cuánta agua le toca a cada uno. Preside la comisión <b>Herbert Hoover</b>, secretario de Comercio.</p>
+        <p>Para repartir, necesitan un número: cuánta agua trae el río en un año promedio. Tienen registros de unas dos décadas, medidos en Yuma y en otros puntos del río.</p>
+        <p>El agua se mide en <b>acres-pie</b>: un acre-pie son unos 1,233 metros cúbicos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Tienen unos 20 años de registros. ¿Bastan para saber cuánta agua trae el río?</h3>
+      <div class="mc" data-mc="v1"></div>
+    </div>
+
+    <div class="paso locked" data-after="v1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había sobre la mesa en 1922</h3>
+      <ol class="pistas">
+        <li>Los registros son recientes y se tomaron con instrumentos, no con estimaciones a ojo.</li>
+        <li>El hidrólogo E. C. La Rue, del Servicio Geológico, estimó un caudal medio de unos 15 millones de acres-pie al año para 1895–1920.</li>
+        <li>Un río del desierto cambia mucho de un año a otro, y hay sequías que duran varios años seguidos.</li>
+      </ol>
+      <p class="body">Pista 4: 300 años de lluvia inventada en un valle, con rachas húmedas y secas. Mueve una ventana de 20 años y compara su promedio con el de los 300 años.</p>
+      <div class="viz">
+        <label class="slider">La ventana empieza en el año: <output id="v-iout">150</output><input type="range" id="v-i" min="0" max="280" step="1" value="150"></label>
+        <svg id="v-lluvia" viewBox="0 0 360 180" role="img" aria-label="Lluvia anual de 300 años inventados y la ventana de 20 años elegida"></svg>
+        <div class="stats">
+          <div class="stat"><small>Promedio de tu ventana</small><span class="big" id="v-media">—</span></div>
+          <div class="stat"><small>Promedio de 300 años</small><span class="big" id="v-largo">—</span></div>
+        </div>
+        <span class="simu">Valle inventado: lluvia anual simulada, en milímetros.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="v1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un número para siempre</h3>
+      <div class="body">
+        <p>Los estados del sur crecen rápido y quieren asegurar su agua antes de que otros la usen. Si se espera a tener más años de registros, no hay presa ni reparto.</p>
+        <p>Y lo que se firme se escribirá en cantidades fijas de agua, que valdrán durante décadas.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="v1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Ventanas temporales</h3>
+      <div class="body">
+        <p>Una <b>ventana temporal</b> es el tramo de tiempo que usas para medir, entrenar o evaluar. Si es corta, o cae en una racha rara, lo que llamas «normal» es solo esa racha. Antes de confiar en un promedio, pregunta qué tanto cambiaría con otra ventana del mismo largo.</p>
+        <p>Abajo, el mismo valle inventado. Escoge el largo de la ventana y mira todos los promedios posibles con ese largo.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Largo de la ventana: <output id="v-lout">20 años</output><input type="range" id="v-l" min="5" max="150" step="5" value="20"></label>
+        <svg id="v-tool" viewBox="0 0 360 170" role="img" aria-label="Todos los promedios posibles con ventanas del largo elegido"></svg>
+        <div class="stats">
+          <div class="stat"><small>Promedio más bajo</small><span class="big" id="v-min">—</span></div>
+          <div class="stat"><small>Promedio más alto</small><span class="big" id="v-max">—</span></div>
+        </div>
+        <p class="fine">Cada rayita es el promedio de una ventana distinta. La línea roja es el promedio de los 300 años.</p>
+        <span class="simu">Valle inventado: lluvia anual simulada, en milímetros.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que la ventana no sea una racha.</span>
+medias = lluvia.rolling(20).mean().dropna()   <span class="c"># todas las ventanas de 20 años</span>
+print(medias.min(), medias.max(), lluvia.mean())
+<span class="c"># Pregunta de verificación: ¿hay registros indirectos más largos (anillos, sedimentos)?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Ventana temporal</dt><dd>El tramo de tiempo que usas para medir o entrenar.</dd>
+        <dt>Ventana móvil</dt><dd>Una ventana del mismo largo que se va recorriendo en el tiempo.</dd>
+        <dt>Racha</dt><dd>Varios años seguidos por arriba o por debajo de lo normal.</dd>
+        <dt>Registro indirecto</dt><dd>Una medida de otra cosa que guarda la historia del clima, como los anillos de los árboles.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="v1" data-firma-paso="ventanas" data-apuesta="v1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres uno de los negociadores. ¿Qué reparto firmas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Cantidades fijas por cuenca</button>
+        <button type="button" data-dec aria-pressed="false">Porcentajes del agua de cada año</button>
+        <button type="button" data-dec aria-pressed="false">Esperar 20 años más de registros</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de llamar «normal» a un promedio…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-ventanas">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un río más chico que el tratado</h3>
+      <div class="escena" data-escena="rio" data-modo="despues" data-alt="El contador sigue hasta 2021: el agua baja, deja una franja blanca en la roca del cañón y aparece un letrero de recorte"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="ventanas">—</b>. El <b>24 de noviembre de 1922</b> se firmó el Pacto del Río Colorado. Supuso un caudal medio de <b>16.4 millones de acres-pie</b> al año y dio 7.5 millones fijos a cada cuenca, la alta y la baja. En 1944, un tratado sumó 1.5 millones para México.</p>
+        <p>Los años medidos eran la racha más húmeda del siglo XX: de 1905 a 1922, el río promedió 16.1 millones. Con más historia:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Supuesto de 1922</small><span class="big" data-hud="16.4">—</span></div>
+        <div class="stat"><small>Anillos de árboles</small><span class="big" data-hud="14.1 a 14.7">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Millones de acres-pie al año. Las reconstrucciones con anillos de árboles de varios siglos dan un promedio de 14.1 a 14.7, y el registro de 1906 a 2006, unos 15. Hacia 2022, el promedio de los últimos 20 años estaba por debajo de 13. El <b>16 de agosto de 2021</b>, el gobierno federal declaró la primera escasez oficial en el lago Mead: Arizona perdió 512,000 acres-pie, cerca del 18 % de lo que le toca.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Medidas recientes y con instrumentos son precisas, pero precisión no es representatividad: medían muy bien una ventana rara. La Rue ya había dado una cifra más baja con más años.</p>
+      <p class="veredicto" data-veredicto="v1"></p>
+      <p class="veredicto" data-eco-frase="ventanas"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Para la clase 18.</b> Llega con esta pregunta: los datos con que vas a entrenar, ¿qué periodo cubren y qué tan distinto fue ese periodo del que viene?</span></div>
+      <p class="frase">Antes de llamar «normal» a un promedio, pregunta de qué años salió.</p>
+      <p class="src">Fuentes: <a href="https://eos.org/features/fixing-the-flawed-colorado-river-compact">Eos (AGU), «Fixing the flawed Colorado River Compact»</a>; National Academies, <a href="https://www.nationalacademies.org/read/11857/chapter/5">«Colorado River Basin Water Management» (2007), cap. 3</a>; <a href="https://www.usbr.gov/newsroom/news-release/3950">Bureau of Reclamation, comunicado del 16 de agosto de 2021</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-ventanas">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuánta carne pedimos?</h3>
+      <p class="body">Para el pedido semanal de carne, Paco usa el promedio de ventas de las últimas 2 semanas. Esas 2 semanas fueron Semana Santa, con la colonia medio vacía. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="v2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ventanas" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · BACKTESTING ============ -->
+  <article class="concepto" id="backtest" aria-labelledby="t-bac">
+    <div class="escena" data-escena="fondo" data-modo="antes" data-alt="Greenwich, Connecticut: un operador frente a tres pantallas mientras la ganancia sube suave y termina en un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 18</p>
+      <h2 id="t-bac">El fondo de los Nobel</h2>
+      <p class="caso">Greenwich, Connecticut, 1994 a 1998</p>
+      <div class="chips"><span class="chip lime">Backtesting</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1994, el operador <b>John Meriwether</b> funda el fondo de inversión <b>Long-Term Capital Management</b> (LTCM). Entre sus socios están <b>Myron Scholes</b> y <b>Robert Merton</b>, que en 1997 ganan el Nobel de Economía.</p>
+        <p>Su estrategia: apostar a que diferencias de precio entre bonos parecidos se cierran con el tiempo. Ganan poco en cada apuesta, así que piden prestado para multiplicarla. En su segundo y tercer año rinden más de 40 % neto; en 1997, 17 %.</p>
+        <p>A inicios de 1998 tienen <b>4,700 millones de dólares</b> propios y más de 25 veces esa cantidad en préstamos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Sus modelos, probados con datos de años anteriores, dicen que perder mucho es rarísimo. ¿Les crees?</h3>
+      <div class="mc" data-mc="b1"></div>
+    </div>
+
+    <div class="paso locked" data-after="b1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que veía un banco a inicios de 1998</h3>
+      <ol class="pistas">
+        <li>Sus modelos calculaban que en un día no perderían más de unos 50 millones de dólares, suponiendo que la volatilidad se mantuviera como en los años anteriores.</li>
+        <li>Detrás del fondo había dos ganadores del Nobel y un historial de años sin pérdidas grandes.</li>
+        <li>Cuando hay pánico en los mercados, precios que normalmente se mueven por separado empiezan a caer juntos.</li>
+      </ol>
+      <p class="body">Pista 4: una aseguradora inventada vende seguros contra granizo. Casi todos los años gana poco; algunos años de granizada pierde mucho. Escoge cuántos años recientes usas para probar su negocio.</p>
+      <div class="viz">
+        <label class="slider">Años que pruebas: <output id="b-nout">8</output><input type="range" id="b-n" min="3" max="40" step="1" value="8"></label>
+        <svg id="b-anios" viewBox="0 0 360 180" role="img" aria-label="Resultado anual de 40 años de una aseguradora inventada y los años que pruebas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Peor año en tu prueba</small><span class="big" id="b-peorp">—</span></div>
+          <div class="stat"><small>Peor año en 40</small><span class="big" id="b-peor">—</span></div>
+        </div>
+        <span class="simu">Aseguradora inventada: resultados anuales simulados, en % del capital.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="b1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Si tú no le prestas, otro banco sí</h3>
+      <div class="body">
+        <p>Prestarle a LTCM deja buenas comisiones y los bancos compiten por su negocio. Pedir garantías más duras puede hacer que se vaya con la competencia.</p>
+        <p>Y si algo sale mal, la deuda es tan grande que no se cobra solo con el dinero del fondo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="b1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Backtesting</h3>
+      <div class="body">
+        <p>El <b>backtesting</b> prueba una regla o un modelo con datos pasados, como si lo hubieras usado en su momento: cada día decide solo con lo que ya había pasado. Sirve para descartar ideas malas, pero solo prueba lo que esos años trajeron: un backtest sin crisis no sabe nada de crisis. Y si multiplicas la apuesta con deuda, multiplicas también el peor año.</p>
+        <p>Abajo, la misma aseguradora inventada. Escoge cuántas veces multiplica su apuesta con dinero prestado y mira sus 40 años.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Apalancamiento: <output id="b-aout">5 veces</output><input type="range" id="b-a" min="1" max="20" step="1" value="5"></label>
+        <svg id="b-tool" viewBox="0 0 360 180" role="img" aria-label="Capital de la aseguradora inventada a lo largo de 40 años con el apalancamiento elegido"></svg>
+        <div class="stats">
+          <div class="stat"><small>Rinde al año en tu prueba</small><span class="big" id="b-rinde">—</span></div>
+          <div class="stat"><small>¿Sobrevive 40 años?</small><span class="big" id="b-vive">—</span></div>
+        </div>
+        <p class="fine">«Tu prueba»: los años que escogiste arriba. Con apalancamiento alto, la prueba corta se ve espectacular y un solo año malo se lleva todo el capital.</p>
+        <span class="simu">Aseguradora inventada: resultados simulados.</span>
+      </div>
+<pre><span class="c"># Delegas el backtest; tú verificas qué años y qué crisis cubre.</span>
+for inicio in range(0, len(anios) - 5):
+    prueba = resultados[inicio:inicio + 5] * apalancamiento   <span class="c"># ventana que avanza</span>
+    print(anios[inicio], prueba.mean(), prueba.min())
+<span class="c"># Pregunta de verificación: ¿qué pasa en un escenario peor que todo lo que está en los datos?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Backtesting</dt><dd>Probar una estrategia o modelo con datos pasados, decidiendo cada vez solo con lo que ya se sabía.</dd>
+        <dt>Apalancamiento</dt><dd>Usar dinero prestado para hacer apuestas varias veces más grandes que el capital propio.</dd>
+        <dt>Prueba de estrés</dt><dd>Simular un escenario extremo, aunque no esté en los datos, para ver qué resiste.</dd>
+        <dt>Valor en riesgo</dt><dd>Cuánto podrías perder en un periodo con cierta probabilidad, según un modelo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="b1" data-firma-paso="backtest" data-apuesta="b1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el banco al que LTCM le pide más crédito a inicios de 1998. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Presto lo que pide</button>
+        <button type="button" data-dec aria-pressed="false">Presto con tope tras una prueba de estrés</button>
+        <button type="button" data-dec aria-pressed="false">No le presto</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un backtest…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-backtest">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Agosto de 1998</h3>
+      <div class="escena" data-escena="fondo" data-modo="despues" data-alt="En agosto de 1998 la línea de ganancia se desploma y las pantallas se ponen rojas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="backtest">—</b>. El <b>17 de agosto de 1998</b>, Rusia devaluó el rublo y suspendió pagos de su deuda. En los mercados, los inversionistas huyeron a lo más seguro, y las diferencias de precio que LTCM esperaba que se cerraran se abrieron en todo el mundo a la vez.</p>
+        <p>Al cierre de agosto, el fondo había perdido 1,850 millones de dólares de capital. En menos de cuatro meses:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Capital a inicios de 1998</small><span class="big" data-hud="4,700 mdd">—</span></div>
+        <div class="stat"><small>Pérdida de 1998</small><span class="big" data-hud="4,600 mdd">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El <b>23 de septiembre de 1998</b>, la Reserva Federal de Nueva York reunió a 14 instituciones financieras, que pusieron unos 3,625 millones de dólares para liquidar el fondo con orden y evitar un contagio. El historiador Niall Ferguson señala que sus modelos de riesgo usaban apenas unos cinco años de datos: no incluían el desplome de 1987. El fondo se disolvió a inicios de 2000.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Un Nobel y años sin pérdidas grandes hablan de los años probados, no de los que no estaban en la prueba. Con más de 25 veces de deuda, un solo año fuera del backtest bastaba.</p>
+      <p class="veredicto" data-veredicto="b1"></p>
+      <p class="veredicto" data-eco-frase="backtest"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 18.</b> Un backtest responde «¿cómo le habría ido en estos años?». Antes de firmar, pregunta qué años faltan y quién paga si llega uno de ellos.</span></div>
+      <p class="frase">Un backtest solo sabe de los años que le diste.</p>
+      <p class="src">Fuentes: <a href="https://en.wikipedia.org/wiki/Long-Term_Capital_Management">Wikipedia, «Long-Term Capital Management»</a> (cifras de capital, pérdidas, rescate y cita de Ferguson); Feridun, <a href="https://www.atu.edu/business/jbao/spring2005/FeridunJBAOSp2005.pdf">estudio sobre la gestión de riesgo de LTCM</a>, Journal of Business and Accounting Opinion (2005; límites de pérdida diaria); <a href="https://bauer.uh.edu/rsusmel/7386/ltcm-2.htm">Universidad de Houston, caso de estudio LTCM</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-backtest">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La regla para pedir carne</h3>
+      <p class="body">Paco inventó una regla para el pedido de carne y la probó con el último mes: nunca faltó ni sobró. Quiere usarla todo el año. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="b2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="backtest" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 9 · Validación temporal</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    f1: { a: 2, opts: [
+      "Sí: la regla muestra el error con claridad",
+      "Sí: la inflación alta es prueba suficiente",
+      "No: usa cifras que nadie tenía en 1975",
+      "Lo aclarará el fondo de pantalla motivacional" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El fondo dice «Cree en ti». " + REGISTRADA] },
+    f2: { a: 2, opts: [
+      "Usarlo ya: 99 % de acierto es excelente",
+      "Agregarle más columnas para llegar a 100 %",
+      "Quitar las tortillas: se saben hasta el cierre",
+      "Ponerle nombre de superhéroe al modelo" ],
+      fb: ["Ese 99 % es de mentiras: las tortillas usadas se conocen al cerrar, cuando ya sabes cuánto vendiste.", "Más columnas del futuro solo esconden mejor la fuga.", "Eso. En la mañana nadie sabe cuántas tortillas se usarán. Sin esa columna, el acierto bajará, pero será real.", "«Taco-Tron» suena bien. Sigue usando un dato del futuro."] },
+    v1: { a: 1, opts: [
+      "Sí: son medidas recientes y con aparatos",
+      "No: 20 años pueden caer en una racha",
+      "Sí, si se mide en varios puntos del río",
+      "Lo sabremos al imprimir la gráfica en póster" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El póster quedó enorme. " + REGISTRADA] },
+    v2: { a: 0, opts: [
+      "Usar varias semanas, no solo vacaciones",
+      "Usar esas 2: son las más recientes",
+      "Usar solo ayer, que es el dato más fresco",
+      "Pedir lo que diga el horóscopo del proveedor" ],
+      fb: ["Eso. Una ventana que cubra semanas normales y temporadas, o la misma semana de otros años, da un «normal» que sí se parece a la que viene.", "Recientes, pero raras: con la colonia de vacaciones, la próxima semana normal faltará carne.", "Un solo día brinca demasiado; y ayer también fue vacaciones.", "El horóscopo dice «suadero». No dice cuánto."] },
+    b1: { a: 2, opts: [
+      "Sí: lo respaldan dos premios Nobel",
+      "Sí: el backtest no tiene un mal año",
+      "No: los años probados no traen una crisis",
+      "Les creo si el PDF trae marca de agua" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Trae marca de agua y tres logotipos. " + REGISTRADA] },
+    b2: { a: 1, opts: [
+      "Usarla: un mes sin fallar es prueba",
+      "Probarla en meses con fiestas y puentes",
+      "Probarla otra vez con el mismo mes",
+      "Enmarcarla y colgarla junto a la caja" ],
+      fb: ["Un mes trae pocos días raros. La regla no ha visto un 15 de septiembre ni un puente.", "Eso. Un backtest vale por los días que incluye: pruébala con meses distintos y con los días difíciles del año.", "El mismo mes dará el mismo resultado: no aprendes nada nuevo.", "Quedó muy bonita. El 16 de septiembre faltó carne."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+  const semilla = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gaussR = (rr) => { let u = 0, v = 0; while (!u) u = rr(); while (!v) v = rr(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const ejes = (svg, W, H, L, Rr, T, B, ymin, ymax, ticks, fmtY = (v) => fmt(v)) => { const Y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B); ticks.forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 5, Y(v) + 4, fmtY(v), { "text-anchor": "end", "font-size": 10 }); }); return Y; };
+  const linea = (svg, pts, color, w = 2, extra = {}) => sv("path", Object.assign({ d: pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1)).join(""), fill: "none", stroke: color, "stroke-width": w, "stroke-linejoin": "round" }, extra), svg);
+  const signo = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d);
+  const media = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+
+  // ---------- 1 · Leakage temporal ----------
+  // Tienda inventada: 60 días. La cifra publicada al día siguiente es más alta: las devoluciones llegan después.
+  const rF = semilla(5), DF = 60;
+  const rev = Array.from({ length: DF }, (_, d) => 1000 + 120 * Math.sin(d / 4) + 30 * (d % 7 === 5 ? 3 : 0) + 60 * gaussR(rF));
+  const pub = rev.map((v) => v + 50 + 40 * gaussR(rF));
+  let fv = "pub";
+  function dibujaVersiones() {
+    const svg = $("#f-vers"); svg.replaceChildren();
+    const W = 360, H = 180, L = 40, Rr = 8, T = 12, B = 22, X = (d) => L + (d / (DF - 1)) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 700, 1400, [800, 1000, 1200]);
+    sv("line", { x1: L, x2: W - Rr, y1: Y(900), y2: Y(900), stroke: css("--coral"), "stroke-dasharray": "4 3" }, svg);
+    if (fv !== "rev") linea(svg, pub.map((v, d) => [X(d), Y(v)]), css("--amber"), 2);
+    if (fv !== "pub") linea(svg, rev.map((v, d) => [X(d), Y(v)]), css("--teal"), 2);
+    txt(svg, L, H - 6, "día 1", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 6, "día 60", { "text-anchor": "end", "font-size": 10 });
+    txt(svg, W - Rr, 10, fv === "pub" ? "como se publicó" : fv === "rev" ? "revisada hoy" : "naranja: publicada · verde: revisada", { "text-anchor": "end", "font-size": 10 });
+    hud($("#f-dif"), fmt(media(pub.map((v, d) => v - rev[d]))) + " pesos");
+    hud($("#f-alertas"), String(pub.filter((v, d) => (v < 900) !== (rev[d] < 900)).length));
+  }
+  $$("[data-fv]").forEach((b) => (b.onclick = () => { fv = b.dataset.fv; $$("[data-fv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaVersiones(); }));
+  dibujaVersiones();
+
+  // Herramienta: pronosticar mañana; prueba con el método y los datos elegidos; uso real: solo pasado y publicado.
+  let fm = "pasado", fd = "pub";
+  const pronostico = (serie, d, metodo) => metodo === "pasado" ? media(serie.slice(d - 7, d)) : media([...serie.slice(d - 3, d), ...serie.slice(d + 1, d + 4)]);
+  function dibujaFuga() {
+    const svg = $("#f-tool"); svg.replaceChildren();
+    const W = 360, H = 180, L = 40, Rr = 8, T = 12, B = 22, X = (d) => L + (d / (DF - 1)) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 700, 1400, [800, 1000, 1200]);
+    const datos = fd === "pub" ? pub : rev, dias = []; for (let d = 7; d < DF - 3; d++) dias.push(d);
+    linea(svg, rev.map((v, d) => [X(d), Y(v)]), css("--teal"), 2);
+    linea(svg, dias.map((d) => [X(d), Y(pronostico(datos, d, fm))]), css("--coral"), 2, { "stroke-dasharray": "5 3" });
+    txt(svg, W - Rr, 10, "verde: ventas finales · rojo: pronóstico", { "text-anchor": "end", "font-size": 10 });
+    const errP = media(dias.map((d) => Math.abs(pronostico(datos, d, fm) - rev[d])));
+    const errR = media(dias.map((d) => Math.abs(pronostico(pub, d, "pasado") - rev[d])));
+    hud($("#f-prueba"), "±" + fmt(errP) + " pesos"); hud($("#f-real"), "±" + fmt(errR) + " pesos");
+  }
+  $$("[data-fm]").forEach((b) => (b.onclick = () => { fm = b.dataset.fm; $$("[data-fm]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaFuga(); }));
+  $$("[data-fd]").forEach((b) => (b.onclick = () => { fd = b.dataset.fd; $$("[data-fd]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaFuga(); }));
+  dibujaFuga();
+
+  // ---------- 2 · Ventanas temporales ----------
+  // 300 años de lluvia: rachas (proceso persistente) alrededor de 600 mm.
+  const rV = semilla(13), NV = 300;
+  const lluvia = []; { let racha = 0; for (let i = 0; i < NV; i++) { racha = 0.93 * racha + 18 * gaussR(rV); lluvia.push(600 + racha + 70 * gaussR(rV)); } }
+  const largo = media(lluvia);
+  function dibujaLluvia() {
+    const i0 = +$("#v-i").value; $("#v-iout").textContent = i0 + 1;
+    const svg = $("#v-lluvia"); svg.replaceChildren();
+    const W = 360, H = 180, L = 40, Rr = 8, T = 12, B = 22, X = (i) => L + (i / (NV - 1)) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 350, 850, [400, 600, 800]);
+    sv("rect", { x: X(i0), y: T, width: X(i0 + 19) - X(i0), height: H - T - B, fill: css("--amber-soft") }, svg);
+    linea(svg, lluvia.map((v, i) => [X(i), Y(v)]), css("--muted"), 1);
+    const m = media(lluvia.slice(i0, i0 + 20));
+    sv("line", { x1: L, x2: W - Rr, y1: Y(largo), y2: Y(largo), stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "5 3" }, svg);
+    sv("line", { x1: X(i0), x2: X(i0 + 19), y1: Y(m), y2: Y(m), stroke: css("--teal"), "stroke-width": 3.5 }, svg);
+    txt(svg, L, H - 6, "año 1", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 6, "año 300", { "text-anchor": "end", "font-size": 10 });
+    hud($("#v-media"), fmt(m) + " mm"); hud($("#v-largo"), fmt(largo) + " mm");
+  }
+  $("#v-i").addEventListener("input", dibujaLluvia); dibujaLluvia();
+
+  function dibujaVentanas() {
+    const l = +$("#v-l").value; $("#v-lout").textContent = `${l} años`;
+    const ms = []; for (let i = 0; i + l <= NV; i++) ms.push(media(lluvia.slice(i, i + l)));
+    const svg = $("#v-tool"); svg.replaceChildren();
+    const W = 360, H = 170, L = 14, Rr = 14, X = (v) => L + ((v - 450) / 300) * (W - L - Rr);
+    [450, 500, 550, 600, 650, 700, 750].forEach((v) => { sv("line", { x1: X(v), x2: X(v), y1: 20, y2: H - 26, stroke: css("--line") }, svg); txt(svg, X(v), H - 8, v + " mm", { "font-size": 9.5, "text-anchor": v === 450 ? "start" : v === 750 ? "end" : "middle" }); });
+    ms.forEach((v) => sv("rect", { x: X(Math.max(450, Math.min(750, v))) - 0.5, y: 40, width: 1.2, height: 80, fill: css("--teal"), opacity: 0.35 }, svg));
+    sv("line", { x1: X(largo), x2: X(largo), y1: 24, y2: H - 26, stroke: css("--coral"), "stroke-width": 2.5 }, svg);
+    txt(svg, X(largo), 16, "300 años", { fill: css("--coral"), "font-size": 10, "font-weight": 700 });
+    hud($("#v-min"), fmt(Math.min(...ms)) + " mm"); hud($("#v-max"), fmt(Math.max(...ms)) + " mm");
+  }
+  $("#v-l").addEventListener("input", dibujaVentanas); dibujaVentanas();
+
+  // ---------- 3 · Backtesting ----------
+  // 40 años de una aseguradora inventada: +4 % casi siempre; granizadas en los años 6, 19 y 27 (−9 %).
+  const rB = semilla(37), NB = 40, GRANIZO = [6, 19, 27];
+  const res = Array.from({ length: NB }, (_, i) => (GRANIZO.includes(i) ? -9 - 2 * rB() : 4 + 1.2 * gaussR(rB)));
+  function dibujaAnios() {
+    const n = +$("#b-n").value; $("#b-nout").textContent = n;
+    const svg = $("#b-anios"); svg.replaceChildren();
+    const W = 360, H = 180, L = 34, Rr = 8, T = 12, B = 22, bw = (W - L - Rr) / NB;
+    const Y = ejes(svg, W, H, L, Rr, T, B, -12, 8, [-10, -5, 0, 5], (v) => v + " %");
+    res.forEach((v, i) => { const en = i >= NB - n; sv("rect", { x: L + i * bw + 1, y: Math.min(Y(v), Y(0)), width: bw - 2, height: Math.abs(Y(v) - Y(0)), fill: v < 0 ? css("--coral") : css("--teal"), opacity: en ? 1 : 0.3 }, svg); });
+    sv("rect", { x: L + (NB - n) * bw, y: T, width: n * bw, height: H - T - B, fill: "none", stroke: css("--ink"), "stroke-dasharray": "3 3" }, svg);
+    txt(svg, L, H - 6, "hace 40 años", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 6, "este año", { "text-anchor": "end", "font-size": 10 });
+    const prueba = res.slice(NB - n);
+    hud($("#b-peorp"), signo(Math.min(...prueba), 1) + " %"); hud($("#b-peor"), signo(Math.min(...res), 1) + " %");
+    dibujaCapital();
+  }
+  function dibujaCapital() {
+    const a = +$("#b-a").value, n = +$("#b-n").value; $("#b-aout").textContent = a === 1 ? "sin deuda" : `${a} veces`;
+    const svg = $("#b-tool"); svg.replaceChildren();
+    const W = 360, H = 180, L = 40, Rr = 8, T = 12, B = 22, X = (i) => L + (i / NB) * (W - L - Rr);
+    let cap = 100, quiebra = null; const pts = [[X(0), 0]], vals = [100];
+    res.forEach((r, i) => { if (quiebra === null) { cap = cap * (1 + (a * r) / 100); if (cap <= 0) { cap = 0; quiebra = i; } } vals.push(cap); });
+    const ymax = Math.max(200, ...vals.filter((v) => v > 0).map((v) => Math.min(v, 1e6)));
+    const lg = (v) => Math.log10(Math.max(1, v)), Yl = (v) => T + (1 - lg(v) / lg(ymax)) * (H - T - B);
+    [1, 10, 100, 1000, 10000, 100000].filter((v) => v <= ymax).forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Yl(v), y2: Yl(v), stroke: css("--line") }, svg); txt(svg, L - 5, Yl(v) + 4, fmt(v), { "text-anchor": "end", "font-size": 10 }); });
+    sv("rect", { x: X(NB - n), y: T, width: X(NB) - X(NB - n), height: H - T - B, fill: css("--teal-soft") }, svg);
+    linea(svg, vals.map((v, i) => [X(i), Yl(v)]), css("--ink"), 2);
+    if (quiebra !== null) { sv("line", { x1: X(quiebra + 1), x2: X(quiebra + 1), y1: T, y2: H - B, stroke: css("--coral"), "stroke-width": 2 }, svg); txt(svg, X(quiebra + 1) + 3, T + 10, "quiebra", { "text-anchor": "start", fill: css("--coral"), "font-size": 10, "font-weight": 700 }); }
+    txt(svg, L, H - 6, "hace 40 años", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 6, "este año", { "text-anchor": "end", "font-size": 10 });
+    txt(svg, W - Rr, 10, "capital (empieza en 100), escala log", { "text-anchor": "end", "font-size": 10 });
+    const rp = media(res.slice(NB - n).map((r) => a * r));
+    hud($("#b-rinde"), signo(rp, 0) + " %"); hud($("#b-vive"), quiebra === null ? "SÍ" : "NO");
+  }
+  $("#b-n").addEventListener("input", dibujaAnios); $("#b-a").addEventListener("input", dibujaCapital); dibujaAnios();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

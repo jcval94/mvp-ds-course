@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 1 · Calidad de datos</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre calidad de datos: faltantes, duplicados, inválidos y sesgo. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Paleta de los laboratorios actuales (generated/.../styles.css), que el autor decidió conservar. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== piezas del Nivel 1 ===== */
+/* controles segmentados (elegir una regla, un orden, un criterio) */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}
+.seg button:hover{border-color:var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl tr.hi td{background:var(--teal-soft)}
+.tbl tr.off td{color:#9aa5b1;text-decoration:line-through}
+.tbl td.pill span{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.si{background:var(--teal-soft);color:var(--teal-dark)}
+.no{background:var(--coral-soft);color:var(--coral)}
+.nota-supuesto{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 10px;margin-top:10px}
+.puente .ic{font-family:var(--pixel);font-size:12px;color:var(--lime);line-height:1.6}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+.barras{display:grid;gap:8px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+.barra .tr{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barra .tr i{display:block;height:100%;background:var(--teal);transition:width .45s steps(8,end)}
+.barra .v{font-family:var(--mono);font-size:13px;white-space:nowrap;text-align:right;min-width:4.5em}
+.barra.coral .tr i{background:var(--coral)}
+.barra.amber .tr i{background:var(--amber)}
+.barra.navy .tr i{background:var(--navy)}
+.ia li button{min-height:44px}
+.firma select,.firma input,.razon input{min-height:44px;font-size:16px}
+.slider input[type=range]{height:44px}
+
+/* ===== piezas de este tema ===== */
+.tacos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.taco{display:grid;justify-items:center;gap:2px;min-width:62px;padding:8px 10px;border-radius:8px;background:var(--tq-papel);border:2px solid var(--tq-papel-sombra);font-family:var(--pixel);font-size:14px;color:var(--tq-tinta);box-shadow:2px 2px 0 var(--tq-sombra)}
+.taco b{font-family:var(--font);font-size:11px;color:var(--muted)}
+.taco.falta{border-style:dashed;border-color:var(--teal)}
+.taco.falta.cero,.taco.falta.guion,.taco.falta.inventado{border-color:var(--coral);background:var(--coral-soft)}
+.tbl tr.hi-mal td{background:var(--coral-soft)}
+.tbl td.du{font-weight:600}
+#in-mapa{display:block;margin:12px auto 0;image-rendering:pixelated}
+.clasif{display:grid;gap:12px}
+.clasif .item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.clasif .item>p:first-child{font-weight:600;font-size:15px}
+.clasif .seg{margin-top:8px}
+.vs .lado .big{font-size:clamp(13px,4.4vw,24px)}
+#fa-tabla .seg button{min-height:40px;padding:6px 10px;font-size:13px}
+
+/* ===== formato con suspenso (estilo v2) ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+.paso.revela .viz{background:#ffffff0d;border-color:#ffffff26}
+.paso.revela .viz svg text{fill:#c7d2dc}
+.paso.revela .fine,.paso.revela .nota-sup,.paso.revela .nota-supuesto{color:#9fb0c0;background:transparent}
+.paso.revela code{color:var(--lime)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 1 · Calidad de datos<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 1 · Datos que mienten</p>
+    <h1>Nivel 1 · Calidad de datos</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 1, viernes 19 de febrero"><span class="when clase5">CLASE 1</span><span class="what"><b>¿Qué aviones no volvieron?</b><span>Vie 19 feb · Wald y los bombarderos</span></span><span class="min">3 h</span></a>
+        <a href="#faltantes"><span class="when despues">DESPUÉS</span><span class="what"><b>Faltantes</b><span>La placa NULL · California</span></span><span class="min" data-min="faltantes">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 2, sábado 20 de febrero"><span class="when clase5">CLASE 2</span><span class="what"><b>2.4 millones de boletas equivocadas</b><span>Sáb 20 feb · Literary Digest y Gimli</span></span><span class="min">3 h</span></a>
+        <a href="#duplicados"><span class="when despues">DESPUÉS</span><span class="what"><b>Duplicados</b><span>El número de la cartera · 1938</span></span><span class="min" data-min="duplicados">~15 min</span></a>
+        <a href="#invalidos"><span class="when despues">DESPUÉS</span><span class="what"><b>Rangos inválidos</b><span>La lectura imposible · 1983</span></span><span class="min" data-min="invalidos">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase5">CLASE 11</span><span class="what"><b>Moneyball y Volkswagen</b><span>Vie 2 abr · el costo del error</span></span><span class="min">3 h</span></a>
+        <a href="#sesgo"><span class="when despues">DESPUÉS</span><span class="what"><b>Sesgo de medición</b><span>La caída de 1945</span></span><span class="min" data-min="sesgo">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">En clase ves estas ideas primero: faltantes con Wald (clase 1), duplicados y rangos en el taller con IA (clase 2) y sesgo de medición con Volkswagen (clase 11). Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · FALTANTES ============ -->
+  <article class="concepto" id="faltantes" aria-labelledby="t-fal">
+    <div class="escena" data-escena="calle" data-modo="antes" data-alt="Calle de noche en California: un auto con placa NULL estacionado bajo un farol; el buzón espera"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 1</p>
+      <h2 id="t-fal">La placa NULL</h2>
+      <p class="caso">California · lo contó en 2019</p>
+      <div class="chips"><span class="chip lime">Faltantes</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En las bases de datos, <code>NULL</code> es la marca que se usa cuando falta un valor. Un investigador de seguridad de California, conocido como «Droogie», revisó el sitio del Departamento de Vehículos (DMV) y vio que la placa personalizada <b>NULL</b> estaba libre. La registró sin problema.</p>
+        <p>Su idea: los sistemas que leen placas no sabrían qué hacer con ella y su auto se volvería «invisible». La atornilló a su coche y esperó.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué crees que pasó?</h3>
+      <div class="mc" data-mc="fa1"></div>
+    </div>
+
+    <div class="paso locked" data-after="fa1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Cuando un agente levanta una multa de estacionamiento y no alcanza a ver la placa, o el auto no trae, igual tiene que llenar esa casilla.</li>
+        <li>El primer año no pasó nada: ni una multa ajena. Parecía que los sistemas no veían la placa.</li>
+        <li>Las multas las procesa un centro privado, que busca al dueño de cada placa para mandarle la multa a su casa.</li>
+      </ol>
+      <p class="body">Pista 4: sé el capturista. En 5 de estas 8 multas el agente no vio la placa y alguien escribió «NULL». Busca a los dueños en el registro de placas.</p>
+      <div class="viz">
+        <div class="scroll"><table class="tbl" id="fa-tabla"><thead><tr><th>Multa</th><th>Placa</th><th style="text-align:right">Monto</th><th>Dueño en el registro</th></tr></thead><tbody></tbody></table></div>
+        <div class="row"><button class="btn" type="button" id="fa-buscar">Buscar dueños</button></div>
+        <div class="stats">
+          <div class="stat"><small>Con dueño</small><span class="big" id="fa-n">—</span></div>
+          <div class="stat"><small>En espera</small><span class="big" id="fa-m">—</span></div>
+        </div>
+        <p class="nota-supuesto">Multas, placas, dueños y montos simulados.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="fa1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un hueco con cara de placa</h3>
+      <p class="body">Para la computadora, «NULL» escrito como texto no es un hueco: es una placa más, como «7ABC123». Lo mismo pasa cuando un vacío se llena con 0, con un guion o con «sin dato»: el hueco desaparece y queda un valor que se suma, se busca y se cobra. Y desde hace un año, en el registro del estado sí existe una placa que dice NULL.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="fa1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Faltantes</h3>
+      <div class="body">
+        <p>Un <b>faltante</b> indica que no se observó un valor. No es cero, ni un guion, ni la palabra «NULL», ni un número inventado para rellenar. Se guarda como ausencia de verdad (en una hoja de cálculo, una celda vacía) y se anota qué cálculos afecta.</p>
+        <p>Un caso chico: la lluvia de una semana en una estación del clima. El jueves falló el sensor. Mira qué le pasa al promedio según cómo se guarde ese día.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" id="fa-seg" role="group" aria-label="Cómo se guarda el faltante">
+          <button type="button" data-g="vacio" aria-pressed="true">Vacío</button>
+          <button type="button" data-g="cero" aria-pressed="false">Como 0</button>
+          <button type="button" data-g="guion" aria-pressed="false">Como «-»</button>
+          <button type="button" data-g="inventado" aria-pressed="false">Inventar 30</button>
+        </div>
+        <div class="tacos" id="fa-tacos"></div>
+        <div class="stats">
+          <div class="stat"><small>Días usados</small><span class="big" id="fa-k">—</span></div>
+          <div class="stat"><small>Promedio</small><span class="big" id="fa-p">—</span></div>
+        </div>
+        <p class="fb" id="fa-fb" aria-live="polite"></p>
+        <p class="nota-supuesto">Lluvia simulada, en milímetros. El martes no llovió: ese 0 sí es un dato.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente que cuente los faltantes antes de cualquier promedio.</span>
+<span class="c"># Tú verificas que el jueves aparezca como faltante y no como 0.</span>
+lluvia["mm"].isna().sum()   <span class="c"># cuántos días no tienen dato</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Faltante</dt><dd>Un valor que no se observó. En Python se ve como <code>NaN</code> o <code>None</code>; en SQL, como <code>NULL</code> de verdad, no como el texto «NULL».</dd>
+        <dt>Valor centinela</dt><dd>Un valor falso que alguien usa para decir «falta» (0, -1, 999, «NULL», «-»). Es peligroso porque se confunde con un dato real.</dd>
+        <dt>Imputar</dt><dd>Rellenar un faltante con una estimación. Se puede hacer, pero con una regla escrita, marcando qué filas se rellenaron.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="fa1" data-firma-paso="faltantes" data-apuesta="fa1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges el centro de multas. ¿Qué guardas cuando falta la placa?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La palabra NULL</button>
+        <button type="button" data-dec aria-pressed="false">Un 0</button>
+        <button type="button" data-dec aria-pressed="false">Celda vacía y nota «sin placa»</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando falta un dato…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-faltantes">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>12,000 dólares ajenos</h3>
+      <div class="escena" data-escena="calle" data-modo="despues" data-alt="La misma calle: llueven multas de autos ajenos sobre el buzón y la deuda sube hasta 12,000 dólares"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="faltantes">—</b>. El centro privado que procesa las multas guardaba «NULL» cuando no tenía la placa, y su sistema no distinguía esa marca de la placa real de Droogie.</p>
+        <p>Poco después de una multa de estacionamiento a su propio auto, empezaron a llegar a su casa multas de autos que no eran suyos: más de 12,000 dólares. La policía de Los Ángeles y el DMV le dijeron que cambiara la placa; se negó. Lo contó en la conferencia de seguridad DEF CON, en 2019.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Multas ajenas</small><span class="big" data-hud="$12,000+">—</span></div>
+        <div class="stat"><small>Después</small><span class="big" data-hud="+$6,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El centro le canceló esa deuda, pero no arregló el sistema: después le aparecieron otros 6,000 dólares ligados a la placa NULL.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El sistema no ignoraba la placa: le faltaba algo que la conectara con Droogie. Bastó una multa a su propio auto para que todas las que decían «NULL» encontraran dueño.</p>
+      <p class="veredicto" data-veredicto="fa1"></p>
+      <p class="veredicto" data-eco-frase="faltantes"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 1, los aviones que no volvieron eran el faltante más importante de la tabla de Wald. Aquí, un faltante disfrazado de valor hizo todavía más daño que uno que se ve.</span></div>
+      <p class="frase">Un faltante se guarda vacío y con su nota; disfrazado de valor, alguien lo va a sumar o a cobrar.</p>
+      <p class="src">Fuentes: Sophos, <a href="https://news.sophos.com/en-us/2019/08/15/null-license-plate-gets-security-researcher-12k-in-tickets/">«NULL licence plate gets security researcher $12k in tickets»</a>; The Drive, <a href="https://www.thedrive.com/news/29388/california-mans-plot-to-avoid-tickets-with-null-vanity-plate-nets-him-12k-in-fines">«California Man's Plot to Avoid Tickets With "NULL" Vanity Plate Nets Him $12K in Fines»</a> (agosto de 2019).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-faltantes">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El ticket borroso</h3>
+      <p class="body">El ticket de P-003 está borroso: se ve que fue de pastor, pero no cuántos tacos. Don Juan necesita la suma de la noche para la compra de mañana. ¿Qué hace Paco con esa celda?</p>
+      <div class="mc" data-mc="fa2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="faltantes" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · DUPLICADOS ============ -->
+  <article class="concepto" id="duplicados" aria-labelledby="t-dup">
+    <div class="escena" data-escena="tienda" data-modo="antes" data-alt="Tienda de 1938: carteras en una vitrina con una tarjeta roja de muestra; los clientes entran a comprar"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 2</p>
+      <h2 id="t-dup">El número de la cartera</h2>
+      <p class="caso">Lockport, Nueva York, 1938</p>
+      <div class="chips"><span class="chip lime">Duplicados</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>1938. La fábrica de carteras E. H. Ferree, de Lockport, Nueva York, quiere enseñar que en sus carteras cabe la tarjeta del seguro social. Su vicepresidente, Douglas Patterson, mete en cada una una tarjeta de muestra con un número real: el de su secretaria, Hilda Schrader Whitcher, <b>078-05-1120</b>.</p>
+        <p>Las carteras se venden en Woolworth y otras tiendas de todo el país. Al poco tiempo, a la Seguridad Social empiezan a llegar registros con el número de Hilda.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Llegan miles de registros con el 078-05-1120. ¿Qué son?</h3>
+      <div class="mc" data-mc="du1"></div>
+    </div>
+
+    <div class="paso locked" data-after="du1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>La tarjeta de muestra era roja, de la mitad del tamaño de una real, y decía «specimen» (muestra).</li>
+        <li>Todos los registros traen el mismo número, idéntico dígito por dígito. Para un sistema que usa el número como clave, son una sola fila repetida.</li>
+        <li>Los números del seguro social se empezaron a dar a finales de 1936: para mucha gente, la tarjeta era algo nuevo.</li>
+      </ol>
+      <p class="body">Pista 4: ocho registros con el 078-05-1120. Prueba dos formas de quitar duplicados y cuenta cuántas personas quedan.</p>
+      <div class="viz">
+        <div class="seg" id="du-seg" role="group" aria-label="Cómo quitar duplicados">
+          <button type="button" data-r="nada" aria-pressed="true">Sin quitar</button>
+          <button type="button" data-r="numero" aria-pressed="false">Por número</button>
+          <button type="button" data-r="todo" aria-pressed="false">Número, nombre y nacimiento</button>
+        </div>
+        <div class="scroll"><table class="tbl" id="du-tabla"><thead><tr><th>Número</th><th>Nombre</th><th>Nació</th><th>Ciudad</th></tr></thead><tbody></tbody></table></div>
+        <div class="stats">
+          <div class="stat"><small>Registros</small><span class="big" id="du-r">8</span></div>
+          <div class="stat"><small>Personas</small><span class="big" id="du-p">8</span></div>
+        </div>
+        <p class="nota-supuesto">Nombres, fechas y ciudades simulados.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="du1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Borrar repetidos borra personas</h3>
+      <p class="body">Si quitas repetidos solo por número, siete personas desaparecen y sus aportaciones se juntan en la cuenta de una sola. Si no quitas nada, la señora Ruiz cuenta dos veces: la capturaron dos veces con los mismos datos. La columna que se suponía única no lo era, y la Seguridad Social tiene que decidir qué hacer con todas esas filas.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="du1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Duplicados</h3>
+      <div class="body">
+        <p>Un <b>duplicado</b> es la misma unidad registrada más de una vez. Que dos filas se parezcan, o compartan una clave, solo las vuelve <b>candidatas</b>. Antes de juntarlas, compruebas con más columnas y, si se puede, con una fuente externa: un comprobante, una firma, un ticket.</p>
+        <p>Y antes de usar una columna como identificador, verificas que de verdad no se repite. Elige con qué evidencia comparas los ocho registros:</p>
+      </div>
+      <div class="viz">
+        <div class="chk" id="du-chk">
+          <label><input type="checkbox" data-c="num" checked>Número</label>
+          <label><input type="checkbox" data-c="nom">Nombre</label>
+          <label><input type="checkbox" data-c="nac">Nacimiento</label>
+          <label><input type="checkbox" data-c="fol">Folio firmado</label>
+        </div>
+        <div class="scroll"><table class="tbl" id="du-ev"><thead><tr><th>Nombre</th><th>Nació</th><th>Folio</th><th>Decisión</th></tr></thead><tbody></tbody></table></div>
+        <div class="stats">
+          <div class="stat"><small>Se juntan</small><span class="big" id="du-j">—</span></div>
+          <div class="stat"><small>Personas</small><span class="big" id="du-q">—</span></div>
+        </div>
+        <p class="fb" id="du-evfb" aria-live="polite"></p>
+        <p class="nota-supuesto">El folio de la solicitud firmada también es simulado.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente que te ENSEÑE los candidatos; no que los borre.</span>
+<span class="c"># Tú revisas cada grupo antes de decidir qué se junta.</span>
+candidatos = registros[registros.duplicated(["numero"], keep=False)]</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Duplicado</dt><dd>La misma unidad y el mismo evento capturados más de una vez.</dd>
+        <dt>Clave o identificador</dt><dd>La columna que debería distinguir a cada fila (número de seguro social, número de ticket). Que deba ser única no garantiza que lo sea.</dd>
+        <dt>Candidato a duplicado</dt><dd>Filas que se parecen y hay que revisar. No se borran solas.</dd>
+        <dt>Deduplicar</dt><dd>Juntar o quitar duplicados confirmados, guardando qué se juntó y por qué.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="du1" data-firma-paso="duplicados" data-apuesta="du1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres la Seguridad Social. ¿Qué haces con el número?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejar un registro y borrar el resto</button>
+        <button type="button" data-dec aria-pressed="false">Anular el número y dar nuevos</button>
+        <button type="button" data-dec aria-pressed="false">Juntar todo en una cuenta</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de borrar filas repetidas…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-duplicados">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Más de 40,000 dueños</h3>
+      <div class="escena" data-escena="tienda" data-modo="despues" data-alt="La misma tienda: cada cliente sale con la misma tarjeta roja y el contador pasa de 40,000"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="duplicados">—</b>. Muchos compradores tomaron el número de muestra como propio. En 1943, el peor año, lo usaban 5,755 personas.</p>
+        <p>La Seguridad Social anuló el número, avisó públicamente que usarlo era un error y le dio a Hilda Whitcher un número nuevo. Aun así, más de 40,000 personas reportaron el 078-05-1120 como suyo, y en 1977 todavía lo usaban 12. Es el número de seguro social más mal usado de la historia.</p>
+      </div>
+      <div class="vs" id="du-vs" aria-label="Un número frente a más de 40,000 personas">
+        <div class="lado l" id="du-vl"><small>NÚMEROS</small><span class="big">1</span><span class="gana">MISMO</span></div>
+        <div class="lado r" id="du-vr"><small>PERSONAS</small><span class="big">40,000+</span><span class="gana">DISTINTAS</span></div>
+        <div class="vsx" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Mismo número no es misma persona. La clave estaba repetida, pero detrás había miles de personas distintas: borrar «repetidos» por número las habría desaparecido.</p>
+      <p class="veredicto" data-veredicto="du1"></p>
+      <p class="veredicto" data-eco-frase="duplicados"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En el taller de la clase 2 revisaste duplicados con ayuda de la IA. Aquí, una clave repetida escondía a miles de personas distintas.</span></div>
+      <p class="frase">Filas parecidas son sospechosas, no culpables: confirma con evidencia antes de juntarlas.</p>
+      <p class="src">Fuente: Administración del Seguro Social de EUA, <a href="https://www.ssa.gov/history/ssn/misused.html">página de historia sobre el número 078-05-1120</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-duplicados">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Filas que se parecen</h3>
+      <p class="body">En la tabla de Paco, P-006 aparece dos veces: pastor, 4 tacos, 20:15, con un solo ticket, el 184. P-008 y P-009 son dos pedidos de 2 de suadero a las 21:40, con tickets 190 y 191. ¿Qué hace Paco?</p>
+      <div class="mc" data-mc="du2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="duplicados" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · RANGOS INVÁLIDOS ============ -->
+  <article class="concepto" id="invalidos" aria-labelledby="t-inv">
+    <div class="escena" data-escena="antartida" data-modo="antes" data-alt="Antártida de noche: una estación en la nieve y un satélite que cruza; la lectura baja de 300 a 150 DU y el programa la marca como sospechosa"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 2</p>
+      <h2 id="t-inv">La lectura imposible</h2>
+      <p class="caso">Antártida, 1983 a 1985</p>
+      <div class="chips"><span class="chip lime">Rangos inválidos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El ozono de la atmósfera se mide en unidades Dobson (DU). Antes de 1983, ninguna medición había bajado de 200. Un satélite de la NASA lo mide en todo el planeta, y el programa que procesa sus datos marca como sospechosa cualquier lectura por debajo de <b>180 DU</b>: tiene que ser un error del sensor.</p>
+        <p>En octubre de 1983, sobre la Antártida, llegan muchísimas lecturas por debajo de 180. Mientras tanto, en el suelo, el equipo británico de Joe Farman, en la estación Halley, lleva desde 1982 viendo caídas que no se explica.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué son esas lecturas por debajo de 180?</h3>
+      <div class="mc" data-mc="in1"></div>
+    </div>
+
+    <div class="paso locked" data-after="in1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Las lecturas bajas no salen regadas por todo el mapa: se juntan sobre el polo, en la primavera antártica.</li>
+        <li>La única estación antártica que publicaba sus datos al momento, la del Polo Sur, reportaba unos 300 DU en octubre de 1983: lo normal.</li>
+        <li>En Halley, Farman pensó que su aparato, viejo y difícil de mantener en el frío, fallaba. Pidió uno nuevo para el año siguiente.</li>
+      </ol>
+      <p class="body">Pista 4: cada cuadro es una lectura del satélite en un mes. Mueve el límite que separa lo «válido» de lo «sospechoso» y mira qué queda en el análisis.</p>
+      <div class="viz">
+        <label class="slider">Sospechoso por debajo de: <output id="in-uout">180 DU</output><input type="range" id="in-u" min="100" max="260" step="10" value="180"></label>
+        <canvas id="in-mapa" role="img" aria-label="Mapa de lecturas de ozono sobre la Antártida; las marcadas como sospechosas se ven tachadas"></canvas>
+        <div class="legend"><span><i class="fig" style="background:var(--tq-anil)"></i>Válida</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Sospechosa (fuera del análisis)</span></div>
+        <div class="stats">
+          <div class="stat"><small>Sospechosas</small><span class="big" id="in-s">—</span></div>
+          <div class="stat"><small>Promedio válido</small><span class="big" id="in-m">—</span></div>
+        </div>
+        <p class="nota-supuesto">Lecturas simuladas. Los límites de 200 y 180 DU son los reales.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="in1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo raro está junto</h3>
+      <p class="body">Si fueran fallas del sensor, aparecerían salpicadas por todo el mapa. Pero se amontonan sobre el polo, el mismo mes, y en Halley también bajan. Con el límite de 180, justo lo más importante del mes queda fuera del análisis, y el promedio dice que todo está bien.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="in1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rangos inválidos</h3>
+      <div class="body">
+        <p>Un valor es <b>inválido</b> cuando viola una regla de la variable (una edad negativa, un porcentaje de 130) o mezcla otra unidad (el total del día en la celda de un pedido). Un valor <b>raro</b> puede ser real. La regla de rango sirve para <b>marcar y revisar</b>, no para borrar: lo raro se contrasta con otra fuente antes de decidir.</p>
+        <p>Un caso chico, con pedidos simulados de la taquería: un pedido trae de 1 tacos al máximo que tú digas. Lo que sale de la regla se marca; nada se borra.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Máximo por pedido: <output id="in-maxout">30 tacos</output><input type="range" id="in-max" min="10" max="60" step="5" value="30"></label>
+        <div class="fig"><svg id="in-recta" viewBox="0 0 360 130" role="img" aria-label="Tacos por pedido sobre una recta, con la regla de validación"></svg></div>
+        <div class="stats">
+          <div class="stat"><small>Marcados</small><span class="big" id="in-mk">—</span></div>
+          <div class="stat"><small>Borrados</small><span class="big">0</span></div>
+        </div>
+        <p class="fine" id="in-rmsg"></p>
+        <p class="nota-supuesto">P-010 dice −2; P-012 dice 1,250 (el total en pesos); P-013, 45 tacos con ticket de una fiesta.</p>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Regla de validación</dt><dd>Una condición que todo valor debe cumplir: tipo, unidad, mínimo y máximo posibles.</dd>
+        <dt>Valor inválido</dt><dd>Rompe la regla: no puede ser cierto así como está escrito.</dd>
+        <dt>Valor atípico (outlier)</dt><dd>Muy distinto de los demás. Puede ser un error o un hallazgo; se investiga.</dd>
+        <dt>Bandera de calidad</dt><dd>Una columna que marca «revisar» sin borrar el valor original.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="in1" data-firma-paso="invalidos" data-apuesta="in1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el equipo del satélite en 1984. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejarlas fuera</button>
+        <button type="button" data-dec aria-pressed="false">Reprocesar y comparar con el suelo</button>
+        <button type="button" data-dec aria-pressed="false">Esperar al Polo Sur</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando un valor sale del rango…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-invalidos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un agujero en el ozono</h3>
+      <div class="escena" data-escena="antartida" data-modo="despues" data-alt="La misma estación: la lectura cae bajo 180 DU y sobre el polo se abre un hueco en el ozono"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="invalidos">—</b>. Farman, Brian Gardiner y Jonathan Shanklin publicaron en la revista <i>Nature</i>, en mayo de 1985: el ozono de la primavera antártica se estaba desplomando. El aparato nuevo marcó la misma caída, la vieron también en una segunda estación, a unos 1,600 km, y en sus registros viejos encontraron que había empezado en 1977.</p>
+        <p>En la NASA, el equipo del satélite sí había notado el salto de lecturas marcadas y lo estaba investigando: no las borró, pero quedaron fuera de los análisis. Al reprocesarlas apareció un «agujero» enorme. En 1987 se firmó el Protocolo de Montreal para dejar de producir los químicos que destruyen el ozono.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>La caída empezó</small><span class="big" data-hud="1977">—</span></div>
+        <div class="stat"><small>Montreal</small><span class="big" data-hud="1987">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Ese dato del Polo Sur estaba mal. En 1986, el grupo de esa estación informó que sus lecturas preliminares de octubre a diciembre de 1983 no valían: habían leído los canales equivocados del instrumento. Un dato «normal» también se verifica.</p>
+      <p class="veredicto" data-veredicto="in1"></p>
+      <p class="veredicto" data-eco-frase="invalidos"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En el taller de la clase 2 validaste rangos con ayuda de la IA. Aquí, un límite que deja fuera en automático casi deja fuera el hallazgo.</span></div>
+      <p class="frase">Un rango sirve para marcar y revisar, no para borrar: lo raro se contrasta antes de decidir.</p>
+      <p class="src">Fuentes: RealClimate, <a href="https://www.realclimate.org/index.php/archives/2017/12/what-did-nasa-know-and-when-did-they-know-it">«What did NASA know? And when did they know it?»</a> (2017); Universidad de California en Berkeley, <a href="https://undsci.berkeley.edu/article/0_0_0/ozone_depletion_09">«The ozone hole»</a>; Farman, Gardiner y Shanklin, <i>Nature</i> 315, 207 (1985); ONU Medio Ambiente, <a href="https://ozone.unep.org/treaties/montreal-protocol">Protocolo de Montreal</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-invalidos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>500 tacos y 30 tacos</h3>
+      <p class="body">P-005 dice 500 tacos y P-007 dice 30. Don Juan recuerda que Rogelio pidió 30 tacos para su cuadrilla y el ticket lo confirma. El 500 coincide con el total de tacos de todo el día. ¿Qué hace Paco?</p>
+      <div class="mc" data-mc="in2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="invalidos" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · SESGO DE MEDICIÓN ============ -->
+  <article class="concepto" id="sesgo" aria-labelledby="t-ses">
+    <div class="escena" data-escena="barco" data-modo="antes" data-alt="Un barco en el océano, 1945; en el tablero, la temperatura del mar cae de golpe"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 11</p>
+      <h2 id="t-ses">La caída de 1945</h2>
+      <p class="caso">Temperatura del mar · revisada en 2008</p>
+      <div class="chips"><span class="chip lime">Sesgo de medición</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Los registros de la temperatura del mar en el siglo XX se arman con mediciones de barcos. Y muestran algo raro: en <b>1945</b> el promedio mundial cae de golpe unos <b>0.3 °C</b>, cerca del 40 % de todo lo que subió en el siglo.</p>
+        <p>No hubo ninguna erupción volcánica grande ni un fenómeno de El Niño que lo explicara. Durante décadas, la caída se quedó en las gráficas. En 2008, los climatólogos David Thompson, John Kennedy, John Wallace y Phil Jones se pusieron a revisarla.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué pasó en 1945?</h3>
+      <div class="mc" data-mc="se1"></div>
+    </div>
+
+    <div class="paso locked" data-after="se1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que encontraron</h3>
+      <ol class="pistas">
+        <li>En tierra, las estaciones del clima no muestran una caída parecida ese año.</li>
+        <li>Son muchísimas mediciones de barcos, año tras año: un error así debería compensarse entre tantos datos.</li>
+        <li>Al terminar la guerra cambió quién reportaba: antes, casi todo venía de barcos de Estados Unidos; después volvieron muchos barcos británicos.</li>
+      </ol>
+      <p class="body">Pista 4: compara el mar con la tierra. Mueve el año para ver quién midió.</p>
+      <div class="viz">
+        <div class="fig"><svg id="se-g" viewBox="0 0 360 220" role="img" aria-label="Anomalía de temperatura del mar y de la tierra de 1935 a 1955"></svg></div>
+        <div class="legend"><span><i style="background:var(--tq-anil)"></i>Mar (barcos)</span><span><i style="background:var(--tq-comal)"></i>Tierra (estaciones)</span></div>
+        <label class="slider">Año: <output id="se-aout">1945</output><input type="range" id="se-a" min="1935" max="1955" value="1945"></label>
+        <div class="barras" id="se-mix"></div>
+        <p class="nota-supuesto">Curvas y mezcla de barcos simuladas: reproducen el salto de unos 0.3 °C, no son los datos reales.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="se1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El mar baja, la tierra no</h3>
+      <p class="body">Si el océano se hubiera enfriado de verdad, el aire sobre los continentes lo habría notado. Pero la caída solo aparece en el mar, y justo cuando cambia quién está midiendo. Las bitácoras de los barcos dicen la temperatura, pero no cómo la tomaron.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="se1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Sesgo de medición</h3>
+      <div class="body">
+        <p>Hay <b>sesgo de medición</b> cuando el proceso que registra los datos los mide de forma sistemáticamente distinta para una parte de la realidad. No es un error al azar: siempre empuja hacia el mismo lado. Y más filas medidas igual no lo corrigen.</p>
+        <p>Un caso chico: la estación del clima de una ciudad estuvo hasta 2016 en una azotea del centro, donde el concreto calienta; ese año la mudaron a un parque. Mira la serie y corrígela.</p>
+      </div>
+      <div class="viz">
+        <div class="row"><button class="btn ghost" type="button" id="se-cor" aria-pressed="false">Corregir el cambio de sitio</button></div>
+        <div class="fig"><svg id="se-g2" viewBox="0 0 360 220" role="img" aria-label="Temperatura promedio anual de una ciudad, antes y después de corregir el cambio de sitio de la estación"></svg></div>
+        <p class="fine" id="se-msg">Sin corregir: parece que en 2016 la ciudad se enfrió.</p>
+        <p class="nota-supuesto">Ciudad y datos simulados: la azotea marcaba 0.8 °C más que el parque.</p>
+      </div>
+<pre><span class="c"># Le pides al asistente que marque en qué año cambió el instrumento o el sitio.</span>
+<span class="c"># Tú verificas que la corrección use una diferencia medida, no una inventada.</span>
+serie.loc[serie["sitio"] == "azotea", "temp"] -= 0.8</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Sesgo de medición</dt><dd>Una diferencia sistemática entre lo que se registra y lo que pasa, causada por cómo, cuándo o con qué se mide.</dd>
+        <dt>Error aleatorio</dt><dd>Diferencias que van para un lado y para el otro y tienden a compensarse. El sesgo, no.</dd>
+        <dt>Metadatos</dt><dd>Datos sobre cómo se obtuvieron los datos: método, instrumento, sitio, quién midió.</dd>
+        <dt>Anomalía</dt><dd>Diferencia contra un promedio de referencia. Por eso la curva oscila alrededor de 0.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="se1" data-firma-paso="sesgo" data-apuesta="se1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el equipo de Thompson. ¿Qué haces con la caída?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejarla: el mar se enfrió</button>
+        <button type="button" data-dec aria-pressed="false">Borrar 1945 de la serie</button>
+        <button type="button" data-dec aria-pressed="false">Averiguar cómo midió cada barco</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un salto en los datos…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-sesgo">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Cambió la cubeta, no el mar</h3>
+      <div class="escena" data-escena="barco" data-modo="despues" data-alt="El mismo barco: un marinero sube agua en una cubeta y el viento la enfría; el tablero dice motor tibio, cubeta fría"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="sesgo">—</b>. En 2008, Thompson, Kennedy, Wallace y Jones publicaron en <i>Nature</i> que la caída de 1945 era un artefacto: un sesgo de instrumento sin corregir.</p>
+        <p>Los barcos de Estados Unidos medían el agua que entraba a enfriar los motores, ya tibia. Los británicos subían agua en cubetas, y el viento la enfriaba en el camino. Al terminar la guerra, la mezcla pasó de golpe del método tibio al frío, y eso fabricó la caída. Las bitácoras no decían cómo se midió; Thompson lo encontró consultando a historiadores marítimos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Caída falsa</small><span class="big" data-hud="0.3 °C">—</span></div>
+        <div class="stat"><small>Publicado</small><span class="big" data-hud="Nature 2008">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Otros científicos señalaron que la corrección no cambia la conclusión de que el siglo XX se calentó.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Más datos no corrigen un sesgo. Todas las cubetas salían frías y todos los motores salían tibios: al cambiar la mezcla de barcos, la serie entera brincó, sin importar cuántos midieran.</p>
+      <p class="veredicto" data-veredicto="se1"></p>
+      <p class="veredicto" data-eco-frase="sesgo"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Volkswagen, en la clase 11, lo medido en el laboratorio no era lo que pasaba en la calle. Aquí cambió el método y el número se movió sin que el océano lo hiciera.</span></div>
+      <p class="frase">Antes de creerle a un cambio en los datos, pregunta si cambió el mundo o cambió cómo se mide.</p>
+      <p class="src">Fuentes: Thompson, Kennedy, Wallace y Jones (2008), «A large discontinuity in the mid-twentieth century in observed global-mean surface temperature», <i>Nature</i> 453, 646, <a href="https://ueaeprints.uea.ac.uk/id/eprint/24797/">resumen</a>; <i>Nature</i>, <a href="https://blogs.nature.com/blog/postworld_war_ii_cooling_a_mir/">«Post-World War II cooling a mirage»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-sesgo">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La báscula nueva</h3>
+      <p class="body">En marzo, Don Juan cambió la báscula de la carne. Desde entonces, según los registros, cada kilo de pastor rinde 5 tacos más. Paco quiere felicitar al taquero. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="se2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="sesgo" data-bits="20" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 1 · Calidad de datos</footer>
+
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N1·T3"></script>
+<script>
+(() => {
+  const MC = {
+    fa1: { a: 1, opts: [
+      "Nada: los sistemas lo ignoraron para siempre",
+      "Le llegaron multas de autos que no eran suyos",
+      "Le quitaron la placa por «hackear» al gobierno",
+      "El DMV lo nombró empleado del mes por innovación en placas" ],
+      fb: [null, null, null, "El diploma tampoco traía su nombre. Se revisa en la revelación, después de que firmes."] },
+    fa2: { a: 0, opts: [
+      "La deja vacía, anota «cantidad no legible» y avisa que la suma es un mínimo",
+      "Le pone 0: si no se ve la cantidad, ese pedido no cuenta",
+      "Le pone 4, que es lo que más se pide de pastor en la noche",
+      "Le escribe «NULL» en mayúsculas, para que se vea profesional en la junta" ],
+      fb: ["Eso: el hueco se ve, la nota explica por qué y Don Juan sabe que la suma es «al menos». Si aparece el ticket, se completa con fuente.", "Cero sería decir que el pedido no llevó tacos. Sí llevó: la suma saldría corta sin que nadie lo note.", "Inventar un número lo vuelve indistinguible de uno real; nadie sabrá que fue un supuesto.", "Ya viste lo que le pasó a la placa NULL. La junta tampoco terminó bien."] },
+    du1: { a: 2, opts: [
+      "La misma persona, capturada muchas veces por error",
+      "Fraude: alguien está inventando trabajadores",
+      "Personas distintas que creen que ese número es suyo",
+      "Lo que decida la Gerencia de Números Únicos en su junta anual" ],
+      fb: [null, null, null, "La gerencia se eligió a sí misma. Se revisa en la revelación, después de que firmes."] },
+    du2: { a: 1, opts: [
+      "Borra una fila de cada par: se ven iguales",
+      "Junta las dos P-006 (un solo ticket) y deja P-008 y P-009 (dos tickets)",
+      "Deja todo igual: borrar siempre es peligroso",
+      "Manda las cuatro filas al comité de filas repetidas, que sesiona cada quincena" ],
+      fb: ["P-008 y P-009 tienen tickets distintos: fueron dos pedidos reales. Borrar uno quita un pedido que sí pasó.", "Eso: el ticket es la evidencia. P-006 es una doble captura; P-008 y P-009 son dos pedidos.", "Entonces P-006 cuenta doble: la noche suma 4 tacos de pastor que nadie pidió.", "El comité pidió una tabla de las filas repetidas. Repetida."] },
+    in1: { a: 0, opts: [
+      "Algo real: el ozono de verdad está bajando ahí",
+      "Fallas del sensor: nunca se había medido menos de 200",
+      "Ruido normal, que se compensa al promediar",
+      "Lo que concluya el informe trimestral sobre el informe mensual" ],
+      fb: [null, null, null, "El informe trimestral salió en dos tomos. Se revisa en la revelación, después de que firmes."] },
+    in2: { a: 3, opts: [
+      "Borrar los dos: son demasiado grandes para un pedido",
+      "Cambiar 500 por 50, que se ve más razonable",
+      "Promediar 500 y 30 y poner 265 en los dos, para que nadie se sienta mal",
+      "Marcar P-005 como inválido (es el total del día) y conservar P-007 con su ticket" ],
+      fb: ["P-007 es grande pero real: el ticket lo confirma. Borrarlo quita un pedido que sí pasó.", "No hay ninguna fuente que diga 50. Sería inventar un número con cara de dato.", "Ahora los dos números están mal. Pero nadie se sintió mal.", "Exacto: P-005 rompe la regla (es otra unidad) y P-007 es raro pero válido. Cada decisión queda con su evidencia."] },
+    se1: { a: 3, opts: [
+      "El océano sí se enfrió por algo de la guerra",
+      "Fue el azar: un año frío, sin más",
+      "Alguien derramó café sobre las bitácoras y nadie lo quiso admitir",
+      "Cambió algo en cómo o quién medía la temperatura" ],
+      fb: [null, null, "Nadie admite nada. Se revisa en la revelación, después de que firmes.", null] },
+    se2: { a: 2, opts: [
+      "Felicitar al taquero: los números no mienten",
+      "Promediar enero a junio para que el cambio se compense",
+      "Pesar el mismo trozo en las dos básculas antes de concluir",
+      "Abrirle expediente a la báscula vieja, con copia a Recursos Humanos" ],
+      fb: ["Si la báscula nueva pesa de menos, cada «kilo» trae más carne y rinde más sin que nadie corte distinto.", "Promediar mezcla los dos métodos; el salto de marzo sigue ahí.", "Eso: si las dos básculas marcan distinto el mismo trozo, el cambio es de medición, no del taquero.", "Recursos Humanos no tiene formato para básculas."] },
+  };
+  // ---------- motor común del formato con suspenso ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n, d = 0) => Number(n).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const REDUCIR = window.REDUCIR;
+  const LETRA = "ABCDE";
+  // Las opciones que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i] || REGISTRADA}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(":scope > .cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.inert = false;
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("desbloqueado"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.inert = true;
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance y bits ----------
+  const terminados = new Set();
+  const TOTAL = $$("[data-terminar]").length;
+  let bits = 0;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso"));
+    bits += +(b.dataset.bits || 10);
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL} · ${bits} bits`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+  $("#avance").textContent = `0 de ${TOTAL}`;
+  const alDesbloquear = (sel, fn) => { const p = $(sel); if (p) p.addEventListener("desbloqueado", fn, { once: true }); };
+  async function vsGolpe(vs, ganador) {
+    if (!vs) return;
+    await new Promise((r) => setTimeout(r, 500));
+    await golpe($(".vsx", vs), { alto: 26, escena: { sacudir: () => vs.animate && vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    if (ganador) ganador.classList.add("win");
+  }
+
+  const barras = (caja, filas, max) => { caja.innerHTML = filas.map(([t, v, txt, c]) => `<div class="barra ${c || ""}"><span>${t}</span><span class="tr"><i style="width:${Math.max(0.6, (v / max) * 100)}%"></i></span><span class="v">${txt ?? fmt(v)}</span></div>`).join(""); };
+  let semilla = 11; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+
+  // ================= 1 · FALTANTES =================
+  // Pista 4: multas simuladas; el registro aún no tiene a nadie con la placa NULL.
+  const MULTAS = [["M-101", "7ABC123", 63], ["M-102", "NULL", 48], ["M-103", "5XYZ882", 63], ["M-104", "NULL", 73], ["M-105", "NULL", 58], ["M-106", "8KLM450", 48], ["M-107", "NULL", 63], ["M-108", "NULL", 93]];
+  const DUENOS = { "7ABC123": "Ana P.", "5XYZ882": "Luis R.", "8KLM450": "Marta G." };
+  $("#fa-tabla tbody").innerHTML = MULTAS.map(([m, p, $m]) => `<tr><td>${m}</td><td><code>${p}</code></td><td class="n">$${$m}</td><td class="du">?</td></tr>`).join("");
+  $("#fa-buscar").onclick = () => {
+    const b = $("#fa-buscar"); b.disabled = true;
+    let con = 0, espera = 0, monto = 0; const filas = $$("#fa-tabla tbody tr");
+    MULTAS.forEach(([, p, m], i) => {
+      const celda = filas[i].querySelector(".du");
+      if (DUENOS[p]) { con++; celda.textContent = DUENOS[p]; }
+      else { espera++; monto += m; filas[i].classList.add("hi-mal"); celda.innerHTML = `<span style="color:var(--coral)">Nadie con placa «NULL»… por ahora</span>`; }
+    });
+    hud($("#fa-n"), String(con)); hud($("#fa-m"), `${espera} · $${monto}`);
+  };
+  // Herramienta: lluvia simulada de una semana; el jueves falló el sensor.
+  const DIAS = [["Lun", 4], ["Mar", 0], ["Mié", 12], ["Jue", null], ["Vie", 6], ["Sáb", 2], ["Dom", 8]];
+  const GUARDA = {
+    vacio: { cel: "", ok: true, msg: "<b>El hueco se ve.</b>El promedio usa los 6 días con dato y la nota dice que el jueves quedó fuera." },
+    cero: { cel: "0", ok: false, msg: "<b>El promedio baja y nadie lo nota.</b>Ahora el jueves parece un día sin lluvia, igual que el martes, que sí fue seco." },
+    guion: { cel: "-", ok: false, msg: "<b>La columna se rompe.</b>Un «-» es texto en una columna de números: o el programa falla o lo convierte en algo que no es." },
+    inventado: { cel: "30", ok: false, msg: "<b>El promedio sube con un dato que nadie midió.</b>Y después ya no se sabe qué día fue inventado." },
+  };
+  function guardar(g) {
+    const d = GUARDA[g];
+    $("#fa-tacos").innerHTML = DIAS.map(([p, v]) => `<span class="taco ${v === null ? "falta " + g : ""}"><b>${p}</b>${v === null ? (d.cel === "" ? "&nbsp;" : d.cel) : v}</span>`).join("");
+    const usados = DIAS.filter(([, v]) => v !== null).map(([, v]) => v);
+    if (g === "cero") usados.push(0); if (g === "inventado") usados.push(30);
+    if (g === "guion") { hud($("#fa-k"), "?"); hud($("#fa-p"), "ERROR"); }
+    else { hud($("#fa-k"), String(usados.length)); hud($("#fa-p"), fmt(usados.reduce((a, b) => a + b, 0) / usados.length, 1) + " mm"); }
+    const fb = $("#fa-fb"); fb.className = "fb " + (d.ok ? "ok" : "bad"); fb.innerHTML = d.msg;
+  }
+  $$("#fa-seg button").forEach((b) => (b.onclick = () => { $$("#fa-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); guardar(b.dataset.g); }));
+  guardar("vacio");
+
+  // ================= 2 · DUPLICADOS =================
+  const REG = [["Ruiz, Elena", 1912, "Buffalo"], ["Kowalski, Peter", 1899, "Chicago"], ["Moreno, José", 1920, "San Antonio"], ["Ruiz, Elena", 1912, "Buffalo"], ["Smith, Mary", 1905, "Boston"], ["Brown, Arthur", 1931, "Denver"], ["Nakamura, Ken", 1917, "Seattle"], ["O'Neil, Rose", 1924, "Lockport"]];
+  function dedup(r) {
+    const vistos = new Set(); let quedan = 0;
+    $("#du-tabla tbody").innerHTML = REG.map(([n, a, c], i) => {
+      const k = r === "numero" ? "x" : r === "todo" ? n + a : i;
+      const fuera = r !== "nada" && vistos.has(k); vistos.add(k); if (!fuera) quedan++;
+      return `<tr class="${fuera ? "off" : ""}"><td><code>078-05-1120</code></td><td>${n}</td><td>${a}</td><td>${c}</td></tr>`;
+    }).join("");
+    hud($("#du-r"), String(REG.length)); hud($("#du-p"), String(quedan));
+  }
+  $$("#du-seg button").forEach((b) => (b.onclick = () => { $$("#du-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dedup(b.dataset.r); }));
+  dedup("nada");
+  const FOLIO = ["S-1043", "S-2210", "S-3377", "S-1043", "S-4185", "S-5902", "S-6631", "S-7048"];
+  function evidencia() {
+    const c = {}; $$("#du-chk input").forEach((i) => (c[i.dataset.c] = i.checked));
+    const clave = (i) => [c.num ? "078-05-1120" : "", c.nom ? REG[i][0] : "", c.nac ? REG[i][1] : "", c.fol ? FOLIO[i] : ""].join("|");
+    const nada = !c.num && !c.nom && !c.nac && !c.fol;
+    const grupos = {}; REG.forEach((_, i) => { const k = nada ? "i" + i : clave(i); (grupos[k] = grupos[k] || []).push(i); });
+    let junta = 0;
+    $("#du-ev tbody").innerHTML = REG.map(([n, a], i) => {
+      const g = grupos[nada ? "i" + i : clave(i)], rep = g.length > 1, prim = g[0] === i;
+      if (rep && !prim) junta++;
+      const dec = !rep ? `<span class="si">Persona propia</span>` : c.fol ? `<span class="${prim ? "si" : "no"}">${prim ? "Se queda" : "Mismo folio: se junta"}</span>` : `<span class="no">${prim ? "Candidata" : "¿Se junta?"}</span>`;
+      return `<tr class="${rep && !prim ? "off" : ""}"><td>${n}</td><td>${a}</td><td><code>${FOLIO[i]}</code></td><td class="pill">${dec}</td></tr>`;
+    }).join("");
+    hud($("#du-j"), String(junta)); hud($("#du-q"), String(REG.length - junta));
+    const fb = $("#du-evfb");
+    if (c.num && !c.nom && !c.nac && !c.fol) { fb.className = "fb bad"; fb.innerHTML = "<b>Solo con el número, ocho registros serían una persona.</b>La clave se repite; las personas no."; }
+    else if (c.fol) { fb.className = "fb ok"; fb.innerHTML = "<b>Ahora sí hay evidencia.</b>Los dos registros de Ruiz tienen la misma solicitud firmada: es una doble captura. Los demás son personas distintas."; }
+    else { fb.className = "fb"; fb.innerHTML = "<b>Nombre y nacimiento separan a casi todos.</b>Ruiz sigue como candidata: se parece, pero ¿hay algo que lo confirme? Busca una fuente externa."; }
+  }
+  $$("#du-chk input").forEach((i) => i.addEventListener("change", evidencia)); evidencia();
+  alDesbloquear('[data-after="f-duplicados"].revela', () => vsGolpe($("#du-vs"), $("#du-vr")));
+
+  // ================= 3 · RANGOS INVÁLIDOS =================
+  const N = 17, LECT = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = Math.hypot(x - 8, y - 8); if (d > 8.3) continue;
+    const hueco = Math.hypot(x - 7.5, y - 8.6);
+    let v = 300 + (azar() - 0.5) * 50 - Math.max(0, 6 - d) * 4;
+    if (hueco < 4.2) v = 125 + hueco * 14 + (azar() - 0.5) * 22;
+    LECT.push({ x, y, v });
+  }
+  LECT[5].v = 140; LECT[LECT.length - 9].v = 160; // dos fallas aisladas del sensor
+  const cvo = $("#in-mapa"), co = cvo.getContext("2d"); let ladoO = 0;
+  function medirO() { const w = Math.min(380, cvo.parentElement.getBoundingClientRect().width - 28 || 300); ladoO = Math.max(8, Math.floor(w / N)); const dpr = Math.min(2, devicePixelRatio || 1); cvo.width = ladoO * N * dpr; cvo.height = ladoO * N * dpr; cvo.style.width = ladoO * N + "px"; cvo.style.height = ladoO * N + "px"; co.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function ozono() {
+    const u = +$("#in-u").value; $("#in-uout").textContent = u + " DU";
+    co.fillStyle = css("--tq-noche"); co.fillRect(0, 0, ladoO * N, ladoO * N);
+    let s = 0, suma = 0, n = 0;
+    LECT.forEach(({ x, y, v }) => {
+      const X = x * ladoO, Y = y * ladoO, mal = v < u;
+      if (mal) s++; else { suma += v; n++; }
+      const k = Math.max(0, Math.min(1, (v - 120) / 200));
+      co.fillStyle = mal ? css("--tq-salsa") : (k > 0.55 ? css("--tq-anil") : k > 0.35 ? css("--tq-anil-gris") : css("--tq-vidrio"));
+      co.fillRect(X + 1, Y + 1, ladoO - 2, ladoO - 2);
+      if (mal) { co.fillStyle = css("--tq-crema"); const u2 = Math.max(1, Math.floor(ladoO / 7)); for (let i = 1; i < 6; i++) { co.fillRect(X + i * u2, Y + i * u2, u2, u2); co.fillRect(X + (6 - i) * u2, Y + i * u2, u2, u2); } }
+    });
+    hud($("#in-s"), `${s}/${LECT.length}`); hud($("#in-m"), n ? Math.round(suma / n) + " DU" : "—");
+  }
+  medirO(); ozono();
+  $("#in-u").addEventListener("input", ozono);
+  const roO = new ResizeObserver(() => { const v = ladoO; medirO(); ozono(); }); roO.observe(cvo.parentElement);
+  const RECTA = [["P-001", 4], ["P-002", 3], ["P-004", 5], ["P-006", 4], ["P-008", 2], ["P-009", 2], ["P-010", -2], ["P-011", 4], ["P-012", 1250], ["P-013", 45]];
+  function recta() {
+    const mx = +$("#in-max").value; $("#in-maxout").textContent = mx + " tacos";
+    const svg = $("#in-recta"); svg.replaceChildren();
+    const W = 360, L = 16, Rr = 34, y0 = 84, x = (v) => L + ((Math.max(-5, Math.min(62, v)) + 5) / 67) * (W - L - Rr);
+    sv("rect", { x: x(1), y: 20, width: x(mx) - x(1), height: 70, fill: css("--teal"), opacity: 0.12 }, svg);
+    sv("line", { x1: L, x2: W - Rr + 10, y1: y0, y2: y0, stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+    [0, 10, 20, 30, 40, 50, 60].forEach((v) => { const t = sv("text", { x: x(v), y: y0 + 18, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = v; });
+    const t2 = sv("text", { x: W - 4, y: y0 + 18, "text-anchor": "end", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t2.textContent = "…";
+    let mk = 0; const pil = {};
+    RECTA.forEach(([p, v]) => {
+      const fuera = v < 1 || v > mx; if (fuera) mk++;
+      const X = v > 62 ? W - Rr + 14 : x(v), k = Math.round(X / 8); pil[k] = (pil[k] || 0) + 1;
+      const Y = y0 - 6 - pil[k] * 11;
+      sv("rect", { x: Math.round(X - 4), y: Y, width: 9, height: 9, fill: fuera ? css("--tq-salsa") : css("--tq-anil"), stroke: css("--tq-sombra") }, svg);
+      if (fuera) { sv("rect", { x: Math.round(X), y: Y - 12, width: 1, height: 12, fill: css("--ink") }, svg); sv("rect", { x: Math.round(X) + 1, y: Y - 12, width: 7, height: 5, fill: css("--tq-comal") }, svg); const e = sv("text", { x: Math.round(X) - (v > 62 ? 6 : 0), y: Y - 15, "text-anchor": v > 62 ? "end" : "middle", "font-size": 10, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); e.textContent = v > 62 ? `${p}: ${fmt(v)}` : p; }
+    });
+    hud($("#in-mk"), String(mk));
+    $("#in-rmsg").textContent = mx < 45 ? "Con este máximo, P-013 (45) también se marca, aunque tiene ticket. Por eso la regla marca y alguien revisa; no borra." : "Con este máximo, P-013 ya no se marca. Las banderas dependen de la regla que escribas.";
+  }
+  $("#in-max").addEventListener("input", recta); recta();
+
+  // ================= 4 · SESGO DE MEDICIÓN =================
+  const ANIOS = []; for (let a = 1935; a <= 1955; a++) ANIOS.push(a);
+  const EUA = (a) => (a <= 1941 ? 0.6 : a <= 1944 ? 0.95 : a === 1945 ? 0.6 : 0.1);
+  const B = 0.17;
+  const VERD = ANIOS.map((a) => 0.004 * (a - 1945) + (azar() - 0.5) * 0.06);
+  const TIERRA = VERD.map((v) => v + (azar() - 0.5) * 0.08);
+  const MAR = ANIOS.map((a, i) => VERD[i] + EUA(a) * B - (1 - EUA(a)) * B);
+  function grafica(svg, xs, series, { x0, x1, ticks, sombra, marca, y0 = -0.4, y1 = 0.4, paso = 0.2, unidad = "°" }) {
+    svg.replaceChildren();
+    const W = 360, H = 220, L = 40, Rr = 18, Tp = 10, Bt = 26;
+    const x = (a) => L + ((a - x0) / (x1 - x0)) * (W - L - Rr), y = (v) => Tp + (1 - (v - y0) / (y1 - y0)) * (H - Tp - Bt);
+    for (let v = y0; v <= y1 + 1e-9; v += paso) { const vv = Math.round(v * 10) / 10; sv("line", { x1: L, x2: W - Rr, y1: y(vv), y2: y(vv), stroke: css("--line") }, svg); const t = sv("text", { x: L - 6, y: y(vv) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = (vv > 0 && y0 < 0 ? "+" : "") + vv.toFixed(1) + unidad; }
+    ticks.forEach((a) => { const t = sv("text", { x: x(a), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = a; });
+    if (sombra) sv("rect", { x: x(sombra[0]), y: Tp, width: x(sombra[1]) - x(sombra[0]), height: H - Tp - Bt, fill: css("--tq-comal"), opacity: 0.1 }, svg);
+    series.forEach(([vals, col, w, dash]) => { let d = ""; vals.forEach((v, i) => (d += (i ? "L" : "M") + x(xs[i]).toFixed(1) + "," + y(v).toFixed(1))); sv("path", { d, fill: "none", stroke: col, "stroke-width": w, "stroke-dasharray": dash || "", "stroke-linejoin": "round" }, svg); vals.forEach((v, i) => sv("rect", { x: x(xs[i]) - 2.5, y: y(v) - 2.5, width: 5, height: 5, fill: col }, svg)); });
+    if (marca) sv("line", { x1: x(marca), x2: x(marca), y1: Tp, y2: H - Bt, stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+  }
+  function mezcla() {
+    const a = +$("#se-a").value; $("#se-aout").textContent = a;
+    grafica($("#se-g"), ANIOS, [[TIERRA, css("--tq-comal"), 2], [MAR, css("--tq-anil"), 2.5]], { x0: 1935, x1: 1955, ticks: [1935, 1940, 1945, 1950, 1955], sombra: [1941.9, 1945.6], marca: a });
+    const e = EUA(a);
+    barras($("#se-mix"), [["Barcos de EUA", e * 100, Math.round(e * 100) + " %", "coral"], ["Barcos británicos", (1 - e) * 100, Math.round((1 - e) * 100) + " %", "navy"]], 100);
+  }
+  $("#se-a").addEventListener("input", mezcla); mezcla();
+  // Herramienta: ciudad simulada; la estación pasa de una azotea (+0.8 °C) a un parque en 2016.
+  const CA = []; for (let a = 2010; a <= 2023; a++) CA.push(a);
+  const REAL = CA.map((a) => 17.2 + 0.03 * (a - 2010) + (azar() - 0.5) * 0.25);
+  const MEDIDA = CA.map((a, i) => REAL[i] + (a < 2016 ? 0.8 : 0));
+  let corregido = false;
+  function correccion() {
+    const s = [[MEDIDA, css("--tq-anil"), corregido ? 1.5 : 2.5, corregido ? "4 3" : ""]];
+    if (corregido) s.push([MEDIDA.map((v, i) => v - (CA[i] < 2016 ? 0.8 : 0)), css("--teal"), 2.5]);
+    grafica($("#se-g2"), CA, s, { x0: 2010, x1: 2023, ticks: [2010, 2013, 2016, 2019, 2022], sombra: [2015.5, 2016.5], y0: 16.8, y1: 18.6, paso: 0.4, unidad: "°" });
+    $("#se-msg").textContent = corregido ? "Corregido (línea verde): a los años de la azotea se les restan 0.8 °C y el «enfriamiento» desaparece. La punteada es la serie original." : "Sin corregir: parece que en 2016 la ciudad se enfrió.";
+  }
+  $("#se-cor").onclick = (e) => { corregido = !corregido; e.currentTarget.setAttribute("aria-pressed", String(corregido)); e.currentTarget.textContent = corregido ? "Ver sin corregir" : "Corregir el cambio de sitio"; correccion(); };
+  correccion();
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

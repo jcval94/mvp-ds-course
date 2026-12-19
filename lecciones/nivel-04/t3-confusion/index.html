@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 4 · Confusión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N4 · Confusión, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 (Nivel 4) ===== */
+:root{--tq-teal-pix:#3fb5a5}
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.seg .rot{font-size:13px;color:var(--muted);font-weight:600;align-self:center;margin-right:2px}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.real{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);background:var(--teal-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.tscroll{max-height:236px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tscroll .tbl{margin-top:0}
+.tscroll .tbl th{position:sticky;top:0;background:var(--paper);z-index:1}
+.tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
+.tbl tr.puesto td{color:var(--muted)}
+.tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg .pt{cursor:pointer}
+.viz svg .arr{cursor:grab;touch-action:none}
+.viz svg .arr:active{cursor:grabbing}
+.cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cuatro button{display:block;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--muted)}
+.cuatro button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.cuatro svg{display:block;width:100%;height:auto}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trio .caja{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;display:grid;gap:6px}
+.trio .caja svg{display:block;width:100%;height:auto}
+.trio .caja b{font-size:12px;color:var(--muted)}
+.trio select{border:1.5px solid var(--line);border-radius:8px;padding:6px;min-height:40px;font-size:14px;background:var(--paper);width:100%}
+.trio .caja.ok{border-color:var(--teal);background:var(--teal-soft)}
+.trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
+.hist{margin-top:10px}
+
+
+/* ===== Nivel 4 · Tema 3 ===== */
+.sobres{display:grid;gap:8px}
+.sobre{display:grid;gap:2px;text-align:left;border:3px solid;border-color:var(--tq-papel) var(--tq-papel-sombra) var(--tq-papel-sombra) var(--tq-papel);background:var(--tq-papel);border-radius:4px;padding:10px 12px 10px 44px;cursor:pointer;position:relative;min-height:48px;color:var(--tq-tinta)}
+.sobre::before{content:"";position:absolute;left:10px;top:12px;width:22px;height:16px;background:var(--tq-oro);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+.sobre .s-ano{font-family:var(--pixel);font-size:9px;color:var(--tq-ladrillo)}
+.sobre .s-tit{font-weight:700;font-size:15px}
+.sobre .s-res{font-size:14px;visibility:hidden}
+.sobre.abierto{background:#fff}
+.sobre.abierto::before{background:var(--tq-comal);clip-path:polygon(0 40%,50% 0,100% 40%,100% 100%,0 100%)}
+.sobre.abierto .s-res{visibility:visible}
+canvas.pgrid{display:block;margin:12px auto 0;image-rendering:pixelated;border-radius:6px}
+.vs .lado .hab{font-size:12px;font-weight:600;opacity:.9}
+.tbl td.gana{color:var(--teal-dark);font-weight:700}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== ajuste de estilo v2 ===== */
+.revela .viz{color:var(--ink)}
+.revela .sobre{color:var(--tq-tinta)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 4 · Confusión<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 4 · Relaciones y contexto</p>
+    <h1>Nivel 4 · Confusión</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 7, viernes 12 de marzo"><span class="when clase">CLASE 7</span><span class="what"><b>Admisiones en Berkeley</b><span>Vie 12 mar · y terapia hormonal</span></span><span class="min">3 h</span></a>
+        <a href="#causalidad"><span class="when despues">DESPUÉS</span><span class="what"><b>Causalidad</b><span>La pastilla naranja · Seattle</span></span><span class="min" data-min="causalidad">~15 min</span></a>
+        <a href="#confusores"><span class="when despues">DESPUÉS</span><span class="what"><b>Confusores</b><span>La lamparita del cuarto · Filadelfia</span></span><span class="min" data-min="confusores">~15 min</span></a>
+        <a href="#agregacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Sesgo de agregación</b><span>Dos cirugías, un riñón · 1986</span></span><span class="min" data-min="agregacion">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">En la clase 7 ves estas ideas con Berkeley. Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CAUSALIDAD ============ -->
+  <article class="concepto" id="causalidad" aria-labelledby="t-cau">
+    <div class="escena" data-escena="caret" data-modo="antes" data-alt="Laboratorio en Seattle: un investigador llena frascos de pastillas naranjas mientras en la pared dos líneas avanzan y el resultado sigue en signos de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 7</p>
+      <h2 id="t-cau">La pastilla naranja</h2>
+      <p class="caso">Seattle, 1985 a 1996</p>
+      <div class="chips"><span class="chip lime">Causalidad</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>A principios de los años ochenta, muchos estudios veían lo mismo: las personas que comían más frutas y verduras, y tenían más vitaminas en la sangre, enfermaban menos de cáncer de pulmón. Un sospechoso destacaba: el <b>betacaroteno</b>, el pigmento naranja de la zanahoria.</p>
+        <p>La pregunta valía muchas vidas: ¿una pastilla diaria de betacaroteno protegería a los fumadores? Antes de recomendarla, el médico <b>Gilbert Omenn</b> coordinó desde Seattle un experimento, <b>CARET</b>, con <b>18,314</b> fumadores, exfumadores y trabajadores expuestos al asbesto. Un sorteo decidió a quién le tocaba betacaroteno con vitamina A todos los días y a quién una pastilla falsa (placebo).</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué le pasará al cáncer de pulmón en el grupo de la pastilla?</h3>
+      <div class="mc" data-mc="ca1"></div>
+    </div>
+
+    <div class="paso locked" data-after="ca1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>No era un estudio aislado: decenas de estudios de observación, en varios países y con miles de personas, coincidían en que más betacaroteno iba con menos cáncer.</li>
+        <li>Quien come muchas verduras suele cuidarse en otras cosas: hace más ejercicio, bebe menos y va más al médico.</li>
+        <li>En 1994, en Finlandia, otro ensayo sorteó betacaroteno entre <b>29,133</b> fumadores. Su resultado sorprendió a los propios investigadores.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="ca1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Esperar también cuesta</h3>
+      <div class="body">
+        <p>CARET va a durar más de diez años. Mientras tanto, cada año mueren de cáncer de pulmón miles de fumadores. La pastilla es barata y el betacaroteno viene de la zanahoria: ¿qué podría salir mal?</p>
+        <p>Pero los estudios de observación no comparaban <i>pastilla contra no pastilla</i>: comparaban a gente que come muchas verduras con gente que come pocas. Y esa gente se distingue en mucho más que el betacaroteno.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="ca1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Causalidad</h3>
+      <div class="body">
+        <p>Observar te dice qué va junto. Para hablar de <b>causa</b> necesitas dos grupos iguales en todo lo demás, y la forma más limpia de lograrlo es <b>sortear</b> quién recibe el tratamiento. La moneda no sabe quién se cuida y quién no.</p>
+        <p>Pruébalo con otro caso: la <b>pastilla Z</b>, inventada, que no hace nada. Son 240 personas de un pueblo simulado, cada una con hábitos que no se ven en la tabla. Primero agrúpalas según quién decidió comprarla; luego deja que la moneda decida.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se forman los grupos"><span class="rot">Grupos:</span><button type="button" data-cm="obs" aria-pressed="true">Cada quien elige</button><button type="button" data-cm="sor" aria-pressed="false">Por sorteo</button></div>
+        <canvas id="ca-grid" class="pgrid" role="img" aria-label="240 personas divididas en dos grupos; las marcadas con cruz enfermaron"></canvas>
+        <div class="legend">
+          <span><i class="fig" style="background:var(--tq-comal)"></i>Con pastilla Z</span>
+          <span><i class="fig" style="background:var(--tq-anil-gris)"></i>Sin pastilla Z</span>
+          <span><i class="fig" style="background:var(--tq-salsa)"></i>Enfermó</span>
+          <span id="ca-leyhab" hidden><i class="fig" style="background:var(--tq-teal-pix)"></i>Hábitos sanos</span>
+        </div>
+        <div class="row"><button class="btn ghost" type="button" id="ca-ver" aria-pressed="false">Ver hábitos</button><button class="btn ghost" type="button" id="ca-otra">Otro pueblo</button></div>
+        <div class="vs" id="ca-vs" aria-label="Enfermos en cada grupo">
+          <div class="lado l"><small>CON PASTILLA Z</small><span class="big" id="ca-a">—</span><span class="hab" id="ca-ha">—</span></div>
+          <div class="lado r"><small>SIN PASTILLA Z</small><span class="big" id="ca-b">—</span><span class="hab" id="ca-hb">—</span></div>
+          <div class="vsx" aria-hidden="true">VS</div>
+        </div>
+        <p class="fine" id="ca-lectura">—</p>
+        <span class="simu">Datos simulados: la pastilla Z no existe y no cambia el riesgo. Los hábitos sanos lo bajan a menos de la mitad. Las tasas salen de 18,000 personas simuladas; la rejilla muestra 240.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Estudio de observación</dt><dd>Mides lo que la gente ya hace, sin intervenir. Encuentra asociaciones, pero cada grupo eligió su propio camino.</dd>
+        <dt>Ensayo aleatorizado</dt><dd>Un sorteo decide quién recibe el tratamiento. Con grupos grandes, el sorteo reparte parejo todo lo demás, incluso lo que nadie midió.</dd>
+        <dt>Placebo</dt><dd>Una pastilla idéntica pero sin sustancia activa, para que los dos grupos vivan la misma experiencia.</dd>
+        <dt>Riesgo relativo</dt><dd>Cuántas veces el riesgo de un grupo es el del otro. 1 es sin diferencia; 1.5 es 50&nbsp;% más. Lo verás a fondo en el tema de tablas cruzadas.</dd>
+        <dt>Causalidad</dt><dd>A causa B si, al cambiar A y dejar todo lo demás igual, B cambia.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="ca1" data-firma-paso="causalidad" data-apuesta="ca1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es 1985 y trabajas en salud pública. ¿Recomiendas ya la pastilla?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sí, desde ya</button>
+        <button type="button" data-dec aria-pressed="false">Espero el ensayo</button>
+        <button type="button" data-dec aria-pressed="false">Solo más verduras</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de decir «causa»…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-causalidad">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Alto en enero de 1996</h3>
+      <div class="escena" data-escena="caret" data-modo="despues" data-alt="El mismo laboratorio: la línea de la pastilla sube por encima de la del placebo hasta que aparece un letrero de ALTO, enero de 1996"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="causalidad">—</b>. En enero de 1996, CARET se detuvo 21 meses antes de lo planeado: el grupo de la pastilla tenía <b>más</b> cáncer de pulmón y más muertes que el del placebo. Abre los tres sobres, en orden.</p>
+      </div>
+      <div class="viz">
+        <div class="sobres" id="ca-sobres">
+          <button type="button" class="sobre" data-sobre="0"><span class="s-ano">Años ochenta</span><span class="s-tit">Estudios de observación</span><span class="s-res">Más verduras y vitaminas en la sangre, <b>menos</b> cáncer de pulmón</span></button>
+          <button type="button" class="sobre" data-sobre="1"><span class="s-ano">1994 · Finlandia</span><span class="s-tit">Ensayo ATBC, 29,133 fumadores</span><span class="s-res"><b>18&nbsp;% más</b> cáncer de pulmón con betacaroteno</span></button>
+          <button type="button" class="sobre" data-sobre="2"><span class="s-ano">1996 · Seattle</span><span class="s-tit">Ensayo CARET, 18,314 personas</span><span class="s-res"><b>28&nbsp;% más</b> cáncer de pulmón con la pastilla</span></button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Cáncer de pulmón</small><span class="big" id="ca-rr1">—</span></div>
+        <div class="stat"><small>Muertes</small><span class="big" id="ca-rr2">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Cifras de CARET, grupo de la pastilla contra placebo. Las personas que comen más verduras sí enferman menos; lo que la observación no podía decir es que la causa fuera el betacaroteno, y menos en pastilla.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Decenas de estudios coincidían porque todos comparaban lo mismo: gente que come bien y se cuida contra gente que no. Repetir la observación repite el confusor; solo el sorteo lo quita.</p>
+      <p class="veredicto" data-veredicto="ca1"></p>
+      <p class="veredicto" data-eco-frase="causalidad"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En Berkeley la pregunta era si la diferencia en las admisiones la causaba el sexo o algo más. Aquí viste la salida más limpia cuando se puede usar: sortear.</span></div>
+      <p class="frase">Antes de decir «causa», pregunta quién eligió estar en cada grupo.</p>
+      <p class="src">Fuentes: Omenn et al., «Effects of a combination of beta carotene and vitamin A on lung cancer and cardiovascular disease», NEJM 334:1150–1155 (1996); <a href="https://www.fredhutch.org/en/research/divisions/public-health-sciences-division/research/cancer-prevention/carotene-and-retinol-efficacy-trial/about-caret.html">Fred Hutch, «About CARET»</a>; <a href="https://dceg.cancer.gov/research/who-we-study/cohorts/alpha-tocopherol-beta-carotene-cancer-prevention-atbc-study">NCI, estudio ATBC</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-causalidad">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿La jamaica sube la propina?</h3>
+      <p class="body">En Tacos Don Juan, Paco vio en tres meses de notas que las mesas que piden agua de jamaica dejan más propina. Propone regalarla a todas las mesas. ¿Qué le recomiendas a Don Juan?</p>
+      <div class="mc" data-mc="ca2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="causalidad" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · CONFUSORES ============ -->
+  <article class="concepto" id="confusores" aria-labelledby="t-con">
+    <div class="escena" data-escena="cuarto" data-modo="antes" data-alt="Cuarto de un bebé de noche en Filadelfia: un papá con lentes gruesos prende y apaga la lamparita junto a la cuna"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 7</p>
+      <h2 id="t-con">La lamparita del cuarto</h2>
+      <p class="caso">Filadelfia, 1999</p>
+      <div class="chips"><span class="chip lime">Confusores</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Mayo de 1999. El oftalmólogo <b>Graham Quinn</b>, del Hospital Infantil de Filadelfia, y <b>Richard Stone</b>, de la Universidad de Pensilvania, publican en la revista <i>Nature</i> un estudio con <b>479 niños</b> de 2 a 16 años. Preguntaron a los papás cómo dormía cada niño antes de los 2 años: a oscuras, con lamparita o con la luz del cuarto prendida.</p>
+        <p>Resultado: miopes, <b>10&nbsp;%</b> de los que durmieron a oscuras, <b>34&nbsp;%</b> con lamparita y <b>55&nbsp;%</b> con la luz del cuarto. Los autores escribieron que parecía «prudente» que los bebés durmieran sin luz artificial.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>10&nbsp;% contra 55&nbsp;%. ¿Qué tanto le crees?</h3>
+      <div class="mc" data-mc="cf1"></div>
+    </div>
+
+    <div class="paso locked" data-after="cf1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae el estudio</h3>
+      <ol class="pistas">
+        <li>El efecto crecía escalón por escalón: a oscuras 10&nbsp;%, lamparita 34&nbsp;%, luz del cuarto 55&nbsp;%. Más luz, más miopía. Y salió en <i>Nature</i>, una de las revistas más prestigiosas.</li>
+        <li>Los datos salieron de un cuestionario: años después, los papás recordaron cómo dormía su hijo de bebé.</li>
+        <li>La miopía se hereda: los hijos de papás miopes tienen más probabilidad de serlo.</li>
+        <li>El estudio no preguntó por la vista de los papás.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="cf1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Los papás ya preguntan</h3>
+      <div class="body">
+        <p>La noticia corrió por periódicos y noticieros. Los pediatras empiezan a recibir la misma pregunta: ¿apago la lamparita?</p>
+        <p>Apagarla es gratis. Pero si el estudio se equivoca, la recomendación quita una luz que ayuda a atender al bebé de noche, y distrae de lo que sí importa.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="cf1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Confusores</h3>
+      <div class="body">
+        <p>Un <b>confusor</b> empuja a las dos variables a la vez y las hace ir juntas aunque una no cause a la otra. La salida: <b>separa por el confusor</b> y compara dentro de cada grupo, donde el confusor ya no cambia.</p>
+        <p>Pruébalo con otro caso, inventado: la gente que trae encendedor tiene más tos crónica. ¿El encendedor da tos? Decide si existe esa flecha, sube qué tanto traen encendedor los que fuman y luego separa por cuánto fuma cada quien.</p>
+      </div>
+      <div class="viz">
+        <svg id="cf-dag" viewBox="0 0 360 150" role="img" aria-label="Diagrama: fumar apunta a traer encendedor y a la tos; flecha opcional del encendedor a la tos"></svg>
+        <div class="seg" role="group" aria-label="¿El encendedor causa tos?"><span class="rot">Encendedor → tos:</span><button type="button" data-fl="0" aria-pressed="true">No existe</button><button type="button" data-fl="1" aria-pressed="false">Sí existe</button></div>
+        <label class="slider">Qué tanto traen encendedor los que fuman: <output id="cf-sout">mucho más</output><input type="range" id="cf-s" min="0" max="30" value="22"></label>
+        <svg id="cf-strat" viewBox="0 0 360 230" role="img" aria-label="Tos crónica con y sin encendedor, en total y separada por cuánto fuma cada quien"></svg>
+        <div class="row"><button class="btn" type="button" id="cf-sep" aria-pressed="false">Separar por cuánto fuma</button></div>
+        <p class="fine" id="cf-lect">—</p>
+        <span class="simu">Datos simulados: proporciones inventadas para jugar con la estructura.</span>
+      </div>
+      <p class="body" style="margin-top:12px">Para la lamparita, la pregunta es la misma: ¿hay algo que empuje a la luz y a la miopía a la vez?</p>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Confusor</dt><dd>Una tercera variable que influye en la supuesta causa y en el resultado. Crea una asociación aunque no haya efecto.</dd>
+        <dt>Diagrama causal</dt><dd>Un dibujo con flechas de causa a efecto. Sirve para decidir qué variables separar antes de comparar.</dd>
+        <dt>Estratificar</dt><dd>Separar los datos en grupos según el confusor (no fuma, fuma poco, fuma mucho) y comparar dentro de cada grupo.</dd>
+        <dt>Ajustar</dt><dd>Hacer lo mismo con un modelo cuando hay muchos confusores a la vez. Solo puedes ajustar lo que mediste.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="cf1" data-firma-paso="confusores" data-apuesta="cf1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es 1999, eres pediatra y una mamá pregunta por la lamparita. ¿Qué le dices?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Que la apague</button>
+        <button type="button" data-dec aria-pressed="false">Que falta saber más</button>
+        <button type="button" data-dec aria-pressed="false">Que la deje</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de culpar a una variable…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-confusores">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La luz no tenía la culpa</h3>
+      <div class="escena" data-escena="cuarto" data-modo="despues" data-alt="El mismo cuarto: el papá de lentes gruesos prende la luz y aparece el letrero herencia, la miopía viene de los papás"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="confusores">—</b>. En marzo de 2000, <i>Nature</i> publicó dos estudios nuevos. <b>Karla Zadnik</b>, en Ohio, revisó a 1,220 niños; <b>Jane Gwiazda</b>, en Boston, a 213 niños y a sus papás. Ninguna encontró más miopía con luz. Y las dos vieron lo mismo: <b>los papás miopes prendían más la luz</b> en el cuarto de sus hijos.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Estudio"><button type="button" data-es="q" aria-pressed="true">Filadelfia 1999</button><button type="button" data-es="z" aria-pressed="false">Ohio 2000</button><button type="button" data-es="g" aria-pressed="false">Boston 2000</button></div>
+        <svg id="cf-bar" viewBox="0 0 360 230" role="img" aria-label="Porcentaje de niños miopes según cómo durmieron antes de los 2 años"></svg>
+        <p class="fine" id="cf-nota">—</p>
+        <p class="fine"><span class="real">Datos reales</span> Boston solo reportó dos grupos con el mismo 20&nbsp;%; su grupo con luz del cuarto era muy chico y no tuvo miopes.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Ohio · a oscuras</small><span class="big" data-hud="20 %">—</span></div>
+        <div class="stat"><small>Ohio · luz del cuarto</small><span class="big" data-hud="22 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Papás que no ven bien prenden más la luz y heredan a sus hijos la tendencia a la miopía. El equipo de Ohio concluyó que la herencia tiene un papel importante en la miopía. La recomendación de apagar la luz se quedó sin sustento.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> El escalón 10 → 34 → 55&nbsp;% parecía prueba de causa. Pero un confusor también hace escalones: si las familias con papás miopes prenden más luz, cada escalón de luz junta más familias miopes. Y el prestigio de la revista no mide confusores.</p>
+      <p class="veredicto" data-veredicto="cf1"></p>
+      <p class="veredicto" data-eco-frase="confusores"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En Berkeley el confusor era el departamento al que aplicaba cada persona. Aquí es la vista de los papás. Cambia el caso, no la pregunta: ¿quién mueve a las dos?</span></div>
+      <p class="frase">Antes de culpar a una variable, busca quién mueve a las dos.</p>
+      <p class="src">Fuentes: Quinn et al., Nature 399:113–114 (13 may 1999); Zadnik et al., Nature 404:143–144 (2000); Gwiazda et al., <a href="https://www.nature.com/articles/35004663">Nature 404:144 (2000)</a>; <a href="https://news.osu.edu/night-lights-dont-lead-to-nearsightedness-study-suggests/">Ohio State University, 2 mar 2000</a>; <a href="https://www.nei.nih.gov/research-and-training/research-news/myopia-development-and-nighttime-light-exposure-infancy">National Eye Institute</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-confusores">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Las aguas atrasan la cocina?</h3>
+      <p class="body">Paco nota que los días que se venden más aguas frescas también hay más quejas por tardanza. Propone quitar las aguas del menú. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="cf2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="confusores" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · SESGO DE AGREGACIÓN ============ -->
+  <article class="concepto" id="agregacion" aria-labelledby="t-agr">
+    <div class="escena" data-escena="piedras" data-modo="antes" data-alt="Dos rampas de hospital reciben piedras de riñón; los marcadores muestran el total de cada cirugía y la corona va a la percutánea"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 7</p>
+      <h2 id="t-agr">Dos cirugías, un riñón</h2>
+      <p class="caso">British Medical Journal, 1986</p>
+      <div class="chips"><span class="chip lime">Sesgo de agregación</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Una piedra en el riñón que no sale sola hay que sacarla. En los años ochenta había dos cirugías: la <b>abierta</b>, con una incisión grande, y una nueva, la <b>percutánea</b>, que entra con un tubo por un agujero pequeño en la espalda.</p>
+        <p>Un equipo de urólogos encabezado por <b>C. R. Charig</b> comparó sus resultados en el <i>British Medical Journal</i>. La abierta funcionó en <b>273 de 350</b> pacientes (78&nbsp;%); la percutánea, en <b>289 de 350</b> (83&nbsp;%). El siguiente paciente quiere saber cuál le conviene.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuál cirugía funciona mejor?</h3>
+      <div class="mc" data-mc="ag1"></div>
+    </div>
+
+    <div class="paso locked" data-after="ag1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que hay detrás del total</h3>
+      <ol class="pistas">
+        <li>Son 350 pacientes por cirugía. Con tantos, 5 puntos de diferencia difícilmente son casualidad.</li>
+        <li>Las piedras grandes (2&nbsp;cm o más) son más difíciles de sacar que las chicas, con cualquier cirugía.</li>
+        <li>Nadie sorteó la cirugía: los urólogos escogían cuál usar con cada paciente.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="ag1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El paciente ya eligió</h3>
+      <div class="body">
+        <p>El paciente leyó «83&nbsp;% contra 78&nbsp;%» y pide la percutánea: agujero chico, menos dolor, mejor porcentaje. Tú tienes el total y una consulta de 15 minutos.</p>
+        <p>¿Ese 83&nbsp;% habla de pacientes como él?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="ag1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Sesgo de agregación</h3>
+      <div class="body">
+        <p>Un porcentaje total es un promedio de grupos, pesado por cuántos casos hay en cada uno. Si a uno le tocan más casos difíciles, su total baja aunque sea mejor en cada grupo. Eso es el <b>sesgo de agregación</b>, también llamado paradoja de Simpson.</p>
+        <p>Pruébalo con otro caso, inventado: Ana y Bruno tiran a la canasta. Ana atina más de cerca y también de lejos. Mueve cuántos tiros lejanos hace cada quien y mira quién gana en total.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Tiros lejanos de Ana: <output id="ag-aout">70&nbsp;%</output><input type="range" id="ag-a" min="0" max="100" value="70"></label>
+        <label class="slider">Tiros lejanos de Bruno: <output id="ag-pout">20&nbsp;%</output><input type="range" id="ag-p" min="0" max="100" value="20"></label>
+        <svg id="ag-bal" viewBox="0 0 360 200" role="img" aria-label="Balanza: el porcentaje total de cada jugador según su mezcla de tiros"></svg>
+        <div class="row"><button class="btn ghost" type="button" id="ag-igual">Misma mezcla</button><button class="btn ghost" type="button" id="ag-real">Mezcla inicial</button></div>
+        <span class="simu">Datos simulados: Ana atina 80&nbsp;% de cerca y 40&nbsp;% de lejos; Bruno, 75&nbsp;% y 35&nbsp;%.</span>
+      </div>
+<pre><span class="c"># Le pides al asistente la tabla por grupo, no solo el total. Tú revisas que los grupos sumen el total.</span>
+tabla = (tiros
+         .groupby(["jugador", "distancia"])["anota"]
+         .agg(["sum", "count", "mean"]))
+print(tabla)</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Agregar</dt><dd>Juntar grupos en un solo número: sumar aciertos y tiros de todas las distancias.</dd>
+        <dt>Promedio ponderado</dt><dd>Un promedio donde cada grupo pesa según cuántos casos tiene. El total de Ana es 30&nbsp;% × 80&nbsp;% + 70&nbsp;% × 40&nbsp;% = 52&nbsp;%.</dd>
+        <dt>Paradoja de Simpson</dt><dd>Cuando la comparación se invierte al juntar los grupos. Pasa si los grupos tienen tamaños muy distintos y dificultades muy distintas.</dd>
+        <dt>Variable de estrato</dt><dd>La que usas para separar (la distancia del tiro). Debe ser algo que ya existía antes del tratamiento.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="ag1" data-firma-paso="agregacion" data-apuesta="ag1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el urólogo. ¿Con qué número decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Con el total</button>
+        <button type="button" data-dec aria-pressed="false">Con el de su tamaño de piedra</button>
+        <button type="button" data-dec aria-pressed="false">Con lo que él prefiera</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de comparar totales…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-agregacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La abierta ganó dos veces</h3>
+      <div class="escena" data-escena="piedras" data-modo="despues" data-alt="Las mismas rampas: una compuerta separa piedras chicas y grandes y la corona pasa a la cirugía abierta"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="agregacion">—</b>. El estudio de 1986 también publicó los resultados por tamaño de piedra. Con piedras chicas y con grandes, la abierta tuvo más éxitos. El total favorecía a la percutánea porque recibió muchas más piedras chicas. Sepáralos tú.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo mirar"><button type="button" data-ag="todo" aria-pressed="true">Todos juntos</button><button type="button" data-ag="tam" aria-pressed="false">Por tamaño</button></div>
+        <canvas id="ag-grid" class="pgrid" role="img" aria-label="350 pacientes por cirugía; éxitos y fracasos, juntos o separados por tamaño de piedra"></canvas>
+        <div class="legend">
+          <span><i class="fig" style="background:var(--tq-teal-pix)"></i>Funcionó</span>
+          <span><i class="fig" style="background:var(--tq-salsa)"></i>No funcionó</span>
+          <span>Cuadro con punto: piedra grande</span>
+        </div>
+        <table class="tbl" id="ag-tabla"><thead><tr><th>Piedras</th><th style="text-align:right">Abierta</th><th style="text-align:right">Percutánea</th></tr></thead><tbody></tbody></table>
+        <p class="fine"><span class="real">Datos reales</span> Charig et al. (1986), tal como los resumieron Julious y Mullee (1994).</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Grandes · abierta</small><span class="big" data-hud="263">—</span></div>
+        <div class="stat"><small>Grandes · percutánea</small><span class="big" data-hud="80">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En 1994, los estadísticos Steven Julious y Mark Mullee usaron este estudio en el mismo <i>BMJ</i> para explicar la paradoja de Simpson. Para el siguiente paciente, la pregunta útil era «¿qué tan grande es tu piedra?», no «¿qué cirugía gana en total?».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> 350 por lado sí bastaba para descartar la casualidad: la diferencia del total es real. Lo que no dice es por qué. A la abierta le tocaron 263 piedras grandes; a la percutánea, 80. Más datos no arreglan una mezcla distinta.</p>
+      <p class="veredicto" data-veredicto="ag1"></p>
+      <p class="veredicto" data-eco-frase="agregacion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En Berkeley el total de admisiones se veía distinto al de cada departamento por la misma razón: cada grupo aplicaba a lugares con dificultades distintas.</span></div>
+      <p class="frase">Antes de comparar totales, revisa si los dos grupos traen la misma mezcla.</p>
+      <p class="src">Fuentes: Charig, Webb, Payne y Wickham, «Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy», BMJ 292:879–882 (1986); Julious y Mullee, <a href="https://www.bmj.com/content/309/6967/1480">«Confounding and Simpson's paradox», BMJ 309:1480 (1994)</a>; <a href="https://en.wikipedia.org/wiki/Simpson%27s_paradox">«Simpson's paradox»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-agregacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El bono de rapidez</h3>
+      <p class="body">Lupita entrega en 9 minutos en promedio; Paco, en 12. Don Juan quiere darle el bono a Lupita. Antes de firmarlo, ¿qué le preguntas?</p>
+      <div class="mc" data-mc="ag2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="agregacion" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 4 · Confusión</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (x, d = 0) => num(x * 100, d) + " %";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    ca1: { a: 2, opts: [
+      "Bajará mucho: los estudios de observación ya lo anticipan",
+      "Nada: quedará prácticamente igual que con el placebo",
+      "Subirá: el grupo de la pastilla tendrá más cáncer",
+      "Se formará un comité para elegir el tono oficial de naranja" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El comité sesionó tres veces y aprobó «naranja institucional». " + REGISTRADA] },
+    ca2: { a: 3, opts: [
+      "Regalarla ya: tres meses de notas son datos suficientes",
+      "Crear el comité de bebidas y propinas, con sesión cada martes",
+      "Sumar las propinas de todo el año para tener más precisión",
+      "Sortear qué días se regala la jamaica y comparar las propinas" ],
+      fb: ["Tres meses de observación dicen qué va junto, no qué causa qué. Quizá piden jamaica las familias que vienen a comer sin prisa y por eso dejan más.", "El comité ya tiene logotipo y un acta de 40 páginas. Las propinas siguen igual.", "Más observación repite el mismo problema: quien pide jamaica eligió pedirla.", "El sorteo hace que los días con y sin jamaica se parezcan en todo lo demás. Si la propina sube, fue la jamaica."] },
+    cf1: { a: 1, opts: [
+      "Mucho: la diferencia es enorme y salió en Nature",
+      "Con reservas: falta saber en qué más se distinguen esas familias",
+      "Nada: un solo estudio nunca demuestra nada",
+      "Lo decido después de un memorándum a la familia, con copia al bebé" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El bebé no confirmó asistencia. " + REGISTRADA] },
+    cf2: { a: 1, opts: [
+      "Quitarlas: las aguas atrasan la cocina",
+      "Revisar si las dos cosas suben con algo más, como los días de calor o de mucha gente",
+      "Formar el comité de aguas y quejas, con minuta semanal",
+      "Juntar más meses de datos para estar seguros" ],
+      fb: ["Las aguas y las quejas van juntas, pero puede empujarlas lo mismo: un día lleno o de calor trae más sed y más espera.", "Si los días llenos traen más aguas y más quejas, quitar las aguas no baja las quejas. Compara días parecidos entre sí.", "La minuta ya va en su versión 7. Las quejas siguen llegando.", "Más meses repiten la misma mezcla de días llenos y vacíos. Primero busca quién mueve a las dos."] },
+    ag1: { a: 3, opts: [
+      "La que gane la votación del comité de estacionamiento del hospital",
+      "La percutánea: 83 % de éxito contra 78 %",
+      "Da igual: cinco puntos de diferencia es casi un empate",
+      "La abierta, aunque su total sea más bajo" ],
+      fb: ["El comité lleva 14 sesiones discutiendo los cajones de la entrada. " + REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    ag2: { a: 0, opts: [
+      "¿Qué pedidos le tocan a cada uno: chicos o de muchas órdenes?",
+      "Nada: el promedio de todo el mes ya habla por sí solo",
+      "¿Se puede poner un cronómetro con sirena a cada entrega?",
+      "¿Cuántos minutos tarda en promedio toda la taquería junta?" ],
+      fb: ["Si a Paco le tocan los pedidos grandes, su promedio sube aunque sea más rápido con cada tipo. Compara por tipo de pedido.", "El promedio mezcla pedidos fáciles y difíciles. Si la mezcla es distinta, el bono puede ir a quien no es.", "La sirena ya despertó a toda la cuadra. El promedio sigue mezclando pedidos chicos y grandes.", "Responde otra pregunta. Lo que importa es comparar a los dos con el mismo tipo de pedido."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+    document.dispatchEvent(new CustomEvent("desbloqueo", { detail: clave }));
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const seg = (sel, fn) => $$(sel).forEach((b) => b.addEventListener("click", () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+  const semilla = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+  const colores = {};
+  ["comal", "anil-gris", "salsa", "teal-pix", "crema", "crema-suave", "noche", "pared", "piel", "oro", "tinta", "vacio", "comal-claro"].forEach((k) => (colores[k] = css("--tq-" + k)));
+  // Lienzo nítido al ancho de su contenedor.
+  function lienzo(cv, alto) {
+    const w = Math.max(200, Math.floor(cv.parentElement.getBoundingClientRect().width - 30)), dpr = Math.min(2, devicePixelRatio || 1);
+    const h = Math.round(alto(w));
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+    const cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false;
+    return { cx, w, h };
+  }
+
+  // ======================= 1 · CAUSALIDAD =======================
+  // Sobres (revelación, datos reales)
+  const abiertos = new Set();
+  $$("[data-sobre]").forEach((b) => (b.onclick = async () => {
+    const k = +b.dataset.sobre; if (abiertos.has(k)) return; abiertos.add(k);
+    b.classList.add("abierto"); b.setAttribute("aria-pressed", "true");
+    const r = $(".s-res", b);
+    if (!REDUCIR && r.animate) r.animate([{ transform: "translateY(10px) scale(.9)", opacity: 0 }, { transform: "translateY(-3px) scale(1.04)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "steps(7,end)" });
+    if (k === 2) { await pausa(250); hud($("#ca-rr1"), "+28 %"); await pausa(200); hud($("#ca-rr2"), "+17 %"); }
+  }));
+
+  // Rejilla de la pastilla Z (simulada: no cambia el riesgo)
+  const CA = { modo: "obs", ver: false, gente: [], pob: [], semilla: 7, ini: 0, raf: 0, cv: $("#ca-grid") };
+  function caPoblar() {
+    const r = semilla(CA.semilla); CA.pob = [];
+    for (let i = 0; i < 18000; i++) {
+      const sano = r() < 0.5, elige = r() < (sano ? 0.75 : 0.25), moneda = r() < 0.5, u = r();
+      CA.pob.push({ sano, elige, moneda, u });
+    }
+    CA.gente = CA.pob.slice(0, 240).map((p) => Object.assign({ x: 0, y: 0, x0: 0, y0: 0, tx: 0, ty: 0 }, p));
+  }
+  const enGrupoA = (p) => (CA.modo === "obs" ? p.elige : p.moneda);
+  const enfermo = (p) => p.u < (p.sano ? 0.03 : 0.07);
+  function caTasas() {
+    const s = { a: 0, na: 0, b: 0, nb: 0, ha: 0, hb: 0 };
+    CA.pob.forEach((p) => { const A = enGrupoA(p), e = enfermo(p); if (A) { s.na++; s.a += e; s.ha += p.sano; } else { s.nb++; s.b += e; s.hb += p.sano; } });
+    return { a: s.a / s.na, b: s.b / s.nb, ha: s.ha / s.na, hb: s.hb / s.nb };
+  }
+  let CAL = null;
+  function caMedir() { CAL = lienzo(CA.cv, (w) => Math.min(300, w * 0.62) + 26); }
+  function caDestinos() {
+    const { w, h } = CAL, gap = 14, pw = (w - gap) / 2, cols = 12, cel = Math.min(pw / cols, (h - 26) / 12);
+    let ia = 0, ib = 0;
+    CA.gente.forEach((p) => {
+      const A = enGrupoA(p), k = A ? ia++ : ib++;
+      const ox = A ? 0 : pw + gap;
+      p.x0 = p.x; p.y0 = p.y; p.tx = ox + (k % cols) * cel + (pw - cols * cel) / 2; p.ty = 22 + Math.floor(k / cols) * cel;
+    });
+    CA.cel = cel; CA.pw = pw; CA.gap = gap;
+  }
+  function caFigura(cx, p, x, y, cel, giro) {
+    const u = Math.max(1, Math.floor(cel / 7)), fx = Math.round(x + (cel - 4 * u) / 2), fy = Math.round(y + (cel - 6 * u) / 2);
+    const A = enGrupoA(p), e = enfermo(p);
+    if (giro !== null) { // moneda girando sobre la cabeza
+      const ancho = Math.max(1, Math.round(Math.abs(Math.cos(giro)) * 3 * u));
+      cx.fillStyle = colores.oro; cx.fillRect(fx + 2 * u - ancho / 2, fy - 3 * u, ancho, 2 * u);
+    }
+    cx.fillStyle = CA.ver ? (p.sano ? colores["teal-pix"] : colores.pared) : colores.piel;
+    cx.fillRect(fx + u, fy, 2 * u, 2 * u);
+    cx.fillStyle = e ? colores.salsa : (A ? colores.comal : colores["anil-gris"]);
+    cx.fillRect(fx, fy + 2 * u, 4 * u, 2 * u); cx.fillRect(fx, fy + 4 * u, u, 2 * u); cx.fillRect(fx + 3 * u, fy + 4 * u, u, 2 * u);
+    if (e) { cx.fillStyle = colores.crema; cx.fillRect(fx + u, fy + 2 * u, u, u); cx.fillRect(fx + 2 * u, fy + 3 * u, u, u); }
+  }
+  function caCuadro(t) {
+    const { cx, h } = CAL; cx.fillStyle = colores.noche; cx.fillRect(0, 0, CAL.w, h);
+    cx.font = "8px 'Press Start 2P', monospace"; cx.textBaseline = "top";
+    cx.fillStyle = colores.comal; cx.fillText(CA.modo === "obs" ? "LA COMPRAN" : "PASTILLA Z", 4, 6);
+    cx.fillStyle = colores["anil-gris"]; cx.fillText(CA.modo === "obs" ? "NO LA COMPRAN" : "PLACEBO", CA.pw + CA.gap + 4, 6);
+    cx.fillStyle = colores.pared; cx.fillRect(CA.pw + CA.gap / 2 - 1, 4, 2, h - 8);
+    let vivo = false;
+    CA.gente.forEach((p, i) => {
+      let k = 1;
+      if (CA.ini) { k = Math.min(1, Math.max(0, (t - CA.ini - (i % 40) * 9) / 520)); if (k < 1) vivo = true; }
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      p.x = p.x0 + (p.tx - p.x0) * e; p.y = p.y0 + (p.ty - p.y0) * e - Math.sin(k * Math.PI) * (CA.modo === "sor" ? 10 : 4);
+      const giro = CA.modo === "sor" && CA.ini && k < 1 ? (t / 60 + i) : null;
+      caFigura(cx, p, p.x, p.y, CA.cel, giro);
+    });
+    if (vivo) CA.raf = requestAnimationFrame(caCuadro); else CA.ini = 0;
+  }
+  function caAnimar() {
+    caDestinos(); cancelAnimationFrame(CA.raf);
+    if (REDUCIR) { CA.gente.forEach((p) => { p.x = p.tx; p.y = p.ty; p.x0 = p.tx; p.y0 = p.ty; }); CA.ini = 0; caCuadro(0); }
+    else { CA.ini = performance.now(); CA.raf = requestAnimationFrame(caCuadro); }
+    const r = caTasas();
+    hud($("#ca-a"), pct(r.a, 1)); hud($("#ca-b"), pct(r.b, 1));
+    $("#ca-ha").textContent = `hábitos sanos: ${pct(r.ha)}`; $("#ca-hb").textContent = `hábitos sanos: ${pct(r.hb)}`;
+    const dif = r.a / r.b - 1;
+    $("#ca-lectura").innerHTML = CA.modo === "obs"
+      ? `Si cada quien elige, el grupo de la pastilla Z enferma <b>${pct(Math.abs(dif))} ${dif < 0 ? "menos" : "más"}</b>, y eso que la pastilla no hace nada. Toca «Ver hábitos»: ese grupo trae ${pct(r.ha)} de personas con hábitos sanos; el otro, ${pct(r.hb)}.`
+      : `La moneda repartió los hábitos casi parejo (${pct(r.ha)} y ${pct(r.hb)}). Ahora lo único distinto es la pastilla, y la diferencia es de apenas <b>${pct(Math.abs(dif))}</b>: puro azar.`;
+  }
+  caPoblar(); caMedir();
+  CA.gente.forEach((p) => { p.x = CAL.w / 2; p.y = CAL.h / 2; });
+  seg("[data-cm]", (b) => { CA.modo = b.dataset.cm; caAnimar(); });
+  $("#ca-ver").onclick = () => { CA.ver = !CA.ver; $("#ca-ver").setAttribute("aria-pressed", String(CA.ver)); $("#ca-ver").textContent = CA.ver ? "Ocultar hábitos" : "Ver hábitos"; $("#ca-leyhab").hidden = !CA.ver; if (!CA.ini) caCuadro(0); };
+  $("#ca-otra").onclick = () => { CA.semilla++; const viejas = CA.gente.map((p) => [p.x, p.y]); caPoblar(); CA.gente.forEach((p, i) => { p.x = viejas[i][0]; p.y = viejas[i][1]; }); caAnimar(); };
+  document.addEventListener("desbloqueo", (e) => { if (e.detail === "ca1") { caMedir(); caAnimar(); } });
+  caDestinos(); caCuadro(0);
+
+  // ======================= 2 · CONFUSORES =======================
+  // Barras de los tres estudios (revelación, datos reales)
+  const EST = {
+    q: { v: [10, 34, 55], n: ["", "", ""], nota: "Filadelfia, mayo de 1999: 479 niños de 2 a 16 años. Los papás recordaron cómo dormía cada niño antes de los 2 años." },
+    z: { v: [20, 17, 22], n: ["417 niños", "758 niños", "45 niños"], nota: "Ohio, marzo de 2000: 1,220 niños. Casi la misma miopía en los tres grupos." },
+    g: { v: [20, 20, 0], n: ["", "", "grupo muy chico"], nota: "Boston, marzo de 2000: 213 niños de un estudio de 24 años, con la vista de sus papás medida." },
+  };
+  const ROT = ["A oscuras", "Lamparita", "Luz del cuarto"];
+  let cfEst = "q", cfAlt = [0, 0, 0], cfRaf = 0;
+  function cfBarras(anim = true) {
+    const svg = $("#cf-bar"), d = EST[cfEst], meta = d.v.slice();
+    const W = 360, H = 230, L = 40, B = 44, T = 16, y = (v) => T + (1 - v / 60) * (H - T - B), bw = 64, gap = (W - L - 3 * bw) / 4;
+    const dibuja = (alt) => {
+      svg.replaceChildren();
+      [0, 20, 40, 60].forEach((v) => { sv("line", { x1: L, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--line") }, svg); txt(svg, L - 6, y(v) + 4, v + " %", { "text-anchor": "end" }); });
+      alt.forEach((v, i) => {
+        const x = L + gap + i * (bw + gap), top = y(v), base = y(0);
+        const bloques = Math.max(0, Math.round((base - top) / 8));
+        for (let k = 0; k < bloques; k++) sv("rect", { x, y: base - (k + 1) * 8 + 1, width: bw, height: 7, fill: i === 0 ? css("--tq-anil-gris") : i === 1 ? css("--tq-comal") : css("--tq-luz") }, svg);
+        sv("rect", { x, y: top - 1, width: bw, height: 2, fill: css("--ink") }, svg);
+        txt(svg, x + bw / 2, top - 6, Math.round(v) + " %", { "font-weight": 700, fill: css("--ink"), "font-size": 13 });
+        txt(svg, x + bw / 2, H - B + 16, ROT[i], { fill: css("--ink"), "font-weight": 600 });
+        if (d.n[i]) txt(svg, x + bw / 2, H - B + 31, d.n[i], { "font-size": 10 });
+      });
+    };
+    $("#cf-nota").textContent = d.nota;
+    cancelAnimationFrame(cfRaf);
+    if (REDUCIR || !anim) { cfAlt = meta; dibuja(meta); return; }
+    const de = cfAlt.slice(), t0 = performance.now();
+    const paso = (t) => { const k = Math.min(1, (t - t0) / 600), e = Math.floor(k * 8) / 8; cfAlt = de.map((v, i) => v + (meta[i] - v) * e); dibuja(cfAlt); if (k < 1) cfRaf = requestAnimationFrame(paso); };
+    cfRaf = requestAnimationFrame(paso);
+  }
+  seg("[data-es]", (b) => { cfEst = b.dataset.es; cfBarras(); });
+  cfBarras(false); cfAlt = [0, 0, 0];
+  document.addEventListener("desbloqueo", (e) => { if (e.detail === "f-confusores") cfBarras(); });
+
+  // Diagrama causal y estratificación (caso inventado: encendedor, tos y fumar)
+  const CF = { flecha: 0, s: 22, sep: false, alt: null, raf: 0 };
+  const W_K = [0.45, 0.4, 0.15], M_K = [0.08, 0.2, 0.4];
+  const ESTR = ["No fuma", "Fuma poco", "Fuma mucho"];
+  function cfModelo() {
+    const pl = (k) => Math.min(0.98, 0.15 + (CF.s / 100) * k * 1.4), ef = CF.flecha ? 0.08 : 0;
+    const est = [0, 1, 2].map((k) => ({ sin: M_K[k], con: M_K[k] + ef }));
+    let a = 0, an = 0, b = 0, bn = 0;
+    [0, 1, 2].forEach((k) => { const wl = W_K[k] * pl(k), wo = W_K[k] * (1 - pl(k)); a += wl * est[k].con; an += wl; b += wo * est[k].sin; bn += wo; });
+    return { con: a / an, sin: b / bn, est };
+  }
+  function cfDag() {
+    const svg = $("#cf-dag"); svg.replaceChildren();
+    const P = { pa: [180, 30], lu: [70, 118], mi: [290, 118] };
+    sv("defs", {}, svg).innerHTML = `<marker id="cf-pt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${css("--ink")}"/></marker>`;
+    const flecha = (a, b, grosor, punteada, id) => {
+      const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      const l = sv("line", { x1: x1 + ux * 40, y1: y1 + uy * 18, x2: x2 - ux * 46, y2: y2 - uy * 20, stroke: css("--ink"), "stroke-width": grosor, "marker-end": "url(#cf-pt)", "stroke-dasharray": punteada ? "5 5" : "", opacity: punteada ? 0.35 : 1 }, svg);
+      l.id = id; return l;
+    };
+    flecha("pa", "lu", 1.5 + CF.s / 6, false, "f-pl"); flecha("pa", "mi", 4, false, "f-pm"); flecha("lu", "mi", 3, !CF.flecha, "f-lm");
+    if (!CF.flecha) txt(svg, 180, 112, "¿?", { "font-size": 14, "font-weight": 700, fill: css("--coral") });
+    const nodo = ([x, y], t, c) => { sv("rect", { x: x - 52, y: y - 16, width: 104, height: 32, rx: 6, fill: c, stroke: css("--ink"), "stroke-width": 2 }, svg); txt(svg, x, y + 4, t, { fill: "#fff", "font-weight": 700, "font-size": 12 }); };
+    nodo(P.pa, "Fuma", css("--tq-morado-claro")); nodo(P.lu, "Trae encendedor", css("--tq-naranja")); nodo(P.mi, "Tos crónica", css("--tq-anil-gris"));
+    if (!REDUCIR) ["f-pl", "f-pm", "f-lm"].forEach((id, k) => {
+      if (id === "f-lm" && !CF.flecha) return;
+      const l = $("#" + id, svg), x1 = +l.getAttribute("x1"), y1 = +l.getAttribute("y1"), x2 = +l.getAttribute("x2"), y2 = +l.getAttribute("y2");
+      const c = sv("rect", { x: -3, y: -3, width: 6, height: 6, fill: css("--tq-luz"), stroke: css("--ink") }, svg);
+      c.animate([{ transform: `translate(${x1}px,${y1}px)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${x2}px,${y2}px)`, opacity: 0 }], { duration: 1500, delay: k * 400, iterations: Infinity, easing: "steps(12,end)" });
+    });
+  }
+  function cfStrat(anim = true) {
+    const m = cfModelo(), svg = $("#cf-strat");
+    const W = 360, H = 230, L = 40, B = 40, T = 16, y = (v) => T + (1 - v / 0.6) * (H - T - B);
+    const meta = [];
+    [0, 1, 2].forEach((k) => ["sin", "con"].forEach((g, j) => {
+      if (CF.sep) { const gx = L + 8 + k * 106; meta.push({ x: gx + j * 44, w: 40, v: m.est[k][g] }); }
+      else meta.push({ x: L + 60 + j * 130, w: 90, v: m[g] });
+    }));
+    const dibuja = (bs) => {
+      svg.replaceChildren();
+      [0, 0.2, 0.4, 0.6].forEach((v) => { sv("line", { x1: L, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--line") }, svg); txt(svg, L - 6, y(v) + 4, Math.round(v * 100) + " %", { "text-anchor": "end" }); });
+      bs.forEach((b, i) => {
+        const con = i % 2 === 1;
+        sv("rect", { x: b.x, y: y(b.v), width: b.w, height: y(0) - y(b.v), fill: con ? css("--tq-naranja") : css("--tq-anil-gris"), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+      });
+      if (CF.sep) {
+        [0, 1, 2].forEach((k) => { const b0 = bs[k * 2], b1 = bs[k * 2 + 1]; txt(svg, (b0.x + b1.x + b1.w) / 2, H - B + 16, ESTR[k], { fill: css("--ink"), "font-weight": 600, "font-size": 10.5 }); txt(svg, b0.x + b0.w / 2, y(b0.v) - 5, Math.round(b0.v * 100) + "", { "font-size": 11, "font-weight": 700, fill: css("--ink") }); txt(svg, b1.x + b1.w / 2, y(b1.v) - 5, Math.round(b1.v * 100) + "", { "font-size": 11, "font-weight": 700, fill: css("--ink") }); });
+      } else {
+        [["Sin encendedor", 4], ["Con encendedor", 5]].forEach(([t, i]) => { const b = bs[i]; txt(svg, b.x + b.w / 2, H - B + 16, t, { fill: css("--ink"), "font-weight": 600 }); txt(svg, b.x + b.w / 2, y(b.v) - 6, Math.round(b.v * 100) + " %", { "font-size": 13, "font-weight": 700, fill: css("--ink") }); });
+      }
+      txt(svg, W - 6, H - 4, "■ sin encendedor  ■ con encendedor", { "text-anchor": "end", "font-size": 10 });
+    };
+    cancelAnimationFrame(CF.raf);
+    if (!CF.alt || REDUCIR || !anim) { CF.alt = meta; dibuja(meta); }
+    else {
+      const de = CF.alt.map((b) => Object.assign({}, b)), t0 = performance.now();
+      const paso = (t) => { const k = Math.min(1, (t - t0) / 650), e = Math.floor((k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) * 10) / 10; CF.alt = de.map((b, i) => ({ x: b.x + (meta[i].x - b.x) * e, w: b.w + (meta[i].w - b.w) * e, v: b.v + (meta[i].v - b.v) * e })); dibuja(CF.alt); if (k < 1) CF.raf = requestAnimationFrame(paso); else { CF.alt = meta; dibuja(meta); } };
+      CF.raf = requestAnimationFrame(paso);
+    }
+    const dg = (m.con - m.sin) * 100, de = (m.est[0].con - m.est[0].sin) * 100;
+    $("#cf-lect").innerHTML = CF.sep
+      ? `Dentro de cada grupo de fumadores, el encendedor suma <b>${num(de, 0)} puntos</b> de tos. ${CF.flecha ? "Ese es el efecto que pusiste en la flecha." : "Cero: la diferencia total venía de mezclar a quienes fuman con quienes no."}`
+      : `Sin separar, quienes traen encendedor tienen <b>${num(Math.abs(dg), 0)} puntos ${dg >= 0 ? "más" : "menos"}</b> de tos. ${CF.flecha ? "" : "Y eso que quitaste la flecha del encendedor a la tos."}`;
+  }
+  seg("[data-fl]", (b) => { CF.flecha = +b.dataset.fl; cfDag(); cfStrat(); });
+  $("#cf-s").addEventListener("input", (e) => { CF.s = +e.target.value; $("#cf-sout").textContent = CF.s === 0 ? "igual que los demás" : CF.s < 10 ? "un poco más" : CF.s < 20 ? "bastante más" : "mucho más"; cfDag(); cfStrat(false); });
+  $("#cf-sep").onclick = () => { CF.sep = !CF.sep; $("#cf-sep").setAttribute("aria-pressed", String(CF.sep)); $("#cf-sep").textContent = CF.sep ? "Juntar otra vez" : "Separar por cuánto fuma"; cfStrat(); };
+  cfDag(); cfStrat(false);
+
+  // ======================= 3 · SESGO DE AGREGACIÓN =======================
+  // Rejilla de los 700 pacientes (revelación, datos reales)
+  const KS = { abierta: { ch: [81, 87], gr: [192, 263] }, perc: { ch: [234, 270], gr: [55, 80] } };
+  const AG = { modo: "todo", cuadros: [], ini: 0, raf: 0, cv: $("#ag-grid") };
+  ["abierta", "perc"].forEach((t, ti) => {
+    const d = KS[t]; let id = 0;
+    [["ch", d.ch], ["gr", d.gr]].forEach(([tam, [ok, n]]) => { for (let i = 0; i < n; i++) AG.cuadros.push({ t: ti, tam, ok: i < ok, x: 0, y: 0, x0: 0, y0: 0, tx: 0, ty: 0, id: id++ }); });
+  });
+  let AGL = null;
+  function agMedir() { AGL = lienzo(AG.cv, (w) => { const cel = Math.floor(((w - 16) / 2) / 14); return 74 + 26 * cel; }); }
+  function agDestinos() {
+    const { w } = AGL, gap = 16, pw = (w - gap) / 2, cols = 14, cel = Math.floor(pw / cols);
+    AG.cel = cel; AG.pw = pw; AG.gap = gap;
+    [0, 1].forEach((ti) => {
+      const ox = ti * (pw + gap) + (pw - cols * cel) / 2;
+      let lista = AG.cuadros.filter((c) => c.t === ti);
+      if (AG.modo === "todo") {
+        lista = lista.slice().sort((a, b) => (b.ok - a.ok) || (a.tam === b.tam ? 0 : a.tam === "ch" ? -1 : 1));
+        lista.forEach((c, k) => { c.tx = ox + (k % cols) * cel; c.ty = 30 + Math.floor(k / cols) * cel; });
+      } else {
+        let y0 = 30;
+        ["ch", "gr"].forEach((tam) => {
+          const sub = lista.filter((c) => c.tam === tam).sort((a, b) => b.ok - a.ok);
+          sub.forEach((c, k) => { c.tx = ox + (k % cols) * cel; c.ty = y0 + 12 + Math.floor(k / cols) * cel; });
+          AG["y_" + ti + tam] = y0; y0 += 12 + Math.ceil(sub.length / cols) * cel + 6;
+        });
+      }
+    });
+    AG.cuadros.forEach((c) => { c.x0 = c.x; c.y0 = c.y; });
+  }
+  function agCuadro(t) {
+    const { cx, w, h } = AGL; cx.fillStyle = colores.noche; cx.fillRect(0, 0, w, h);
+    cx.font = "8px 'Press Start 2P', monospace"; cx.textBaseline = "top";
+    const cel = AG.cel; let vivo = false;
+    ["ABIERTA", "PERCUTANEA"].forEach((n, ti) => { cx.fillStyle = colores.crema; cx.fillText(n, ti * (AG.pw + AG.gap) + 4, 6); });
+    cx.fillStyle = colores.pared; cx.fillRect(AG.pw + AG.gap / 2 - 1, 4, 2, h - 8);
+    AG.cuadros.forEach((c) => {
+      let k = 1;
+      if (AG.ini) { k = Math.min(1, Math.max(0, (t - AG.ini - (c.id % 60) * 6) / 560)); if (k < 1) vivo = true; }
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      c.x = c.x0 + (c.tx - c.x0) * e; c.y = c.y0 + (c.ty - c.y0) * e;
+      const x = Math.round(c.x), y = Math.round(c.y);
+      cx.fillStyle = c.ok ? colores["teal-pix"] : colores.salsa; cx.fillRect(x, y, cel - 1, cel - 1);
+      if (c.tam === "gr" && cel >= 5) { cx.fillStyle = colores.noche; const s = Math.max(1, Math.floor(cel / 4)); cx.fillRect(x + Math.floor((cel - 1 - s) / 2), y + Math.floor((cel - 1 - s) / 2), s, s); }
+    });
+    cx.font = "7px 'Press Start 2P', monospace";
+    if (AG.modo === "tam" && !vivo) {
+      [0, 1].forEach((ti) => ["ch", "gr"].forEach((tam) => {
+        const d = KS[ti ? "perc" : "abierta"][tam]; cx.fillStyle = colores["comal-claro"];
+        cx.fillText(`${tam === "ch" ? "CHICAS" : "GRANDES"} ${Math.round((d[0] / d[1]) * 100)}%`, ti * (AG.pw + AG.gap) + 4, AG["y_" + ti + tam] + 2);
+      }));
+    } else if (AG.modo === "todo" && !vivo) {
+      [[273, 350], [289, 350]].forEach(([a, n], ti) => { cx.fillStyle = colores["comal-claro"]; cx.fillText(`TOTAL ${Math.round((a / n) * 100)}%`, ti * (AG.pw + AG.gap) + 4, h - 14); });
+    }
+    if (vivo) AG.raf = requestAnimationFrame(agCuadro); else { AG.ini = 0; }
+  }
+  function agTabla() {
+    const tb = $("#ag-tabla tbody"); tb.replaceChildren();
+    const fila = (rot, a, p) => {
+      const tr = document.createElement("tr"), pa = a[0] / a[1], pp = p[0] / p[1];
+      tr.innerHTML = `<td>${rot}</td><td class="n${pa > pp ? " gana" : ""}">${a[0]}/${a[1]}<br><b>${Math.round(pa * 100)} %</b></td><td class="n${pp > pa ? " gana" : ""}">${p[0]}/${p[1]}<br><b>${Math.round(pp * 100)} %</b></td>`;
+      tb.appendChild(tr); if (!REDUCIR && tr.animate) tr.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: tb.children.length * 120, easing: "steps(5,end)", fill: "backwards" });
+    };
+    if (AG.modo === "tam") { fila("Chicas", KS.abierta.ch, KS.perc.ch); fila("Grandes", KS.abierta.gr, KS.perc.gr); }
+    fila("Todas", [273, 350], [289, 350]);
+  }
+  function agAnimar() { agDestinos(); cancelAnimationFrame(AG.raf); if (REDUCIR) { AG.cuadros.forEach((c) => { c.x0 = c.tx; c.y0 = c.ty; }); AG.ini = 0; } else AG.ini = performance.now(); AG.raf = requestAnimationFrame(agCuadro); agTabla(); }
+  agMedir(); AG.cuadros.forEach((c) => { c.x = AGL.w / 2; c.y = -20; });
+  seg("[data-ag]", (b) => { AG.modo = b.dataset.ag; agAnimar(); });
+  document.addEventListener("desbloqueo", (e) => { if (e.detail === "f-agregacion") { agMedir(); agAnimar(); } });
+  agDestinos(); agTabla();
+  addEventListener("resize", () => {
+    caMedir(); caDestinos(); CA.gente.forEach((p) => { p.x = p.tx; p.y = p.ty; }); CA.ini = 0; caCuadro(0);
+    agMedir(); agDestinos(); AG.cuadros.forEach((c) => { c.x = c.tx; c.y = c.ty; c.x0 = c.tx; c.y0 = c.ty; }); AG.ini = 0; agCuadro(0);
+  });
+
+  // Balanza de la mezcla (caso inventado: tiros de Ana y Bruno)
+  const TASA = { a: [0.8, 0.4], b: [0.75, 0.35] };
+  const BAL = { ang: 0, raf: 0, ganador: null };
+  function agBalanza() {
+    const a = +$("#ag-a").value / 100, p = +$("#ag-p").value / 100;
+    $("#ag-aout").textContent = Math.round(a * 100) + " %"; $("#ag-pout").textContent = Math.round(p * 100) + " %";
+    const ta = (1 - a) * TASA.a[0] + a * TASA.a[1], tp = (1 - p) * TASA.b[0] + p * TASA.b[1];
+    const meta = Math.max(-9, Math.min(9, (tp - ta) * 60)); // el que gana sube
+    const svg = $("#ag-bal");
+    const dibuja = (ang) => {
+      svg.replaceChildren();
+      const cx = 180, cy = 70, L = 110, rad = (ang * Math.PI) / 180;
+      sv("rect", { x: cx - 18, y: 150, width: 36, height: 10, fill: css("--tq-madera") }, svg);
+      sv("polygon", { points: `${cx},${cy} ${cx - 14},150 ${cx + 14},150`, fill: css("--tq-madera-clara"), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+      const ex = (s) => [cx + s * L * Math.cos(rad), cy + s * L * Math.sin(rad)];
+      const [lx, ly] = ex(-1), [rx, ry] = ex(1);
+      sv("line", { x1: lx, y1: ly, x2: rx, y2: ry, stroke: css("--ink"), "stroke-width": 5 }, svg);
+      sv("circle", { cx, cy, r: 5, fill: css("--tq-oro"), stroke: css("--ink") }, svg);
+      const plato = (x, y, mezcla, tasa, nom, gana) => {
+        sv("line", { x1: x, y1: y, x2: x - 36, y2: y + 44, stroke: css("--muted") }, svg); sv("line", { x1: x, y1: y, x2: x + 36, y2: y + 44, stroke: css("--muted") }, svg);
+        sv("rect", { x: x - 42, y: y + 44, width: 84, height: 5, fill: css("--ink") }, svg);
+        const gr = Math.round(mezcla * 10);
+        for (let k = 0; k < 10; k++) { const bx = x - 40 + (k % 5) * 16, by = y + 44 - 8 - Math.floor(k / 5) * 8; sv("rect", { x: bx, y: by, width: 15, height: 7, fill: k < 10 - gr ? css("--tq-piedra") : css("--tq-cafe"), stroke: css("--ink"), "stroke-width": 0.8 }, svg); }
+        txt(svg, x, y - 8, nom, { "font-weight": 700, fill: css("--ink") });
+        txt(svg, x, y + 66, num(tasa * 100, 1) + " %", { "font-size": 17, "font-weight": 800, fill: gana ? css("--teal-dark") : css("--ink") });
+        if (gana) txt(svg, x, y + 80, "GANA EN TOTAL", { "font-size": 9, "font-weight": 800, fill: css("--teal-dark") });
+      };
+      plato(lx, ly, a, ta, "Ana", ta > tp + 0.0005); plato(rx, ry, p, tp, "Bruno", tp > ta + 0.0005);
+      txt(svg, 6, 196, "■ claro: tiros cercanos   ■ oscuro: lejanos", { "text-anchor": "start", "font-size": 10 });
+    };
+    cancelAnimationFrame(BAL.raf);
+    const ganador = ta > tp ? "a" : "p";
+    if (REDUCIR) { BAL.ang = meta; dibuja(meta); return; }
+    const de = BAL.ang, t0 = performance.now();
+    const paso = (t) => { const k = Math.min(1, (t - t0) / 420); const c1 = 1.70158, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); BAL.ang = de + (meta - de) * e; dibuja(Math.round(BAL.ang * 2) / 2); if (k < 1) BAL.raf = requestAnimationFrame(paso); else { BAL.ang = meta; dibuja(meta); } };
+    BAL.raf = requestAnimationFrame(paso);
+    if (BAL.ganador && BAL.ganador !== ganador && !REDUCIR) svg.animate([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(-2px)" }, { transform: "none" }], { duration: 260, easing: "steps(4,end)" });
+    BAL.ganador = ganador;
+  }
+  $("#ag-a").addEventListener("input", agBalanza); $("#ag-p").addEventListener("input", agBalanza);
+  $("#ag-igual").onclick = () => { $("#ag-a").value = 50; $("#ag-p").value = 50; agBalanza(); };
+  $("#ag-real").onclick = () => { $("#ag-a").value = 70; $("#ag-p").value = 20; agBalanza(); };
+  agBalanza();
+
+  // ---------- avance ----------
+  const TOTAL = $$("[data-terminar]").length;
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

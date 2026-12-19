@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 6 · Regresión lineal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N6 · Regresión lineal, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 (Nivel 4) ===== */
+:root{--tq-teal-pix:#3fb5a5}
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.seg .rot{font-size:13px;color:var(--muted);font-weight:600;align-self:center;margin-right:2px}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.real{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);background:var(--teal-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.tscroll{max-height:236px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tscroll .tbl{margin-top:0}
+.tscroll .tbl th{position:sticky;top:0;background:var(--paper);z-index:1}
+.tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
+.tbl tr.puesto td{color:var(--muted)}
+.tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg .pt{cursor:pointer}
+.viz svg .arr{cursor:grab;touch-action:none}
+.viz svg .arr:active{cursor:grabbing}
+.cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cuatro button{display:block;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--muted)}
+.cuatro button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.cuatro svg{display:block;width:100%;height:auto}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trio .caja{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;display:grid;gap:6px}
+.trio .caja svg{display:block;width:100%;height:auto}
+.trio .caja b{font-size:12px;color:var(--muted)}
+.trio select{border:1.5px solid var(--line);border-radius:8px;padding:6px;min-height:40px;font-size:14px;background:var(--paper);width:100%}
+.trio .caja.ok{border-color:var(--teal);background:var(--teal-soft)}
+.trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
+.hist{margin-top:10px}
+/* ===== agregados de la ola 2f (Nivel 6 y Nivel 11) ===== */
+:root{--tq-teal:#0b8f80}
+.viz .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.viz svg .asa{cursor:grab;touch-action:none}
+.viz svg .asa:active{cursor:grabbing}
+.mini{font-size:12px;color:var(--muted);margin-top:6px}
+.ok-txt{color:var(--teal-dark);font-weight:700}
+.bad-txt{color:var(--coral);font-weight:700}
+.pill{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft)}
+/* barras de R² */
+.barras{display:grid;gap:6px;margin-top:10px}
+.barras .b{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px}
+.barras .t{position:relative;height:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.barras .t i{position:absolute;inset:0 auto 0 0;background:var(--teal);transition:width .5s steps(8,end)}
+.barras .t span{position:absolute;left:8px;top:2px;font-size:12px;font-weight:600;color:var(--ink);mix-blend-mode:normal}
+.barras .n{font-family:var(--mono);font-size:13px;text-align:right}
+/* chips para elegir */
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips2 button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);font-family:var(--mono);font-weight:700;cursor:pointer}
+.chips2 button.A{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.chips2 button.B{border-color:var(--coral);background:var(--coral-soft);color:var(--coral)}
+/* hoja de cálculo */
+.hoja{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);font-family:var(--mono);font-size:12.5px}
+.hoja .fx{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft);overflow-x:auto;white-space:nowrap}
+.hoja .fx b{font-family:var(--font);font-size:12px;color:var(--muted)}
+.hoja .fx code{font-family:var(--mono);color:var(--teal-dark);font-weight:600}
+.hoja .filas{max-height:300px;overflow:auto}
+.hoja table{width:100%;border-collapse:collapse}
+.hoja td{padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hoja td.r{color:var(--muted);width:36px;text-align:right;background:var(--soft)}
+.hoja td.v{text-align:right}
+.hoja tr.dentro td.v,.hoja tr.dentro td.p{background:var(--teal-soft)}
+.hoja tr.fuera td.p{color:var(--coral);font-weight:700}
+.hoja .ilu{color:var(--muted);font-style:italic}
+/* notebook */
+.nb{margin-top:10px;display:grid;gap:8px}
+.celda{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:start}
+.celda .cnt{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:700;padding-top:10px;text-align:right}
+.celda pre{margin:0;font-size:12px;padding:10px}
+.celda .out{grid-column:2;font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.celda.fantasma pre{background:#3a1f2a;outline:2px dashed var(--coral)}
+.celda.fantasma .cnt{color:var(--coral)}
+/* servidores */
+.racks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.racks button{border:2px solid var(--tq-sombra);background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:8px 4px;min-height:64px;cursor:pointer;font-family:var(--pixel);font-size:9px;line-height:1.5;display:grid;gap:6px;justify-items:center}
+.racks button i{display:block;width:26px;height:8px;background:var(--tq-teal-pix);box-shadow:0 0 6px var(--tq-teal-pix)}
+.racks button.rojo i{background:var(--tq-salsa);box-shadow:0 0 8px var(--tq-salsa);animation:parpa .5s steps(2,end) infinite}
+.racks button.visto{outline:3px solid var(--tq-comal);outline-offset:1px}
+@keyframes parpa{50%{opacity:.25}}
+.ficha{margin-top:10px;font-family:var(--mono);font-size:13px;background:var(--navy);color:#e6edf3;border-radius:10px;padding:10px 12px;min-height:44px}
+.ficha b{color:var(--lime)}
+.ficha .malo{color:#ff9d86;font-weight:700}
+/* git log */
+.glog{margin-top:10px;display:grid;gap:6px}
+.glog button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;align-items:center}
+.glog button code{font-family:var(--mono);font-size:12px;color:var(--amber);font-weight:700}
+.glog button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.diff{margin-top:10px;font-family:var(--mono);font-size:12.5px;background:var(--navy);color:#e6edf3;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;line-height:1.6}
+.diff .m{color:#ff9d86}.diff .p{color:var(--lime)}.diff .h{color:#8aa0b4}
+/* diccionario */
+.dicc select{border:1.5px solid var(--line);border-radius:8px;padding:6px;min-height:40px;font-size:14px;background:var(--paper);max-width:100%}
+.dicc td{vertical-align:middle}
+/* dados de semilla */
+.dado{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;border:2px solid var(--ink);background:#fff;font-family:var(--pixel);font-size:12px;margin:2px}
+.tiradas{display:grid;gap:6px;margin-top:10px}
+.tiradas .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;padding:6px 8px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.tiradas .t.igual{border-color:var(--teal);background:var(--teal-soft)}
+.tiradas .t b{font-family:var(--mono);font-size:12px;min-width:92px}
+.viz input[type=number]{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:110px;min-height:44px;background:var(--paper)}
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== ajuste de estilo v2 ===== */
+.revela .viz{color:var(--ink)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 6 · Regresión lineal<br><span id="avance">0 de 5</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 6 · Modelos que explican</p>
+    <h1>Nivel 6 · Regresión lineal</h1>
+    <p class="lede">Cinco casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>Rectas que pagan sueldos</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#ajuste"><span class="when despues">DESPUÉS</span><span class="what"><b>Ajuste</b><span>La ecuación del vino · Princeton</span></span><span class="min" data-min="ajuste">~15 min</span></a>
+        <a href="#pendiente"><span class="when despues">DESPUÉS</span><span class="what"><b>Pendiente</b><span>Tres por uno · Washington</span></span><span class="min" data-min="pendiente">~12 min</span></a>
+        <a href="#intercepto"><span class="when despues">DESPUÉS</span><span class="what"><b>Intercepto</b><span>El 140 de la fórmula · Canadá</span></span><span class="min" data-min="intercepto">~12 min</span></a>
+        <a href="#residuales"><span class="when despues">DESPUÉS</span><span class="what"><b>Residuales</b><span>Lo que le sobraba a Urano · París</span></span><span class="min" data-min="residuales">~15 min</span></a>
+        <a href="#supuestos"><span class="when despues">DESPUÉS</span><span class="what"><b>Supuestos</b><span>Fuera del rango · Houston</span></span><span class="min" data-min="supuestos">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Ajuste, pendiente, intercepto y residuales se nombran en la clase 11 con Moneyball; supuestos es práctica para después. Aquí los practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · AJUSTE ============ -->
+  <article class="concepto" id="ajuste" aria-labelledby="t-aj">
+    <div class="escena" data-escena="bodega" data-modo="antes" data-alt="Bodega de Burdeos: el sol y la lluvia pasan por la ventana y cada botella cae en un estante a la altura de su precio"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 5 · Después de la clase 11</p>
+      <h2 id="t-aj">La ecuación del vino</h2>
+      <p class="caso">Princeton, 1990</p>
+      <div class="chips"><span class="chip lime">Ajuste</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Un tinto de Burdeos joven es áspero: nadie sabe bien cómo sabrá en diez años. Aun así se vende joven, y los críticos ponen el precio después de probarlo en barrica. El economista <b>Orley Ashenfelter</b>, de Princeton, publicaba desde mediados de los ochenta un boletín para coleccionistas, <i>Liquid Assets</i>, y quería decidir qué cosechas comprar sin probarlas.</p>
+        <p>Su idea: la calidad depende del clima del año. Juntó la temperatura del verano, la lluvia y el precio en subasta de <b>27 cosechas</b>, de 1952 a 1980, y trazó una recta.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Entre temperatura y precio caben mil rectas. ¿Cuál es «la mejor»?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que tenía Ashenfelter</h3>
+      <ol class="pistas">
+        <li>Con la temperatura sola no alcanza: cosechas igual de calurosas se vendieron a precios muy distintos, y la recta deja más de la mitad de las diferencias sin explicar.</li>
+        <li>El clima de cada año se conoce antes de que nadie pruebe el vino.</li>
+        <li>Una recta trazada a ojo cambia según quién la trace.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>«Ridícula y absurda»</h3>
+      <div class="body">
+        <p>Cuando Ashenfelter publicó su ecuación, Robert Parker, uno de los críticos de vino más influyentes de Estados Unidos, la llamó «ridícula y absurda».</p>
+        <p>Si cada quien traza su recta, ¿por qué creerle a la de un economista y no a la nariz de un crítico? Hacía falta una regla que no dependiera de quién trazara la recta.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Ajuste por mínimos cuadrados</h3>
+      <div class="body">
+        <p>Eleva cada error al cuadrado, súmalos y quédate con la recta que deja la suma más chica. Así un error de −0.5 y uno de +0.5 ya no se cancelan: cuentan 0.25 cada uno. Solo hay una recta que hace mínima esa suma, y cualquiera que haga la cuenta llega a la misma.</p>
+        <p>Pruébalo con otro caso, inventado: un huerto donde cada planta recibe distintas horas de sol. Arrastra los dos círculos. Prueba también la recta plana del promedio: sus errores suman cero, y aun así falla mucho.</p>
+      </div>
+      <div class="viz">
+        <svg id="a-chart" viewBox="0 0 360 270" role="img" aria-label="Horas de sol contra kilos de fresa de 24 plantas inventadas, con una recta que puedes mover"></svg>
+        <div class="row">
+          <button class="btn ghost" type="button" id="a-plana">Recta plana</button>
+          <button class="btn" type="button" id="a-mejor">La mejor recta</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Suma de errores</small><span class="big" id="a-sum">—</span></div>
+          <div class="stat"><small>Tus cuadrados</small><span class="big" id="a-sse">—</span></div>
+          <div class="stat"><small>La mejor</small><span class="big" id="a-min">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: huerto inventado de 24 plantas.</span>
+      </div>
+<pre><span class="c"># Le pides al asistente el ajuste. Tú revisas que use TODOS los datos.</span>
+import numpy as np
+pendiente, intercepto = np.polyfit(sol, kilos, 1)  <span class="c"># 1 = recta</span>
+predicho = intercepto + pendiente * sol
+print(((kilos - predicho) ** 2).sum())   <span class="c"># la suma más chica posible</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Error o residual</dt><dd>Lo que la recta falla en un punto: valor real menos valor predicho. Lo verás a fondo en el concepto 4.</dd>
+        <dt>Mínimos cuadrados</dt><dd>El método que elige la recta con la menor suma de errores al cuadrado. Lo publicó Legendre en 1805 y es lo que hace casi cualquier programa cuando le pides «una recta».</dd>
+        <dt>R² (coeficiente de determinación)</dt><dd>De 0 a 1: qué parte de las diferencias en y explica el modelo. 0.45 quiere decir que explica un poco menos de la mitad.</dd>
+        <dt>Escala logarítmica</dt><dd>Un eje donde cada salto del mismo tamaño multiplica, en lugar de sumar: de 10 a 20 mide lo mismo que de 50 a 100.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="ajuste" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es 1991. La ecuación dice que 1989 y 1990 serán sobresalientes; varios críticos no están de acuerdo. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Compro ya</button>
+        <button type="button" data-dec aria-pressed="false">Espero a probarlos</button>
+        <button type="button" data-dec aria-pressed="false">Les creo a los críticos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para elegir una recta…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-ajuste">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>1989 y 1990, de las mejores</h3>
+      <div class="escena" data-escena="bodega" data-modo="despues" data-alt="La misma bodega: las botellas caen en su estante, una recta las cruza y aparece la placa R2 = 0.83"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="ajuste">—</b>. Ashenfelter predijo, sin haberlas probado, que las cosechas de 1989 y 1990 serían sobresalientes. Muchos críticos no estuvieron de acuerdo. Hoy las dos se cuentan entre las mejores de los últimos 50 años.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Por cada grado</small><span class="big" data-hud="×1.9">—</span></div>
+        <div class="stat"><small>R² · 4 variables</small><span class="big" data-hud="0.83">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En su ajuste, cada grado más de verano multiplica el precio por casi 2 (cálculo nuestro con sus datos: la pendiente en escala log es 0.64). Agrega sus otras variables y mira cómo sube el ajuste con las 27 cosechas reales.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Variables del modelo">
+          <span class="rot">Usar:</span>
+          <button type="button" data-av="AGST" aria-pressed="true">Temperatura</button>
+          <button type="button" data-av="HarvestRain" aria-pressed="false">+ Lluvia en cosecha</button>
+          <button type="button" data-av="WinterRain" aria-pressed="false">+ Lluvia de invierno</button>
+          <button type="button" data-av="Age" aria-pressed="false">+ Edad del vino</button>
+        </div>
+        <svg id="a-pred" viewBox="0 0 360 250" role="img" aria-label="Precio predicho por el modelo contra precio real de cada cosecha"></svg>
+        <div class="stats">
+          <div class="stat"><small>R² del ajuste</small><span class="big" id="a-r2">—</span></div>
+          <div class="stat"><small>Suma de cuadrados</small><span class="big" id="a-sse2">—</span></div>
+        </div>
+        <p class="fine"><span class="real">Datos reales</span> Ashenfelter, Ashmore y Lalonde (1995). Precio relativo a 1961 (= 100), en escala logarítmica. Los cálculos de la gráfica son nuestros; el artículo reporta R² ≈ 0.83 con las cuatro variables.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Con la temperatura sola, el ajuste explicaba menos de la mitad (R² ≈ 0.45). No era que la recta fallara: le faltaban variables. Con la lluvia y la edad del vino, explica unas cuatro quintas partes.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="ajuste"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En Moneyball también se trazó una recta para decidir con dinero de por medio. Aquí la practicas con otro caso, para que el hábito no dependa de uno solo.</span></div>
+      <p class="frase">Una recta no se elige a ojo: se elige la que deja más chicos los errores al cuadrado, y luego se mira cuánto deja sin explicar.</p>
+      <p class="src">Fuentes: Ashenfelter, <a href="https://ageconsearch.umn.edu/record/37297/files/AAWE_WP04.pdf">«Predicting the Quality and Prices of Bordeaux Wines»</a> (AAWE, 2007); Ashenfelter, Ashmore y Lalonde, <a href="https://fairmodel.econ.yale.edu/ec438/ashen1.pdf">«Bordeaux Wine Vintage Quality and the Weather»</a>, <i>Chance</i> (1995); <a href="https://www.dailyprincetonian.com/article/2012/10/a-subfield-a-drink-or-both-wine-economics">The Daily Princetonian (2012)</a>; datos: <a href="https://bookdown.org/egarpor/PM-UC3M/lm-i-lab-wine.html">wine.csv (García-Portugués)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-ajuste">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>«Mi recta es perfecta»</h3>
+      <p class="body">Paco trazó una recta entre la temperatura del día y los tacos vendidos, para saber cuánta carne pedir. Dice que es perfecta porque la suma de los errores da cero. ¿Qué le dices?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ajuste" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · PENDIENTE ============ -->
+  <article class="concepto" id="pendiente" aria-labelledby="t-pe">
+    <div class="escena" data-escena="consejo" data-modo="antes" data-alt="Oficina en Washington, 1962: una fila de personas sin trabajo espera en la puerta; cada vez que la barra de producción sube tres bloques, una persona sale contratada"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 5 · Después de la clase 11</p>
+      <h2 id="t-pe">Tres por uno</h2>
+      <p class="caso">Washington, 1962</p>
+      <div class="chips"><span class="chip lime">Pendiente</span><span class="chip">~12 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>A principios de los sesenta, el desempleo en Estados Unidos rondaba el 7&nbsp;%. Los asesores económicos del presidente <b>John F. Kennedy</b> querían convencer al Congreso de bajar impuestos para que la economía creciera. Necesitaban un número: ¿cuánto cuesta cada punto de desempleo?</p>
+        <p><b>Arthur Okun</b>, economista del Consejo de Asesores Económicos, tomó los datos de cada trimestre de la posguerra hasta 1960 y trazó una recta entre el <b>crecimiento de la producción</b> y el <b>cambio en el desempleo</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si en un trimestre la economía crece un punto más, ¿cuánto baja el desempleo?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se oía en Washington</h3>
+      <ol class="pistas">
+        <li>En los pasillos se repetía «tres por uno»: tres puntos de producción por cada punto de desempleo.</li>
+        <li>Cuando la economía crece, las empresas primero alargan las horas de quienes ya trabajan antes de contratar.</li>
+        <li>En los datos de Okun, el desempleo se movió entre 3&nbsp;% y 7.5&nbsp;%.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un número para el Congreso</h3>
+      <div class="body">
+        <p>El Congreso no lee gráficas: quiere un número para el discurso y para el tamaño del recorte. Si los asesores leen la recta al revés, o confunden en qué unidades va cada eje, el estímulo sale diez veces más chico o más grande de lo necesario.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Pendiente</h3>
+      <div class="body">
+        <p>La <b>pendiente</b> es cuánto cambia y por cada unidad que cambia x, con las dos unidades. Léela en voz alta: «+0.5 <b>puntos de calificación</b> por cada <b>hora de estudio</b>». Al revés, para subir 1 punto hacen falta 2 horas. Es la misma recta leída en sentido contrario.</p>
+        <p>Pruébalo con otro caso, inventado: 40 estudiantes, sus horas de estudio y su calificación. Camina sobre la recta y mira el escalón.</p>
+      </div>
+      <div class="viz">
+        <svg id="ph-chart" viewBox="0 0 360 260" role="img" aria-label="Horas de estudio contra calificación de 40 estudiantes inventados, con la recta y un escalón que se mueve"></svg>
+        <label class="slider">Horas de estudio: <output id="ph-gout">3.0</output><input type="range" id="ph-g" min="0" max="60" value="30"></label>
+        <div class="stats">
+          <div class="stat"><small>1 hora más</small><span class="big" id="ph-paso">—</span></div>
+          <div class="stat"><small>Para subir 1 punto</small><span class="big" id="ph-inv">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: calificación = 5 + 0.5 × horas, más ruido.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Pendiente</dt><dd>En y = a + b·x, el número b: cuánto cambia y cuando x sube una unidad. Si es negativa, y baja.</dd>
+        <dt>Unidades de la pendiente</dt><dd>Unidades de y entre unidades de x. Aquí: puntos de calificación por hora de estudio.</dd>
+        <dt>Producto potencial</dt><dd>Lo que la economía produciría con pleno empleo. La diferencia con lo que de verdad produce es la «brecha».</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="pendiente" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres asesor en 1962. Para bajar el desempleo de 7&nbsp;% a 4&nbsp;%, ¿qué estímulo pides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Uno chico</button>
+        <button type="button" data-dec aria-pressed="false">Uno grande</button>
+        <button type="button" data-dec aria-pressed="false">Ninguno todavía</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de usar una pendiente…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-pendiente">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La regla detrás del recorte</h3>
+      <div class="escena" data-escena="consejo" data-modo="despues" data-alt="La misma oficina: la fila avanza con cada tres bloques de producción y aparece el letrero del recorte de impuestos de 1964"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="pendiente">—</b>. La recta de Okun: cambio en desempleo = 0.30 − 0.30 × crecimiento. Cada punto extra de crecimiento baja el desempleo <b>0.3 puntos</b>; leída al revés, cada punto de desempleo de más cuesta alrededor de <b>3&nbsp;%</b> de la producción.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Pendiente</small><span class="big" data-hud="−0.3">—</span></div>
+        <div class="stat"><small>Por punto</small><span class="big" data-hud="3 %">—</span></div>
+      </div>
+      <div class="viz">
+        <svg id="p-chart" viewBox="0 0 360 260" role="img" aria-label="Crecimiento trimestral contra cambio en el desempleo, con la recta de Okun y un escalón que se mueve"></svg>
+        <label class="slider">Crecimiento del trimestre: <output id="p-gout">1.0 %</output><input type="range" id="p-g" min="-20" max="40" value="10"></label>
+        <div class="stats">
+          <div class="stat"><small>1 punto más</small><span class="big" id="p-paso">—</span></div>
+          <div class="stat"><small>Cambio en desempleo</small><span class="big" id="p-du">—</span></div>
+        </div>
+        <span class="simu">Simulación: 52 trimestres inventados alrededor de la recta que publicó Okun. No son sus datos.</span>
+        <p class="fine" style="margin-top:12px">Decide con la regla: si el pleno empleo es 4&nbsp;%, ¿cuánta producción se pierde?</p>
+        <label class="slider">Desempleo actual: <output id="p-uout">7.0 %</output><input type="range" id="p-u" min="40" max="90" value="70"></label>
+        <label class="slider">% de producción por punto de desempleo: <output id="p-kout">3.0</output><input type="range" id="p-k" min="15" max="40" value="30"></label>
+        <div class="stats">
+          <div class="stat"><small>Puntos arriba de 4 %</small><span class="big" id="p-arriba">—</span></div>
+          <div class="stat"><small>Producción perdida</small><span class="big" id="p-gap">—</span></div>
+        </div>
+        <p class="fine" id="p-aviso">Okun advirtió que su regla solo valía con desempleo entre 3 % y 7.5 %: era el rango de sus datos.</p>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El Consejo usó la regla para argumentar que bajar el desempleo de 7&nbsp;% a 4&nbsp;% daría mucho más de lo que se creía. Fue parte central de la justificación del recorte de impuestos de Kennedy, que se aprobó en 1964. El economista James Tobin la llamó una de las regularidades empíricas más confiables de la macroeconomía. Su pendiente no es eterna: estudios posteriores la encontraron distinta en otras décadas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> «Tres por uno» y «−0.3» son la misma recta leída en sentidos contrarios. Leer el 3 como pendiente («crece 1, el desempleo baja 3») da una decisión diez veces equivocada: para bajar 3 puntos harían falta unos 10 de crecimiento extra.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="pendiente"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En Moneyball, la pendiente tradujo una estadística en carreras y las carreras en dinero. Siempre hay que decir de qué a qué.</span></div>
+      <p class="frase">Una pendiente es una tasa de cambio con unidades: léela en voz alta antes de decidir con ella.</p>
+      <p class="src">Fuentes: Okun (1962), «Potential GNP: Its Measurement and Significance»; Knotek, <a href="https://www.kansascityfed.org/Economic%20Review/documents/955/2007-How%20Useful%20is%20Okun's%20Law%3F.pdf">«How Useful is Okun's Law?»</a>, Fed de Kansas City (2007); <a href="https://www.econlib.org/library/Enc/bios/Okun.html">Econlib: Arthur Melvin Okun</a>; <a href="https://encyclopedia.com/social-sciences/applied-and-social-sciences-magazines/okuns-law">Encyclopedia.com: Okun's Law</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-pendiente">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La recta de las propinas</h3>
+      <p class="body">Paco ajustó una recta con las notas del mes: propina = 10 + 0.2 × cuenta, todo en pesos. ¿Cómo se lee el 0.2?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pendiente" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · INTERCEPTO ============ -->
+  <article class="concepto" id="intercepto" aria-labelledby="t-in">
+    <div class="escena" data-escena="clinica" data-modo="antes" data-alt="Laboratorio de un hospital en 1976: una doctora pone puntos de pacientes en una gráfica por edad y traza una recta que baja"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 5 · Después de la clase 11</p>
+      <h2 id="t-in">El 140 de la fórmula</h2>
+      <p class="caso">Canadá, 1976</p>
+      <div class="chips"><span class="chip lime">Intercepto</span><span class="chip">~12 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Muchos medicamentos salen del cuerpo por el riñón. Si el riñón trabaja lento, la misma dosis se acumula y puede intoxicar. Para decidir la dosis había que medir la función del riñón juntando <b>toda la orina de 24 horas</b>: lento y fácil de hacer mal.</p>
+        <p>Los médicos <b>Donald Cockcroft</b> y <b>Henry Gault</b> querían estimarla con un solo análisis de sangre. Con 249 pacientes graficaron cuánta creatinina saca el cuerpo al día, por kilo, contra la edad. Salió una recta que baja: <b>28 − 0.2 × edad</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>En «28 − 0.2 × edad», ¿qué es el 28?</h3>
+      <div class="mc" data-mc="i1"></div>
+    </div>
+
+    <div class="paso locked" data-after="i1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae la recta</h3>
+      <ol class="pistas">
+        <li>El 28 va primero en la fórmula, como si fuera el punto de partida: lo que el riñón saca «de fábrica».</li>
+        <li>El paciente más joven del estudio tenía 18 años y el mayor, 92.</li>
+        <li>La recta baja 0.2 por cada año de edad.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="i1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Dosis para cualquier edad</h3>
+      <div class="body">
+        <p>Si la fórmula funciona, médicos de todo el mundo la usarán cada día para decidir dosis, con pacientes de cualquier edad. Nadie va a revisar de dónde salió cada número. Si alguien lee mal uno, la dosis sale mal.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="i1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Intercepto</h3>
+      <div class="body">
+        <p>En y = a + b·x, el <b>intercepto</b> es <b>a</b>: el valor de la recta cuando x vale 0. Es necesario para dibujar la recta, pero leerlo como un hecho solo tiene sentido si x = 0 está dentro o cerca de tus datos. Truco: mueve el cero. La recta no cambia; cambia la pregunta que contesta el intercepto.</p>
+        <p>Pruébalo con otro caso, inventado: estatura y peso de 60 adultos, todos entre 150 y 190 cm. La recta es peso = −100 + 1 × estatura. ¿Alguien de 0 cm pesa −100 kg?</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Mide la estatura a partir de: <output id="i-cout">0 cm</output><input type="range" id="i-c" min="0" max="190" value="0"></label>
+        <svg id="i-centro" viewBox="0 0 360 220" role="img" aria-label="La misma recta con el eje de la estatura empezando donde elijas; el intercepto cambia"></svg>
+        <div class="stats">
+          <div class="stat"><small>Intercepto</small><span class="big" id="i-a">—</span></div>
+          <div class="stat"><small>Pendiente</small><span class="big" id="i-b">1 KG/CM</span></div>
+        </div>
+        <span class="simu">Datos simulados: 60 adultos inventados.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Intercepto (ordenada al origen)</dt><dd>En y = a + b·x, el número a: el valor de la recta cuando x = 0.</dd>
+        <dt>Extrapolar</dt><dd>Usar la recta fuera del rango de x que tenían los datos. El intercepto casi siempre es una extrapolación.</dd>
+        <dt>Centrar</dt><dd>Restar un valor de referencia a x (por ejemplo, estatura − 170) para que el intercepto hable de un caso típico.</dd>
+        <dt>Creatinina y depuración</dt><dd>La creatinina es un desecho de los músculos que el riñón elimina. La depuración mide cuántos mililitros de sangre limpia el riñón por minuto.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="i1" data-firma-paso="intercepto" data-apuesta="i1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres médico y te llega un niño de 8 años. ¿Usas la fórmula para su dosis?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sí, es la fórmula</button>
+        <button type="button" data-dec aria-pressed="false">No, busco otra medida</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de leer un intercepto…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-intercepto">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una fórmula para décadas</h3>
+      <div class="escena" data-escena="clinica" data-modo="despues" data-alt="El mismo laboratorio: la recta se estira hasta un bebé con un signo de interrogación y hasta el 140"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="intercepto">—</b>. La fórmula de Cockcroft y Gault, publicada en la revista <i>Nephron</i> en 1976, se volvió durante décadas la forma estándar de estimar la función del riñón para ajustar dosis. Se hizo con adultos: el 28 es la recta estirada hasta una edad que nadie en el estudio tenía. Estírala tú.</p>
+      </div>
+      <div class="viz">
+        <svg id="i-chart" viewBox="0 0 360 260" role="img" aria-label="Edad contra creatinina eliminada al día por kilo, con la recta que se puede estirar hasta la edad 0 y hasta 140 años"></svg>
+        <label class="slider">Estira la recta: <output id="i-eout">solo donde hay pacientes</output><input type="range" id="i-e" min="0" max="100" value="0"></label>
+        <div class="stats">
+          <div class="stat"><small>A los 0 años</small><span class="big" id="i-y0">—</span></div>
+          <div class="stat"><small>Llega a cero a los</small><span class="big" id="i-x0">—</span></div>
+        </div>
+        <span class="simu">Simulación: 249 pacientes inventados de 18 a 92 años alrededor de la recta publicada. No son sus datos.</span>
+        <p class="fine" style="margin-top:12px">Por eso la fórmula se escribe (140 − edad): 28 / 0.2 = 140. Úsala con la misma creatinina en sangre (1.2 mg/dl) y el mismo peso (70 kg), a distinta edad.</p>
+        <label class="slider">Edad del paciente: <output id="i-edout">30 años</output><input type="range" id="i-ed" min="20" max="95" value="30"></label>
+        <div class="stats">
+          <div class="stat"><small>Depuración estimada</small><span class="big" id="i-cl">—</span></div>
+          <div class="stat"><small>Para la dosis</small><span class="big" id="i-dosis">—</span></div>
+        </div>
+        <p class="fine">Fórmula publicada para hombres; para mujeres se multiplica por 0.85. Los cortes de 60 y 30 ml/min son referencias comunes para revisar dosis, no indicaciones médicas.</p>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El 140 no es una edad que alguien haya vivido: es el punto donde su recta llega a cero (en sus unidades, 0.248 / 0.0018 ≈ 138, redondeado a 140).</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Que el 28 vaya primero no lo hace un punto de partida real. No es lo que saca un recién nacido: ningún bebé estuvo en el estudio. Es solo la altura a la que la recta corta el eje cuando la estiras hasta la edad 0.</p>
+      <p class="veredicto" data-veredicto="i1"></p>
+      <p class="veredicto" data-eco-frase="intercepto"></p>
+      <p class="frase">Antes de leer un intercepto, pregunta si el cero de x existe en tus datos.</p>
+      <p class="src">Fuentes: Cockcroft y Gault, <a href="https://karger.com/nef/article-abstract/16/1/31/212046">«Prediction of creatinine clearance from serum creatinine»</a>, <i>Nephron</i> (1976); <a href="https://labmed.org.uk/asset/8F8C6496%2DB868%2D4EAE%2DACC5252C8A416319">ACB Labmed: origen de las constantes</a>; <a href="https://mdcalc.scholasticahq.com/article/154678-updated-review-of-creatinine-clearance-cockcroft-gault-equation">MDCalc: revisión de la ecuación</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-intercepto">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Tacos a 0 °C?</h3>
+      <p class="body">Paco ajustó «ventas = 120 + 15 × temperatura» con los días de un año en la Ciudad de México, que tuvieron entre 10&nbsp;°C y 30&nbsp;°C. Don Juan lee: «Entonces, si un día hace 0&nbsp;°C, vendemos 120 tacos». ¿Qué le dices?</p>
+      <div class="mc" data-mc="i2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="intercepto" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · RESIDUALES ============ -->
+  <article class="concepto" id="residuales" aria-labelledby="t-re">
+    <div class="escena" data-escena="urano" data-modo="antes" data-alt="Observatorio de noche: Urano se separa de la marca donde las tablas decían que estaría y el astrónomo duda"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 5 · Después de la clase 11</p>
+      <h2 id="t-re">Lo que le sobraba a Urano</h2>
+      <p class="caso">París y Berlín, 1845 a 1846</p>
+      <div class="chips"><span class="chip lime">Residuales</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1821, <b>Alexis Bouvard</b> publicó tablas que decían dónde estaría Urano cada noche, calculadas con las leyes de Newton y el jalón de Júpiter y Saturno. Pronto Urano dejó de estar donde decían las tablas. La diferencia era diminuta, del orden de un minuto de arco: lo que mide una moneda vista a unos 70 metros.</p>
+        <p>Bouvard sospechó de una «causa extraña». En 1845 y 1846, el matemático <b>Urbain Le Verrier</b>, en París, tomó esas diferencias en serio. Al final tendría que decirle a un astrónomo hacia dónde apuntar su telescopio.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Urano se aparta de las tablas un minuto de arco. ¿Qué harías?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de Urano</h3>
+      <ol class="pistas">
+        <li>Los telescopios de la época no eran perfectos: cada medición traía su propio error.</li>
+        <li>Bouvard dejó fuera las observaciones antiguas para que sus tablas cuadraran. Aun así, Urano se salió.</li>
+      </ol>
+      <p class="body">Pista 3: lo observado menos lo que decían las tablas, año por año. Si fueran errores de los telescopios, el orden de los años no importaría. Baraja los años y compara.</p>
+      <div class="viz">
+        <svg id="r-chart" viewBox="0 0 360 240" role="img" aria-label="Diferencia entre la posición observada de Urano y la de las tablas, por año"></svg>
+        <div class="row">
+          <button class="btn" type="button" id="r-barajar">Barajar</button>
+          <button class="btn ghost" type="button" id="r-orden">Orden real</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Racha más larga</small><span class="big" id="r-racha">—</span></div>
+          <div class="stat"><small>Cambios de signo</small><span class="big" id="r-cambios">—</span></div>
+        </div>
+        <span class="simu">Reconstrucción ilustrativa: la forma sigue lo que describen los historiadores (la diferencia crece hacia 1800, baja en los 1820, casi desaparece hacia 1830 y en los 1840 es mayor que nunca). No son las observaciones originales.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una cuenta en papel</h3>
+      <div class="body">
+        <p>Le Verrier no tiene telescopio propio. Necesita convencer a un observatorio de que gaste noches buscando algo que nadie ha visto, con una cuenta hecha en papel. Si se equivoca, el ridículo es suyo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Residuales</h3>
+      <div class="body">
+        <p><b>Residual</b> = lo observado − lo que predice el modelo. Un buen modelo deja residuales que parecen ruido: alrededor de cero, sin orden. Si dibujan una forma, esa forma es el retrato de lo que al modelo le falta.</p>
+        <p>Pruébalo con un modelo de juguete: supón que falta un planeta invisible. Muévelo por su órbita hasta que lo que sobra se vuelva ruido.</p>
+      </div>
+      <div class="viz">
+        <svg id="r-cielo" viewBox="0 0 360 170" role="img" aria-label="Órbita del planeta invisible; arrastra el planeta o usa las flechas"></svg>
+        <label class="slider">Posición del planeta invisible: <output id="r-fout">0°</output><input type="range" id="r-f" min="0" max="359" value="0"></label>
+        <svg id="r-resto" viewBox="0 0 360 170" role="img" aria-label="Residuales que sobran después de restar el jalón del planeta invisible"></svg>
+        <div class="stats">
+          <div class="stat"><small>Lo que sobra</small><span class="big" id="r-sobra">—</span></div>
+          <div class="stat"><small>Telescopio</small><span class="big" id="r-tel">BUSCANDO</span></div>
+        </div>
+        <span class="simu">Modelo de juguete: residuales inventados con forma de onda más ruido. No es la física de Le Verrier.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Residual</dt><dd>Valor observado menos valor predicho, punto por punto.</dd>
+        <dt>Gráfica de residuales</dt><dd>Los residuales contra x, o contra el tiempo. Si el modelo está completo, se ve como ruido alrededor de cero.</dd>
+        <dt>Variable omitida</dt><dd>Algo que influye en y y que el modelo no incluye. Suele dejar su huella como patrón en los residuales.</dd>
+        <dt>Minuto y segundo de arco</dt><dd>Medidas de ángulos en el cielo: un grado tiene 60 minutos y un minuto tiene 60 segundos.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="residuales" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres astrónomo en Berlín y te llega la carta de Le Verrier con una posición. ¿Qué haces esa noche?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Apunto el telescopio</button>
+        <button type="button" data-dec aria-pressed="false">Pido más pruebas</button>
+        <button type="button" data-dec aria-pressed="false">La archivo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Lo que mi modelo no explica…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-residuales">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Neptuno, a menos de un grado</h3>
+      <div class="escena" data-escena="urano" data-modo="despues" data-alt="Observatorio de Berlín de noche: llega una carta, la cúpula gira y aparece Neptuno en el cielo"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="residuales">—</b>. El 18 de septiembre de 1846, Le Verrier le escribió a <b>Johann Galle</b>, del Observatorio de Berlín, con la posición calculada. La carta llegó el 23. Esa misma noche, Galle y su asistente Heinrich d'Arrest encontraron una «estrella» que no estaba en su mapa. Era <b>Neptuno</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Búsqueda</small><span class="big" data-hud="&lt;30 min">—</span></div>
+        <div class="stat"><small>Distancia</small><span class="big" data-hud="&lt;1°">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Neptuno apareció a menos de un grado de la predicción, en menos de media hora de búsqueda. Galle le escribió: «El planeta cuya posición usted indicó realmente existe». Lo que sobraba en las tablas de Urano era el jalón de un planeta que nadie había visto.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Los telescopios sí tenían errores, pero los errores de medición caen un día arriba y otro abajo, sin orden. No hacen rachas de veinte años. Cuando barajaste los años, el patrón desapareció: el orden era información, no ruido.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="residuales"></p>
+      <p class="frase">Lo que el modelo no explica no es basura: grafícalo antes de tirarlo.</p>
+      <p class="src">Fuentes: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Neptune_and_Pluto.html">MacTutor, Universidad de St Andrews: «Mathematical discovery of planets»</a>; <a href="https://en.wikipedia.org/wiki/Discovery_of_Neptune">Wikipedia: Discovery of Neptune</a>; <a href="https://arxiv.org/pdf/1610.06424">«The contrivance of Neptune» (arXiv, 2016)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-residuales">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los viernes de Paco</h3>
+      <p class="body">La recta de Paco predice tacos vendidos con la temperatura. Cada viernes vende unos 40 tacos más de lo que dice la recta, y los demás días los residuales se ven como ruido. ¿Qué hace?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="residuales" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 5 · SUPUESTOS ============ -->
+  <article class="concepto" id="supuestos" aria-labelledby="t-su">
+    <div class="escena" data-escena="control" data-modo="antes" data-alt="Sala de control de misión en 2003: en una pantalla, un pedazo de espuma golpea el ala del transbordador; en otra, una recta corta con pocos puntos"></div>
+    <div class="c-head">
+      <p class="eyebrow">5 de 5 · Después de la clase 11</p>
+      <h2 id="t-su">Fuera del rango</h2>
+      <p class="caso">Houston, enero de 2003</p>
+      <div class="chips"><span class="chip lime">Supuestos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El 16 de enero de 2003 despegó el transbordador <b>Columbia</b>, misión STS-107, con siete astronautas. Un pedazo de espuma aislante se desprendió del tanque y golpeó el ala izquierda. Con el transbordador ya en órbita, un equipo de ingenieros de la NASA en Houston tenía que estimar el daño.</p>
+        <p>Su herramienta fue <b>Crater</b>, un modelo de Boeing ajustado con pruebas de laboratorio: disparaban trocitos contra losetas y medían qué tan hondo entraban. De su respuesta dependía otra decisión: pedir o no imágenes del ala tomadas con satélites del Departamento de Defensa.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El modelo se ajustó con trozos pequeños y este era cientos de veces más grande. ¿Cuánto le crees?</h3>
+      <div class="mc" data-mc="s1"></div>
+    </div>
+
+    <div class="paso locked" data-after="s1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que sabía el equipo</h3>
+      <ol class="pistas">
+        <li>Con las pruebas de laboratorio, Crater se consideraba conservador: tendía a predecir más daño del que de verdad había.</li>
+        <li>El equipo estimó que el trozo era unas 640 veces más grande que el estándar de las pruebas.</li>
+      </ol>
+      <p class="body">Pista 3: lleva una recta de juguete hasta el tamaño del trozo.</p>
+      <div class="viz">
+        <svg id="s-chart" viewBox="0 0 360 260" role="img" aria-label="Tamaño del trozo contra daño, con los datos de calibración, la recta ajustada y la zona sin datos"></svg>
+        <label class="slider">Tamaño del trozo: <output id="s-xout">2 veces el de prueba</output><input type="range" id="s-x" min="0" max="100" value="10"></label>
+        <div class="row"><button class="btn ghost" type="button" id="s-ver">Ver el juguete</button></div>
+        <div class="stats">
+          <div class="stat"><small>La recta predice</small><span class="big" id="s-pred">—</span></div>
+          <div class="stat"><small>Datos de apoyo</small><span class="big" id="s-apoyo">—</span></div>
+        </div>
+        <span class="simu">Modelo de juguete: ni los puntos ni la curva son de Crater. Lo real es la escala del trozo.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="s1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Días, no meses</h3>
+      <div class="body">
+        <p>El Columbia está en órbita y la misión dura unas dos semanas. Pedir las imágenes obliga a gestionar fuera de la NASA, con el Departamento de Defensa. Si el modelo dice que el daño no es grave, ¿hace falta pedirlas?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="s1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Supuestos</h3>
+      <div class="body">
+        <p>Antes de creerle a una regresión lineal revisa: (1) la relación es <b>recta</b> en el rango de tus datos; (2) los residuales <b>no tienen patrón</b>; (3) su dispersión es <b>pareja</b> a lo largo de x; (4) cada observación es <b>independiente</b> de las demás; y, sobre todo, (5) solo la usas <b>dentro del rango</b> donde la ajustaste.</p>
+        <p>Pruébalo con tres gráficas de residuales inventadas: ¿qué supuesto falla en cada una?</p>
+      </div>
+      <div class="viz">
+        <div class="trio" id="s-trio"></div>
+        <p class="fb" id="s-trio-fb" hidden></p>
+        <span class="simu">Datos simulados: tres juegos de residuales inventados.</span>
+      </div>
+<pre><span class="c"># Antes de usar la predicción, revisa dónde estás parado.</span>
+x_min, x_max = datos["tamano"].min(), datos["tamano"].max()
+if not (x_min &lt;= nuevo &lt;= x_max):
+    print("Fuera del rango ajustado: la recta no tiene datos aquí")</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Linealidad</dt><dd>Que la relación se parezca a una recta. Si los residuales forman una curva, no lo es.</dd>
+        <dt>Homocedasticidad</dt><dd>Palabra larga para «dispersión pareja»: los residuales se abren igual en todo el rango de x. Si forman un embudo, falla.</dd>
+        <dt>Independencia</dt><dd>Que un dato no arrastre al siguiente, como pasa con mediciones seguidas en el tiempo.</dd>
+        <dt>Rango de validez</dt><dd>Los valores de x que tenían los datos del ajuste. Predecir fuera de él es extrapolar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="s1" data-firma-paso="supuestos" data-apuesta="s1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres gerente del programa. ¿Pides las imágenes del ala?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sí, las pido</button>
+        <button type="button" data-dec aria-pressed="false">No, el modelo basta</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de usar una recta para predecir…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-supuestos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>El Columbia no volvió</h3>
+      <div class="escena" data-escena="control" data-modo="despues" data-alt="La misma sala de control: la recta corta se estira hasta salirse de la pantalla y queda la placa STS-107, 1 de febrero de 2003"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="supuestos">—</b>. El trozo medía unas 640 veces el estándar de prueba según el equipo, y unas 400 según la comisión investigadora. El análisis concluyó que el daño no ponía en riesgo el regreso. El 22 de enero, la gerencia del programa canceló la solicitud de imágenes al Departamento de Defensa. El <b>1 de febrero de 2003</b>, el Columbia se desintegró al volver a la atmósfera y murieron sus siete tripulantes.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Según el equipo</small><span class="big" data-hud="640×">—</span></div>
+        <div class="stat"><small>Según la comisión</small><span class="big" data-hud="400×">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La comisión investigadora concluyó que la simulación del impacto estaba «muy fuera de la base de datos de prueba de Crater».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Que Crater fuera conservador valía dentro de sus pruebas, con trozos pequeños. Para un trozo cientos de veces mayor no había ni una prueba ni un residual que revisar: nadie podía saber si seguía siendo conservador.</p>
+      <p class="veredicto" data-veredicto="s1"></p>
+      <p class="veredicto" data-eco-frase="supuestos"></p>
+      <p class="frase">Una recta solo sabe lo que vio: fuera del rango de tus datos, no la uses sin decirlo.</p>
+      <p class="src">Fuentes: Columbia Accident Investigation Board, <a href="https://history2.nasa.gov/columbia/reports/CAIBreportv1.pdf">Informe, vol. 1</a> (2003), cap. 6.3; <a href="https://nextgov.com/digital-government/2003/08/board-blasts-shuttle-analysis/201742">Nextgov, «Board blasts shuttle analysis» (2003)</a>; <a href="https://www.spacedaily.com/news/shuttle-03l2.html">SpaceDaily (2003)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-supuestos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La reservación de 40</h3>
+      <p class="body">Paco ajustó una recta de tacos por mesa según el número de comensales, con mesas de 1 a 6 personas. Llega una reservación para 40. La recta dice 120 tacos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="s2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="supuestos" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 6 · Regresión lineal</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, d = 1) => (x > 0.00001 ? "+" : x < -0.00001 ? "−" : "") + num(Math.abs(x), d);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar, golpe = window.golpe;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gauss = (R) => { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()); };
+  const ols = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; } const b = sxy / sxx; return { b, a: my - b * mx, mx, sxx }; };
+  function ejes(svg, o) {
+    svg.replaceChildren();
+    const W = o.W || 360, H = o.H || 250, L = o.L || 44, Rr = 10, Tp = 22, B = 30;
+    const x = o.logx ? (v) => L + ((Math.log10(v) - Math.log10(o.x0)) / (Math.log10(o.x1) - Math.log10(o.x0))) * (W - L - Rr) : (v) => L + ((v - o.x0) / (o.x1 - o.x0)) * (W - L - Rr);
+    const y = (v) => Tp + (1 - (v - o.y0) / (o.y1 - o.y0)) * (H - Tp - B);
+    o.yt.forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: y(v), y2: y(v), stroke: css("--line") }, svg); txt(svg, L - 6, y(v) + 4, o.fy ? o.fy(v) : v, { "text-anchor": "end" }); });
+    o.xt.forEach((v) => { sv("line", { x1: x(v), x2: x(v), y1: H - B, y2: H - B + 4, stroke: css("--muted") }, svg); txt(svg, x(v), H - B + 16, o.fx ? o.fx(v) : v); });
+    sv("line", { x1: L, x2: W - Rr, y1: H - B, y2: H - B, stroke: css("--muted") }, svg);
+    if (o.cero !== undefined) sv("line", { x1: L, x2: W - Rr, y1: y(o.cero), y2: y(o.cero), stroke: css("--muted"), "stroke-dasharray": "4 3" }, svg);
+    txt(svg, 4, 13, o.yl, { "text-anchor": "start", "font-weight": 600 });
+    txt(svg, W - Rr, H - 2, o.xl, { "text-anchor": "end", "font-weight": 600 });
+    return { x, y, L, R: W - Rr, T: Tp, B: H - B };
+  }
+  const aSvg = (svg, ev) => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+  const anima = (dur, fn) => new Promise((res) => { if (REDUCIR) { fn(1); return res(); } const t0 = performance.now(); const tic = (t) => { const k = Math.min(1, (t - t0) / dur); fn(k < 1 ? 1 - Math.pow(1 - k, 3) : 1); if (k < 1) requestAnimationFrame(tic); else res(); }; requestAnimationFrame(tic); });
+
+  // ---------- opción múltiple ----------
+  const MC = {
+    a1: { a: 1, opts: [
+      "La que pasa exactamente por más cosechas",
+      "La que deja, en conjunto, los errores más chicos",
+      "La que une el vino más barato con el más caro",
+      "La que salga de una junta de dos horas, con pastel y sin acta" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El pastel estuvo bien. La recta sigue sin elegirse. " + REGISTRADA] },
+    a2: { a: 2, opts: [
+      "Que es perfecta: si los errores suman cero, no hay error",
+      "Que quite los días raros hasta que la recta pase por todos",
+      "Que sume los errores al cuadrado: así los de arriba y abajo no se cancelan",
+      "Que la recta pase su evaluación de desempeño frente al trompo" ],
+      fb: ["La recta plana del promedio también suma cero y no sirve para pedir carne.", "Borrar datos para que el modelo se vea bien es esconder el error, no medirlo.", "Con cuadrados, la mejor recta es la que de verdad falla menos.", "El trompo dio su retroalimentación: «sigue dando vueltas»."] },
+    p1: { a: 2, opts: [
+      "Un punto: crece 1 y baja 1",
+      "Tres puntos: por eso se dice «tres por uno»",
+      "Unos 0.3 puntos",
+      "Lo que diga la presentación con más transiciones animadas" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La transición de estrella giratoria no alcanzó el pleno empleo. " + REGISTRADA] },
+    p2: { a: 0, opts: [
+      "Por cada peso más de cuenta, la propina sube 20 centavos",
+      "Por cada peso más de propina, la cuenta sube 20 centavos",
+      "Es lo mismo leído al revés, da igual",
+      "Que lo interprete el comité de propinas en su retiro anual" ],
+      fb: ["La pendiente va en unidades de y (propina) por unidad de x (cuenta): 0.2 pesos de propina por peso de cuenta.", "Eso es la recta leída al revés: la x es la cuenta, la y es la propina.", "No da igual: al revés, cada peso de propina «pediría» 5 pesos de cuenta, no 0.2.", "El retiro fue en Cuernavaca. La pendiente sigue sin leerse."] },
+    i1: { a: 3, opts: [
+      "Lo que elimina en promedio un recién nacido",
+      "El promedio de los 249 pacientes del estudio",
+      "El número de la suerte del laboratorio; viene impreso en las tazas",
+      "El valor de la recta a los 0 años, una edad que no estaba en los datos" ],
+      fb: [REGISTRADA, REGISTRADA, "Las tazas dicen «el mejor laboratorio del mundo». Tampoco es cierto. " + REGISTRADA, REGISTRADA] },
+    i2: { a: 0, opts: [
+      "Que ese 120 es una extrapolación: no hubo días de 0 °C en los datos",
+      "Que tiene razón: el intercepto es justo eso",
+      "Que es al revés: a 0 °C se venden 15 tacos",
+      "Que lo decida un comité de clima con presupuesto para chamarras" ],
+      fb: ["El intercepto existe para dibujar la recta, pero ningún dato respalda el día de 0 °C.", "Es lo que dice la fórmula, pero la recta nunca vio un día así: no sabemos si sigue siendo recta ahí.", "15 es la pendiente: los tacos de más por cada grado.", "El comité ya pidió chamarras con logo. Siguen sin saber cuántos tacos se venden."] },
+    r1: { a: 0, opts: [
+      "Graficar las diferencias contra los años y buscar un patrón",
+      "Ignorarlas: son errores de los telescopios",
+      "Rehacer las tablas con los datos nuevos hasta que cuadren",
+      "Mandarle un memo a Urano para que se alinee con los objetivos del trimestre" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Urano leyó el memo y respondió con «visto». " + REGISTRADA] },
+    r2: { a: 1, opts: [
+      "Nada: los residuales siempre existen",
+      "Agrega el día de la semana: el patrón dice que falta una variable",
+      "Borra los viernes por ser datos atípicos",
+      "Declarar el viernes «día oficial de la recta» y entregar diplomas" ],
+      fb: ["Existen, pero estos tienen un patrón: siempre del mismo lado, el mismo día.", "Un residual con patrón es una variable que te está tocando la puerta.", "Los viernes son una cuarta parte de la venta. Borrarlos esconde justo lo que pasa.", "Los diplomas quedaron bonitos. El pedido de carne del viernes sigue corto."] },
+    s1: { a: 3, opts: [
+      "Igual que siempre: la fórmula es la misma",
+      "Más: un trozo grande es más fácil de modelar",
+      "Lo que diga la diapositiva, siempre que tenga logotipo y viñetas",
+      "Mucho menos: fuera del rango de los datos, la recta adivina" ],
+      fb: [REGISTRADA, REGISTRADA, "La diapositiva tenía 6 viñetas y 3 logotipos. Ningún dato nuevo. " + REGISTRADA, REGISTRADA] },
+    s2: { a: 3, opts: [
+      "Preparar 120 tacos: la recta ya lo calculó",
+      "Formar el comité de grupos grandes y esperar su dictamen",
+      "Preparar lo de 6 mesas de 6 y ya",
+      "Usar la recta solo como pista: 40 está fuera de sus datos; preguntar al grupo y preparar con margen" ],
+      fb: ["La recta nunca vio una mesa de 40. Los grupos grandes pueden comer distinto: compartir, pedir órdenes completas o llegar a medias.", "El comité sesionó cuando el grupo ya se había ido.", "Eso también es extrapolar, solo que de otra forma. Mejor preguntar y preparar con margen.", "Fuera del rango, la recta adivina. Preguntar al grupo da el dato que falta, y el margen cubre lo que nadie sabe."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+    document.dispatchEvent(new CustomEvent("desbloqueo", { detail: clave }));
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const seg = (sel, fn) => $$(sel).forEach((b) => b.addEventListener("click", () => fn(b)));
+
+  // ---------- 1 · AJUSTE: datos reales de Ashenfelter, Ashmore y Lalonde (1995) ----------
+  const VINO = {
+    year: [1952,1953,1955,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980],
+    Price: [7.495,8.0393,7.6858,6.9845,6.7772,8.0757,6.5188,8.4937,7.388,6.7127,7.3094,6.2518,7.7443,6.8398,6.2435,6.3459,7.5883,7.1934,6.2049,6.6367,6.2941,7.292,7.1211,6.2587,7.186,6.9541,6.4979],
+    AGST: [17.1167,16.7333,17.15,16.1333,16.4167,17.4833,16.4167,17.3333,16.3,15.7167,17.2667,15.3667,16.5333,16.2333,16.2,16.55,16.6667,16.7667,14.9833,17.0667,16.3,16.95,17.65,15.5833,15.8167,16.1667,16],
+    HarvestRain: [160,80,130,110,187,187,290,38,52,155,96,267,86,118,292,244,89,112,158,123,184,171,247,87,51,122,74],
+    WinterRain: [600,690,502,420,582,485,763,830,697,608,402,602,819,714,610,575,622,551,536,376,574,572,418,821,763,717,578],
+    Age: [31,30,28,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3],
+  };
+  const LOG61 = 8.4937, idx2v = (i) => Math.log(i / 100) + LOG61;
+  const yv = VINO.Price, xv = VINO.AGST, nV = yv.length, mY = yv.reduce((a, b) => a + b, 0) / nV;
+  const fitV = ols(xv, yv);
+  const sseDe = (a, b) => yv.reduce((s, y, i) => s + (y - (a + b * xv[i])) ** 2, 0);
+  const SSEMIN = sseDe(fitV.a, fitV.b);
+  const AX = { x0: 14.8, x1: 17.9, y0: 6.0, y1: 8.75, xt: [15, 15.5, 16, 16.5, 17, 17.5], yt: [10, 20, 40, 100].map(idx2v), fy: (v) => fmt(Math.exp(v - LOG61) * 100), fx: (v) => num(v, 1), yl: "Precio (1961 = 100)", xl: "Temperatura del verano (°C)" };
+  // Herramienta: huerto inventado (24 plantas: horas de sol y kilos de fresa)
+  const RH = mulberry(2024), HX = [], HY = [];
+  for (let i = 0; i < 24; i++) { const x = 4 + RH() * 6; HX.push(x); HY.push(Math.max(0.1, 0.2 + 0.15 * x + 0.22 * gauss(RH))); }
+  const mHY = HY.reduce((a, b) => a + b, 0) / HY.length, fitH = ols(HX, HY);
+  const sseH = (a, b) => HY.reduce((s, y, i) => s + (y - (a + b * HX[i])) ** 2, 0);
+  const SSEH = sseH(fitH.a, fitH.b);
+  const AXH = { x0: 3.5, x1: 10.5, y0: 0, y1: 2.5, xt: [4, 5, 6, 7, 8, 9, 10], yt: [0, 0.5, 1, 1.5, 2, 2.5], fy: (v) => num(v, 1), yl: "Kilos de fresa", xl: "Horas de sol al día" };
+  const XA = 4, XB = 10;
+  const lin = { ya: 1.6, yb: 0.9 };
+  function aDibujar() {
+    const svg = $("#a-chart"), S = ejes(svg, AXH);
+    const clip = sv("clipPath", { id: "a-clip" }, sv("defs", {}, svg)); sv("rect", { x: S.L, y: S.T, width: S.R - S.L, height: S.B - S.T }, clip);
+    const g = sv("g", { "clip-path": "url(#a-clip)" }, svg);
+    const b = (lin.yb - lin.ya) / (XB - XA), a = lin.ya - b * XA;
+    let sum = 0;
+    HX.forEach((x, i) => {
+      const yh = a + b * x, r = HY[i] - yh; sum += r;
+      const px = S.x(x), py = S.y(HY[i]), ph = S.y(yh), lado = Math.abs(py - ph);
+      sv("rect", { x: px, y: Math.min(py, ph), width: lado, height: lado, fill: css("--coral"), opacity: 0.13 }, g);
+      sv("line", { x1: px, x2: px, y1: py, y2: ph, stroke: css("--coral"), "stroke-width": 1.5 }, g);
+    });
+    sv("line", { x1: S.x(AXH.x0), x2: S.x(AXH.x1), y1: S.y(a + b * AXH.x0), y2: S.y(a + b * AXH.x1), stroke: css("--teal"), "stroke-width": 2.5 }, g);
+    HX.forEach((x, i) => { const c = sv("circle", { cx: S.x(x), cy: S.y(HY[i]), r: 4, fill: css("--navy") }, svg); const t = sv("title", {}, c); t.textContent = `Planta ${i + 1}: ${num(x, 1)} h de sol, ${num(HY[i], 2)} kg`; });
+    [["ya", XA], ["yb", XB]].forEach(([k, xx]) => {
+      sv("circle", { class: "asa", "data-k": k, cx: S.x(xx), cy: S.y(lin[k]), r: 11, fill: css("--teal"), stroke: css("--paper"), "stroke-width": 3, tabindex: 0, role: "slider", "aria-label": `Extremo ${k === "ya" ? "izquierdo" : "derecho"} de la recta: arrástralo o usa las flechas`, "aria-valuenow": num(lin[k], 2) }, svg);
+    });
+    aS = S;
+    hud($("#a-sum"), sig(sum, 2)); hud($("#a-sse"), num(sseH(a, b), 2)); hud($("#a-min"), num(SSEH, 2));
+  }
+  // El arrastre redibuja el SVG: la captura del puntero vive en el SVG, que no se reemplaza.
+  let aS = null, aDrag = null;
+  const aEl = $("#a-chart");
+  aEl.addEventListener("pointerdown", (ev) => { const h = ev.target.closest(".asa"); if (!h) return; aDrag = h.dataset.k; aEl.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  aEl.addEventListener("pointermove", (ev) => { if (!aDrag) return; const q = aSvg(aEl, ev); lin[aDrag] = Math.max(AXH.y0, Math.min(AXH.y1, AXH.y0 + ((aS.B - q.y) / (aS.B - aS.T)) * (AXH.y1 - AXH.y0))); aDibujar(); });
+  ["pointerup", "pointercancel"].forEach((e) => aEl.addEventListener(e, () => (aDrag = null)));
+  aEl.addEventListener("keydown", (ev) => { const h = ev.target.closest(".asa"), d = { ArrowUp: 0.05, ArrowDown: -0.05 }[ev.key]; if (!h || !d) return; ev.preventDefault(); const k = h.dataset.k; lin[k] = Math.max(AXH.y0, Math.min(AXH.y1, lin[k] + d)); aDibujar(); $(`.asa[data-k="${k}"]`, aEl).focus(); });
+  aDibujar();
+  $("#a-plana").onclick = () => { lin.ya = mHY; lin.yb = mHY; aDibujar(); };
+  $("#a-mejor").onclick = async () => {
+    const a0 = lin.ya, b0 = lin.yb, a1 = fitH.a + fitH.b * XA, b1 = fitH.a + fitH.b * XB;
+    await anima(700, (k) => { lin.ya = a0 + (a1 - a0) * k; lin.yb = b0 + (b1 - b0) * k; aDibujar(); });
+  };
+
+  // Revelación: R² con más variables (cálculos propios con los datos reales del estudio)
+  function mco(cols) {
+    const n = nV, p = cols.length + 1;
+    const X = VINO.Price.map((_, i) => [1, ...cols.map((c) => VINO[c][i])]);
+    const A = Array.from({ length: p }, (_, r) => Array.from({ length: p + 1 }, (_, c) => (c < p ? X.reduce((s, f) => s + f[r] * f[c], 0) : X.reduce((s, f, i) => s + f[r] * yv[i], 0))));
+    for (let c = 0; c < p; c++) { let m = c; for (let r = c + 1; r < p; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r; [A[c], A[m]] = [A[m], A[c]]; for (let r = 0; r < p; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= p; k++) A[r][k] -= f * A[c][k]; } }
+    const beta = A.map((f, i) => f[p] / f[i]);
+    const pred = X.map((f) => f.reduce((s, v, i) => s + v * beta[i], 0));
+    const sse = pred.reduce((s, v, i) => s + (yv[i] - v) ** 2, 0), sst = yv.reduce((s, v) => s + (v - mY) ** 2, 0);
+    return { pred, sse, r2: 1 - sse / sst };
+  }
+  const VARS = ["AGST", "HarvestRain", "WinterRain", "Age"];
+  let predAnt = null;
+  function aPred(k) {
+    $$("[data-av]").forEach((b, i) => b.setAttribute("aria-pressed", String(i <= k)));
+    const m = mco(VARS.slice(0, k + 1)), desde = predAnt || m.pred.map(() => mY);
+    const svg = $("#a-pred"), S = ejes(svg, { x0: 6.0, x1: 8.75, y0: 6.0, y1: 8.75, xt: [10, 20, 40, 100].map(idx2v), yt: [10, 20, 40, 100].map(idx2v), fx: (v) => fmt(Math.exp(v - LOG61) * 100), fy: (v) => fmt(Math.exp(v - LOG61) * 100), yl: "Precio real", xl: "Precio que predice el modelo" });
+    sv("line", { x1: S.x(6.0), y1: S.y(6.0), x2: S.x(8.75), y2: S.y(8.75), stroke: css("--teal"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+    const pts = yv.map((y) => sv("circle", { cy: S.y(y), r: 4, fill: css("--navy") }, svg));
+    anima(500, (t) => pts.forEach((c, i) => c.setAttribute("cx", S.x(desde[i] + (m.pred[i] - desde[i]) * t))));
+    predAnt = m.pred;
+    hud($("#a-r2"), num(m.r2, 2)); hud($("#a-sse2"), num(m.sse, 2));
+  }
+  seg("[data-av]", (b) => aPred(VARS.indexOf(b.dataset.av)));
+  aPred(0);
+
+  // ---------- 2 · PENDIENTE ----------
+  // Herramienta: 40 estudiantes inventados, calificación = 5 + 0.5 × horas
+  const RE2 = mulberry(55), EH = [], EC = [];
+  for (let i = 0; i < 40; i++) { const h = RE2() * 8; EH.push(h); EC.push(Math.max(4, Math.min(10, 5 + 0.5 * h + 0.6 * gauss(RE2)))); }
+  const calif = (h) => 5 + 0.5 * h;
+  function phDibujar() {
+    const h = +$("#ph-g").value / 10; $("#ph-gout").textContent = num(h, 1);
+    const svg = $("#ph-chart"), S = ejes(svg, { H: 260, x0: 0, x1: 8, y0: 4, y1: 10, xt: [0, 2, 4, 6, 8], yt: [4, 6, 8, 10], yl: "Calificación", xl: "Horas de estudio" });
+    EH.forEach((x, i) => sv("circle", { cx: S.x(x), cy: S.y(EC[i]), r: 3.2, fill: css("--muted"), opacity: 0.55 }, svg));
+    sv("line", { x1: S.x(0), y1: S.y(calif(0)), x2: S.x(8), y2: S.y(calif(8)), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    const h2 = Math.min(8, h + 1);
+    sv("path", { d: `M${S.x(h)},${S.y(calif(h))} H${S.x(h2)} V${S.y(calif(h2))}`, fill: "none", stroke: css("--coral"), "stroke-width": 2.5 }, svg);
+    txt(svg, (S.x(h) + S.x(h2)) / 2, S.y(calif(h)) + 16, "+1 h", { fill: css("--coral"), "font-weight": 700 });
+    txt(svg, S.x(h2) + 6, (S.y(calif(h)) + S.y(calif(h2))) / 2 + 4, "+0.5", { fill: css("--coral"), "font-weight": 700, "text-anchor": "start" });
+    sv("circle", { cx: S.x(h), cy: S.y(calif(h)), r: 7, fill: css("--tq-naranja"), stroke: css("--ink"), "stroke-width": 2 }, svg);
+    hud($("#ph-paso"), "+0.5 PTS"); hud($("#ph-inv"), "2 HORAS");
+  }
+  $("#ph-g").addEventListener("input", phDibujar); phDibujar();
+
+  // Revelación: simulación alrededor de la recta de Okun
+  const RO = mulberry(1962), OK = { g: [], du: [] };
+  for (let i = 0; i < 52; i++) { const g = Math.max(-2.2, Math.min(4.2, 0.9 + 1.25 * gauss(RO))); OK.g.push(g); OK.du.push(0.3 - 0.3 * g + 0.2 * gauss(RO)); }
+  const okun = (g) => 0.3 - 0.3 * g;
+  function pDibujar() {
+    const g = +$("#p-g").value / 10; $("#p-gout").textContent = sig(g, 1) + " %";
+    const svg = $("#p-chart"), S = ejes(svg, { H: 260, x0: -2.5, x1: 4.5, y0: -1.4, y1: 1.2, xt: [-2, -1, 0, 1, 2, 3, 4], yt: [-1, -0.5, 0, 0.5, 1], cero: 0, fx: (v) => (v > 0 ? "+" : "") + v, fy: (v) => sig(v, 1), yl: "Cambio en desempleo (puntos)", xl: "Crecimiento del trimestre (%)" });
+    OK.g.forEach((x, i) => sv("circle", { cx: S.x(x), cy: S.y(OK.du[i]), r: 3.2, fill: css("--muted"), opacity: 0.55 }, svg));
+    sv("line", { x1: S.x(-2.5), y1: S.y(okun(-2.5)), x2: S.x(4.5), y2: S.y(okun(4.5)), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    const g2 = Math.min(4.5, g + 1);
+    sv("path", { d: `M${S.x(g)},${S.y(okun(g))} H${S.x(g2)} V${S.y(okun(g2))}`, fill: "none", stroke: css("--coral"), "stroke-width": 2.5 }, svg);
+    txt(svg, (S.x(g) + S.x(g2)) / 2, S.y(okun(g)) - 6, "+1", { fill: css("--coral"), "font-weight": 700 });
+    txt(svg, S.x(g2) + 6, (S.y(okun(g)) + S.y(okun(g2))) / 2 + 4, "−0.3", { fill: css("--coral"), "font-weight": 700, "text-anchor": "start" });
+    const c = sv("circle", { cx: S.x(g), cy: S.y(okun(g)), r: 7, fill: css("--tq-naranja"), stroke: css("--ink"), "stroke-width": 2 }, svg);
+    if (pDibujar.ant !== undefined && pDibujar.ant !== g && !REDUCIR) c.animate([{ r: 10 }, { r: 7 }], { duration: 200, easing: "steps(3,end)" });
+    pDibujar.ant = g;
+    hud($("#p-paso"), "−0.3 PTS"); hud($("#p-du"), sig(okun(g), 2) + " PTS");
+  }
+  $("#p-g").addEventListener("input", pDibujar); pDibujar();
+  function pGap() {
+    const u = +$("#p-u").value / 10, k = +$("#p-k").value / 10;
+    $("#p-uout").textContent = num(u, 1) + " %"; $("#p-kout").textContent = num(k, 1);
+    hud($("#p-arriba"), num(Math.max(0, u - 4), 1)); hud($("#p-gap"), num(k * Math.max(0, u - 4), 1) + " %");
+    const av = $("#p-aviso"), fuera = u > 7.5;
+    av.className = "fine" + (fuera ? " bad-txt" : "");
+    av.textContent = fuera ? `Con ${num(u, 1)} % estás fuera del rango de 3 % a 7.5 % que Okun usó: la regla ya no tiene datos que la respalden.` : "Okun advirtió que su regla solo valía con desempleo entre 3 % y 7.5 %: era el rango de sus datos.";
+  }
+  $("#p-u").addEventListener("input", pGap); $("#p-k").addEventListener("input", pGap); pGap();
+
+  // ---------- 3 · INTERCEPTO: 249 pacientes simulados alrededor de 28 − 0.2 × edad ----------
+  const RC = mulberry(1976), CG = { e: [], y: [] };
+  for (let i = 0; i < 249; i++) { const e = 18 + RC() * 74; CG.e.push(e); CG.y.push(Math.max(3, 28 - 0.2 * e + 3 * gauss(RC))); }
+  const cg = (e) => 28 - 0.2 * e;
+  function iDibujar() {
+    const k = +$("#i-e").value / 100;
+    $("#i-eout").textContent = k === 0 ? "solo donde hay pacientes" : k < 1 ? `${Math.round(k * 100)} % del camino` : "hasta los 0 y hasta los 140 años";
+    const svg = $("#i-chart"), S = ejes(svg, { H: 260, x0: 0, x1: 150, y0: -2, y1: 32, xt: [0, 20, 40, 60, 80, 100, 120, 140], yt: [0, 10, 20, 30], cero: 0, yl: "Creatinina al día (mg por kilo)", xl: "Edad (años)" });
+    sv("rect", { x: S.x(18), y: S.T, width: S.x(92) - S.x(18), height: S.B - S.T, fill: css("--teal-soft"), opacity: 0.6 }, svg);
+    txt(svg, (S.x(18) + S.x(92)) / 2, S.T + 12, "aquí hay pacientes", { fill: css("--teal-dark"), "font-weight": 600 });
+    CG.e.forEach((e, i) => sv("circle", { cx: S.x(e), cy: S.y(CG.y[i]), r: 2.2, fill: css("--navy"), opacity: 0.45 }, svg));
+    const xl = 18 - 18 * k, xr = 92 + 48 * k;
+    sv("line", { x1: S.x(18), y1: S.y(cg(18)), x2: S.x(92), y2: S.y(cg(92)), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    if (k > 0) {
+      sv("line", { x1: S.x(xl), y1: S.y(cg(xl)), x2: S.x(18), y2: S.y(cg(18)), stroke: css("--coral"), "stroke-width": 2.5, "stroke-dasharray": "5 4" }, svg);
+      sv("line", { x1: S.x(92), y1: S.y(cg(92)), x2: S.x(xr), y2: S.y(cg(xr)), stroke: css("--coral"), "stroke-width": 2.5, "stroke-dasharray": "5 4" }, svg);
+    }
+    if (k >= 1) {
+      [[0, 28, "28 a los 0 años", "start", 8], [140, 0, "0 a los 140", "end", -4]].forEach(([x, y, t, an, dx]) => {
+        const c = sv("circle", { cx: S.x(x), cy: S.y(y), r: 6, fill: css("--coral"), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+        txt(svg, S.x(x) + dx, S.y(y) - 10, t, { fill: css("--coral"), "font-weight": 700, "text-anchor": an });
+        if (!REDUCIR && iDibujar.k < 1) c.animate([{ r: 0 }, { r: 10 }, { r: 6 }], { duration: 320, easing: "steps(5,end)" });
+      });
+    }
+    iDibujar.k = k;
+    hud($("#i-y0"), k >= 1 ? "28" : "—"); hud($("#i-x0"), k >= 1 ? "140" : "—");
+  }
+  $("#i-e").addEventListener("input", iDibujar); iDibujar();
+  // Herramienta: 60 adultos inventados, peso = −100 + 1 × estatura
+  const RP = mulberry(170), PE = [], PP = [];
+  for (let i = 0; i < 60; i++) { const e = 150 + RP() * 40; PE.push(e); PP.push(-100 + e + 6 * gauss(RP)); }
+  const peso = (e) => -100 + e;
+  function iCentro() {
+    const c = +$("#i-c").value; $("#i-cout").textContent = c + " cm";
+    const svg = $("#i-centro"), S = ejes(svg, { H: 220, x0: 0, x1: 200, y0: -110, y1: 110, xt: [0, 50, 100, 150, 200], yt: [-100, -50, 0, 50, 100], cero: 0, yl: "Peso (kg)", xl: "Estatura (cm)" });
+    sv("rect", { x: S.x(150), y: S.T, width: S.x(190) - S.x(150), height: S.B - S.T, fill: css("--teal-soft"), opacity: 0.6 }, svg);
+    PE.forEach((e, i) => sv("circle", { cx: S.x(e), cy: S.y(PP[i]), r: 2.2, fill: css("--navy"), opacity: 0.45 }, svg));
+    sv("line", { x1: S.x(0), y1: S.y(peso(0)), x2: S.x(200), y2: S.y(peso(200)), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    sv("line", { x1: S.x(c), x2: S.x(c), y1: S.T, y2: S.B, stroke: css("--ink"), "stroke-width": 2 }, svg);
+    const der = c > 110;
+    txt(svg, S.x(c) + (der ? -6 : 6), S.T + 10, `nuevo cero: ${c} cm`, { "text-anchor": der ? "end" : "start", fill: css("--ink"), "font-weight": 600 });
+    sv("circle", { cx: S.x(c), cy: S.y(peso(c)), r: 7, fill: css("--tq-naranja"), stroke: css("--ink"), "stroke-width": 2 }, svg);
+    txt(svg, S.x(c) + (der ? -10 : 10), S.B - 8, `intercepto = ${num(peso(c), 0)} kg`, { "text-anchor": der ? "end" : "start", fill: css("--tq-naranja"), "font-weight": 700 });
+    const enDatos = c >= 150 && c <= 190;
+    hud($("#i-a"), num(peso(c), 0) + " KG" + (enDatos ? " ✓" : " ?"));
+  }
+  $("#i-c").addEventListener("input", iCentro); iCentro();
+  function iDosis() {
+    const a = +$("#i-ed").value; $("#i-edout").textContent = a + " años";
+    const cl = ((140 - a) * 70) / (72 * 1.2);
+    hud($("#i-cl"), fmt(cl) + " ML/MIN"); hud($("#i-dosis"), cl >= 60 ? "HABITUAL" : cl >= 30 ? "REVISAR" : "REDUCIR");
+  }
+  $("#i-ed").addEventListener("input", iDosis); iDosis();
+
+  // ---------- 4 · RESIDUALES ----------
+  const ANCLAS = [[1781, 0], [1790, 10], [1800, 22], [1808, 24], [1815, 20], [1822, 12], [1828, 3], [1831, 0], [1835, -12], [1840, -45], [1845, -85]];
+  const RR = mulberry(1846), URA = { t: [], r: [] };
+  for (let t = 1781; t <= 1845; t++) { let k = 0; while (ANCLAS[k + 1][0] < t) k++; const [t0, v0] = ANCLAS[k], [t1, v1] = ANCLAS[k + 1], u = (t - t0) / (t1 - t0), s = u * u * (3 - 2 * u); URA.t.push(t); URA.r.push(v0 + (v1 - v0) * s + 3.5 * gauss(RR)); }
+  let rOrden = URA.r.slice(), rMostrado = URA.r.slice();
+  function rachas(v) { let mx = 1, c = 1, cambios = 0; for (let i = 1; i < v.length; i++) { if (Math.sign(v[i]) === Math.sign(v[i - 1])) { c++; mx = Math.max(mx, c); } else { c = 1; cambios++; } } return { mx, cambios }; }
+  function rDibujar(vals) {
+    const svg = $("#r-chart"), S = ejes(svg, { H: 240, x0: 1778, x1: 1848, y0: -100, y1: 40, xt: [1780, 1800, 1820, 1840], yt: [-90, -60, -30, 0, 30], cero: 0, fy: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), yl: "Observado − tablas (segundos de arco)", xl: "Año" });
+    let d = ""; URA.t.forEach((t, i) => (d += (i ? "L" : "M") + S.x(t).toFixed(1) + "," + S.y(vals[i]).toFixed(1)));
+    sv("path", { d, fill: "none", stroke: css("--line"), "stroke-width": 1.5 }, svg);
+    URA.t.forEach((t, i) => sv("circle", { cx: S.x(t), cy: S.y(vals[i]), r: 3, fill: vals[i] >= 0 ? css("--teal") : css("--coral") }, svg));
+    const q = rachas(vals); hud($("#r-racha"), q.mx + " AÑOS"); hud($("#r-cambios"), String(q.cambios));
+  }
+  async function rIr(dest) { const ini = rMostrado.slice(); await anima(600, (k) => { rMostrado = ini.map((v, i) => v + (dest[i] - v) * k); rDibujar(rMostrado); }); }
+  rDibujar(rMostrado);
+  $("#r-barajar").onclick = () => { const v = rOrden.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } rIr(v); };
+  $("#r-orden").onclick = () => rIr(URA.r);
+
+  // Juguete: planeta invisible
+  const PHI0 = 237, RJ = mulberry(7), JT = [], JR = [];
+  const jalon = (t, f) => 40 * Math.sin((2 * Math.PI * t) / 70 + (f * Math.PI) / 180);
+  for (let t = 0; t <= 64; t++) { JT.push(t); JR.push(jalon(t, PHI0) + 4 * gauss(RJ)); }
+  let fi = 0, rEncontrado = false;
+  function rJuguete() {
+    $("#r-fout").textContent = fi + "°"; $("#r-f").value = fi;
+    const cs = $("#r-cielo"); cs.replaceChildren();
+    const cx = 180, cy = 85, R2 = 64;
+    sv("rect", { x: 0, y: 0, width: 360, height: 170, fill: css("--tq-noche"), rx: 10 }, cs);
+    for (let i = 0; i < 40; i++) { const r = mulberry(i + 3)(); sv("rect", { x: Math.round(mulberry(i * 7 + 1)() * 356), y: Math.round(r * 166), width: 2, height: 2, fill: css("--tq-crema-suave"), opacity: 0.5 }, cs); }
+    sv("circle", { cx, cy, r: R2, fill: "none", stroke: css("--tq-anil-gris"), "stroke-dasharray": "3 4" }, cs);
+    sv("circle", { cx, cy, r: 34, fill: "none", stroke: css("--tq-gris"), "stroke-dasharray": "2 4" }, cs);
+    sv("circle", { cx, cy, r: 8, fill: css("--tq-comal") }, cs);
+    sv("circle", { cx: cx + 34 * Math.cos(1.1), cy: cy - 34 * Math.sin(1.1), r: 5, fill: css("--tq-vidrio") }, cs);
+    txt(cs, cx + 34 * Math.cos(1.1) + 8, cy - 34 * Math.sin(1.1) - 6, "conocido", { fill: css("--tq-crema"), "text-anchor": "start", "font-size": 10 });
+    const ang = (fi * Math.PI) / 180, px = cx + R2 * Math.cos(ang), py = cy - R2 * Math.sin(ang);
+    const resto = JR.map((r, i) => r - jalon(JT[i], fi)), prom = resto.reduce((s, v) => s + Math.abs(v), 0) / resto.length;
+    const ok = prom < 5.2;
+    if (ok) sv("line", { x1: 330, y1: 165, x2: px, y2: py, stroke: css("--tq-luz"), "stroke-width": 2, opacity: 0.8 }, cs);
+    sv("rect", { x: 318, y: 150, width: 24, height: 14, fill: css("--tq-piedra-oscura") }, cs);
+    const halo = sv("circle", { cx: px, cy: py, r: 16, fill: ok ? css("--tq-anil") : css("--tq-crema"), opacity: 0.18 }, cs);
+    const p = sv("circle", { class: "asa", cx: px, cy: py, r: 10, fill: ok ? css("--tq-anil") : css("--tq-vacio"), stroke: css("--tq-crema"), "stroke-width": 2, tabindex: 0, role: "slider", "aria-label": "Planeta invisible: arrástralo por la órbita o usa las flechas", "aria-valuenow": fi }, cs);
+    txt(cs, 10, 18, ok ? "¡Ahí está! Apunta el telescopio" : "Arrastra el planeta por su órbita", { fill: css("--tq-crema"), "text-anchor": "start", "font-weight": 600 });
+    if (!REDUCIR && ok) halo.animate([{ opacity: 0.1 }, { opacity: 0.45 }, { opacity: 0.1 }], { duration: 900, iterations: 2, easing: "steps(5,end)" });
+    const rs = $("#r-resto"), S = ejes(rs, { H: 170, x0: 0, x1: 64, y0: -60, y1: 60, xt: [0, 16, 32, 48, 64], yt: [-40, 0, 40], cero: 0, fy: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), fx: (v) => "", yl: "Lo que sobra (segundos de arco)", xl: "Tiempo →" });
+    let d = ""; JR.forEach((r, i) => (d += (i ? "L" : "M") + S.x(JT[i]).toFixed(1) + "," + S.y(r).toFixed(1)));
+    sv("path", { d, fill: "none", stroke: css("--line"), "stroke-width": 1.5 }, rs);
+    resto.forEach((v, i) => sv("circle", { cx: S.x(JT[i]), cy: S.y(Math.max(-60, Math.min(60, v))), r: 2.8, fill: ok ? css("--teal") : css("--coral") }, rs));
+    hud($("#r-sobra"), num(prom, 0) + "″"); hud($("#r-tel"), ok ? "¡APUNTA!" : "BUSCANDO");
+    if (ok && !rEncontrado) { rEncontrado = true; const st = $("#r-tel").closest(".stat"); if (!REDUCIR) golpe(st, { alto: 10 }); }
+    if (!ok) rEncontrado = false;
+  }
+  $("#r-f").addEventListener("input", (e) => { fi = +e.target.value; rJuguete(); });
+  const cEl = $("#r-cielo"); let cDrag = false;
+  cEl.addEventListener("pointerdown", (ev) => { if (!ev.target.closest(".asa")) return; cDrag = true; cEl.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  cEl.addEventListener("pointermove", (ev) => { if (!cDrag) return; const q = aSvg(cEl, ev); fi = Math.round(((Math.atan2(85 - q.y, q.x - 180) * 180) / Math.PI + 360) % 360); rJuguete(); });
+  ["pointerup", "pointercancel"].forEach((e) => cEl.addEventListener(e, () => (cDrag = false)));
+  cEl.addEventListener("keydown", (ev) => { const d = { ArrowLeft: 3, ArrowUp: 3, ArrowRight: -3, ArrowDown: -3 }[ev.key]; if (!ev.target.closest(".asa") || !d) return; ev.preventDefault(); fi = (fi + d + 360) % 360; rJuguete(); $(".asa", cEl).focus(); });
+  rJuguete();
+
+  // ---------- 5 · SUPUESTOS: juguete de extrapolación ----------
+  const RS = mulberry(2003), CAL = { x: [], y: [] };
+  for (let i = 0; i < 30; i++) { const x = Math.pow(10, -0.5 + RS()); CAL.x.push(x); CAL.y.push(1.2 + Math.log10(x) + 0.12 * gauss(RS)); }
+  const fitS = ols(CAL.x.map(Math.log10), CAL.y);
+  const seS = Math.sqrt(CAL.y.reduce((s, y, i) => s + (y - (fitS.a + fitS.b * Math.log10(CAL.x[i]))) ** 2, 0) / 28);
+  const juguete = (x) => { const l = Math.log10(x); return 1.2 + l + (l > 0.5 ? 1.1 * (l - 0.5) ** 2 : 0); };
+  let verJuguete = false;
+  const sx2x = (s) => Math.pow(10, Math.log10(0.5) + (s / 100) * (Math.log10(640) - Math.log10(0.5)));
+  function sDibujar() {
+    const xs = sx2x(+$("#s-x").value);
+    $("#s-xout").textContent = (xs < 10 ? num(xs, 1) : fmt(xs)) + " veces el estándar de prueba";
+    const svg = $("#s-chart"), S = ejes(svg, { H: 260, logx: true, x0: 0.3, x1: 1000, y0: 0, y1: 10, xt: [1, 10, 100, 1000], yt: [0, 2, 4, 6, 8, 10], fx: (v) => fmt(v) + "×", yl: "Daño (unidades del juguete)", xl: "Tamaño del trozo (escala log)" });
+    const xmin = Math.min(...CAL.x), xmax = Math.max(...CAL.x);
+    sv("rect", { x: S.x(xmax), y: S.T, width: S.R - S.x(xmax), height: S.B - S.T, fill: css("--coral-soft"), opacity: 0.7 }, svg);
+    txt(svg, S.x(xmax) + 6, S.T + 12, "sin datos", { "text-anchor": "start", fill: css("--coral"), "font-weight": 700 });
+    [[400, "400×", "end", -3], [640, "640×", "start", 3]].forEach(([v, t, an, dx]) => { sv("line", { x1: S.x(v), x2: S.x(v), y1: S.T + 18, y2: S.B, stroke: css("--muted"), "stroke-dasharray": "2 3" }, svg); txt(svg, S.x(v) + dx, S.B - 6, t, { "font-size": 10, "text-anchor": an }); });
+    const n = CAL.x.length, banda = (x) => { const l = Math.log10(x); return 2 * seS * Math.sqrt(1 + 1 / n + (l - fitS.mx) ** 2 / fitS.sxx); };
+    let up = "", dn = ""; const xsP = [];
+    for (let k = 0; k <= 40; k++) { const l = Math.log10(xmin) + (k / 40) * (Math.log10(xs) - Math.log10(xmin)); xsP.push(Math.pow(10, l)); }
+    xsP.forEach((x, i) => { const yh = fitS.a + fitS.b * Math.log10(x); up += (i ? "L" : "M") + S.x(x).toFixed(1) + "," + S.y(Math.min(10, yh + banda(x))).toFixed(1); });
+    xsP.slice().reverse().forEach((x) => { const yh = fitS.a + fitS.b * Math.log10(x); dn += "L" + S.x(x).toFixed(1) + "," + S.y(Math.max(0, yh - banda(x))).toFixed(1); });
+    sv("path", { d: up + dn + "Z", fill: css("--teal"), opacity: 0.15 }, svg);
+    sv("line", { x1: S.x(xmin), y1: S.y(fitS.a + fitS.b * Math.log10(xmin)), x2: S.x(xmax), y2: S.y(fitS.a + fitS.b * Math.log10(xmax)), stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    if (xs > xmax) sv("line", { x1: S.x(xmax), y1: S.y(fitS.a + fitS.b * Math.log10(xmax)), x2: S.x(xs), y2: S.y(fitS.a + fitS.b * Math.log10(xs)), stroke: css("--teal"), "stroke-width": 2.5, "stroke-dasharray": "5 4" }, svg);
+    if (verJuguete) { let d = ""; for (let k = 0; k <= 60; k++) { const x = Math.pow(10, Math.log10(0.3) + (k / 60) * (Math.log10(1000) - Math.log10(0.3))); d += (k ? "L" : "M") + S.x(x).toFixed(1) + "," + S.y(Math.min(10, juguete(x))).toFixed(1); } sv("path", { d, fill: "none", stroke: css("--coral"), "stroke-width": 2.5 }, svg); txt(svg, S.R - 4, S.T + 44, "lo que pasa en el juguete", { "text-anchor": "end", fill: css("--coral"), "font-weight": 700 }); }
+    CAL.x.forEach((x, i) => sv("circle", { cx: S.x(x), cy: S.y(CAL.y[i]), r: 3.2, fill: css("--navy") }, svg));
+    const yh = fitS.a + fitS.b * Math.log10(xs);
+    sv("circle", { cx: S.x(xs), cy: S.y(yh), r: 7, fill: css("--tq-naranja"), stroke: css("--ink"), "stroke-width": 2 }, svg);
+    hud($("#s-pred"), num(yh, 1)); hud($("#s-apoyo"), xs <= xmax ? "30 PRUEBAS" : "0 PRUEBAS");
+  }
+  $("#s-x").addEventListener("input", sDibujar); sDibujar();
+  $("#s-ver").onclick = (e) => { verJuguete = !verJuguete; e.target.textContent = verJuguete ? "Ocultar el juguete" : "Ver el juguete"; sDibujar(); };
+
+  // Diagnóstico de residuales
+  const TRIO = [["embudo", "Dispersión no pareja"], ["ruido", "Se ve bien"], ["curva", "No es recta"]];
+  const OPC = ["Elige", "No es recta", "Dispersión no pareja", "Se ve bien"];
+  const RT = mulberry(11);
+  const trio = $("#s-trio"), resueltos = new Set();
+  TRIO.forEach(([tipo, bien], k) => {
+    const caja = document.createElement("div"); caja.className = "caja";
+    caja.innerHTML = `<b>Gráfica ${k + 1}</b>`;
+    const svg = sv("svg", { viewBox: "0 0 120 90", role: "img", "aria-label": `Gráfica de residuales ${k + 1}` }, caja);
+    sv("rect", { x: 0, y: 0, width: 120, height: 90, fill: css("--cream") }, svg);
+    sv("line", { x1: 4, x2: 116, y1: 45, y2: 45, stroke: css("--muted"), "stroke-dasharray": "3 3" }, svg);
+    for (let i = 0; i < 40; i++) { const x = 6 + (i / 39) * 108, u = (x - 60) / 54; let r = tipo === "curva" ? 26 * (u * u - 0.35) + 5 * gauss(RT) : tipo === "embudo" ? (3 + 30 * ((x - 6) / 108)) * gauss(RT) * 0.7 : 9 * gauss(RT); sv("circle", { cx: x, cy: 45 - Math.max(-40, Math.min(40, r)), r: 2.2, fill: css("--navy") }, svg); }
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", `Diagnóstico de la gráfica ${k + 1}`);
+    OPC.forEach((o, i) => { const op = document.createElement("option"); op.value = i ? o : ""; op.textContent = o; sel.appendChild(op); });
+    sel.onchange = () => {
+      caja.classList.remove("ok", "bad"); if (!sel.value) return;
+      const acierto = sel.value === bien; caja.classList.add(acierto ? "ok" : "bad");
+      if (acierto) resueltos.add(k); else resueltos.delete(k);
+      const fb = $("#s-trio-fb"); fb.hidden = false;
+      if (resueltos.size === 3) { fb.className = "fb ok"; fb.innerHTML = "<b>Bien diagnosticado.</b>La curva dice que la relación no es recta; el embudo, que el error crece con x; la nube sin forma, que la recta está bien… dentro de su rango."; }
+      else { fb.className = "fb"; fb.innerHTML = acierto ? `<b>Esa sí.</b>Faltan ${3 - resueltos.size}.` : "<b>Mira de nuevo.</b>¿Los puntos forman una curva, se abren como embudo o son una nube pareja?"; }
+    };
+    caja.appendChild(sel); trio.appendChild(caja);
+  });
+
+  // ---------- avance ----------
+  const TOTAL = $$("[data-terminar]").length;
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>

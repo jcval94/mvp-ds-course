@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 8 · Reducción dimensional</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos con estética de arcade de 8 bits sobre reducción dimensional: PCA, componentes y varianza explicada. Tres casos reales con el final tapado; apuestas, juntas pistas, giras ejes, reconstruyes caras de pixeles y firmas una decisión antes de ver qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 8 · Reducción dimensional, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados del nivel 8 ===== */
+canvas.fig8{display:block;width:100%;image-rendering:auto;border-radius:8px;background:var(--paper);border:1px solid var(--line);touch-action:manipulation}
+canvas.fig8.pix{image-rendering:pixelated;background:var(--tq-noche);border-color:var(--tq-sombra)}
+.barras{display:grid;gap:6px;margin-top:10px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.barra .pista-b{height:14px;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.barra .pista-b i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:3px;transition:all .35s steps(6,end)}
+.barra .pista-b i.neg{background:var(--coral)}
+.barra .pista-b.centro::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.barra b{font-family:var(--mono);font-size:12px;text-align:right;white-space:nowrap}
+.caras{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.caras figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted)}
+.caras canvas{width:72px;height:72px;image-rendering:pixelated;border-radius:6px;border:2px solid var(--tq-sombra);background:var(--tq-noche)}
+.preguntas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.preguntas button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;cursor:pointer}
+.preguntas button:disabled{opacity:.45;cursor:default}
+.preguntas button.usada{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 8 · Reducción dimensional<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 8 · Muchas columnas, pocos ejes</p>
+    <h1>Nivel 8 · Reducción dimensional</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Clase 17</b><span>Vie 23 abr 2027</span></span><span class="min"></span></a>
+        <a href="#pca"><span class="when despues">DESPUÉS</span><span class="what"><b>PCA</b><span>Riqueza sin ingresos · 1998</span></span><span class="min" data-min="pca">~15 min</span></a>
+        <a href="#componentes"><span class="when despues">DESPUÉS</span><span class="what"><b>Componentes</b><span>Caras en el estadio · 2001</span></span><span class="min" data-min="componentes">~15 min</span></a>
+        <a href="#varianza"><span class="when despues">DESPUÉS</span><span class="what"><b>Varianza explicada</b><span>Medio por ciento · 2008</span></span><span class="min" data-min="varianza">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Práctica posterior a la clase 17. En clase trabajas con Tesco y Madoff; aquí practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · PCA ============ -->
+  <article class="concepto" id="pca" aria-labelledby="t-pca">
+    <div class="escena" data-escena="aldea" data-modo="antes" data-alt="Una calle de casas con íconos de bicicleta, radio y televisión; un encuestador anota y la casilla de ingreso queda vacía"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 17</p>
+      <h2 id="t-pca">Riqueza sin ingresos</h2>
+      <p class="caso">Banco Mundial, Washington, 1998</p>
+      <div class="chips"><span class="chip lime">PCA</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué columnas se mueven juntas?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Dos economistas del Banco Mundial, <b>Deon Filmer</b> y <b>Lant Pritchett</b>, quieren saber cuánto pesa la riqueza de una familia en que sus hijos vayan a la escuela en India. Tienen una encuesta nacional enorme de hogares, pero con un hueco: <b>no pregunta ingresos ni gastos</b>.</p>
+        <p>Sí pregunta qué hay en cada casa: luz eléctrica, radio, bicicleta, televisión, refrigerador, el material del piso, el tipo de baño. Docenas de columnas de «sí» o «no». Necesitan ordenar a los hogares de más pobre a más rico.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Se puede ordenar a los hogares por riqueza solo con la lista de lo que tienen?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que tenían a la mano</h3>
+      <ol class="pistas">
+        <li>Las cosas vienen en paquete: un hogar con refrigerador casi siempre tiene luz y muchas veces tele.</li>
+        <li>Un refrigerador cuesta mucho más que una bicicleta. Parece que habría que pesar cada cosa por su precio.</li>
+        <li>En Indonesia, Nepal y Pakistán había encuestas con lista de bienes <b>y</b> gastos: ahí se podía probar cualquier índice.</li>
+      </ol>
+      <p class="body">Pista 4: dos columnas de hogares simulados, cuartos y aparatos. Gira la regla hasta que los puntos queden lo más repartidos a lo largo de ella.</p>
+      <div class="viz">
+        <label class="slider">Ángulo de la regla: <output id="p-aout">0°</output><input type="range" id="p-ang" min="0" max="175" step="5" value="0"></label>
+        <canvas class="fig8" id="p-regla" aria-label="Hogares simulados por cuartos y aparatos, con una regla que gira y la sombra de cada punto sobre ella"></canvas>
+        <div class="stats">
+          <div class="stat"><small>En la regla</small><span class="big" id="p-var">—</span></div>
+          <div class="stat"><small>Máximo posible</small><span class="big" id="p-max">—</span></div>
+        </div>
+        <p class="fine">Reparto: la varianza de las sombras de los puntos sobre la regla, en porcentaje de la varianza total.</p>
+        <span class="simu">Hogares simulados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Docenas de columnas y ningún peso</h3>
+      <div class="body">
+        <p>Con dos columnas puedes girar una regla a ojo. Con treinta, no hay dibujo posible. Y si sumas «cuántas cosas tiene», la bicicleta vale lo mismo que el refrigerador; si pesas por precio, necesitas precios que la encuesta no tiene y que cambian de un pueblo a otro.</p>
+        <p>Sin un número por hogar, no hay forma de comparar a los niños ricos con los pobres.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>PCA</h3>
+      <div class="body">
+        <p>El <b>análisis de componentes principales</b> (PCA) hace lo que hiciste con la regla, en todas las columnas a la vez: busca la dirección donde los datos están más repartidos. Esa dirección es el <b>primer componente</b>, una suma ponderada de las columnas. Los pesos no salen de precios, sino de cómo se mueven juntas las columnas.</p>
+        <p>Pruébalo con otra encuesta inventada de seis bienes y uno que no tiene que ver con la riqueza: tener perro.</p>
+      </div>
+      <div class="viz">
+        <div class="barras" id="p-pesos" aria-label="Peso de cada bien en el primer componente"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="p-otra">Otra encuesta</button></div>
+        <div class="stats">
+          <div class="stat"><small>PCA vs riqueza</small><span class="big" id="p-rpca">—</span></div>
+          <div class="stat"><small>Conteo vs riqueza</small><span class="big" id="p-rcon">—</span></div>
+        </div>
+        <p class="fine">Correlación de cada índice con la riqueza escondida de la simulación. «Conteo»: cuántos de los siete tiene el hogar.</p>
+        <span class="simu">Encuesta inventada: 400 hogares; la riqueza está escondida y decide la probabilidad de tener cada bien, salvo el perro.</span>
+      </div>
+<pre><span class="c"># Delegas el índice; tú verificas los pesos y lo validas contra algo externo.</span>
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+Xs = StandardScaler().fit_transform(bienes)       <span class="c"># columnas de 0 y 1</span>
+pca = PCA(n_components=1).fit(Xs)
+indice = pca.transform(Xs)[:, 0]
+print(pca.components_[0])                          <span class="c"># ¿tienen sentido los pesos?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>PCA</dt><dd>Análisis de componentes principales: cambia las columnas originales por unas pocas direcciones nuevas, ordenadas de más a menos reparto.</dd>
+        <dt>Primer componente</dt><dd>La dirección donde los datos varían más. Su valor para cada fila es una suma ponderada de las columnas.</dd>
+        <dt>Peso o carga</dt><dd>Cuánto aporta cada columna al componente. Columnas que se mueven con las demás reciben peso grande.</dd>
+        <dt>Estandarizar</dt><dd>Poner cada columna en desviaciones estándar antes del PCA, para que ninguna domine por sus unidades.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="pca" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres parte del equipo en 1998. ¿Con qué ordenas a los hogares?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Contar cuántas cosas tienen</button>
+        <button type="button" data-dec aria-pressed="false">El primer componente</button>
+        <button type="button" data-dec aria-pressed="false">Esperar una encuesta con ingresos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Si muchas columnas se mueven juntas…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-pca">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Más riqueza, más escuela</h3>
+      <div class="escena" data-escena="aldea" data-modo="despues" data-alt="La misma calle: las casas se ordenan de menos a más bienes y de las más equipadas salen más niños hacia la escuela"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="pca">—</b>. Filmer y Pritchett usaron el <b>primer componente</b> de los bienes como índice de riqueza. En Indonesia, Nepal y Pakistán, el índice coincidió con el gasto de los hogares y predijo la asistencia a la escuela al menos tan bien como el gasto.</p>
+        <p>En India, los niños de los hogares más ricos tenían más de 30 puntos porcentuales más probabilidad de ir a la escuela que los de los más pobres. El artículo salió en la revista Demography en 2001.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Brecha escolar</small><span class="big" data-hud="+30 pts">—</span></div>
+        <div class="stat"><small>Grupos DHS</small><span class="big" data-hud="5">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Las Encuestas de Demografía y Salud (DHS), que se levantan en decenas de países, adoptaron un índice de riqueza construido con componentes principales sobre los bienes del hogar, dividido en cinco grupos del mismo tamaño.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Pesar por precio parecía lo correcto, pero no había precios y no hacían falta. El PCA le dio peso a lo que separa a unos hogares de otros, no a lo que es caro, y el índice funcionó tan bien como el gasto donde se pudo comparar.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="pca"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Tesco, cada cliente era una fila con muchísimas columnas de compras. Antes de agrupar, conviene saber qué columnas cuentan casi la misma historia.</span></div>
+      <p class="frase">Si muchas columnas se mueven juntas, una sola dirección puede contar su historia.</p>
+      <p class="src">Fuentes: Filmer y Pritchett, <a href="https://econpapers.repec.org/RePEc:wbk:wbrwps:1994">«Estimating wealth effects without expenditure data — or tears»</a>, documento de trabajo del Banco Mundial 1994 (1998); <a href="https://ideas.repec.org/a/spr/demogr/v38y2001i1p115-132.html">Demography 38(1), 2001</a>; The DHS Program, <a href="https://www.dhsprogram.com/topics/wealth-index/">«Wealth Index»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-pca">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Un solo número para cada taco</h3>
+      <p class="body">Don Juan tiene ocho calificaciones por taco (sabor, salsa, tortilla, temperatura, tamaño…) y quiere un solo número para el menú. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pca" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · COMPONENTES ============ -->
+  <article class="concepto" id="componentes" aria-labelledby="t-comp">
+    <div class="escena" data-escena="estadio" data-modo="antes" data-alt="Torniquetes de un estadio de noche: los aficionados pasan frente a una cámara y una pantalla descompone cada cara en cuadritos"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 17</p>
+      <h2 id="t-comp">Caras en el estadio</h2>
+      <p class="caso">Tampa, Florida, enero de 2001</p>
+      <div class="chips"><span class="chip lime">Componentes</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué captura cada eje?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1991, en el MIT, <b>Matthew Turk</b> y <b>Alex Pentland</b> publican «Eigenfaces for recognition»: cada foto de una cara se describe como una cara promedio más una mezcla de unas pocas «caras propias» (<i>eigenfaces</i>), los componentes principales de muchas fotos. Para reconocer a alguien, se comparan los pesos de la mezcla.</p>
+        <p>El <b>28 de enero de 2001</b>, en el Super Bowl XXXV en Tampa, la policía instala cámaras en los torniquetes del estadio. El sistema de la empresa <b>Viisage</b>, que convierte cada cara en un conjunto de números tipo eigenface, compara a los aficionados contra unas 1,700 caras de archivos policiacos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una cara resumida en unas decenas de números. ¿Qué guardan los primeros componentes?</h3>
+      <div class="mc" data-mc="o1"></div>
+    </div>
+
+    <div class="paso locked" data-after="o1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del método</h3>
+      <ol class="pistas">
+        <li>En las pruebas de Turk y Pentland, el método acertó 96 % con cambios de luz, 85 % con cambios de orientación de la cabeza y 64 % con cambios de tamaño.</li>
+        <li>En el estadio, la gente pasa caminando, con gorras y lentes, de lado y bajo la luz que haya.</li>
+        <li>La lista tenía unas 1,700 caras, de carteristas a terroristas.</li>
+      </ol>
+      <p class="body">Pista 4: estas son caras de pixeles simuladas, cada una con su propia forma y con luz que entra de un lado. Arriba ves los tres primeros componentes de 80 fotos. Mueve la luz de una cara y mira sus pesos.</p>
+      <div class="viz">
+        <div class="caras" id="o-comps"></div>
+        <label class="slider">Luz desde la izquierda o la derecha: <output id="o-lout">centro</output><input type="range" id="o-luz" min="-10" max="10" step="1" value="0"></label>
+        <div class="caras" id="o-cara"></div>
+        <div class="barras" id="o-pesos" aria-label="Pesos de la cara en los tres primeros componentes"></div>
+        <span class="simu">Caras simuladas de 16 por 16 pixeles: 8 personas con 10 luces cada una.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="o1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que más cambia no es la persona</h3>
+      <div class="body">
+        <p>En la simulación, mover la luz cambia muchísimo el peso del primer componente, aunque la persona sea la misma. Los componentes se ordenan por cuánto varían las fotos, no por cuánto sirven para distinguir a una persona de otra.</p>
+        <p>En un estadio, la luz, el ángulo y la gorra cambian más que las caras. Y la policía de Tampa tiene que decidir si lleva la cámara a las calles.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="o1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Componentes</h3>
+      <div class="body">
+        <p>Cada <b>componente</b> es una dirección en el espacio de las columnas; con fotos, es una imagen. Cada fila se describe con sus <b>pesos</b> en los componentes, y con esos pesos se reconstruye: promedio + peso 1 × componente 1 + peso 2 × componente 2… Leer qué captura cada componente es parte del trabajo.</p>
+        <p>Usa las mismas caras simuladas. Reconstruye una con pocos o muchos componentes, y prueba a reconocer a las 8 personas con luz cambiante, con y sin los tres primeros componentes.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Componentes usados: <output id="o-mout">2</output><input type="range" id="o-m" min="1" max="12" step="1" value="2"></label>
+        <div class="caras" id="o-rec"></div>
+        <div class="seg" role="group" aria-label="Componentes para reconocer">
+          <button type="button" data-oq="0" aria-pressed="true">Con los 3 primeros</button>
+          <button type="button" data-oq="1" aria-pressed="false">Sin los 3 primeros</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Aciertos</small><span class="big" id="o-ac">—</span></div>
+          <div class="stat"><small>Error al rearmar</small><span class="big" id="o-err">—</span></div>
+        </div>
+        <p class="fine">Aciertos: de 40 fotos con luz al azar, cuántas reconoce comparando sus pesos con la foto de frente de cada persona.</p>
+        <span class="simu">Caras simuladas.</span>
+      </div>
+<pre><span class="c"># Delegas el PCA; tú miras cada componente antes de confiar en él.</span>
+from sklearn.decomposition import PCA
+pca = PCA(n_components=50).fit(fotos)              <span class="c"># una fila por foto, una columna por pixel</span>
+pesos = pca.transform(nuevas)
+comp1 = pca.components_[0].reshape(alto, ancho)    <span class="c"># ¿es una cara o es la luz?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Componente</dt><dd>Cada una de las direcciones nuevas que encuentra el PCA. Con imágenes se puede dibujar: por eso se llaman «caras propias».</dd>
+        <dt>Peso</dt><dd>Cuánto de cada componente tiene una fila. Los pesos son la nueva descripción, mucho más corta que la original.</dd>
+        <dt>Reconstrucción</dt><dd>Volver a armar la fila con el promedio y unos pocos componentes. Con más componentes, menos error.</dd>
+        <dt>Eigenface</dt><dd>Nombre de los componentes principales de un conjunto de fotos de caras (Turk y Pentland, 1991).</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="o1" data-firma-paso="componentes" data-apuesta="o1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres jefe de la policía de Tampa en 2001. Te ofrecen cámaras para un barrio de bares. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Instalarlas en la calle</button>
+        <button type="button" data-dec aria-pressed="false">Medir antes los errores</button>
+        <button type="button" data-dec aria-pressed="false">No usarlas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de confiar en un componente…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-componentes">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Diecinueve alarmas y nadie detenido</h3>
+      <div class="escena" data-escena="estadio" data-modo="despues" data-alt="Los mismos torniquetes: la pantalla marca coincidencias, pero ninguna termina en un arresto"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="componentes">—</b>. En el Super Bowl, la policía reportó <b>19 coincidencias</b>. Ninguna de esas personas había cometido un delito que ameritara arresto.</p>
+        <p>Meses después, Tampa instaló cámaras de otro proveedor en el barrio de Ybor City. En las bitácoras de julio de 2001 que revisó la ACLU hubo 14 posibles coincidencias: todas falsas, dos de ellas con personas del otro sexo. Ninguna identificación correcta, ningún arresto. La ciudad abandonó el programa; la exjefa de policía Jane Castor dijo después que no recordaba un solo caso útil.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Super Bowl</small><span class="big" data-hud="19 alarmas">—</span></div>
+        <div class="stat"><small>Ybor City</small><span class="big" data-hud="0 de 14">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Ya en 1997, Belhumeur, Hespanha y Kriegman habían señalado que los primeros eigenfaces capturan sobre todo cambios de luz, y que quitar los tres primeros ayuda a reconocer. Las cifras de 1991 venían de fotos tomadas en laboratorio; un torniquete es otra historia.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Los porcentajes de Turk y Pentland salieron de fotos de laboratorio. No decían nada de caras de lado, con gorra y con luz de estadio, donde lo que más cambia entre fotos ya no es quién eres.</p>
+      <p class="veredicto" data-veredicto="o1"></p>
+      <p class="veredicto" data-eco-frase="componentes"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Madoff, la señal estaba en un patrón y no en los papeles que todos revisaban. Aquí pasa al revés: el patrón más grande de las fotos era la luz, no la persona. Antes de usar un componente, mira qué es.</span></div>
+      <p class="frase">El componente que más varía no siempre es el que importa.</p>
+      <p class="src">Fuentes: Turk y Pentland, <a href="https://www.media.mit.edu/publications/eigenfaces-for-recognition-2">«Eigenfaces for recognition»</a>, Journal of Cognitive Neuroscience (1991); <a href="https://www.theregister.com/2001/02/07/feds_use_biometrics_against_super">The Register, «Feds use biometrics against Super Bowl fans»</a> (2001); <a href="https://www.cbsnews.com/news/big-brother-at-the-big-game/">CBS News, «Big Brother at the big game»</a>; ACLU, <a href="https://assets.aclu.org/live/uploads/publications/drawing_blank.pdf">«Drawing a Blank»</a> (2002); <a href="https://www.vice.com/en/article/that-time-the-super-bowl-secretly-used-facial-recognition-software-on-fans/">Vice (2016)</a>; <a href="https://en.wikipedia.org/wiki/Eigenface">Wikipedia, «Eigenface»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-componentes">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Qué dice el primer componente?</h3>
+      <p class="body">Paco hizo PCA con las ventas por día de 30 tacos distintos. El primer componente tiene pesos positivos y parecidos para todos los tacos: sube en quincena y baja a media semana. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="o2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="componentes" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · VARIANZA EXPLICADA ============ -->
+  <article class="concepto" id="varianza" aria-labelledby="t-var">
+    <div class="escena" data-escena="europa" data-modo="antes" data-alt="Laboratorio de genética: una nube de puntos en pantalla con las etiquetas PC1 0.30 por ciento y PC2 0.15 por ciento"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 17</p>
+      <h2 id="t-var">Medio por ciento</h2>
+      <p class="caso">Europa, verano de 2008</p>
+      <div class="chips"><span class="chip lime">Varianza explicada</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué muestra, no solo cuánto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Un equipo encabezado por <b>John Novembre</b> analiza el ADN de europeos del proyecto POPRES. Tras filtrar, quedan <b>1,387 personas</b> y <b>197,146 posiciones</b> del genoma donde la gente difiere (SNP). Cada persona es una fila con casi 200,000 columnas.</p>
+        <p>Corren un PCA. Los dos primeros componentes explican apenas el <b>0.30 %</b> y el <b>0.15 %</b> de la variación total. El artículo va a Nature, y alguien tiene que decidir si esa gráfica merece publicarse.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Dos componentes que explican menos del medio por ciento. ¿Sirven para algo?</h3>
+      <div class="mc" data-mc="v1"></div>
+    </div>
+
+    <div class="paso locked" data-after="v1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que traía el manuscrito</h3>
+      <ol class="pistas">
+        <li>Muchos manuales dicen que hay que quedarse con componentes hasta explicar del 70 al 90 % de la varianza.</li>
+        <li>Solo se incluyó a personas cuyos cuatro abuelos venían del mismo país.</li>
+        <li>El primer componente explica el doble que el segundo.</li>
+      </ol>
+      <p class="body">Pista 4: 150 personas simuladas de seis regiones. Cada columna lleva una señal diminuta de la región, enterrada en ruido. Agrega columnas y mira el porcentaje y la gráfica de los dos primeros componentes.</p>
+      <div class="viz">
+        <label class="slider">Columnas: <output id="v-pout">20</output><input type="range" id="v-p" min="0" max="5" step="1" value="0"></label>
+        <canvas class="fig8 pix" id="v-mapa" aria-label="Personas simuladas en los dos primeros componentes, pintadas por región"></canvas>
+        <div class="stats">
+          <div class="stat"><small>PC1 + PC2</small><span class="big" id="v-pct">—</span></div>
+          <div class="stat"><small>Región correcta</small><span class="big" id="v-ok">—</span></div>
+        </div>
+        <p class="fine">Región correcta: cuántas personas quedan más cerca del centro de su región que del de otra, en la gráfica.</p>
+        <span class="simu">Personas y columnas simuladas; no son datos de POPRES.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="v1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Menos porcentaje, gráfica más clara</h3>
+      <div class="body">
+        <p>En la simulación, al agregar columnas el porcentaje baja y se queda chico, pero la gráfica pasa de una mancha a regiones separadas. Cada columna aporta poquísimo; juntas, el patrón sale.</p>
+        <p>Con la regla de manual, esa gráfica se tira a la basura. Y una editora tiene que decidir antes de que salga el número.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="v1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Varianza explicada</h3>
+      <div class="body">
+        <p>La <b>varianza explicada</b> de un componente es la parte de la variación total que captura. Se grafica en una <b>gráfica de sedimentación</b>, componente por componente, con la suma acumulada. Sirve para decidir cuántos componentes guardar si quieres comprimir; no es una calificación de si el componente muestra algo real. Depende de cuántas columnas hay y de cuánto ruido propio trae cada una.</p>
+        <p>Compara dos tablas inventadas: cinco medidas del cuerpo que se mueven juntas, y 300 columnas con señal tenue.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Tabla">
+          <button type="button" data-vt="0" aria-pressed="true">Cinco medidas</button>
+          <button type="button" data-vt="1" aria-pressed="false">300 columnas</button>
+        </div>
+        <label class="slider">Componentes que guardas: <output id="v-kout">2</output><input type="range" id="v-k" min="1" max="5" step="1" value="2"></label>
+        <canvas class="fig8" id="v-scree" aria-label="Gráfica de sedimentación: varianza explicada por componente y acumulada"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Acumulada</small><span class="big" id="v-acu">—</span></div>
+          <div class="stat"><small>Si nada destacara</small><span class="big" id="v-igual">—</span></div>
+        </div>
+        <p class="fine">«Si nada destacara»: lo que explicaría cada componente si ninguna dirección fuera especial (100 % entre el número de componentes posibles: el menor entre columnas y filas menos una).</p>
+        <span class="simu">Tablas inventadas.</span>
+      </div>
+<pre><span class="c"># Delegas el PCA; tú lees el porcentaje contra el número de columnas y miras la gráfica.</span>
+import numpy as np
+from sklearn.decomposition import PCA
+pca = PCA(n_components=10).fit(X)
+print(pca.explained_variance_ratio_.round(4))
+print(1 / min(X.shape[0] - 1, X.shape[1]))   <span class="c"># lo que tocaría a cada componente si nada destacara</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Varianza explicada</dt><dd>Fracción de la variación total que captura un componente.</dd>
+        <dt>Gráfica de sedimentación</dt><dd>Barras con la varianza explicada de cada componente, de mayor a menor (en inglés, <i>scree plot</i>).</dd>
+        <dt>Regla del 80 %</dt><dd>Costumbre de guardar componentes hasta explicar cerca del 80 % para comprimir. No dice si un componente es real o útil.</dd>
+        <dt>SNP</dt><dd>Posición del genoma donde las personas difieren en una sola letra del ADN.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="v1" data-firma-paso="varianza" data-apuesta="v1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres la editora del artículo en agosto de 2008. ¿Qué decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Rechazar: explica muy poco</button>
+        <button type="button" data-dec aria-pressed="false">Publicar con la cifra a la vista</button>
+        <button type="button" data-dec aria-pressed="false">Pedir más componentes</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un porcentaje chico…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-varianza">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Los genes dibujan Europa</h3>
+      <div class="escena" data-escena="europa" data-modo="despues" data-alt="El mismo laboratorio: la nube de puntos se acomoda y forma la silueta del mapa de Europa"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="varianza">—</b>. Nature publicó «Genes mirror geography within Europe» el <b>31 de agosto de 2008</b>. Girada unos 16 grados, la gráfica de los dos primeros componentes se parece al mapa de Europa: cada país cae cerca de donde está.</p>
+        <p>Con solo esos dos números, el método ubicó a la mitad de las personas a menos de 310 km de su origen y al 90 % a menos de 700 km (en países con más de seis personas en la muestra).</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>PC1 + PC2</small><span class="big" data-hud="0.45 %">—</span></div>
+        <div class="stat"><small>A menos de 700 km</small><span class="big" data-hud="90 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Los autores advirtieron otra consecuencia: si un estudio de genes y enfermedades no toma en cuenta esta estructura, puede encontrar asociaciones falsas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> La regla del 70 al 90 % sirve para comprimir sin perder mucho. Aquí la meta era encontrar estructura entre casi 200,000 columnas, cada una con mucho ruido propio. Con 1,387 personas caben a lo mucho 1,386 componentes; si ninguno destacara, a cada uno le tocaría cerca de 0.07 %. El primero explica más de cuatro veces eso, y lo que muestra es un mapa.</p>
+      <p class="veredicto" data-veredicto="v1"></p>
+      <p class="veredicto" data-eco-frase="varianza"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Tesco, cada compra suelta dice poco de un cliente; miles de compras juntas lo describen. Aquí, cada letra del ADN dice casi nada; 197,146 juntas dibujan un continente.</span></div>
+      <p class="frase">Un porcentaje chico de varianza puede cargar una señal grande: mira qué muestra, no solo cuánto explica.</p>
+      <p class="src">Fuentes: Novembre y otros, <a href="https://faculty.eeb.ucla.edu/Novembre/Novembreetal2008Nature.pdf">«Genes mirror geography within Europe»</a>, Nature (2008); <a href="https://pubmed.ncbi.nlm.nih.gov/18758442/">PubMed 18758442</a>; Ed Yong, <a href="https://www.nationalgeographic.com/science/article/european-genes-mirror-european-geography">«European genes mirror European geography»</a>, National Geographic.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-varianza">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Tirar el análisis?</h3>
+      <p class="body">Paco hizo PCA con 40 columnas de ventas de Tacos Don Juan. El primer componente explica 12 % y quiere tirar el análisis porque «no llega al 80 %». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="v2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="varianza" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 8 · Reducción dimensional</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    p1: { a: 2, opts: [
+      "No: sin ingresos no hay forma de medir riqueza",
+      "Sí, con la junta mensual de bienes y raíces votando el valor de cada cosa",
+      "Sí, si las cosas se mueven juntas: un eje que resuma lo que comparten",
+      "Sí: contando cuántas cosas tiene cada casa, todas valen 1" ],
+      fb: [REGISTRADA, "La junta aprobó que la bicicleta vale «bastante». " + REGISTRADA, REGISTRADA, REGISTRADA] },
+    p2: { a: 1, opts: [
+      "Promediar las ocho sin ver nada más",
+      "Ver si se mueven juntas y usar el primer componente, revisando sus pesos",
+      "Quedarse solo con sabor y tirar las demás",
+      "Que el comité de menú escoja la calificación favorita del mes" ],
+      fb: ["Puede funcionar, pero no sabes si alguna calificación va por su lado y mete ruido al promedio.", "Eso. Si las ocho se mueven juntas, el primer componente las resume; sus pesos te dicen cuáles cuentan y si alguna no tiene que ver.", "Tirar siete columnas sin mirar es perder información que quizá sí importa.", "El comité escogió temperatura en enero y tamaño en febrero."] },
+    o1: { a: 0, opts: [
+      "Lo que más cambia entre fotos, que puede ser la luz y no la persona",
+      "Los rasgos que distinguen a cada persona: por eso van primero",
+      "La nariz, los ojos y la boca, en ese orden",
+      "Lo que decida el comité de caras en su próxima sesión" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El comité no se reconoció en la foto grupal. " + REGISTRADA] },
+    o2: { a: 3, opts: [
+      "Ese componente ya dice qué tacos prefiere la gente",
+      "Tirar el PCA: no sirve si todos los pesos se parecen",
+      "Mandar el componente a la junta de quincena para que lo apruebe",
+      "Es real pero mide la quincena, no los gustos: mirar también los componentes siguientes" ],
+      fb: ["Si todos los tacos pesan parecido, el componente mide cuánto se vende en general, no qué taco gusta más.", "El PCA sí sirvió: descubrió el efecto quincena. Solo que ese no es el que distingue tacos.", "La junta aprobó la quincena por unanimidad y cobró viáticos.", "Eso. Como la luz en las fotos, la quincena mueve todo a la vez. Las diferencias entre tacos estarán en los siguientes componentes."] },
+    v1: { a: 3, opts: [
+      "No: 0.45 % es ruido",
+      "Solo si se agregan componentes hasta llegar al 80 %",
+      "Lo que diga el comité de porcentajes, que se reúne cuando haya quórum",
+      "Pueden: un porcentaje chico de muchísimas columnas puede cargar una señal clara" ],
+      fb: [REGISTRADA, REGISTRADA, "El comité no alcanzó quórum: llegó el 0.45 % de sus miembros. " + REGISTRADA, REGISTRADA] },
+    v2: { a: 0, opts: [
+      "Ver qué ordena ese componente antes de tirarlo: con 40 columnas, 12 % no es poco",
+      "Tirarlo: si no llega al 80 % no sirve",
+      "Agregar columnas hasta que suba el porcentaje",
+      "Turnarlo al comité de porcentajes con copia a la junta de quincena" ],
+      fb: ["Eso. Si las 40 columnas pesaran igual, a cada componente le tocaría 2.5 %. El primero explica casi cinco veces eso; falta ver qué muestra.", "El 80 % es para comprimir, no para decidir si un componente dice algo.", "Más columnas con ruido normalmente bajan el porcentaje, no lo suben.", "La copia llegó, pero sin el componente."] },
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hud = window.hud || ((el, v) => { el.textContent = v; }), golpe = window.golpe || (async () => {}), mosaico = window.mosaico || (() => {}), sellar = window.sellar || (() => {});
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const LETRA = "ABCDE";
+  const limpiar = (el) => { el.textContent = "—"; delete el.dataset.v; };
+  // Paleta para grupos (tokens de la capa arcade)
+  const GRUPO = ["--tq-comal", "--tq-anil", "--tq-salsa", "--teal", "--tq-rosa", "--tq-oro", "--tq-vidrio"];
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  const alDesbloquear = {};
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+    if (alDesbloquear[clave]) alDesbloquear[clave].forEach((f) => f());
+  }
+  // Dibuja una figura cuando su paso se destapa (los pasos tapados miden 0 de ancho en algunos navegadores).
+  const cuando = (clave, f) => { (alDesbloquear[clave] = alDesbloquear[clave] || []).push(f); };
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+  // ---------- utilidades de figuras ----------
+  // Lienzo nítido al tamaño real; devuelve el contexto con unidades CSS.
+  function lienzo(cv, alto) {
+    const w = Math.max(240, cv.clientWidth || cv.parentElement.clientWidth || 320), h = alto || Math.round(w * 0.62), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px";
+    const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    return { x, w, h };
+  }
+  const color = (k) => css(GRUPO[k % GRUPO.length]);
+  // k-means sencillo (Lloyd) sobre puntos [x, y]
+  function kmeans(P, k, iters = 30, ini) {
+    let C = ini ? ini.map((c) => c.slice()) : [];
+    if (!ini) { // k-means++ simplificado
+      C.push(P[Math.floor(Math.random() * P.length)].slice());
+      while (C.length < k) {
+        const d = P.map((p) => Math.min(...C.map((c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2)));
+        let r = Math.random() * d.reduce((a, b) => a + b, 0), j = 0; while (r > d[j] && j < P.length - 1) { r -= d[j]; j++; }
+        C.push(P[j].slice());
+      }
+    }
+    let A = new Array(P.length).fill(0);
+    for (let it = 0; it < iters; it++) {
+      A = P.map((p) => { let b = 0, bd = Infinity; C.forEach((c, j) => { const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2; if (d < bd) { bd = d; b = j; } }); return b; });
+      const S = C.map(() => [0, 0, 0]); P.forEach((p, i) => { S[A[i]][0] += p[0]; S[A[i]][1] += p[1]; S[A[i]][2]++; });
+      C = C.map((c, j) => (S[j][2] ? [S[j][0] / S[j][2], S[j][1] / S[j][2]] : c));
+    }
+    const inercia = P.reduce((s, p, i) => s + (p[0] - C[A[i]][0]) ** 2 + (p[1] - C[A[i]][1]) ** 2, 0);
+    return { C, A, inercia };
+  }
+  function silueta(P, A, k) {
+    let s = 0;
+    for (let i = 0; i < P.length; i++) {
+      const sum = new Array(k).fill(0), n = new Array(k).fill(0);
+      for (let j = 0; j < P.length; j++) { if (i === j) continue; sum[A[j]] += Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); n[A[j]]++; }
+      const a = n[A[i]] ? sum[A[i]] / n[A[i]] : 0; let b = Infinity;
+      for (let c = 0; c < k; c++) if (c !== A[i] && n[c]) b = Math.min(b, sum[c] / n[c]);
+      s += b === Infinity ? 0 : (b - a) / Math.max(a, b);
+    }
+    return s / P.length;
+  }
+
+  // ---------- PCA por la matriz de Gram (filas × filas) ----------
+  // X: arreglo de filas. Devuelve puntajes (n × m), valores propios, varianza total y, si se pide, los componentes en el espacio de columnas.
+  function pcaGram(X, m, conVectores) {
+    const n = X.length, p = X[0].length, mu = new Float64Array(p);
+    X.forEach((r) => { for (let j = 0; j < p; j++) mu[j] += r[j] / n; });
+    const Z = X.map((r) => Float64Array.from(r, (v, j) => v - mu[j]));
+    const G = Array.from({ length: n }, () => new Float64Array(n));
+    for (let i = 0; i < n; i++) for (let k = i; k < n; k++) { let s = 0; const a = Z[i], b = Z[k]; for (let j = 0; j < p; j++) s += a[j] * b[j]; G[i][k] = s; G[k][i] = s; }
+    let total = 0; for (let i = 0; i < n; i++) total += G[i][i];
+    const U = [], lam = [];
+    for (let c = 0; c < m; c++) {
+      let v = Float64Array.from({ length: n }, () => Math.random() - 0.5), l = 0;
+      for (let it = 0; it < 120; it++) {
+        const w = new Float64Array(n);
+        for (let i = 0; i < n; i++) { let s = 0; const g = G[i]; for (let k = 0; k < n; k++) s += g[k] * v[k]; w[i] = s; }
+        U.forEach((u, q) => { let d = 0; for (let i = 0; i < n; i++) d += u[i] * w[i]; for (let i = 0; i < n; i++) w[i] -= d * u[i]; });
+        l = Math.hypot(...w); if (!l) break; for (let i = 0; i < n; i++) v[i] = w[i] / l;
+      }
+      U.push(v); lam.push(l);
+    }
+    const puntajes = Array.from({ length: n }, (_, i) => U.map((u, c) => u[i] * Math.sqrt(lam[c])));
+    let vec = null;
+    if (conVectores) vec = U.map((u, c) => { const v = new Float64Array(p); for (let i = 0; i < n; i++) for (let j = 0; j < p; j++) v[j] += u[i] * Z[i][j]; const s = Math.sqrt(lam[c]) || 1; return v.map((x) => x / s); });
+    return { puntajes, lam, total, mu, vec };
+  }
+  const corr = (a, b) => { const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
+  function barras(caja, filas, rango = 1, centro = true) {
+    caja.innerHTML = filas.map(([et, v]) => { const w = Math.min(50, Math.abs(v) / rango * 50); return `<div class="barra"><span>${et}</span><span class="pista-b${centro ? " centro" : ""}"><i class="${v < 0 ? "neg" : ""}" style="left:${centro ? (v < 0 ? 50 - w : 50) : 0}%;width:${centro ? w : w * 2}%"></i></span><b>${num(v, 2)}</b></div>`; }).join("");
+  }
+
+  // =============== 1 · PCA ===============
+  // Pista 4: la regla que gira sobre dos columnas estandarizadas.
+  const HOG = Array.from({ length: 120 }, () => { const r = gauss(); return [0.8 * r + 0.6 * gauss(), 0.9 * r + 0.45 * gauss()]; });
+  (() => { [0, 1].forEach((j) => { const m = HOG.reduce((s, h) => s + h[j], 0) / HOG.length, sd = Math.sqrt(HOG.reduce((s, h) => s + (h[j] - m) ** 2, 0) / HOG.length); HOG.forEach((h) => (h[j] = (h[j] - m) / sd)); }); })();
+  const C2 = (() => { const c = HOG.reduce((s, h) => s + h[0] * h[1], 0) / HOG.length; return c; })();
+  function regla() {
+    const ang = +$("#p-ang").value; $("#p-aout").textContent = ang + "°";
+    const t = ang * Math.PI / 180, u = [Math.cos(t), Math.sin(t)];
+    const pr = HOG.map((h) => h[0] * u[0] + h[1] * u[1]), v = pr.reduce((s, x) => s + x * x, 0) / pr.length;
+    hud($("#p-var"), Math.round(v / 2 * 100) + " %"); hud($("#p-max"), Math.round((1 + Math.abs(C2)) / 2 * 100) + " %");
+    const cv = $("#p-regla"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 520) * 0.7)), s = Math.min(w, h) / 6.4, cx = w / 2, cy = h / 2, X = (a) => cx + a * s, Y = (b) => cy - b * s;
+    x.strokeStyle = css("--line"); x.beginPath(); x.moveTo(0, cy); x.lineTo(w, cy); x.moveTo(cx, 0); x.lineTo(cx, h); x.stroke();
+    x.fillStyle = css("--muted"); x.font = "11px Inter"; x.fillText("cuartos →", w - 64, cy - 6); x.fillText("aparatos ↑", cx + 6, 12);
+    HOG.forEach((hh, i) => { const q = pr[i]; if (i % 6 === 0) { x.strokeStyle = css("--line"); x.beginPath(); x.moveTo(X(hh[0]), Y(hh[1])); x.lineTo(X(q * u[0]), Y(q * u[1])); x.stroke(); } x.fillStyle = css("--teal"); x.fillRect(X(hh[0]) - 2.5, Y(hh[1]) - 2.5, 5, 5); });
+    x.strokeStyle = css("--coral"); x.lineWidth = 3; x.beginPath(); x.moveTo(X(-3.2 * u[0]), Y(-3.2 * u[1])); x.lineTo(X(3.2 * u[0]), Y(3.2 * u[1])); x.stroke(); x.lineWidth = 1;
+    x.fillStyle = css("--coral"); pr.forEach((q) => x.fillRect(X(q * u[0]) - 1.5, Y(q * u[1]) - 1.5, 3, 3));
+  }
+  $("#p-ang").addEventListener("input", regla); cuando("p1", regla);
+
+  // Herramienta: encuesta inventada, pesos del primer componente
+  const BIENES = [["Luz", -1.2], ["Radio", -0.3], ["Bicicleta", 0], ["Televisión", 0.4], ["Refrigerador", 1], ["Moto", 1.4], ["Perro", null]];
+  function encuesta() {
+    const N = 400, w = Array.from({ length: N }, gauss);
+    const X = w.map((r) => BIENES.map(([, b]) => (b === null ? (Math.random() < 0.4 ? 1 : 0) : Math.random() < 1 / (1 + Math.exp(-2.2 * (r - b))) ? 1 : 0)));
+    const p = BIENES.length, mu = [], sd = [];
+    for (let j = 0; j < p; j++) { mu[j] = X.reduce((s, r) => s + r[j], 0) / N; sd[j] = Math.sqrt(X.reduce((s, r) => s + (r[j] - mu[j]) ** 2, 0) / N) || 1; }
+    const Z = X.map((r) => r.map((v, j) => (v - mu[j]) / sd[j]));
+    const Cm = Array.from({ length: p }, (_, a) => Array.from({ length: p }, (_, b) => Z.reduce((s, r) => s + r[a] * r[b], 0) / N));
+    let v = Array(p).fill(1); for (let it = 0; it < 200; it++) { const nv = Cm.map((row) => row.reduce((s, c, k) => s + c * v[k], 0)); const l = Math.hypot(...nv); v = nv.map((q) => q / l); }
+    if (v.reduce((s, q) => s + q, 0) < 0) v = v.map((q) => -q);
+    const ind = Z.map((r) => r.reduce((s, z, j) => s + z * v[j], 0)), cont = X.map((r) => r.reduce((s, q) => s + q, 0));
+    barras($("#p-pesos"), BIENES.map(([n], j) => [n, v[j]]), 0.6);
+    hud($("#p-rpca"), num(corr(ind, w), 2)); hud($("#p-rcon"), num(corr(cont, w), 2));
+  }
+  $("#p-otra").onclick = encuesta; cuando("p1", encuesta);
+
+  // =============== 2 · COMPONENTES ===============
+  // Caras de 16 × 16: forma propia de cada persona + luz lateral.
+  const LADO = 16;
+  const PERS = Array.from({ length: 8 }, () => ({ fw: Math.random(), es: Math.random(), eh: Math.random(), mw: Math.random(), bd: Math.random(), mh: Math.random() }));
+  function cara(id, L) {
+    const q = PERS[id], im = new Float64Array(LADO * LADO), rx = 5 + q.fw * 1.4, ey = 6 + q.eh * 1.4, ex = 2.2 + q.es * 1.3, my = 11 + q.mh * 1.2, mw = 1.5 + q.mw * 2;
+    const blob = (x, y, cx, cy, s) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * s * s));
+    for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) {
+      const dentro = ((x - 7.5) / rx) ** 2 + ((y - 8) / 6.6) ** 2 < 1;
+      let v = dentro ? 0.72 : 0.12;
+      if (dentro) {
+        v -= 0.55 * (blob(x, y, 7.5 - ex, ey, 0.8) + blob(x, y, 7.5 + ex, ey, 0.8));
+        v -= 0.35 * q.bd * (Math.exp(-((y - (ey - 1.6)) ** 2) / 0.3) * (Math.abs(Math.abs(x - 7.5) - ex) < 1.4 ? 1 : 0));
+        v -= 0.45 * Math.exp(-((y - my) ** 2) / 0.35) * (Math.abs(x - 7.5) < mw ? 1 : 0);
+      }
+      v = v * (1 + 0.6 * L * (x - 7.5) / 7.5) + 0.12 * L * (x - 7.5) / 7.5 + 0.02 * gauss();
+      im[y * LADO + x] = v;
+    }
+    return im;
+  }
+  const FOTOS = [], QUIEN = [];
+  PERS.forEach((_, id) => { for (let k = 0; k < 10; k++) { FOTOS.push(cara(id, -1 + 2 * Math.random())); QUIEN.push(id); } });
+  let PC = null;
+  const pcaCaras = () => PC || (PC = pcaGram(FOTOS, 15, true));
+  function pintarCara(cv, im, normal) {
+    cv.width = LADO; cv.height = LADO; const x = cv.getContext("2d"), d = x.createImageData(LADO, LADO);
+    let lo = 0, hi = 1; if (normal) { lo = Math.min(...im); hi = Math.max(...im); }
+    const a = [14, 13, 34], b = [255, 244, 214];
+    for (let i = 0; i < im.length; i++) { const t = Math.max(0, Math.min(1, (im[i] - lo) / (hi - lo || 1))), k = Math.round(t * 5) / 5; for (let c = 0; c < 3; c++) d.data[i * 4 + c] = Math.round(a[c] + (b[c] - a[c]) * k); d.data[i * 4 + 3] = 255; }
+    x.putImageData(d, 0, 0);
+  }
+  const figura = (caja, et) => { const f = document.createElement("figure"), c = document.createElement("canvas"), t = document.createElement("figcaption"); t.textContent = et; f.append(c, t); caja.appendChild(f); return c; };
+  const pesosDe = (im) => { const P = pcaCaras(); return P.vec.map((v) => { let s = 0; for (let j = 0; j < v.length; j++) s += (im[j] - P.mu[j]) * v[j]; return s; }); };
+  let escalaPeso = 1;
+  function componentes() {
+    const P = pcaCaras(), cj = $("#o-comps"); cj.innerHTML = "";
+    [0, 1, 2].forEach((c) => pintarCara(figura(cj, `Componente ${c + 1} · ${num(P.lam[c] / P.total * 100, 0)} %`), P.vec[c], true));
+    escalaPeso = Math.max(...P.puntajes.map((r) => Math.max(Math.abs(r[0]), Math.abs(r[1]), Math.abs(r[2]))));
+    luz();
+  }
+  function luz() {
+    const L = +$("#o-luz").value / 10; $("#o-lout").textContent = L === 0 ? "centro" : L < 0 ? "izquierda " + Math.abs(L * 10) : "derecha " + L * 10;
+    const im = cara(0, L), cj = $("#o-cara"); cj.innerHTML = ""; pintarCara(figura(cj, "Persona 1"), im, false);
+    const w = pesosDe(im); barras($("#o-pesos"), [0, 1, 2].map((c) => [`Comp. ${c + 1}`, w[c] / escalaPeso]), 1);
+  }
+  $("#o-luz").addEventListener("input", () => PC && luz()); cuando("o1", componentes);
+
+  // Herramienta: reconstrucción y reconocimiento
+  let oq = 0; const PRUEBA = cara(3, 0.7), GAL = PERS.map((_, id) => cara(id, 0)), PROBES = Array.from({ length: 40 }, (_, i) => [i % 8, cara(i % 8, -1 + 2 * Math.random())]);
+  function reconocer() {
+    const P = pcaCaras(), m = +$("#o-m").value; $("#o-mout").textContent = m;
+    const w = pesosDe(PRUEBA), rec = Float64Array.from(P.mu); for (let c = 0; c < m; c++) for (let j = 0; j < rec.length; j++) rec[j] += w[c] * P.vec[c][j];
+    let e = 0, t = 0; for (let j = 0; j < rec.length; j++) { e += (PRUEBA[j] - rec[j]) ** 2; t += (PRUEBA[j] - P.mu[j]) ** 2; }
+    const cj = $("#o-rec"); cj.innerHTML = ""; pintarCara(figura(cj, "Original"), PRUEBA, false); pintarCara(figura(cj, `Con ${m}`), rec, false);
+    const idx = Array.from({ length: m }, (_, c) => c + (oq ? 3 : 0)).filter((c) => c < P.vec.length);
+    const gw = GAL.map(pesosDe); let ok = 0;
+    PROBES.forEach(([id, im]) => { const pw = pesosDe(im); let b = -1, bd = Infinity; gw.forEach((g, k) => { const d = idx.reduce((s, c) => s + (pw[c] - g[c]) ** 2, 0); if (d < bd) { bd = d; b = k; } }); if (b === id) ok++; });
+    hud($("#o-ac"), `${ok} de 40`); hud($("#o-err"), Math.round(e / t * 100) + " %");
+  }
+  $("#o-m").addEventListener("input", () => PC && reconocer());
+  $$("[data-oq]").forEach((b) => (b.onclick = () => { oq = +b.dataset.oq; $$("[data-oq]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (PC) reconocer(); }));
+  cuando("o1", reconocer);
+
+  // =============== 3 · VARIANZA EXPLICADA ===============
+  const REG = [[-1, -0.6], [0, -0.6], [1, -0.6], [-1, 0.6], [0, 0.6], [1, 0.6]], PN = [20, 50, 100, 300, 1000, 2000];
+  const GENTE = Array.from({ length: 150 }, (_, i) => i % 6);
+  function genes(p, eps = 0.2) {
+    const X = GENTE.map(() => new Float64Array(p));
+    for (let j = 0; j < p; j++) { const a = gauss(), b = gauss(); GENTE.forEach((r, i) => (X[i][j] = eps * (a * REG[r][0] + b * REG[r][1]) + gauss())); }
+    return X;
+  }
+  function mapa() {
+    const p = PN[+$("#v-p").value]; $("#v-pout").textContent = fmt(p);
+    const R = pcaGram(genes(p), 2), S = R.puntajes;
+    const cen = REG.map((_, r) => { const q = S.filter((_, i) => GENTE[i] === r); return [q.reduce((s, v) => s + v[0], 0) / q.length, q.reduce((s, v) => s + v[1], 0) / q.length]; });
+    let ok = 0; S.forEach((s, i) => { let b = 0, bd = Infinity; cen.forEach((c, r) => { const d = (s[0] - c[0]) ** 2 + (s[1] - c[1]) ** 2; if (d < bd) { bd = d; b = r; } }); if (b === GENTE[i]) ok++; });
+    hud($("#v-pct"), num((R.lam[0] + R.lam[1]) / R.total * 100, 1) + " %"); hud($("#v-ok"), Math.round(ok / S.length * 100) + " %");
+    const cv = $("#v-mapa"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 520) * 0.62));
+    const mx = Math.max(...S.map((s) => Math.abs(s[0]))) || 1, my = Math.max(...S.map((s) => Math.abs(s[1]))) || 1;
+    x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, w, h);
+    S.forEach((s, i) => { x.fillStyle = color(GENTE[i]); x.fillRect(Math.round(w / 2 + s[0] / mx * (w / 2 - 12)) - 2, Math.round(h / 2 + s[1] / my * (h / 2 - 12)) - 2, 5, 5); });
+    x.fillStyle = css("--tq-crema"); x.font = "8px 'Press Start 2P', monospace"; x.fillText("PC1 →", w - 52, h - 8); x.fillText("PC2", 6, 14);
+  }
+  $("#v-p").addEventListener("input", mapa); cuando("v1", mapa);
+
+  // Herramienta: gráfica de sedimentación
+  let VT = 0, VR = null;
+  function tablaV() {
+    if (VT === 0) { const X = GENTE.map(() => { const t = gauss(); return Float64Array.from({ length: 5 }, () => 0.9 * t + 0.45 * gauss()); }); VR = pcaGram(X, 5); VR.p = 5; }
+    else { VR = pcaGram(genes(300), 10); VR.p = 300; }
+    const kk = $("#v-k"); kk.max = VR.lam.length; if (+kk.value > VR.lam.length) kk.value = VR.lam.length;
+    scree();
+  }
+  function scree() {
+    const k = +$("#v-k").value; $("#v-kout").textContent = k;
+    const fr = VR.lam.map((l) => l / VR.total), acu = fr.slice(0, k).reduce((s, v) => s + v, 0);
+    hud($("#v-acu"), num(acu * 100, 1) + " %"); hud($("#v-igual"), num(100 / Math.min(VR.p, GENTE.length - 1), 2) + " %");
+    const cv = $("#v-scree"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.55)), L = 36, B = 24, T = 10, bw = (w - L - 10) / fr.length, Y = (v) => T + (1 - v) * (h - T - B);
+    x.strokeStyle = css("--line"); x.fillStyle = css("--muted"); x.font = "11px Inter";
+    [0, 0.5, 1].forEach((v) => { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - 6, Y(v)); x.stroke(); x.fillText(v * 100 + " %", 2, Y(v) + 4); });
+    let c = 0; x.beginPath();
+    fr.forEach((f, i) => { x.fillStyle = i < k ? css("--teal") : css("--line"); x.fillRect(L + i * bw + 3, Y(f), bw - 6, Y(0) - Y(f)); x.fillStyle = css("--muted"); x.fillText(String(i + 1), L + i * bw + bw / 2 - 3, h - 8); c += f; const px = L + i * bw + bw / 2; i ? x.lineTo(px, Y(c)) : x.moveTo(px, Y(c)); });
+    x.strokeStyle = css("--coral"); x.lineWidth = 2; x.stroke(); x.lineWidth = 1; x.fillStyle = css("--coral"); x.fillText("acumulada", w - 70, Y(Math.min(1, c)) + 14);
+  }
+  $("#v-k").addEventListener("input", () => VR && scree());
+  $$("[data-vt]").forEach((b) => (b.onclick = () => { VT = +b.dataset.vt; $$("[data-vt]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); tablaV(); }));
+  cuando("v1", tablaV);
+
+  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (desbloqueados.has("p1")) regla(); if (desbloqueados.has("v1")) { mapa(); if (VR) scree(); } }, 200); });
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

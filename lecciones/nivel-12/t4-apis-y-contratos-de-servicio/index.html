@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · APIs y contratos de servicio</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: tres casos reales de APIs con el final tapado (errores y versionado, request y response, health check con FastAPI). El alumno apuesta, revisa pistas, prueba simuladores y código explicado línea por línea, y firma una decisión antes de ver qué pasó. Estilo arcade de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N12 · APIs y contratos de servicio, estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+
+/* ===== código en receta: cada línea con su traducción (modelo N12) ===== */
+.stepper.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.stepper.rc .st-tit{font-family:var(--mono);font-size:13px;color:var(--lime);font-weight:600;margin:0 0 8px;overflow-wrap:anywhere}
+.stepper.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper.rc .expl b{color:var(--lime)}
+.stepper.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-ctit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-crema-suave);margin:0 0 6px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:20px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-uni{font-size:14px;color:#c7d2dc}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-size:14px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris);text-align:left}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;margin:0}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600;overflow-wrap:anywhere}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * .8ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * .8ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-res[hidden]{display:none}
+.rc-msg{margin:0;font-size:15px;font-weight:700;line-height:1.4}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.aviso{color:var(--tq-comal-claro)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+/* piezas de dibujo para los resultados */
+.dz-fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dz-t{width:26px;height:26px;display:inline-grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:9px;border-radius:2px;background:var(--tq-vacio);color:var(--tq-crema);box-shadow:inset -3px -3px 0 #00000040}
+.dz-t.ok{background:var(--lime);color:var(--navy)}
+.dz-t.mal{background:var(--tq-salsa);color:#fff}
+.dz-t.oro{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-t.azul{background:var(--tq-anil);color:#fff}
+.dz-t.gris{background:var(--tq-gris);color:var(--tq-crema)}
+.dz-t.hueco{background:transparent;border:2px dashed var(--tq-gris);box-shadow:none}
+.dz-t.chico{width:12px;height:12px;box-shadow:none}
+.dz-letrero{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:10px;line-height:1.5;padding:7px 10px;border:3px solid var(--tq-sombra);box-shadow:3px 3px 0 var(--tq-sombra);background:var(--tq-vacio);color:var(--tq-crema)}
+.dz-letrero.ok{background:var(--lime);color:var(--navy)}
+.dz-letrero.mal{background:var(--tq-salsa);color:#fff}
+.dz-letrero.aviso{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-letrero.azul{background:var(--tq-anil);color:#fff}
+.dz-carril{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.dz-et{flex:1 1 0;min-width:64px;display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;line-height:1.25;color:var(--tq-crema);background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);border-radius:4px;padding:8px 4px}
+.dz-et b{font-family:var(--pixel);font-size:14px;line-height:1}
+.dz-et.ok{border-color:var(--lime)}.dz-et.ok b{color:var(--lime)}
+.dz-et.mal{border-color:var(--tq-salsa)}.dz-et.mal b{color:var(--tq-salsa-clara)}
+.dz-et.gris{opacity:.45}
+.dz-et.aviso{border-color:var(--tq-comal)}.dz-et.aviso b{color:var(--tq-comal-claro)}
+.dz-flecha{align-self:center;color:var(--tq-gris);font-family:var(--pixel);font-size:10px}
+.dz-barra{display:flex;height:24px;border:2px solid var(--tq-sombra);background:var(--tq-tinta)}
+.dz-barra i{display:block;height:100%;min-width:0}
+.dz-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c7d2dc}
+.dz-ley span{display:inline-flex;align-items:center;gap:5px}
+.dz-ley i{width:10px;height:10px;display:inline-block}
+.dz-ficha{background:var(--tq-crema);color:var(--ink);border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.dz-ficha .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dashed #00000025;padding:2px 0}
+.dz-ficha .r:last-child{border-bottom:0}
+.dz-ficha .r span{overflow-wrap:anywhere}
+.dz-ficha .r.oculto{background:repeating-linear-gradient(45deg,#00000010 0 4px,transparent 4px 8px)}
+.dz-ficha .r.malo{color:#9b2d20;font-weight:700}
+.dz-ficha .tit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--muted)}
+.dz-chat{display:grid;gap:6px}
+.dz-burb{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.dz-burb.cli{justify-self:end;background:var(--tq-crema);color:var(--ink);border-bottom-right-radius:2px}
+.dz-burb.bot{justify-self:start;background:var(--tq-anil);color:#fff;border-bottom-left-radius:2px}
+.dz-burb.tachado{opacity:.55;text-decoration:line-through}
+.dz-burb small{display:block;font-family:var(--pixel);font-size:8px;line-height:1.5;opacity:.85;margin-bottom:2px;text-decoration:none}
+.dz-rejilla{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.dz-rejilla i{aspect-ratio:1;background:var(--tq-vacio)}
+.dz-rejilla i.ok{background:var(--lime)}.dz-rejilla i.mal{background:var(--tq-salsa)}
+.dz-tabla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);background:var(--tq-crema);color:var(--ink);font-size:13px}
+.dz-tabla span{padding:4px 6px;border:1px solid #00000020;overflow-wrap:anywhere}
+.dz-tabla .h{font-weight:700;background:#0000000d}
+.dz-tabla .malo{background:var(--tq-salsa);color:#fff;font-weight:700}
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · APIs y contratos de servicio<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Código que otros pueden usar</p>
+    <h1>Nivel 12 · APIs y contratos de servicio</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo de 2027"><span class="when clase">CLASE 9</span><span class="what"><b>Clase 9</b><span>Vie 19 mar 2027</span></span><span class="min"></span></a><a href="#errores"><span class="when despues">DESPUÉS</span><span class="what"><b>Errores y versionado</b><span>Clientes de Twitter · 2023</span></span><span class="min" data-min="errores">~15 min</span></a><a href="#request"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Request y response</b><span>Una liga de First American · 2019</span></span><span class="min" data-min="request">~15 min</span></a><a href="#salud"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>FastAPI y health check</b><span>Los DNS de Facebook · 2021</span></span><span class="min" data-min="salud">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">La primera va después de la clase 9. Las otras dos son práctica libre: hazlas cuando quieras. Tú trabajas en Colab, guardas en Git y GitHub y le encargas código a Codex; aquí ves qué pasa cuando ese código habla con otros servicios. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · ERRORES Y VERSIONADO ============ -->
+  <article class="concepto" id="errores" aria-labelledby="t-err">
+    <div class="escena" data-escena="apps" data-modo="antes" data-alt="Un escritorio de noche: en el monitor, una app de Twitter de terceros pide su línea de tiempo y de pronto todas las peticiones vuelven con error"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 9</p>
+      <h2 id="t-err">Clientes de Twitter</h2>
+      <p class="caso">Estados Unidos, 12 de enero de 2023</p>
+      <div class="chips"><span class="chip lime">Errores y versionado</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué me prometieron por escrito?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Tweetbot</b> (de Tapbots, de Paul Haddad y Mark Jardine) y <b>Twitterrific</b> (de Iconfactory, en el mercado desde 2007) son apps hechas por otras empresas para leer y publicar en Twitter. No guardan los tuits: los piden a la <b>API</b> de Twitter, la puerta por la que un programa le pide datos a otro.</p>
+        <p>El jueves 12 de enero de 2023, hacia las 7:30 de la noche, hora del Pacífico, todas las peticiones de esas apps empiezan a fallar. Miles de usuarios que pagan suscripción escriben para preguntar qué pasa. Twitter no dice nada.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Todas las peticiones fallan y nadie explica nada. ¿Qué es lo más probable?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía esa noche</h3>
+      <ol class="pistas">
+        <li>No falla una sola app: fallan a la vez varias de las más populares hechas fuera de Twitter (Tweetbot, Twitterrific y Echofon). Haddad lo resume así: «todas las peticiones de las apps a la API están fallando».</li>
+        <li>Twitter venía de meses de despidos masivos y fallas. Haddad escribió: «espero que lo que sea que está pasando en Twitter sea solo algún bot automático contra el spam».</li>
+        <li>En el foro de desarrolladores de Twitter, alguien reporta que en el portal las apps aparecen como «Suspended».</li>
+      </ol>
+      <p class="body">Pista 4: una app inventada de horarios de camiones le pide datos a una API pública. Esta es su bitácora de una noche: cada renglón es una petición con el código de estado que devolvió el servidor. Toca cada renglón y decide de quién es el problema.</p>
+      <div class="viz">
+        <div class="bitacora" id="e-bit" role="group" aria-label="Bitácora de peticiones de la app de camiones"></div>
+        <p class="fb" id="e-bitfb" aria-live="polite">Toca un renglón.</p>
+        <div class="stats">
+          <div class="stat"><small>Del servidor (5xx)</small><span class="big" id="e-5">—</span></div>
+          <div class="stat"><small>De la petición (4xx)</small><span class="big" id="e-4">—</span></div>
+        </div>
+        <span class="simu">Bitácora inventada de una app de camiones; no son las peticiones de 2023.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Los usuarios no esperan</h3>
+      <div class="body">
+        <p>Si es una falla de Twitter, lo mejor es esperar y no tocar nada. Si es un cambio de reglas, cada día de espera es un día que los usuarios pagan por una app que no sirve.</p>
+        <p>Y no hay a quién preguntar: Twitter no contesta.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Errores y versionado</h3>
+      <div class="body">
+        <p>Una API es un <b>contrato</b>: qué puedes pedir, qué te devuelve y qué pasa cuando algo sale mal. Cada respuesta trae un <b>código de estado</b>: los 200 dicen «todo bien»; los 400, «algo en tu petición o en tus permisos»; los 500, «falló el servidor». Un 500 se reintenta más tarde; un 400 no se arregla reintentando.</p>
+        <p>Cuando quien da la API necesita cambiar algo que rompería a sus clientes, lo honesto es <b>versionar</b>: publicar una versión nueva (<code>/v2/</code>), avisar con fecha y retirar la vieja después. Prueba con otro caso: una estación de clima escolar inventada quiere renombrar el campo <code>temp</code>. Tiene 40 apps clientes.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo hace el cambio">
+          <button type="button" data-ev="0" aria-pressed="true">Cambia v1 sin aviso</button>
+          <button type="button" data-ev="1" aria-pressed="false">v2 y retira v1 en 6 meses</button>
+          <button type="button" data-ev="2" aria-pressed="false">v2 y nunca retira v1</button>
+        </div>
+        <label class="slider">Mes después del cambio: <output id="e-mout">0</output><input type="range" id="e-mes" min="0" max="12" step="1" value="0"></label>
+        <div class="rejilla" id="e-apps" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 apps clientes: verdes funcionan, rojas rotas, amarillas avisadas"></div>
+        <div class="legend" style="justify-content:center"><span><i style="background:var(--teal)"></i>Funciona</span><span><i style="background:var(--tq-comal)"></i>En v1, avisada</span><span><i style="background:var(--tq-salsa)"></i>Rota</span></div>
+        <div class="stats">
+          <div class="stat"><small>Apps rotas</small><span class="big" id="e-rotas">—</span></div>
+          <div class="stat"><small>Versiones vivas</small><span class="big" id="e-vers">—</span></div>
+        </div>
+        <p class="fine" id="e-nota">Mueve los meses.</p>
+        <span class="simu">Estación inventada: 40 apps, cada mes migra a v2 una cuarta parte de las que faltan después del aviso.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se lee un código de estado en Python. No necesitas leer código: cada línea trae su traducción. Elige qué contesta la API y avanza paso a paso.</p>
+      <div data-receta="codigo"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>API</dt><dd>La puerta por la que un programa le pide datos o acciones a otro, con reglas fijas.</dd>
+        <dt>Código de estado</dt><dd>Número de tres cifras en cada respuesta: 2xx bien, 4xx problema de la petición o de permisos, 5xx problema del servidor.</dd>
+        <dt>Contrato</dt><dd>Lo que la API promete por escrito: qué pedir, qué devuelve, cuántas peticiones, qué está permitido.</dd>
+        <dt>Versionado</dt><dd>Dar número a cada versión del contrato (<code>/v1/</code>, <code>/v2/</code>) para cambiar sin romper a quien usa la anterior.</dd>
+        <dt>Aviso de retiro (deprecación)</dt><dd>Aviso de que algo se va a retirar, con fecha, para que los clientes migren a tiempo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="errores" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es viernes 13 de enero y diriges Iconfactory. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Esperar a que Twitter lo arregle</button>
+        <button type="button" data-dec aria-pressed="false">Avisar a usuarios y preparar plan B</button>
+        <button type="button" data-dec aria-pressed="false">Cambiar el código y reintentar</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando una API me falla…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-errores">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Reglas «de siempre», escritas después</h3>
+      <div class="escena" data-escena="apps" data-modo="despues" data-alt="El mismo escritorio: las peticiones vuelven marcadas como suspendidas y al final aparece el letrero app retirada"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="errores">—</b>. No era una falla. El 17 de enero, la cuenta de desarrolladores de Twitter dijo que estaba «haciendo cumplir sus reglas de API de siempre», sin decir cuáles. El 19 de enero en la noche cambió sus términos: ahora prohibían usar la API para «crear o intentar crear un sustituto o servicio similar» a las apps de Twitter.</p>
+        <p>Ese mismo 19 de enero, Iconfactory retiró Twitterrific de la App Store después de 16 años y dijo que Twitter ya no era «confiable». Tapbots cerró Tweetbot y aceleró Ivory, su app para Mastodon.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Aviso previo</small><span class="big" data-hud="0 días">—</span></div>
+        <div class="stat"><small>Regla escrita</small><span class="big" data-hud="7 días">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El contrato cambió sin versión nueva, sin fecha y sin explicación, y se aplicó antes de escribirse. Ninguna línea de código del lado de las apps podía arreglar eso.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Los despidos y las fallas hacían creíble un error técnico. Pero un error del servidor no escoge a quién afecta: aquí fallaban justo las apps de terceros, y el portal las marcaba como suspendidas. Un error que solo te pega a ti habla de tu contrato, no de sus servidores.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="errores"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando el código que te escriba la IA llame a una API, pídele que distinga los 4xx de los 5xx y que guarde el mensaje de error completo. «No funcionó» no es un diagnóstico.</span></div>
+      <p class="frase">Antes de reintentar, lee qué dice el error y qué promete el contrato.</p>
+      <p class="src">Fuentes: <a href="https://techcrunch.com/2023/01/12/third-party-twitter-apps-tweetbot-twitterrific-echofon-down/">TechCrunch, «Third-party Twitter apps Tweetbot, Twitterrific, Echofon down»</a> (12 ene 2023); <a href="https://www.macrumors.com/2023/01/17/twitter-third-party-apps-intentionally-blocked">MacRumors, «Twitter Confirms Third-Party Apps Like Tweetbot Were Intentionally Blocked»</a>; <a href="https://techcrunch.com/2023/01/19/twitterrific-tweetbot-app-store-removal-twitter-api/">TechCrunch, retiro de Twitterrific y nuevos términos</a> (19 ene 2023); <a href="https://www.engadget.com/tweetbots-twitter-client-shutdown-195533095.html">Engadget, cierre de Tweetbot</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-errores">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La tableta que reintenta</h3>
+      <p class="body">La tableta de Tacos Don Juan recibe pedidos de una app de entregas. Desde ayer, la API responde <code>401 Unauthorized</code> a cada petición. Paco quiere que la tableta reintente cada 5 segundos hasta que entre. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="errores" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · REQUEST Y RESPONSE ============ -->
+  <article class="concepto" id="request" aria-labelledby="t-req">
+    <div class="escena" data-escena="liga" data-modo="antes" data-alt="Una oficina de escrituras: en la pantalla, una liga con un número de nueve dígitos y documentos tapados que esperan respuesta"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Práctica libre</p>
+      <h2 id="t-req">Una liga de First American</h2>
+      <p class="caso">Estado de Washington, mayo de 2019</p>
+      <div class="chips"><span class="chip lime">Request y response</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿a quién le contesta el servidor?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>First American Financial</b> es una de las aseguradoras de títulos de propiedad más grandes de Estados Unidos. Cuando alguien compra una casa, la empresa comparte los papeles de la operación con una liga a su sitio web.</p>
+        <p>En mayo de 2019, <b>Ben Shoval</b>, un desarrollador inmobiliario del estado de Washington, abre una de esas ligas. Cada vez que su navegador abre la liga hace una <b>petición</b> (request) y el servidor le manda una <b>respuesta</b> (response). Shoval se fija en la liga y prueba algo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Shoval cambia un dígito del número de su liga. ¿Qué le responde el servidor?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae la liga</h3>
+      <ol class="pistas">
+        <li>La liga lleva un número de registro de nueve dígitos.</li>
+        <li>Las ligas solo se mandan a las partes de cada operación. No aparecen publicadas en ningún lado ni en buscadores.</li>
+        <li>Para abrir la liga no se pide usuario ni contraseña.</li>
+      </ol>
+      <p class="body">Pista 4: en un salón de fiestas inventado, el guardarropa entrega fichas numeradas. Tú tienes la 23. Pide otras fichas y elige si el encargado revisa o no a quién le entrega.</p>
+      <div class="viz">
+        <label class="slider">Ficha que pides: <output id="r-fout">23</output><input type="range" id="r-ficha" min="1" max="60" step="1" value="23"></label>
+        <div class="seg" role="group" aria-label="Qué revisa el encargado">
+          <button type="button" data-rg="0" aria-pressed="true">Solo que la ficha exista</button>
+          <button type="button" data-rg="1" aria-pressed="false">Que la ficha sea tuya</button>
+        </div>
+        <svg id="r-guarda" viewBox="0 0 360 150" role="img" aria-label="El guardarropa entrega o niega un abrigo según la ficha pedida"></svg>
+        <div class="stats">
+          <div class="stat"><small>Abrigos ajenos</small><span class="big" id="r-ajenos">0</span></div>
+          <div class="stat"><small>Fichas probadas</small><span class="big" id="r-prob">0</span></div>
+        </div>
+        <span class="simu">Guardarropa inventado de 60 abrigos; no es el sistema de First American.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Apagar también duele</h3>
+      <div class="body">
+        <p>El sitio sirve documentos de operaciones en curso: compradores, bancos y notarías lo usan todos los días. Apagarlo hoy deja a todos sin sus papeles; dejarlo prendido mientras se arregla deja la puerta como está.</p>
+        <p>Shoval escribe a la empresa y casi nadie le contesta.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Request y response</h3>
+      <div class="body">
+        <p>Cada petición lleva un <b>método</b> (<code>GET</code> para leer, <code>POST</code> para crear), una <b>ruta</b> (<code>/libros/12</code>), y <b>encabezados</b>, como el token que dice quién eres. La respuesta trae un código de estado, encabezados y un <b>cuerpo</b>, casi siempre en JSON.</p>
+        <p>Lo que decide qué se entrega es el servidor, no la pantalla. Arma peticiones a una API inventada de una biblioteca escolar y mira la respuesta completa, no solo lo que la app enseña.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Petición">
+          <button type="button" data-rq="0" aria-pressed="true">GET /libros/12</button>
+          <button type="button" data-rq="1" aria-pressed="false">GET /libros/999</button>
+          <button type="button" data-rq="2" aria-pressed="false">GET /prestamos sin token</button>
+          <button type="button" data-rq="3" aria-pressed="false">POST /prestamos vacío</button>
+        </div>
+        <div class="seg" role="group" aria-label="Qué ves">
+          <button type="button" data-rv="0" aria-pressed="true">Lo que muestra la app</button>
+          <button type="button" data-rv="1" aria-pressed="false">La respuesta completa</button>
+        </div>
+        <div class="json" id="r-json" aria-live="polite"></div>
+        <div class="stats">
+          <div class="stat"><small>Código</small><span class="big" id="r-cod">—</span></div>
+          <div class="stat"><small>Campos</small><span class="big" id="r-campos">—</span></div>
+        </div>
+        <span class="simu">API inventada de una biblioteca escolar.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se ve una petición en código, con su traducción. Elige qué pides y avanza paso a paso.</p>
+      <div data-receta="pedido"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Petición (request)</dt><dd>Lo que el cliente manda: método, ruta, encabezados y, a veces, un cuerpo.</dd>
+        <dt>Respuesta (response)</dt><dd>Lo que el servidor regresa: código de estado, encabezados y cuerpo.</dd>
+        <dt>Ruta (endpoint)</dt><dd>Una dirección concreta de la API, como /libros/12.</dd>
+        <dt>Ficha de identidad (token)</dt><dd>Una cadena que viaja en los encabezados y dice quién hace la petición.</dd>
+        <dt>Autorización</dt><dd>La revisión, en cada petición, de que quien pide algo tiene derecho a eso.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="request" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Te llega el reporte de Shoval y diriges seguridad. ¿Qué haces hoy?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Apagar el sitio hoy</button>
+        <button type="button" data-dec aria-pressed="false">Arreglarlo en la próxima versión</button>
+        <button type="button" data-dec aria-pressed="false">Pedir pruebas antes de mover algo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una liga difícil de adivinar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-request">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>885 millones de documentos</h3>
+      <div class="escena" data-escena="liga" data-modo="despues" data-alt="La misma oficina: el número de la liga sube y por cada número sale el documento de otra persona, hasta que el sitio se apaga"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="request">—</b>. Al cambiar el número, el servidor le devolvía <b>los documentos de otras personas</b>: estados de cuenta, números de seguro social, licencias de manejo. Los números eran consecutivos. El 000000075 llevaba a una operación de 2003 y los más altos llegaban casi al presente.</p>
+        <p>Shoval se lo contó al periodista Brian Krebs, que lo confirmó y publicó el viernes 24 de mayo de 2019. Ese mismo día, a las 2 de la tarde (hora del Este), la empresa ya había apagado el sitio.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Documentos expuestos</small><span class="big" data-hud="885 millones">—</span></div>
+        <div class="stat"><small>Multa de la SEC</small><span class="big" data-hud="487,616 USD">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En 2021, la SEC encontró que el propio personal de seguridad había detectado la falla <b>meses antes</b> y no la había corregido como pedían las reglas de la empresa. First American pagó la multa sin admitir ni negar los hallazgos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que las ligas no estuvieran publicadas no protegía nada: el servidor contestaba a cualquier petición con un número válido. Una liga escondida no es una cerradura; la cerradura es que el servidor revise, en cada petición, si quien pide tiene derecho.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="request"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Cuando pruebes una API (tuya o ajena), cambia un dato de la petición y mira qué responde. Si Codex te escribe un endpoint, pregúntale: ¿dónde revisa este código que el dato sea de quien lo pide?</span></div>
+      <p class="frase">Una liga difícil de adivinar no es una cerradura.</p>
+      <p class="src">Fuentes: <a href="https://krebsonsecurity.com/2019/05/first-american-financial-corp-leaked-hundreds-of-millions-of-title-insurance-records/">KrebsOnSecurity, «First American Financial Corp. Leaked Hundreds of Millions of Title Insurance Records»</a> (24 may 2019); <a href="https://www.sec.gov/news/press-release/2021-102">SEC, comunicado 2021-102</a> (15 jun 2021); <a href="https://techcrunch.com/2019/05/24/first-american-millions-sensitive-records">TechCrunch, 24 may 2019</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-request">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>«Consulta tu pedido»</h3>
+      <p class="body">Paco hizo una página para que cada cliente vea su pedido: <code>tacosdonjuan.mx/pedido?n=1043</code>. Los números van en orden. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="request" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · FASTAPI Y HEALTH CHECK ============ -->
+  <article class="concepto" id="salud" aria-labelledby="t-sal">
+    <div class="escena" data-escena="dns" data-modo="antes" data-alt="Mapa con seis torres DNS conectadas por una red troncal a un centro de datos; un ingeniero corre un comando de mantenimiento"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Práctica libre</p>
+      <h2 id="t-sal">Los DNS de Facebook</h2>
+      <p class="caso">Menlo Park, California, 4 de octubre de 2021</p>
+      <div class="chips"><span class="chip lime">FastAPI y health check</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué pasa si todos fallan juntos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Para entrar a facebook.com, tu teléfono primero pregunta a un servidor <b>DNS</b> a qué dirección ir. Los DNS de Facebook viven en sitios pequeños repartidos por el mundo, y cada uno se anuncia a internet con <b>BGP</b>, el protocolo que dice «a esta dirección se llega por aquí».</p>
+        <p>Los ingenieros de Facebook les pusieron una <b>revisión de salud</b>: si un DNS no puede hablar con los centros de datos, deja de anunciarse, para que la gente vaya a otro que sí funcione. El lunes 4 de octubre de 2021, durante un mantenimiento de rutina, alguien corre un comando para medir la capacidad de la red troncal que une todo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>«Si no veo los centros de datos, me retiro.» ¿Esa regla protege o arriesga?</h3>
+      <div class="mc" data-mc="s1"></div>
+    </div>
+
+    <div class="paso locked" data-after="s1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el diseño</h3>
+      <ol class="pistas">
+        <li>Cada sitio DNS llega a los centros de datos por la misma red troncal.</li>
+        <li>Los comandos que tocan la red troncal pasan por una herramienta de auditoría diseñada para frenar los peligrosos.</li>
+        <li>Las herramientas internas de los ingenieros también usan esa red para entrar a los equipos.</li>
+      </ol>
+      <p class="body">Pista 4: un súper inventado tiene seis cajas. Cada cajera cierra su caja si no ve la terminal del banco, para mandar a la gente a una caja que sí cobre. Tumba una terminal, o tumba el enlace que comparten todas.</p>
+      <div class="viz">
+        <div class="cajas" id="s-cajas" role="img" aria-label="Seis cajas del súper y su estado"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn ghost" type="button" id="s-una">Falla la terminal de la caja 3</button>
+          <button class="btn ghost" type="button" id="s-todas">Falla el enlace compartido</button>
+          <button class="btn ghost" type="button" id="s-rep">Reparar</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Cajas abiertas</small><span class="big" id="s-abiertas">6</span></div>
+          <div class="stat"><small>Clientes que pagan</small><span class="big" id="s-pagan">100 %</span></div>
+        </div>
+        <span class="simu">Súper inventado. En efectivo se podría cobrar, pero la regla cierra la caja igual.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="s1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un servidor enfermo que responde</h3>
+      <div class="body">
+        <p>Si un DNS que no ve los centros de datos sigue contestando, manda a la gente a direcciones que no responden. Retirarlo parece lo responsable.</p>
+        <p>Pero la regla se escribe una vez y se aplica en todos los sitios al mismo tiempo, sin nadie que la revise en el momento.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="s1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>FastAPI y health check</h3>
+      <div class="body">
+        <p><b>FastAPI</b> es una librería de Python para escribir APIs: cada función atiende una ruta. Un <b>health check</b> es una ruta que solo contesta «¿estás bien?», y la consulta un <b>balanceador</b>, el programa que reparte las peticiones entre servidores y saca a los que dicen que no.</p>
+        <p>Hay dos preguntas distintas: <code>/health</code> («¿estoy vivo?») y <code>/ready</code> («¿puedo atender?»). ¿Qué pasa con la segunda si depende de algo que comparten todos? Prueba con una app inventada de reservas de canchas con 8 servidores.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué revisa el balanceador">
+          <button type="button" data-hc="0" aria-pressed="true">Revisa /health (vivo)</button>
+          <button type="button" data-hc="1" aria-pressed="false">Revisa vivo + pagos</button>
+        </div>
+        <div class="seg" role="group" aria-label="Qué falla">
+          <button type="button" data-hf="0" aria-pressed="true">Nada falla</button>
+          <button type="button" data-hf="1" aria-pressed="false">Se cae 1 servidor</button>
+          <button type="button" data-hf="2" aria-pressed="false">Se cae el servicio de pagos</button>
+        </div>
+        <div class="rejilla" id="s-serv" style="grid-template-columns:repeat(8,minmax(0,1fr))" role="img" aria-label="Ocho servidores: en servicio o retirados"></div>
+        <div class="stats">
+          <div class="stat"><small>En servicio</small><span class="big" id="s-en">—</span></div>
+          <div class="stat"><small>Atendidas</small><span class="big" id="s-at">—</span></div>
+        </div>
+        <p class="fine" id="s-nota"></p>
+        <span class="simu">App inventada: 70 % de las consultas son ver horarios (no necesitan pagos) y 30 % son reservar con pago.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se escribe la ruta /ready con FastAPI. Elige qué falla hoy y avanza paso a paso.</p>
+      <div data-receta="listo"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>DNS</dt><dd>El directorio de internet: traduce un nombre (facebook.com) a una dirección numérica.</dd>
+        <dt>BGP</dt><dd>El protocolo con el que las redes se anuncian entre sí cómo llegar a cada dirección.</dd>
+        <dt>Revisión de salud (health check)</dt><dd>Una revisión automática y periódica de que un servidor responde. Si falla, el balanceador lo saca.</dd>
+        <dt>Vivo y listo (liveness y readiness)</dt><dd>«¿Estoy vivo?» contra «¿puedo atender ya?». La segunda suele depender de otros servicios.</dd>
+        <dt>Dependencia compartida</dt><dd>Algo que todos los servidores necesitan a la vez: si falla, falla para todos.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="s1" data-firma-paso="salud" data-apuesta="s1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diseñas la revisión de salud de los DNS. ¿Qué regla escribes?</h3>
+      <div class="seg" role="group" aria-label="Tu regla">
+        <button type="button" data-dec aria-pressed="false">Si no veo los centros, me retiro</button>
+        <button type="button" data-dec aria-pressed="false">Sigo respondiendo y aviso la falla</button>
+        <button type="button" data-dec aria-pressed="false">Me retiro solo si quedan otros sanos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una revisión de salud debe…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-salud">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Todos se retiraron a la vez</h3>
+      <div class="escena" data-escena="dns" data-modo="despues" data-alt="El mismo mapa: la red troncal se corta, las seis torres DNS bajan su bandera una tras otra y un ingeniero corre hacia un centro de datos"></div>
+      <div class="body">
+        <p>Tu regla: <b data-eco-dec="salud">—</b>. El comando de mantenimiento, por error, tumbó todas las conexiones de la red troncal. La herramienta de auditoría tenía un error y no lo detuvo. Sin red troncal, cada sitio DNS dejó de ver los centros de datos, se declaró enfermo y retiró sus anuncios BGP. Todos a la vez.</p>
+        <p>Los DNS seguían prendidos, pero nadie en internet podía encontrarlos. Facebook, Instagram y WhatsApp desaparecieron de cerca de las 15:40 a las 21:20 (hora universal). Con las herramientas internas también caídas, hubo que mandar ingenieros a los centros de datos en persona.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Fuera de internet</small><span class="big" data-hud="~6 horas">—</span></div>
+        <div class="stat"><small>Consultas DNS</small><span class="big" data-hud="30× más">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Las consultas se multiplicaron porque teléfonos y apps reintentaban sin parar. Una revisión de salud pensada para un sitio enfermo convirtió una falla de la red compartida en un apagón total.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La herramienta de auditoría existía, pero tenía un error. Una protección que nadie ha visto fallar no es lo mismo que una protección probada.</p>
+      <p class="veredicto" data-veredicto="s1"></p>
+      <p class="veredicto" data-eco-frase="salud"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Si Codex te escribe un <code>/health</code>, pregúntale qué revisa. Que diga «vivo» sin depender de nadie, y que las funciones que necesitan otro servicio fallen solas, sin tumbar al resto.</span></div>
+      <p class="frase">Una revisión de salud no debe depender de lo que comparten todos.</p>
+      <p class="src">Fuentes: <a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">Engineering at Meta, «More details about the October 4 outage»</a>; <a href="https://blog.cloudflare.com/october-2021-facebook-outage">Cloudflare, «Understanding How Facebook Disappeared from the Internet»</a>; <a href="https://en.wikipedia.org/wiki/2021_Facebook_outage">Wikipedia, «2021 Facebook outage»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-salud">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Tres tabletas y una impresora</h3>
+      <p class="body">Tacos Don Juan tiene tres tabletas para tomar pedidos. Paco programó que cada una se apague sola si no ve la impresora de la cocina. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="s2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="salud" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · APIs y contratos de servicio</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    e1: { a: 1, opts: [
+      "Una falla técnica de Twitter que se arregla en horas",
+      "Un cambio de reglas aplicado sin aviso a esas apps",
+      "Un error en el código de las apps tras actualizarse",
+      "Que alguien desconectó un cable buscando su cargador" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El cargador apareció; las apps, no. " + REGISTRADA] },
+    e2: { a: 2, opts: [
+      "Que reintente cada 5 segundos: en algún momento entra",
+      "Que guarde los pedidos de ayer y los muestre mientras",
+      "Que no reintente un 401 y avise que revisen la cuenta",
+      "Que pegue un post-it en la tableta que diga «no fallar»" ],
+      fb: ["Un 401 dice que la API no reconoce tus credenciales. Reintentar no lo cambia y, si insistes, te pueden bloquear por exceso de peticiones.", "Mostrar pedidos viejos como si fueran nuevos confunde a la cocina. El problema sigue sin verse.", "Un 401 es un problema de permisos: alguien tiene que revisar la cuenta o el token. Los reintentos son para los 5xx, y con espera creciente.", "La tableta leyó el post-it y respondió 401. Igual que antes."] },
+    r1: { a: 2, opts: [
+      "Un error que dice que ese documento no es suyo",
+      "La página para iniciar sesión con usuario y clave",
+      "El documento de otra persona, sin hacer preguntas",
+      "Un aviso de sesión vencida por exceso de curiosidad" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La curiosidad quedó registrada en recursos humanos. " + REGISTRADA] },
+    r2: { a: 0, opts: [
+      "Que el servidor revise que el pedido sea de quien lo pide",
+      "Que cambie los números por letras para que no se adivinen",
+      "Que mande la liga solo por WhatsApp, que es más privado",
+      "Que ponga en la página «por favor, solo ve tu propio pedido»" ],
+      fb: ["Eso. La petición puede traer cualquier número; la respuesta solo debe salir si el pedido es de quien pregunta (por ejemplo, con su sesión o un código que solo él tiene).", "Ayuda a que sea más difícil adivinar, pero quien consiga una liga ajena la abre igual. Falta que el servidor revise.", "El canal no importa si el servidor contesta a cualquiera que tenga el número.", "El letrero quedó muy amable. Nadie lo leyó."] },
+    s1: { a: 1, opts: [
+      "Protege: manda a la gente a servidores que sí funcionan",
+      "Arriesga si todos dependen de lo mismo y se van juntos",
+      "Da igual: el DNS solo es un directorio, no guarda nada",
+      "Protege si el servidor se siente valorado por su equipo" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El servidor pidió retroalimentación por escrito. " + REGISTRADA] },
+    s2: { a: 3, opts: [
+      "Que se apaguen: sin impresora no sirven para nada",
+      "Que se apague una y queden dos, por si las dudas",
+      "Que reinicien la impresora cada que pase un cliente",
+      "Que sigan tomando pedidos y avisen que no imprimen" ],
+      fb: ["Si falla la impresora, que comparten las tres, se apagan todas y nadie puede tomar pedidos, ni a mano.", "Las otras dos también dependen de la misma impresora: se apagarían igual.", "Reiniciar la impresora a cada rato no arregla nada y estorba en la cocina.", "Eso. Las tabletas siguen vivas, la falla de la impresora se ve, y la cocina puede leer los pedidos en pantalla mientras se arregla."] },
+  };
+  // Código explicado línea por línea.
+  const RC = {
+    codigo: {
+      tit: "clima.py · pedir datos y leer el código de la respuesta",
+      contrato: [["Recibe", "la dirección de la API, con su versión (/v2/)"], ["Devuelve", "los datos, si el código es 200"], ["Si falla", "500 o más: espera y reintenta. 400 o más: no reintenta y guarda qué dice el error"]],
+      lineas: [
+        ["respuesta = requests.get(url, timeout=10)", "Pide los datos a la API. Si en 10 segundos no contesta, se rinde."],
+        ["if respuesta.status_code == 200:", "¿El código de la respuesta es 200 (todo bien)?"],
+        ["    usar(respuesta.json())", "Sí: usa los datos que llegaron."],
+        ["elif respuesta.status_code >= 500:", "¿Es 500 o más (falló el servidor)?"],
+        ["    reintentar(en_segundos=60)", "Sí: vuelve a intentar, pero dentro de un minuto."],
+        ["else: anotar(respuesta.text)", "Cualquier otro (los 400): reintentar no lo arregla. Guarda qué dice el error."],
+      ],
+      control: { tipo: "opc", etiqueta: "Código que contesta la API", opciones: ["200", "503", "429", "404"], inicial: "503" },
+      pista: "Prueba 503 y luego 404. ¿En cuál tiene sentido volver a intentar?",
+      correr(v) {
+        const c = +v, txt = { 200: "OK", 503: "servidor saturado", 429: "demasiadas peticiones", 404: "esa ruta no existe" }[c];
+        const p = [{ l: 0, msg: `Pide /v2/lecturas. La API contesta <b>${c}</b> (${txt}).` }, { l: 1, msg: c === 200 ? "¿Es 200? <b>Sí.</b>" : `¿Es 200? No.` }];
+        if (c === 200) { p.push({ l: 2, msg: "Usa los datos. Listo." }); return { pasos: p, res: { c, tipo: "ok" } }; }
+        p.push({ l: 3, msg: c >= 500 ? `¿${c} es 500 o más? <b>Sí:</b> el problema es del servidor.` : `¿${c} es 500 o más? No.` });
+        if (c >= 500) { p.push({ l: 4, msg: "Espera un minuto y vuelve a pedir. Si todos reintentaran al mismo segundo, lo tumbarían más." }); return { pasos: p, res: { c, tipo: "re" } }; }
+        p.push({ l: 5, msg: `Anota el ${c} y el mensaje completo. Ahí viene la razón: «${txt}».` });
+        return { pasos: p, res: { c, tipo: "nota", txt } };
+      },
+      pinta(r) {
+        const fin = r.tipo === "ok" ? dzL("ok", "✓ DATOS LISTOS") : r.tipo === "re" ? dzL("aviso", "⏳ REINTENTA EN 60 s") : dzL("azul", "✎ ANOTA Y NO REINTENTA");
+        const msg = r.tipo === "ok" ? '<p class="rc-msg ok">Llegaron las lecturas del clima.</p>'
+          : r.tipo === "re" ? '<p class="rc-msg aviso">La falla es del servidor y suele pasar sola: tiene sentido volver a intentar, con calma.</p>'
+          : `<p class="rc-msg ok">La falla es de la petición (${r.txt}): repetirla daría lo mismo. Primero hay que leer el error.</p>`;
+        return `<div class="dz-carril"><div class="dz-et"><b>▶</b>Tu app</div><span class="dz-flecha">→</span><div class="dz-et ${r.c === 200 ? "ok" : r.c >= 500 ? "aviso" : "mal"}"><b>${r.c}</b>API</div><span class="dz-flecha">→</span><div class="dz-et">${fin}</div></div>${msg}`;
+      },
+    },
+    pedido: {
+      tit: "biblioteca.py · una petición y su respuesta completa",
+      contrato: [["Recibe", "la ruta del libro y tu token (quién eres)"], ["Devuelve", "un código de estado y un cuerpo con campos"], ["Si falla", "el código lo dice: 404 no existe, 401 no sabe quién eres"]],
+      lineas: (v) => [
+        [v === "Libro 999" ? "ruta = \"/libros/999\"" : "ruta = \"/libros/12\"", `Qué pides: el libro número ${v === "Libro 999" ? "999" : "12"}.`],
+        [v === "Sin token" ? "r = requests.get(BASE + ruta)" : "r = requests.get(BASE + ruta, headers=mi_token)", v === "Sin token" ? "Manda la petición sin decir quién eres." : "Manda la petición con tu token, que dice quién eres."],
+        ["print(r.status_code)", "Muestra el código de estado de la respuesta."],
+        ["cuerpo = r.json()", "Convierte el cuerpo de la respuesta en campos con su valor."],
+        ["print(cuerpo)", "Muestra todo lo que mandó el servidor, no solo lo que enseña la app."],
+      ],
+      control: { tipo: "opc", etiqueta: "Petición", opciones: ["Libro 12", "Libro 999", "Sin token"], inicial: "Libro 12" },
+      pista: "Con «Libro 12», compara lo que enseña la app con lo que de verdad llegó.",
+      correr(v) {
+        const c = v === "Libro 12" ? 200 : v === "Libro 999" ? 404 : 401;
+        return { pasos: [
+          { l: 0, msg: `Arma la ruta <b>/libros/${v === "Libro 999" ? 999 : 12}</b>.` },
+          { l: 1, msg: v === "Sin token" ? "La petición viaja sin token." : "La petición viaja con tu token en los encabezados." },
+          { l: 2, msg: `El servidor contesta <b>${c}</b>${c === 200 ? " (todo bien)" : c === 404 ? " (no existe)" : " (no sabe quién eres)"}.` },
+          { l: 3, msg: c === 200 ? "Convierte el cuerpo: trae <b>6 campos</b>." : "Convierte el cuerpo: solo trae un aviso de error." },
+          { l: 4, msg: c === 200 ? "Muestra los 6. La app solo enseñaba 3." : "Muestra el aviso. No llegó ningún dato del libro." },
+        ], res: { c } };
+      },
+      pinta(r) {
+        if (r.c !== 200) return `<div class="dz-ficha"><span class="tit">RESPUESTA · ${r.c}</span><div class="r malo"><span>error</span><span>${r.c === 404 ? "no existe" : "falta token"}</span></div></div><p class="rc-msg ok">El servidor decidió no entregar nada. Eso lo decide él, no la pantalla.</p>`;
+        const campos = [["titulo", "El llano en llamas", 1], ["autor", "Juan Rulfo", 1], ["disponible", "sí", 1], ["id", "12", 0], ["ultimo_lector", "Ana P.", 0], ["telefono_lector", "55 1234 5678", 0]];
+        return `<div class="dz-ficha"><span class="tit">RESPUESTA COMPLETA · 200</span>${campos.map(([k, x, ve]) => `<div class="r${ve ? "" : " oculto"}"><span>${k}</span><span>${x}</span></div>`).join("")}</div>`
+          + `<div class="dz-ley"><span><i style="background:var(--tq-crema)"></i>La app lo enseña</span><span><i style="background:repeating-linear-gradient(45deg,#999 0 2px,#ddd 2px 4px)"></i>Llegó, pero la app no lo enseña</span></div>`
+          + '<p class="rc-msg aviso">Llegaron 6 campos; la pantalla enseña 3. Lo que se entrega lo decide el servidor, no la app.</p>';
+      },
+    },
+    listo: {
+      tit: "main.py · la ruta que contesta «¿puedes atender?»",
+      contrato: [["Recibe", "nada: la llama el balanceador cada pocos segundos"], ["Devuelve", "200 «listo» o 503 «ahorita no puedo»"], ["Si falla", "contesta 503 y el balanceador saca al servidor de la fila"]],
+      lineas: [
+        ["@app.get(\"/ready\")", "La función de abajo contesta cuando alguien pide la ruta /ready."],
+        ["def listo():", "Receta «listo». No recibe nada."],
+        ["    if not pagos_responde():", "¿El servicio de pagos, que usan los 8 servidores, no contesta?"],
+        ["        return Response(status_code=503)", "Sí: contesta 503, «ahorita no puedo»."],
+        ["    return {\"estado\": \"listo\"}", "No: contesta 200, «listo»."],
+      ],
+      control: { tipo: "opc", etiqueta: "¿Qué falla hoy?", opciones: ["Nada", "Pagos"], inicial: "Nada" },
+      toggle: { etiqueta: "Quitar la revisión de pagos (líneas 3 y 4)", lineas: [2, 3] },
+      pista: "Haz que fallen los pagos, con y sin la revisión. ¿Cuántos servidores siguen atendiendo?",
+      correr(v, sin) {
+        const cae = v === "Pagos";
+        const p = [{ l: 0, msg: "El balanceador pide <b>/ready</b> a cada uno de los 8 servidores." }, { l: 1, msg: "Cada servidor corre la misma receta «listo»." }];
+        if (!sin) {
+          p.push({ l: 2, msg: cae ? "¿Pagos no contesta? <b>Sí</b>, y es igual para los 8, porque lo comparten." : "¿Pagos no contesta? No: sí contesta." });
+          if (cae) { p.push({ l: 3, msg: "Los 8 contestan <b>503</b>. El balanceador los saca a todos." }); return { pasos: p, res: { en: 0, cae } }; }
+        }
+        p.push({ l: 4, msg: `Los 8 contestan <b>200</b>: siguen en la fila.${cae ? " Solo fallan los cobros; lo demás sigue funcionando." : ""}` });
+        return { pasos: p, res: { en: 8, cae } };
+      },
+      pinta(r) {
+        const serv = Array.from({ length: 8 }, () => dzT(r.en ? "ok" : "mal", r.en ? "✓" : "✗")).join("");
+        const msg = !r.en ? '<p class="rc-msg mal">0 de 8 en servicio: nadie atiende, ni siquiera quien solo quería ver su reserva.</p>'
+          : r.cae ? '<p class="rc-msg aviso">8 de 8 en servicio. Los cobros fallan, pero lo demás sigue funcionando.</p>'
+          : '<p class="rc-msg ok">8 de 8 en servicio.</p>';
+        return `<div class="dz-fila">${serv}</div>${msg}`;
+      },
+    },
+  };
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato?: [[qué, texto]], lineas: [[código, traducción]] | (valor) => [...], control: { tipo: "num"|"opc", etiqueta, ... },
+  //            toggle?: { etiqueta, lineas: [índices] }, pista?, correr(valor, sinLineas) → { pasos: [{ l, msg }], res }, pinta(res, valor, sinLineas) → html }
+  function receta(box) {
+    const d = RC[box.dataset.receta]; if (!d) return;
+    const ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run, lis = [];
+    box.classList.add("stepper", "rc");
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Menos"}">−</button><output aria-live="polite"></output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Más"}">+</button>${ctl.unidad ? `<span class="rc-uni">${ctl.unidad}</span>` : ""}</div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${esc(ctl.etiqueta)}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<p class="rc-ctit">Antes del código, el trato:</p><dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod"></ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const ol = $(".rc-cod", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function pintarLineas() {
+      const ls = typeof d.lineas === "function" ? d.lineas(val) : d.lineas;
+      ol.innerHTML = ls.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      lis = $$("li", ol);
+    }
+    function recalcular() {
+      run = d.correr(val, sin); k = -1;
+      if (ctl.tipo === "num") $("output", box).textContent = String(val).replace("-", "−");
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val);
+      pintarLineas(); pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (+b.dataset.d) * (ctl.paso || 1))); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  // Piezas de dibujo para los resultados
+  const dzT = (cls, t = "") => `<i class="dz-t ${cls}">${t}</i>`;
+  const dzL = (cls, t) => `<span class="dz-letrero ${cls}">${t}</span>`;
+  $$("[data-receta]").forEach(receta);
+
+  // ---------- 1 · Errores: bitácora de una app inventada de camiones ----------
+  const BIT = [
+    ["21:02", "GET /v1/rutas", 200, "ok", "Todo bien: el servidor entregó las rutas."],
+    ["21:05", "GET /v1/rutas", 503, "c5", "503: el servidor está saturado o en mantenimiento. No es tu culpa; reintenta más tarde."],
+    ["21:06", "GET /v1/rutas", 200, "ok", "Un minuto después ya contestó bien: las fallas del servidor suelen ser pasajeras."],
+    ["21:15", "GET /v1/rutas", 429, "c4", "429: demasiadas peticiones. Es de tu lado: tu app pidió más de lo que permite el contrato. Hay que esperar y pedir menos."],
+    ["21:20", "GET /v1/horarios", 410, "c4", "410: «ya no existe». Esa ruta de la versión 1 fue retirada. Reintentar no sirve: hay que leer el aviso y migrar a la versión nueva."],
+    ["21:31", "GET /v1/rutas", 500, "c5", "500: error interno del servidor. Su problema; reintenta con calma."],
+    ["21:40", "GET /v1/rutas/99", 404, "c4", "404: la ruta 99 no existe. Revisa qué estás pidiendo."],
+  ];
+  const vistos = new Set();
+  BIT.forEach(([h, p, c, k, e], i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = k; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span>${h}</span><span>${p}</span><span class="cod">${c}</span>`;
+    b.onclick = () => {
+      $$("#e-bit button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("#e-bitfb").innerHTML = `<b>${c}.</b>${e}`; vistos.add(i); brinca(b);
+      hud($("#e-5"), String([...vistos].filter((j) => BIT[j][2] >= 500).length)); hud($("#e-4"), String([...vistos].filter((j) => BIT[j][2] >= 400 && BIT[j][2] < 500).length));
+    };
+    $("#e-bit").appendChild(b);
+  });
+
+  // Herramienta: 40 apps clientes y tres formas de cambiar el contrato.
+  let ev = 0;
+  const quedan = (k) => Math.round(40 * Math.pow(0.75, Math.max(0, k)));
+  function apps() {
+    const m = +$("#e-mes").value; $("#e-mout").textContent = m;
+    let verdes, amarillas, rojas, vers, nota;
+    if (ev === 0) { rojas = quedan(m); verdes = 40 - rojas; amarillas = 0; vers = 1; nota = m === 0 ? "El día del cambio se rompen todas: nadie sabía." : "Cada mes, algunas apps descubren el cambio y se arreglan solas."; }
+    else if (ev === 1) {
+      if (m < 6) { amarillas = quedan(m); verdes = 40 - amarillas; rojas = 0; vers = 2; nota = "Hay aviso y fecha: las apps migran a su ritmo."; }
+      else { rojas = Math.round(quedan(6) * Math.pow(0.5, m - 6)); verdes = 40 - rojas; amarillas = 0; vers = 1; nota = m === 6 ? "Se retira v1: solo se rompen las que ignoraron el aviso, y reciben un 410 que explica por qué." : "Las rezagadas leen el 410 y migran."; }
+    } else { amarillas = quedan(m); verdes = 40 - amarillas; rojas = 0; vers = 2; nota = "Nadie se rompe, pero mantienes dos versiones para siempre."; }
+    const box = $("#e-apps"); if (!box.children.length) for (let i = 0; i < 40; i++) box.appendChild(document.createElement("i"));
+    [...box.children].forEach((c, i) => (c.className = i < verdes ? "ok" : i < verdes + amarillas ? "aviso" : "mal"));
+    hud($("#e-rotas"), String(rojas)); hud($("#e-vers"), String(vers)); $("#e-nota").textContent = nota;
+  }
+  $$("[data-ev]").forEach((b) => (b.onclick = () => { ev = +b.dataset.ev; $$("[data-ev]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); apps(); }));
+  $("#e-mes").addEventListener("input", apps); apps();
+
+  // ---------- 2 · Request: el guardarropa inventado ----------
+  const NOMBRES = ["Ana", "Luis", "Rosa", "Iván", "Sofía", "Raúl", "Elena", "Tomás", "Nora", "Hugo", "Paty", "Saúl", "Irma", "Joel", "Lety", "Omar", "Vero", "Abel", "Celia", "Rubén"];
+  const COLORES = ["--tq-salsa", "--tq-anil", "--tq-oro", "--tq-rosa", "--tq-vidrio", "--tq-suadero", "--tq-naranja", "--teal"];
+  let rg = 0; const probadas = new Set(), ajenos = new Set();
+  function guarda() {
+    const f = +$("#r-ficha").value; $("#r-fout").textContent = f;
+    const svg = $("#r-guarda"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 150, fill: css("--tq-noche"), rx: 6 }, svg);
+    for (let i = 0; i < 12; i++) { const x = 20 + i * 27; sv("rect", { x, y: 18, width: 18, height: 40, fill: css(COLORES[(i * 5 + f) % 8]), opacity: 0.35 }, svg); sv("rect", { x: x + 7, y: 12, width: 4, height: 7, fill: css("--tq-piedra") }, svg); }
+    sv("rect", { x: 10, y: 66, width: 340, height: 8, fill: css("--tq-madera") }, svg);
+    const tuya = f === 23, niega = rg === 1 && !tuya;
+    sv("rect", { x: 40, y: 92, width: 64, height: 40, fill: css("--tq-papel"), rx: 3 }, svg);
+    txt(svg, 72, 110, "FICHA", { "font-size": 9, fill: css("--tq-tinta"), "font-family": "'Press Start 2P'" });
+    txt(svg, 72, 126, String(f), { "font-size": 12, fill: css("--tq-tinta"), "font-family": "'Press Start 2P'" });
+    if (niega) {
+      sv("rect", { x: 150, y: 86, width: 190, height: 50, fill: css("--tq-panel"), rx: 4 }, svg);
+      txt(svg, 245, 108, "«Esa ficha no es tuya»", { fill: css("--tq-comal-claro"), "font-size": 12, "font-weight": 700 });
+      txt(svg, 245, 126, "No entrega nada", { fill: css("--tq-crema"), "font-size": 11 });
+    } else {
+      const g = sv("g", {}, svg);
+      sv("rect", { x: 160, y: 82, width: 40, height: 56, fill: css(COLORES[f % 8]) }, g); sv("rect", { x: 176, y: 82, width: 8, height: 56, fill: css("--tq-sombra"), opacity: 0.3 }, g);
+      txt(svg, 270, 104, `Abrigo de ${tuya ? "ti" : NOMBRES[f % 20]}`, { fill: css("--tq-crema"), "font-size": 13, "font-weight": 700 });
+      txt(svg, 270, 124, tuya ? "Es el tuyo" : "No es tuyo… y te lo dio", { fill: tuya ? css("--lime") : css("--tq-salsa-clara"), "font-size": 11 });
+      brinca(g);
+      if (!tuya) ajenos.add(f);
+    }
+    if (!tuya) probadas.add(f);
+    hud($("#r-ajenos"), String(ajenos.size)); hud($("#r-prob"), String(probadas.size));
+  }
+  $("#r-ficha").addEventListener("change", guarda); $("#r-ficha").addEventListener("input", () => ($("#r-fout").textContent = $("#r-ficha").value));
+  $$("[data-rg]").forEach((b) => (b.onclick = () => { rg = +b.dataset.rg; $$("[data-rg]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); guarda(); }));
+  guarda(); probadas.clear(); ajenos.clear(); hud($("#r-ajenos"), "0"); hud($("#r-prob"), "0");
+
+  // Herramienta: peticiones a la API inventada de la biblioteca.
+  const RESP = [
+    { c: "200 OK", body: { id: 12, titulo: "El principito", autor: "A. de Saint-Exupéry", disponible: false, ultimo_lector: "Mariana R.", telefono_lector: "55 0000 1234" }, app: "El principito · A. de Saint-Exupéry · Prestado", extra: ["ultimo_lector", "telefono_lector"] },
+    { c: "404 Not Found", body: { error: "libro no encontrado" }, app: "Este libro no existe." },
+    { c: "401 Unauthorized", body: { error: "falta el token" }, app: "Inicia sesión para ver tus préstamos." },
+    { c: "400 Bad Request", body: { error: "faltan campos: libro_id, alumno_id" }, app: "Algo salió mal. Intenta de nuevo." },
+  ];
+  let rq = 0, rv = 0;
+  function peticion() {
+    const r = RESP[rq], el = $("#r-json");
+    if (rv === 0) el.textContent = "Pantalla de la app:\n" + r.app;
+    else {
+      const lineas = Object.entries(r.body).map(([k, v]) => `  <span class="${(r.extra || []).includes(k) ? "x" : ""}"><span class="k">"${k}"</span>: <span class="s">${JSON.stringify(v)}</span></span>`);
+      el.innerHTML = `HTTP/1.1 ${r.c}\nContent-Type: application/json\n\n{\n${lineas.join(",\n")}\n}` + (r.extra ? "\n\nEn rojo: campos que llegaron aunque la app no los muestra." : "");
+    }
+    hud($("#r-cod"), r.c.slice(0, 3)); hud($("#r-campos"), String(Object.keys(r.body).length));
+  }
+  $$("[data-rq]").forEach((b) => (b.onclick = () => { rq = +b.dataset.rq; $$("[data-rq]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); peticion(); }));
+  $$("[data-rv]").forEach((b) => (b.onclick = () => { rv = +b.dataset.rv; $$("[data-rv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); peticion(); }));
+  peticion();
+
+  // ---------- 3 · Health check: el súper inventado ----------
+  let cajasMal = [];
+  function cajas() {
+    const box = $("#s-cajas"); box.replaceChildren();
+    for (let i = 0; i < 6; i++) {
+      const cerrada = cajasMal.includes(i); const d = document.createElement("div");
+      d.className = "caja " + (cerrada ? "mal" : "ok"); d.innerHTML = `<b>CAJA ${i + 1}</b>${cerrada ? "Cerrada: no veo el banco" : "Abierta"}`;
+      box.appendChild(d);
+    }
+    const ab = 6 - cajasMal.length; hud($("#s-abiertas"), String(ab)); hud($("#s-pagan"), ab ? "100 %" : "0 %");
+    if (cajasMal.length === 6 && !REDUCIR) box.animate([0, 1, 2, 3, 4, 5].map((k) => ({ transform: `translateX(${(k % 2 ? 1 : -1) * 4 * (1 - k / 5)}px)` })), { duration: 260, easing: "steps(6,end)" });
+  }
+  $("#s-una").onclick = () => { if (!cajasMal.includes(2)) cajasMal.push(2); cajas(); };
+  $("#s-todas").onclick = () => { cajasMal = [0, 1, 2, 3, 4, 5]; cajas(); };
+  $("#s-rep").onclick = () => { cajasMal = []; cajas(); };
+  cajas();
+
+  // Herramienta: balanceador con 8 servidores de una app inventada de canchas.
+  let hc = 0, hf = 0;
+  function servidores() {
+    let en = 8, at = 1, nota = "Todo en orden: los 8 servidores atienden.";
+    if (hf === 1) { en = 7; nota = "El balanceador saca al servidor caído y reparte entre los otros 7. Para esto sirve el health check."; }
+    if (hf === 2) {
+      if (hc === 0) { en = 8; at = 0.7; nota = "Pagos no responde, pero los 8 siguen vivos: ver horarios funciona y solo reservar con pago da error, con un mensaje claro."; }
+      else { en = 0; at = 0; nota = "Los 8 dependen del mismo servicio de pagos: todos fallan la revisión y el balanceador los saca a todos. Ni los horarios se pueden ver."; }
+    }
+    const box = $("#s-serv"); if (!box.children.length) for (let i = 0; i < 8; i++) box.appendChild(document.createElement("i"));
+    [...box.children].forEach((c, i) => (c.className = i < en ? (hf === 2 ? "aviso" : "ok") : "off"));
+    hud($("#s-en"), `${en} de 8`); hud($("#s-at"), pct(at, 0)); $("#s-nota").textContent = nota;
+  }
+  $$("[data-hc]").forEach((b) => (b.onclick = () => { hc = +b.dataset.hc; $$("[data-hc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); servidores(); }));
+  $$("[data-hf]").forEach((b) => (b.onclick = () => { hf = +b.dataset.hf; $$("[data-hf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); servidores(); }));
+  servidores();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>
