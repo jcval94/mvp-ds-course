@@ -34,7 +34,7 @@
       s += '<line x1="' + X(v) + '" y1="92" x2="' + X(v) + '" y2="96" stroke="var(--tinta-suave)" stroke-width="1"/>' +
         '<text x="' + X(v) + '" y="108" font-size="11" text-anchor="' + (i === 0 ? 'start' : i === 2 ? 'end' : 'middle') + '" fill="var(--tinta-suave)">' + ctx.fmt(v) + '</text>';
     });
-    s += '<text x="' + x0 + '" y="126" font-size="11" font-weight="700" fill="var(--tinta-suave)">' + (cabe ? 'Cabe completo.' : 'No cabe: lo que pasa de la línea roja se queda fuera.') + '</text>';
+    s += '<text x="' + x0 + '" y="126" font-size="11" font-weight="700" fill="var(--tinta-suave)">' + (cabe ? 'Cabe completo.' : 'No cabe: lo que pasa de la línea roja queda fuera.') + '</text>';
     svg.innerHTML = s; return svg;
   }
 
@@ -98,7 +98,7 @@
           if (r3.childNodes.length) return;
           ctx.reto({ id: 'reto_faltan_semana', titulo: '★★ RETO 3', dificultad: 2, tipo: 'numero', dentro: r3,
             pregunta: 'Si del 24 al 30 de septiembre hubiera pasado al rastreo la misma proporción de positivos que la semana anterior, ¿cuántas personas más habrían entrado?',
-            etiqueta: 'Tu respuesta (personas, redondeada a la centena)',
+            etiqueta: 'Tu respuesta (personas, redondeada a la centena, sin comas)',
             pista: 'Saca la proporción de la semana del 17 al 23 (pasaron entre positivos), aplícala a los positivos del 24 al 30 y réstale los que sí pasaron.',
             alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { ctx.listo(); } });
         }
@@ -141,7 +141,7 @@
         var despues = ctx.el('div');
         ctx.reto({ id: 'reto_filas_fuera', titulo: '★★ RETO 4', dificultad: 2, tipo: 'numero',
           pregunta: '¿Cuántos registros del archivo del laboratorio C quedaron fuera de la plantilla?',
-          etiqueta: 'Tu respuesta (registros)',
+          etiqueta: 'Tu respuesta (registros, sin comas)',
           pista: 'De las filas de una hoja .xls, una es el encabezado. Resta a los registros del archivo los que sí caben.',
           alResponder: seguir, alSaltar: seguir });
         cuerpo.appendChild(despues);
