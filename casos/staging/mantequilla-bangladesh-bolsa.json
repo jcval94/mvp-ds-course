@@ -1,0 +1,152 @@
+{
+ "schema_version": 1,
+ "id": "mantequilla-bangladesh-bolsa",
+ "title": "La mantequilla de Bangladesh y la bolsa: la serie que «predecía» el S&P 500",
+ "decision_question": "Buscando entre muchas series sin relación con la bolsa, varias siguen al S&P 500 de 1983 a 1993 con un error promedio menor a 10 %, y una combinación de tres llega a un R² de 0.98. ¿Se puede invertir con una regla hallada así, y con qué prueba lo sabrías antes de firmar?",
+ "naive_answer": "Quedarse con la serie (o la combinación) que menos se equivoca en los años de la búsqueda y tomar ese error como el que tendrá en los años siguientes; o seguir probando series contra los años nuevos hasta encontrar una que también acierte ahí.",
+ "ingenious_move": "Notar que, si se prueban muchas series, alguna siempre encaja (y que hasta el calendario encaja con una bolsa que sube parejo); guardar años que la búsqueda no vio para medir el error ahí, una sola vez, y compararlo con una línea base simple («igual que el año anterior»). Es validación fuera de muestra contra el sobreajuste por minería de datos a ciegas.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "overfitting",
+  "data-snooping",
+  "out-of-sample-validation",
+  "naive-baseline",
+  "spurious-correlation",
+  "trend"
+ ],
+ "level_hint": 7,
+ "verified_claims": [
+  {
+   "claim": "David J. Leinweber escribió «Stupid Data Miner Tricks: Overfitting the S&P 500» inicialmente en 1995; la versión que circula (junio de 2000) lo firma desde Caltech y agradece a la firma de inversión cuantitativa First Quadrant.",
+   "sources": [
+    "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf"
+   ]
+  },
+  {
+   "claim": "El artículo se publicó en The Journal of Investing, vol. 16, pp. 15–22, en 2007 (DOI 10.3905/joi.2007.681820).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/David_Leinweber",
+    "https://www.proquest.com/docview/220762487"
+   ]
+  },
+  {
+   "claim": "Leinweber usó el precio de cierre anual del S&P 500 de 1983 a 1993 y buscó en un gran CD-ROM de series internacionales publicado por la ONU, con series de sus 140 países miembros.",
+   "sources": [
+    "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf",
+    "https://www.cbsnews.com/news/what-butter-production-means-for-your-portfolio"
+   ]
+  },
+  {
+   "claim": "La producción de mantequilla de Bangladesh explicaba el 75 % de la variación del S&P 500 en esos años (R² = 0.75); al sumar lácteos de EE. UU. (el gráfico rotula la producción de queso de EE. UU.) llegó a 0.95, y con la población de ovejas de Bangladesh y EE. UU., a 0.99.",
+   "sources": [
+    "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf",
+    "https://www.cbsnews.com/news/what-butter-production-means-for-your-portfolio"
+   ]
+  },
+  {
+   "claim": "Leinweber escribió que el modelo de las ovejas era «utterly useless for anything outside the fitted period, a total crock before 1983 or after 1993», y advirtió: «Every time you visit the out of sample period for verification purposes, you do a little more data mining».",
+   "sources": [
+    "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf"
+   ]
+  },
+  {
+   "claim": "Según Leinweber, el ejemplo fue retomado por reporteros y entró al plan de estudios de la escuela de negocios de Stanford, entre otras.",
+   "sources": [
+    "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf"
+   ]
+  },
+  {
+   "claim": "CBS News (MoneyWatch) publicó el 29 de abril de 2013 «What butter production means for your portfolio», de Larry Swedroe, que cuenta el hallazgo (75, 95 y 99 por ciento).",
+   "sources": [
+    "https://www.cbsnews.com/news/what-butter-production-means-for-your-portfolio"
+   ]
+  },
+  {
+   "claim": "El S&P 500 (promedio de los cierres diarios de diciembre, datos de Robert Shiller) pasó de 164.4 puntos en 1983 a 465.95 en 1993, llegó a 1,428.68 en 1999 y bajó a 899.18 en 2002: una caída de 37.1 % entre diciembre de 1999 y diciembre de 2002 (cálculo propio).",
+   "sources": [
+    "https://datahub.io/core/s-and-p-500"
+   ]
+  },
+  {
+   "claim": "Con ocho series anuales reales (poblaciones de Bangladesh, México y EE. UU.; PIB de Bangladesh; CO₂ en Mauna Loa; temperatura global; precio del oro; nivel del mar) y una recta por mínimos cuadrados ajustada con 1983 a 1993, varias series tienen un error promedio menor a 10 % en esos años (la menor, la población de EE. UU., 4.6 %) y el año solo (el calendario) 5.9 %; en 1994 a 2003 todas pasan de 24 %, mientras que «la bolsa vale lo mismo que el año anterior» se equivoca 17.2 % (cálculo propio con casos/data/mantequilla-bangladesh-bolsa/series.csv).",
+   "sources": [
+    "https://datahub.io/core/s-and-p-500",
+    "https://datahub.io/core/population",
+    "https://datahub.io/core/gdp",
+    "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.txt",
+    "https://datahub.io/core/global-temp",
+    "https://datahub.io/core/gold-prices",
+    "https://datahub.io/core/sea-level-rise"
+   ]
+  },
+  {
+   "claim": "De las 92 combinaciones de una, dos y tres de esas series, la de menor error promedio en 1983 a 1993 es población de Bangladesh, población de México y nivel del mar: 4.4 % de error y R² de 0.98 en esos años, y 33.5 % de error en 1994 a 2003; para diciembre de 1999 predice 636 puntos (cálculo propio).",
+   "sources": [
+    "https://datahub.io/core/s-and-p-500",
+    "https://datahub.io/core/population",
+    "https://datahub.io/core/sea-level-rise"
+   ]
+  },
+  {
+   "claim": "Los datos de FAOSTAT se publican con licencia CC BY 4.0; los del Banco Mundial (World Development Indicators), con CC BY 4.0; los de NOAA GML, NASA GISTEMP y la EPA son de dominio público como obras del Gobierno de EE. UU.",
+   "sources": [
+    "https://www.fao.org/contact-us/terms/db-terms-of-use/en",
+    "https://datacatalog1.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+    "https://datahub.io/core/co2-ppm",
+    "https://datahub.io/core/global-temp",
+    "https://datahub.io/core/sea-level-rise"
+   ]
+  },
+  {
+   "claim": "El S&P 500 mensual de Shiller no trae una licencia expresa; DataHub lo republica con ODC-PDDL 1.0 y aclara que S&P 500® es marca de S&P Dow Jones Indices LLC.",
+   "sources": [
+    "https://datahub.io/core/s-and-p-500"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "La serie de producción de mantequilla de Bangladesh (FAOSTAT) no se pudo descargar en esta sesión: los servidores de FAOSTAT, del Banco Mundial y de Our World in Data no estaban al alcance. El caso usa otras ocho series reales y cita las cifras de Leinweber.",
+  "La página de la revista (DOI) no se pudo abrir; el volumen, las páginas y el DOI vienen de Wikipedia, y que la revista es The Journal of Investing, de ProQuest. El número (issue) no se verificó.",
+  "El periodo: el artículo de Leinweber dice 1983 a 1993 (y en otra parte 1983 a 1992); Wikipedia dice 1981 a 1993 y CBS dice 1983 a 1999. El caso usa 1983 a 1993, del artículo.",
+  "El segundo paso de Leinweber: el gráfico se titula «Butter Production in Bangladesh and United States» y rotula «United States Cheese Production»; CBS habla de una categoría más amplia de lácteos. El caso dice «lácteos de EE. UU.».",
+  "Leinweber usó el cierre anual; el caso usa el promedio de los cierres diarios de diciembre (Shiller). No es la misma cifra.",
+  "El precio anual del oro viene del archivo anual de DataHub (Pink Sheet del Banco Mundial desde 1960); no se verificó si es promedio del año.",
+  "Cuántas series revisó Leinweber: el artículo no da un número; solo dice que el disco trae series de 140 países.",
+  "No se encontró evidencia de que alguien haya invertido con la regla de la mantequilla; el caso no lo afirma."
+ ],
+ "myths_to_avoid": [
+  "La mantequilla de Bangladesh predecía la bolsa: Leinweber la buscó a propósito para mostrar que, buscando lo suficiente, algo siempre encaja; él mismo la llamó inútil fuera de sus años.",
+  "Un R² alto prueba que la regla funciona: medido en los mismos datos con los que se eligió y ajustó, no dice nada de los años siguientes.",
+  "Si la regla también acierta en años nuevos, ya está probada: si se probaron muchas reglas contra esos años, se vuelve a buscar a ciegas.",
+  "La correlación sale porque Bangladesh y la bolsa crecen por la misma causa: casi cualquier serie que crece parejo se parece a una bolsa que sube parejo; hasta el año solo.",
+  "Con más series el error baja y la regla mejora: baja en los años de la búsqueda, no en los nuevos."
+ ],
+ "sources": [
+  "https://www.marottaonmoney.com/wp-content/uploads/2023/01/Stupid-Data-Miner-Tricks-Overfitting-The-SP-500.pdf",
+  "https://doi.org/10.3905/joi.2007.681820",
+  "https://en.wikipedia.org/wiki/David_Leinweber",
+  "https://www.proquest.com/docview/220762487",
+  "https://www.cbsnews.com/news/what-butter-production-means-for-your-portfolio",
+  "https://datahub.io/core/s-and-p-500",
+  "https://shillerdata.com/",
+  "https://datahub.io/core/population",
+  "https://datahub.io/core/gdp",
+  "https://datacatalog1.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+  "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.txt",
+  "https://datahub.io/core/co2-ppm",
+  "https://datahub.io/core/global-temp",
+  "https://datahub.io/core/gold-prices",
+  "https://datahub.io/core/sea-level-rise",
+  "https://www.fao.org/contact-us/terms/db-terms-of-use/en"
+ ],
+ "dataset": {
+  "kind": "real",
+  "path": "casos/data/mantequilla-bangladesh-bolsa/series.csv",
+  "provenance": "S&P 500 de diciembre (Shiller, vía DataHub) y ocho series anuales reales del Banco Mundial, NOAA, NASA y EPA (vía DataHub; CO₂ cotejado con NOAA), 1983 a 2003; cifras calculadas en cifras.csv. Consultado el 19 dic 2026.",
+  "license": "CC BY 4.0 (Banco Mundial), dominio público (NOAA, NASA, EPA), ODC-PDDL 1.0 (DataHub; S&P 500 de Shiller sin licencia expresa)",
+  "sha256": "705aab11440fa558e4dd3a7539c0160f1f098bca6c168a79e7508efa22bd8c22"
+ },
+ "story_bridge": "En la taquería: Don Juan revisa veinte cosas de sus ocho semanas de ventas hasta que una encaja (los días de partido vendió más suadero). Antes de comprar más suadero cada partido, prueba la regla sin cambiarla en las semanas que vienen, contra «lo mismo que la semana pasada».",
+ "analogy_limits": "La bolsa tiene diez años de tendencia y un auge y una caída; la taquería solo conserva el mecanismo: una regla elegida entre muchas, medida en los mismos datos, no dice nada de los datos que vienen."
+}
