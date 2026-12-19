@@ -28,14 +28,14 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
 | 7 | 6.2 La terapia hormonal en la menopausia | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | revisión de la ficha |
 | 8 | 6.3 El salario mínimo en Nueva Jersey | principal | — | página | — | pagina-1.0 | sí (0/2 medios listos) | sí | candidate | licencia de la foto del puente, revisión de la ficha |
 | 8 | E16 (4.9, provisional) Hoy No Circula | costo | — | página | — | pagina-1.0 | sí (0/1 medios listos) | sí | candidate | confirmar el id, medios reales, serie real con permiso de la RAMA (hoy ilustrativa) |
-| 9 | S06 Progresa: quién entra primero, al azar | principal | — | página | — | — | no | no | candidate | intro, caso en la página, ficha verificada |
-| 9 | E15 «Scared Straight» | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 10 | S09 Las cartas del fisco británico | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 10 | 5.6 Optimizely y el problema de espiar las pruebas | costo | — | mixto | Caso (corto; datos simulados, se avisa) | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 11 | 7.1 Moneyball y los Oakland Athletics | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 11 | E19 Volkswagen y el software que sabía cuándo lo medían | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 12 | S18 ¿Sigue siendo cliente? La regla del hiato | principal | — | mixto | Taquería (pedidos de Tacos Don Juan), salvo que haya datos reales | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 12 | 13.3 Los casos de COVID perdidos en Excel | costo | m05-covid-excel (prevista) | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
+| 9 | S06 (5.7, provisional) Progresa: quién entra primero, al azar | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 9 | E15 (5.8, provisional) «Scared Straight» | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | confirmar el id, foto del lugar con licencia |
+| 10 | S09 (5.9, provisional) Las cartas del fisco británico | principal | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | confirmar el id, foto de Geograph, revisión de la ficha |
+| 10 | 5.6 Optimizely y el problema de espiar las pruebas | costo | — | mixto | Caso (corto; datos simulados, se avisa) | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | subir el cuaderno a Drive y poner CUADERNO_URL |
+| 11 | 7.1 Moneyball y los Oakland Athletics | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
+| 11 | E19 (5.10, provisional) Volkswagen y el software que sabía cuándo lo medían | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | confirmar el id, licencia de la curva de la EPA |
+| 12 | S18 (6.10, provisional) ¿Sigue siendo cliente? La regla del hiato | principal | — | mixto | Taquería (pedidos de Tacos Don Juan, simulados) | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | confirmar el id, subir el cuaderno a Drive y poner CUADERNO_URL |
+| 12 | 13.3 Los casos de COVID perdidos en Excel | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
 | 13 | 13.8 Google y MapReduce | principal | — | mixto | Taquería (pedidos a escala; reutiliza el reto del cruce que duplica, que salió de la clase 1) | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
 | 13 | E56 Horizon: cuando el sistema acusó a cientos | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
 | 14 | 8.1 El árbol del dolor de pecho | principal | m06-dolor-pecho (prevista) | mixto | Por decidir: caso o taquería | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
