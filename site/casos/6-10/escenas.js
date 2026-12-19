@@ -5,7 +5,8 @@
    mayo de 2008, 82-93) estudiaron los datos de una aerolínea global (146,961 clientes, 1999-2002), una tienda de ropa
    (46,793 clientes, 2003-2004) y la tienda de discos en línea CDNOW (23,570 clientes, 1997-1998); compararon lo que hacían
    los gerentes (lo supieron por entrevistas telefónicas con ocho responsables de clientes) con modelos estadísticos de la
-   literatura de marketing que estiman cuatro parámetros (Goldstein y Gigerenzer, 2009). Los profesores eran dos.
+   literatura de marketing que estiman cuatro parámetros (Pareto/NBD y BG/NBD, según el mismo artículo). Eran dos
+   investigadores: Wübben era estudiante de doctorado y von Wangenheim, catedrático, en la TU München (nota de autores).
    Prueba de spoiler: la intro no dice cómo decidían los gerentes, qué método acertó más ni nombra la herramienta del caso;
    el título del artículo (que adelanta el final) va tapado en el material y fuera de las fuentes. Sin víctimas.
    Dirección de arte: cielo tramado, capas con parallax, gente de 6 cuadros con sombra y reposo, una luz con penumbra por
@@ -281,9 +282,7 @@
       'Terminas en un cuaderno corto: la consulta, su verificación y tu firma.'],
     fuentes: [
       { t: 'Wübben, M. y von Wangenheim, F. (2008). Journal of Marketing 72(3): 82-93', u: 'https://www.researchgate.net/publication/228654100',
-        n: 'Los tres negocios y sus clientes: una aerolínea global (146,961, de 1999 a 2002), una tienda de ropa (46,793, de 2003 a 2004) y CDNOW (23,570, de 1997 a 1998); las entrevistas con los gerentes. El título del artículo adelanta el final: va completo en el cuaderno.' },
-      { t: 'Goldstein, D. G. y Gigerenzer, G. (2009). International Journal of Forecasting', u: 'https://www.dangoldstein.com/papers/GoldsteinGigerenzer_FastFrugalForecasting_IJF09.proof.pdf',
-        n: 'Los modelos estadísticos de la literatura de marketing que se compararon estiman cuatro parámetros.' },
+        n: 'Los tres negocios y sus clientes: una aerolínea global (146,961, de 1999 a 2002), una tienda de ropa (46,793, de 2003 a 2004) y CDNOW (23,570, de 1997 a 1998); las entrevistas con los gerentes; los dos modelos estadísticos que compararon, de cuatro parámetros cada uno. El título del artículo adelanta el final: va completo en el cuaderno.' },
       { t: 'Hardie, B. Notes on the CDNOW Master Data Set', u: 'https://brucehardie.com/notes/026',
         n: 'Los 23,570 clientes de CDNOW: quienes hicieron su primera compra en el primer trimestre de 1997, seguidos hasta junio de 1998.' }
     ],
@@ -381,7 +380,7 @@
           { t: 'Los de la ropa, 46,793; los de los discos, 23,570.', al: function () {} },
           { t: 'Toca cada marcador.', al: function (g) { g.camara(0, 0, 160, 900, g.E.sua); g.sfx('pop'); } }
         ] },
-      { alt: 'Una oficina de noche. A la izquierda, un gerente junto a su escritorio, con una nota amarilla pegada en el monitor. A la derecha, dos profesores frente a un pizarrón con fórmulas. Al tocar el pizarrón se encienden cuatro parámetros en un marcador; al tocar la nota, solo aparecen signos de interrogación. Entre los dos cae un letrero: VS.',
+      { alt: 'Una oficina de noche. A la izquierda, un gerente junto a su escritorio, con una nota amarilla pegada en el monitor. A la derecha, dos investigadores frente a un pizarrón con fórmulas. Al tocar el pizarrón se encienden cuatro parámetros en un marcador; al tocar la nota, solo aparecen signos de interrogación. Entre los dos cae un letrero: VS.',
         interactiva: true,
         camara: { x: 0, y: 0, w: 160 },
         arte: duelo,
@@ -414,7 +413,7 @@
         lineas: [
           { t: 'Los gerentes deciden quién sigue con una costumbre del oficio.', al: function (g) { g.camara(0, 10, 112, 2400, g.E.sua); } },
           { t: 'Las revistas académicas proponen un modelo de cuatro parámetros.', al: function (g) { g.camara(48, 10, 112, 2400, g.E.sua); } },
-          { t: 'Dos profesores los ponen a competir y publican el resultado en 2008.', al: function (g) {
+          { t: 'Dos investigadores los ponen a competir y publican el resultado en 2008.', al: function (g) {
             g.camara(0, 0, 160, 1800, g.E.sua);
             g.archivo('encabezado-jm-2008', { lado: 'centro', ms: 4600 });
           } },
