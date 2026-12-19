@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "algoritmo-salud-obermeyer-2019",
+  "title": "El algoritmo que confundía gasto con necesidad (Estados Unidos, estudio de 2019)",
+  "decision_question": "Un hospital usa un puntaje de riesgo para elegir qué pacientes entran a un programa de ayuda extra. El puntaje no usa la raza y acierta lo que predice en los dos grupos. ¿Puede seguir usándolo, y qué tendría que revisar antes?",
+  "naive_answer": "Sí: si el puntaje no usa la raza y acierta igual en pacientes negros y blancos, es justo; además, los pacientes negros entran a la lista en mayor proporción que la que tienen en la base.",
+  "ingenious_move": "Cambiar lo que se pone junto al puntaje: a igual puntaje, el gasto es parejo entre grupos (el puntaje predice gasto), pero las enfermedades crónicas no (los pacientes negros están más enfermos). El puntaje usa el gasto como etiqueta proxy de la necesidad, y como se gasta menos en atender a pacientes negros, los deja fuera. La comparación justa de la lista es contra quienes más necesitan la ayuda, no contra toda la base.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "proxy-labels",
+    "label-bias",
+    "algorithmic-fairness",
+    "calibration-by-group",
+    "risk-scores",
+    "synthetic-data"
+  ],
+  "level_hint": 6,
+  "verified_claims": [
+    {
+      "claim": "Obermeyer, Powers, Vogeli y Mullainathan publicaron «Dissecting racial bias in an algorithm used to manage the health of populations» en Science 366(6464):447-453, el 25 de octubre de 2019 (doi 10.1126/science.aax2342).",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/31649194/",
+        "https://doi.org/10.1126/science.aax2342",
+        "https://www.chicagobooth.edu/review/how-racial-bias-infected-major-health-care-algorithm"
+      ]
+    },
+    {
+      "claim": "El estudio usó datos de un hospital académico grande (sin nombre): todos los pacientes de atención primaria en contratos basados en riesgo de 2013 a 2015; 6,079 pacientes negros y 43,539 blancos (11,929 y 88,080 pacientes-año). Ni el hospital ni el fabricante del algoritmo se nombran.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf"
+      ]
+    },
+    {
+      "claim": "El algoritmo se usa para elegir pacientes para programas de atención de alto riesgo, que dan recursos adicionales, incluida más atención de personal capacitado. Los pacientes por encima del percentil 97 se identifican automáticamente para entrar; los que están por encima del percentil 55 se refieren a su médico de atención primaria.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+        "https://www.chicagobooth.edu/review/how-racial-bias-infected-major-health-care-algorithm"
+      ]
+    },
+    {
+      "claim": "El algoritmo predice el gasto médico total (su etiqueta) y excluye específicamente la raza como dato.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+        "https://pubmed.ncbi.nlm.nih.gov/31649194/"
+      ]
+    },
+    {
+      "claim": "El puntaje está calibrado en gasto entre grupos: en el puntaje mediano, el gasto fue de $5,147 en pacientes negros y $4,995 en blancos.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf"
+      ]
+    },
+    {
+      "claim": "En el percentil 97 del puntaje, los pacientes negros tenían 26.3 % más enfermedades crónicas que los blancos: 4.8 contra 3.8 enfermedades distintas.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+        "https://www.chicagobooth.edu/review/how-racial-bias-infected-major-health-care-algorithm"
+      ]
+    },
+    {
+      "claim": "Con el mismo número de enfermedades crónicas, los pacientes negros generaron en promedio $1,801 menos de gasto al año. El resumen lo atribuye a que el acceso desigual a la atención hace que se gaste menos dinero en atender a pacientes negros; el artículo propone además, como mecanismos posibles, el sesgo de proveedores y una menor confianza.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+        "https://pubmed.ncbi.nlm.nih.gov/31649194/"
+      ]
+    },
+    {
+      "claim": "Con una simulación que cambia pacientes blancos más sanos de la lista por pacientes negros más enfermos, el artículo calcula que la fracción de pacientes negros entre los identificados automáticamente subiría de 17.7 % a 46.5 %.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+        "https://pubmed.ncbi.nlm.nih.gov/31649194/",
+        "https://www.chicagobooth.edu/review/how-racial-bias-infected-major-health-care-algorithm"
+      ]
+    },
+    {
+      "claim": "En septiembre de 2022 los autores publicaron en el README de su repositorio que el código de la figura 1b tenía un error (señalado por Sam Corbett-Davies): corregido, la fracción de pacientes negros en la lista sin sesgo debía ser 59 % y no 47 %.",
+      "sources": [
+        "https://gitlab.com/labsysmed/dissecting-bias"
+      ]
+    },
+    {
+      "claim": "El fabricante replicó el análisis en sus datos nacionales (3,695,943 pacientes con seguro comercial) y confirmó el sesgo; con una etiqueta que combina salud y gasto, el exceso de enfermedades crónicas de los pacientes negros a igual puntaje bajó de 48,772 a 7,758, una reducción del 84 %.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf"
+      ]
+    },
+    {
+      "claim": "Según estimaciones de la industria que cita el artículo, algoritmos de este tipo se aplican a unos 200 millones de personas al año en Estados Unidos.",
+      "sources": [
+        "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf"
+      ]
+    },
+    {
+      "claim": "Los autores publicaron una copia sintética de sus datos (data/data_new.csv, 48,784 registros pacientes-año, 160 variables), hecha con el paquete synthpop de R, que imita de cerca los datos originales, privados para proteger a los pacientes. En la copia, con el corte del código de los autores (percentil 97 o más), 359 de 1,950 registros son de pacientes negros (0.1841, la cifra de results/figure1b.csv).",
+      "sources": [
+        "https://gitlab.com/labsysmed/dissecting-bias"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El repositorio de GitLab con los datos sintéticos no declara licencia (sin archivo LICENSE; la API de GitLab no reporta ninguna). El caso publica solo agregados calculados por el curso, no el CSV ni el código; falta que el autor del curso decida si basta o si se pide permiso a los autores.",
+    "Las gráficas y la lista del caso salen de datos sintéticos: se parecen a las del artículo pero no son las mismas cifras (por ejemplo, 18.4 de cada 100 en la lista contra 17.7 en el artículo). En la copia sintética el gasto por decil no sale tan parejo como en el artículo (en el decil más alto, $32,485 contra $23,178); el caso lo presenta como «sin un patrón» y cita las cifras reales del artículo.",
+    "El README del repositorio dice que la copia sintética tiene el mismo número de observaciones (pacientes-año) que los datos originales (48,784), pero el artículo reporta 11,929 y 88,080 pacientes-año de pacientes negros y blancos; no se pudo aclarar la diferencia (quizá la muestra analítica de las figuras es menor). El caso usa la copia tal como viene.",
+    "El texto completo del artículo se leyó en la copia que aloja el sitio de la FTC (PrivacyCon 2020); science.org no se pudo abrir desde el entorno de construcción.",
+    "La corrección de 2022 (59 % en lugar de 47 %) aparece en el README del repositorio de los autores; no se encontró una fe de erratas en Science.",
+    "La prensa (no el artículo) nombró a la empresa del algoritmo; el caso no la nombra porque no se verificó en una fuente primaria.",
+    "Qué puntaje usan hoy los hospitales que lo compraban, y con qué etiqueta, no se puede confirmar con lo publicado.",
+    "El encabezado del artículo se redibujó como cita breve (título, revista, volumen, páginas y fecha, sin logo ni resumen). Falta confirmar con el autor que basta con esa nota."
+  ],
+  "myths_to_avoid": [
+    "«El algoritmo usaba la raza». No la usaba: la excluía a propósito. El sesgo entró por la etiqueta (el gasto).",
+    "«El algoritmo predecía mal». Acertaba lo que predecía (el gasto) en los dos grupos; el error fue usar el gasto como medida de necesidad.",
+    "«Si los pacientes negros están sobrerrepresentados en la lista, no hay sesgo». La comparación justa es contra quienes más necesitan la ayuda, no contra su proporción en toda la base.",
+    "«Los pacientes negros gastan menos porque están más sanos». A igual número de enfermedades crónicas se gastaba menos en ellos; el artículo lo atribuye al acceso desigual a la atención.",
+    "«Se calculó que 46.5 % de la lista debía ser de pacientes negros». Fue la cifra publicada en 2019; los autores la corrigieron a 59 % en 2022."
+  ],
+  "sources": [
+    "https://doi.org/10.1126/science.aax2342",
+    "https://pubmed.ncbi.nlm.nih.gov/31649194/",
+    "https://www.ftc.gov/system/files/documents/public_events/1548288/privacycon-2020-ziad_obermeyer.pdf",
+    "https://gitlab.com/labsysmed/dissecting-bias",
+    "https://www.chicagobooth.edu/review/how-racial-bias-infected-major-health-care-algorithm"
+  ],
+  "dataset": {
+    "kind": "synthetic",
+    "path": "casos/data/algoritmo-salud-obermeyer-2019/grupos_puntaje.csv",
+    "provenance": "Agregados calculados por el curso sobre data/data_new.csv (copia sintética de los autores, repositorio labsysmed/dissecting-bias de GitLab, sha256 5341f90f…8384d74), con los cortes del código de los autores. Con entrada_programa.csv, bajo_la_linea.csv y totales.csv. No se redistribuye el CSV sintético.",
+    "license": "El repositorio de origen no declara licencia; se publican solo agregados calculados por el curso (decisión pendiente del autor)",
+    "sha256": "0ad4154a6996216fca21f9e6ef3ab0f965b3c261a8aa457a5274d715257cfbb9"
+  },
+  "story_bridge": "La taquería: si Don Juan premia a sus clientes más fieles con una lista ordenada por cuánto gastaron, el estudiante que viene diario por un taco queda fuera y la familia que vino una vez y pidió 30 queda adentro. Su lista mide dinero, no fidelidad.",
+  "analogy_limits": "En la taquería el error cuesta un premio; en el hospital, atención médica para pacientes más enfermos. Y en el hospital la diferencia de gasto venía de un acceso desigual a la atención, algo que la taquería no tiene."
+}
