@@ -1,48 +1,144 @@
 {
-  "schema_version": 1,
-  "id": "progresa-evaluacion",
-  "title": "Progresa: medir antes de escalar",
-  "decision_question": "México lanza un programa de transferencias condicionadas en comunidades rurales. ¿Cómo saber si funciona antes de llevarlo a todo el país?",
-  "naive_answer": "Comparar a quienes lo reciben con quienes no, o preguntar a los beneficiarios si les ayudó.",
-  "ingenious_move": "Aprovechar que no se podía llegar a todas las comunidades a la vez: unas lo recibieron 18 meses antes y sirvieron de comparación justa.",
-  "status": "candidate",
-  "access": "public",
-  "concepts": [
-    "randomized-experiment",
-    "phased-rollout",
-    "policy-evaluation"
-  ],
-  "level_hint": 9,
-  "verified_claims": [
-    {
-      "claim": "Progresa empezó en 1997. Para su evaluación se eligieron 506 comunidades: 320 recibieron el programa de inmediato y 186 sirvieron de comparación y lo recibieron 18 meses después.",
-      "sources": [
-        "https://www.povertyactionlab.org/es/evaluation/invirtiendo-en-transferencias-monetarias-para-mejorar-la-calidad-de-vida-en-el-largo"
-      ]
-    },
-    {
-      "claim": "Hubo una encuesta de línea base y encuestas cada seis meses de marzo de 1998 a noviembre de 2000, y otra en noviembre de 2003.",
-      "sources": [
-        "https://www.povertyactionlab.org/es/evaluation/invirtiendo-en-transferencias-monetarias-para-mejorar-la-calidad-de-vida-en-el-largo"
-      ]
-    },
-    {
-      "claim": "Cuatro años después de que el grupo de comparación entró al programa, el consumo del grupo que lo recibió primero era 5.6 % mayor.",
-      "sources": [
-        "https://www.povertyactionlab.org/es/evaluation/invirtiendo-en-transferencias-monetarias-para-mejorar-la-calidad-de-vida-en-el-largo"
-      ]
-    }
-  ],
-  "uncertainties": [
-    "La página de J-PAL citada no confirma cómo se eligió cada grupo; falta citar la fuente original de IFPRI sobre la asignación aleatoria antes de aprobar.",
-    "Los resultados citados son de un estudio sobre inversión productiva; los efectos en escolaridad y salud requieren otras fuentes."
-  ],
-  "myths_to_avoid": [
-    "Progresa acabó con la pobreza rural."
-  ],
-  "sources": [
+ "schema_version": 1,
+ "id": "progresa-evaluacion",
+ "title": "Progresa: quién entra primero (México, 1997-2000)",
+ "decision_question": "México lanza en 1997 un programa de transferencias para familias rurales pobres y no puede llegar a todas las comunidades a la vez: de 506 comunidades elegibles de la evaluación, 320 entran primero y 186 cerca de año y medio después. ¿Cómo eliges cuáles van primero sin perder la forma de saber si el programa funciona?",
+ "naive_answer": "Dar el programa primero a las comunidades más pobres (o a las que lo pidan, o a las mejor comunicadas) y comparar después a las que lo recibieron con las que no. Las más pobres ya partían de más abajo: la comparación mezcla el programa con la diferencia que ya existía.",
+ "ingenious_move": "Como de todos modos había que entrar por fases, sortear el orden entre comunidades igual de elegibles: el sorteo deja dos grupos parecidos antes del programa (se comprueba comparándolos con los datos de 1997) y las que esperan se vuelven la comparación justa. Así se midió, por ejemplo, cuántos niños más pasaban a secundaria.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "randomized-experiment",
+  "phased-rollout",
+  "balance-check",
+  "sample-size",
+  "policy-evaluation"
+ ],
+ "level_hint": 9,
+ "verified_claims": [
+  {
+   "claim": "En 1997 el gobierno federal de México creó el Programa de Educación, Salud y Alimentación (Progresa); su primera fase empezó en agosto de 1997. Da dinero a las madres, ligado a que los hijos se inscriban y asistan a la escuela y a visitas a la clínica.",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf",
+    "https://www.brookings.edu/wp-content/uploads/2016/07/progressagainstpoverty_chapter.pdf"
+   ]
+  },
+  {
+   "claim": "Las comunidades se eligieron primero con un índice de marginación hecho con datos del censo, y los hogares con datos socioeconómicos levantados a todos los hogares de la comunidad.",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf"
+   ]
+  },
+  {
+   "claim": "La evaluación siguió a unos 24,000 hogares de 506 localidades en siete estados (Guerrero, Hidalgo, Michoacán, Puebla, Querétaro, San Luis Potosí y Veracruz): 320 localidades en el grupo de tratamiento y 186 de control.",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf",
+    "https://cgspace.cgiar.org/server/api/core/bitstreams/40d1913a-87e7-40a0-b4c7-55d8538ada72/content",
+    "https://ageconsearch.umn.edu/record/16406/files/fc020127.pdf"
+   ]
+  },
+  {
+   "claim": "La aleatorización se hizo por localidad, no por hogar, porque los servicios del programa se dan en la localidad; cada localidad tuvo 60 % de probabilidad de ir al grupo de tratamiento y 40 % al de control.",
+   "sources": [
+    "https://cgspace.cgiar.org/server/api/core/bitstreams/40d1913a-87e7-40a0-b4c7-55d8538ada72/content"
+   ]
+  },
+  {
+   "claim": "La entrada por fases la impusieron el presupuesto anual y la complejidad logística; las localidades de control recibieron el programa cerca de 18 meses después (hacia diciembre de 1999 según Skoufias, 2005; en 2000 según Parker y Vogl, 2018).",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf",
     "https://www.povertyactionlab.org/es/evaluation/invirtiendo-en-transferencias-monetarias-para-mejorar-la-calidad-de-vida-en-el-largo",
-    "https://www.cgdev.org/node/3273"
-  ],
-  "dataset": null
+    "https://www.nber.org/system/files/working_papers/w24303/w24303.pdf",
+    "https://users.nber.org/~rdehejia/!@$devo/Lecture%2009%20Gender/supplemental/skoufias_%201991%20finalsyn.pdf"
+   ]
+  },
+  {
+   "claim": "Con datos de la línea base, las pruebas a nivel de localidad en general no rechazan que los dos grupos sean iguales; a nivel de hogar sí hay diferencias estadísticamente significativas en algunas variables, que los autores atribuyen en buena parte al tamaño grande de la muestra.",
+   "sources": [
+    "https://cgspace.cgiar.org/server/api/core/bitstreams/40d1913a-87e7-40a0-b4c7-55d8538ada72/content"
+   ]
+  },
+  {
+   "claim": "Schultz (2001) analiza 495 localidades (314 con programa y 181 de control). Antes del programa, 57.7 % de los niños que habían terminado sexto seguían inscritos. Entre niños pobres que terminaron sexto, la diferencia de inscripción entre comunidades con y sin programa fue de +2.4 puntos antes (no significativa; niñas +4.8, niños -1.9) y de +11.1 puntos después (niñas +14.8, niños +6.5). La diferencia de las diferencias se calcula en el caso; la cifra publicada está en el documento privado del backend.",
+   "sources": [
+    "https://www.econ.yale.edu/growth_pdf/cdp834.pdf",
+    "https://ideas.repec.org/a/eee/deveco/v74y2004i1p199-250.html"
+   ]
+  },
+  {
+   "claim": "Schultz (2001) estima una ganancia de 0.66 años de escolaridad acumulada esperada por el programa.",
+   "sources": [
+    "https://www.econ.yale.edu/growth_pdf/cdp834.pdf"
+   ]
+  },
+  {
+   "claim": "IFPRI fue invitado a principios de 1998 a evaluar el programa y entregó sus informes entre noviembre de 1998 y noviembre de 2000. A fines de 1999 Progresa atendía a unos 2.6 millones de familias, una de cada nueve de México.",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf"
+   ]
+  },
+  {
+   "claim": "Santiago Levy (subsecretario de Hacienda) y José Gómez de León (primer coordinador nacional) se consideran decisivos en el diseño y la puesta en marcha; hubo presión política para incluir a las localidades de control y para quitar las condiciones. Krueger (2002), citado por Behrman (2007), escribió que la evaluación dio argumentos poderosos a quienes pedían que el programa siguiera.",
+   "sources": [
+    "https://ageconsearch.umn.edu/record/56130/files/ia27.pdf"
+   ]
+  },
+  {
+   "claim": "El programa cambió de nombre a Oportunidades con el gobierno de Fox y después a Prospera; llegó a atender a seis millones de familias y dejó de operar en 2019. Los programas de transferencias condicionadas se extendieron a más de 60 países.",
+   "sources": [
+    "https://www.nber.org/system/files/working_papers/w24303/w24303.pdf",
+    "https://www.brookings.edu/wp-content/uploads/2016/07/progressagainstpoverty_chapter.pdf"
+   ]
+  },
+  {
+   "claim": "La síntesis de IFPRI sostiene que el diseño no privó a propósito de beneficios a los hogares: aprovechó la expansión por fases que de todos modos iba a ocurrir.",
+   "sources": [
+    "https://users.nber.org/~rdehejia/!@$devo/Lecture%2009%20Gender/supplemental/skoufias_%201991%20finalsyn.pdf"
+   ]
+  },
+  {
+   "claim": "El cuestionario de la Encuesta de Características Socioeconómicas de los Hogares 1997 (Secretarías de Salud, Desarrollo Social y Educación Pública) está en acceso abierto con licencia CC BY 4.0 en UK Data Service ReShare (colección 852305, depositada por Emla Fitzsimons).",
+   "sources": [
+    "https://reshare.ukdataservice.ac.uk/852305/",
+    "https://reshare.ukdataservice.ac.uk/852305/1/Cueshog97_2.PDF"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Las cifras de Schultz salen del documento de trabajo de 2001; no se cotejaron contra la versión publicada en Journal of Development Economics (2004), que podría tener ajustes.",
+  "Las fuentes no coinciden en cuándo entraron las localidades de control: cerca de 18 meses después (J-PAL), hacia diciembre de 1999 (Skoufias, 2005), en 2000 (Parker y Vogl, 2018) o diciembre de 2000 (síntesis de IFPRI, 2001). El caso dice «cerca de año y medio después».",
+  "El año exacto del cambio de nombre a Oportunidades difiere entre fuentes (2001 en Parker y Vogl; mediados de 2002 en el capítulo de Brookings). El caso no da el año.",
+  "La cita de Alan Krueger (2002) se tomó de Behrman (2007), no del artículo original.",
+  "Las 506 comunidades del sorteo y del laboratorio son ilustrativas (simuladas); no hay datos por comunidad con licencia abierta.",
+  "Los resultados de largo plazo (vida adulta, consumo) tienen desgaste alto de la muestra (al menos 25 % en 10 años según Parker y Vogl) y no entran al caso."
+ ],
+ "myths_to_avoid": [
+  "Progresa acabó con la pobreza rural: midió efectos en escuela, salud y consumo, no el fin de la pobreza.",
+  "Las comunidades de control se quedaron sin programa: entraron cerca de año y medio después.",
+  "Sortear fue negarle la ayuda a los más pobres: las 506 eran elegibles y el programa no podía llegar a todas a la vez.",
+  "Si funcionó en el campo mexicano de 1998, funciona igual en cualquier país o en la ciudad.",
+  "Un sorteo garantiza grupos idénticos: los deja parecidos en promedio, con diferencias chicas del azar que hay que revisar."
+ ],
+ "sources": [
+  "https://ageconsearch.umn.edu/record/37891/files/rr139.pdf",
+  "https://cgspace.cgiar.org/server/api/core/bitstreams/40d1913a-87e7-40a0-b4c7-55d8538ada72/content",
+  "https://ageconsearch.umn.edu/record/16406/files/fc020127.pdf",
+  "https://www.econ.yale.edu/growth_pdf/cdp834.pdf",
+  "https://ideas.repec.org/a/eee/deveco/v74y2004i1p199-250.html",
+  "https://www.povertyactionlab.org/es/evaluation/invirtiendo-en-transferencias-monetarias-para-mejorar-la-calidad-de-vida-en-el-largo",
+  "https://www.nber.org/system/files/working_papers/w24303/w24303.pdf",
+  "https://ageconsearch.umn.edu/record/56130/files/ia27.pdf",
+  "https://users.nber.org/~rdehejia/!@$devo/Lecture%2009%20Gender/supplemental/skoufias_%201991%20finalsyn.pdf",
+  "https://www.brookings.edu/wp-content/uploads/2016/07/progressagainstpoverty_chapter.pdf",
+  "https://reshare.ukdataservice.ac.uk/852305/"
+ ],
+ "dataset": {
+  "kind": "synthetic",
+  "path": "casos/data/progresa-evaluacion/comunidades_ilustrativas.csv",
+  "provenance": "506 comunidades ILUSTRATIVAS generadas por casos/data/progresa-evaluacion/generar.py (determinista, semilla 1997): marginación inventada y paso a secundaria antes del programa con promedio cercano al real (57.7, Schultz 2001). No son las comunidades de la evaluación. Las cifras reales del caso están en cifras.csv de la misma carpeta, con fuente por fila. Consultado el 19 dic 2026.",
+  "license": "CC0 1.0 (comunidades propias); cifras citadas de IFPRI, Schultz (2001), J-PAL y Parker y Vogl (2018)",
+  "sha256": "7179dc724590932d1942065483e8c3806ffb7ca0fdfdf6a846cd92d57a95a582"
+ },
+ "story_bridge": "La taquería: Don Juan quiere probar una salsa nueva y no puede servirla todos los días al principio; sortea qué días va primero y compara contra los días que esperan.",
+ "analogy_limits": "En la taquería los días son pocos y se parecen mucho entre sí; en Progresa la unidad sorteada fue la comunidad y el efecto se midió en niños, con muchas más fuentes de variación."
 }

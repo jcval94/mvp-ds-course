@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "id": "hmrc-cartas-2011",
+ "title": "Las cartas del fisco británico (2011)",
+ "decision_question": "En agosto de 2011 el fisco británico mandó su carta de aviso a 101,471 personas que no habían pagado a tiempo su impuesto, en seis versiones repartidas por sorteo: la de siempre y cinco con una sola frase nueva. Con los pagos de los 23 días siguientes, ¿qué carta conviene mandar el año siguiente, y hace falta un modelo para decidirlo?",
+ "naive_answer": "Leer los pagos en conteos, sin dividir entre montones de distinto tamaño, o declarar ganadoras a todas las frases porque las cinco quedaron arriba de la carta de siempre, sin preguntar cuánto separa el puro azar a dos montones de 17,000; o, en el otro extremo, pedir un modelo con edad, sexo y deuda antes de decidir, aunque el sorteo ya dejó montones casi idénticos.",
+ "ingenious_move": "Dividir entre las cartas enviadas, restar contra la carta de siempre y comparar esa diferencia con lo que el azar produce entre dos montones con la misma carta (una prueba A/A). Con la asignación por sorteo, la resta simple ya es una comparación justa; un modelo con edad, sexo y deuda es un peldaño más que tiene que justificarse contra esa resta.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "ab-testing",
+  "control-group",
+  "randomization",
+  "aa-test",
+  "standard-error",
+  "social-norms"
+ ],
+ "level_hint": 9,
+ "verified_claims": [
+  {
+   "claim": "Experimento 1: 101,471 contribuyentes de Self Assessment de Inglaterra, Gales e Irlanda del Norte que ya habían declarado sus ingresos pero no habían pagado lo que debían al 31 de julio de 2011, con deudas de 400 a 100,000 libras al 1 de agosto de 2011; se excluyó Escocia y a quien tenía otras deudas de Self Assessment.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/",
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Las cartas se emitieron el 16, 17, 18, 19 y 22 de agosto de 2011, en sobres normales del fisco; la variación fue una frase corta, en la tipografía normal, después de la primera oración, y las cartas no mencionaban el experimento.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "La asignación fue por sorteo simple: las versiones se asignaron a 54 rangos de números de contribuyente generados por computadora, sin bloques y con la misma proporción para cada grupo.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 1: carta de siempre 17,038 personas; «Nine out of ten people pay their tax on time.» 17,026; «Nine out of ten people in the UK pay their tax on time.» 16,926; la anterior más «You are currently in the very small minority of people who have not paid us yet.» 16,515; «Paying tax means we all gain from vital public services like the NHS, roads, and schools.» 16,807; «Not paying tax means we all lose out on vital public services like the NHS, roads, and schools.» 17,159.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf",
+    "https://www.nber.org/papers/w20007"
+   ]
+  },
+  {
+   "claim": "Tabla 1: deuda promedio de 2,758.39 a 2,908.51 libras, edad promedio de 49.33 a 49.52 años y de 72.96 % a 75.26 % de hombres según el grupo.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "El resultado es si la persona empezó a pagar o pagó todo en 23 días, según los registros oficiales; la siguiente carta no puede llegar antes de 23 días.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 4 (efectos marginales de un logit): con la carta de siempre pagó el 35.8 % en 23 días. Columna I: +1.3 (norma básica), +2.1 (país), +3.8 (minoría), +1.6 (ganancia) y +1.6 (pérdida) puntos, cada uno con error estándar de 0.5 (N = 98,748). Columna II, con edad, sexo y deuda como covariables (N = 96,354): +1.3, +2.1, +5.1, +1.6 y +1.5. El texto del artículo cita 5.1 para la minoría y la nota 16 usa 3.8.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Las cinco frases juntas subieron el pago a 23 días en 2.2 puntos (p < 0.000) y adelantaron 4.9 millones de libras en esos 23 días. La nota 16 calcula la frase de la minoría como 16,515 × 0.038 × 2,811 libras.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 4: a 48 días pagó el 70.6 % con la carta de siempre y a 70 días el 80.1 %; la ventaja de la frase de la minoría fue de 1.4 y 1.0 puntos. Los autores escriben que no está claro cuánto fue ingreso nuevo y cuánto ingreso adelantado.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Las frases de ganancia y de pérdida tuvieron el mismo efecto (1.6 puntos): el artículo no encuentra evidencia de que la pérdida funcione mejor.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf",
+    "https://wrap.warwick.ac.uk/88777/"
+   ]
+  },
+  {
+   "claim": "Experimento 2 (agosto de 2012): 119,527 personas con deudas de 351 a 50,000 libras, la carta de siempre y 13 frases; con la carta de siempre pagó el 33.6 % en 23 días; «You are currently in the very small minority of people who have not paid us yet.» +4.7 puntos; «The great majority of people in your local area pay their tax on time. Most people with a debt like yours have paid it by now.» +5.0; las trece juntas +2.9; casi 9.3 millones de libras adelantados en 23 días.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf"
+   ]
+  },
+  {
+   "claim": "Autores: Michael Hallsworth (Imperial College London y Behavioural Insights Team), John A. List y Robert D. Metcalfe (Universidad de Chicago) e Ivo Vlaev (Universidad de Warwick); trabajaron con funcionarios del fisco (HMRC) y del Behavioural Insights Team para diseñar y aplicar las pruebas. Journal of Public Economics 148: 14-31 (2017).",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/",
+    "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf",
+    "https://doi.org/10.1016/j.jpubeco.2017.02.003"
+   ]
+  },
+  {
+   "claim": "El resumen del artículo publicado habla de datos administrativos de más de 200,000 personas en el Reino Unido.",
+   "sources": [
+    "https://wrap.warwick.ac.uk/88777/"
+   ]
+  },
+  {
+   "claim": "El 6 de febrero de 2012, la Cabinet Office y el Behavioural Insights Team publicaron un informe según el cual cartas con normas sociales subieron unos 15 puntos porcentuales los pagos en una prueba con 140,000 contribuyentes.",
+   "sources": [
+    "https://www.gov.uk/government/publications/fraud-error-and-debt-behavioural-insights-team-paper",
+    "https://assets.publishing.service.gov.uk/media/5a789ae740f0b62b22cbb536/BIT_FraudErrorDebt_accessible.pdf"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Las columnas IV y V de la tabla 4 (48 y 70 días) se estimaron con 96,354 personas, las mismas que la columna II (con edad, sexo y deuda); el artículo no dice con qué covariables. La revelación las pone junto a la resta sin ajustar de 23 días y lo avisa.",
+  "El artículo no publica cuántas personas pagaron con cada carta. El caso reconstruye esos conteos con la tasa de la carta de siempre (35.8 %) más el efecto de la columna I, por las cartas enviadas; la página lo avisa. La columna I se estimó con 98,748 personas, no con las 101,471 de la tabla 1, y con un logit, así que la reconstrucción reproduce las cifras publicadas con un decimal, no los conteos reales.",
+  "La versión aceptada del artículo (WRAP) da 3.8 puntos para la frase de la minoría en la columna I y 5.1 en la columna II (con edad, sexo y deuda); el texto cita 5.1 y la nota 16 usa 3.8. El artículo no explica la diferencia.",
+  "Las cifras se leyeron en la versión aceptada del repositorio de Warwick, no en la versión final de la editorial. El documento de trabajo NBER w20007 (2014) trae cifras distintas (efectos de 1.2, 1.7 y 4.9 puntos y 3.2 millones de libras); el caso usa solo la versión publicada.",
+  "El informe del gobierno de 2012 (15 puntos, 140,000 contribuyentes) no publica cuántas personas había en cada grupo ni cuánto tiempo se midió con el mismo criterio; no se sabe si es la misma prueba del artículo.",
+  "Las tablas se leyeron a través de una herramienta que extrae el texto del PDF; las cifras clave (tablas 1, 4 y 8) se pidieron dos veces y coincidieron, pero no se cotejaron contra la imagen de la tabla.",
+  "No se sabe cuánto del efecto fue dinero nuevo y cuánto dinero adelantado, ni si la frase pierde fuerza cuando se repite año con año."
+ ],
+ "myths_to_avoid": [
+  "«Una frase hizo pagar 15 % más.» La prueba publicada midió como mucho unos 5 puntos porcentuales; los 15 puntos vienen de un informe anterior del gobierno sin conteos publicados.",
+  "«La pérdida mueve más que la ganancia.» Aquí las dos frases tuvieron el mismo efecto.",
+  "«La carta convenció a gente que nunca iba a pagar.» Sobre todo adelantó pagos: a los 70 días la ventaja era de un punto.",
+  "«Hizo falta un modelo para saber qué carta funcionaba.» Bastaron un sorteo, una carta de siempre para comparar y una resta con su margen de azar.",
+  "«Todas las frases funcionan igual de bien.» La de la minoría movió casi tres veces más que la norma básica."
+ ],
+ "sources": [
+  "https://doi.org/10.1016/j.jpubeco.2017.02.003",
+  "https://wrap.warwick.ac.uk/88777/",
+  "https://wrap.warwick.ac.uk/88777/1/WRAP-behavioralist-tax-collector-Vlaev-2017.pdf",
+  "https://www.nber.org/papers/w20007",
+  "https://www.gov.uk/government/publications/fraud-error-and-debt-behavioural-insights-team-paper",
+  "https://assets.publishing.service.gov.uk/media/5a789ae740f0b62b22cbb536/BIT_FraudErrorDebt_accessible.pdf"
+ ],
+ "dataset": {
+  "kind": "reconstructed",
+  "path": "casos/data/hmrc-cartas-2011/grupos.csv",
+  "provenance": "Tablas 1 y 4 de Hallsworth, List, Metcalfe y Vlaev (2017), Journal of Public Economics 148, versión aceptada en WRAP (Warwick): cartas por versión, edad, sexo, deuda y efectos publicados. Los pagadores por carta se reconstruyen (tasa de la carta de siempre + efecto, por las cartas). Detalle en casos/data/hmrc-cartas-2011/README.md.",
+  "license": "CC0-1.0 (compilación de cifras publicadas)",
+  "sha256": "61cffc1083a53258daaad2fd188052d79ea057556dea7584d6a2742d897db410"
+ },
+ "story_bridge": "Don Juan fía a sus clientes y les manda un recordatorio por WhatsApp. Antes de cambiar el mensaje para todos, sortea quién recibe el nuevo y quién el de siempre, y mira si la diferencia es más grande que lo que mueve el azar con grupos tan chicos.",
+ "analogy_limits": "Las cartas, los montones, la edad, el sexo, la deuda y los efectos son publicados; los pagadores por carta son reconstruidos y la página lo dice; los sorteos de «la misma carta dos veces» son una simulación del navegador; los números de la taquería son inventados. El informe del asistente es una reconstrucción con esas cifras y un error plantado, avisado."
+}

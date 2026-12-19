@@ -9,7 +9,7 @@
   var C = window.CASO_PAGINA, TDD = window.TDD;
   var reducir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var raiz = document.getElementById('caso');
-  var NIVEL = function (i) { return 'NIVEL ' + (i + 1) + '/' + C.secciones.length; };
+  var NIVEL = function (i) { return 'NIVEL ' + (i + 1) + '/' + (C.niveles || C.secciones.length); };
 
   function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
