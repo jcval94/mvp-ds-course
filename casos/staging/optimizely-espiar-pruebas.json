@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "id": "optimizely-espiar-pruebas",
+  "title": "Optimizely y el problema de espiar las pruebas",
+  "decision_question": "Tu equipo corre una prueba A/B de 14 días con un tablero que se actualiza a diario. El día 4 el tablero marca 95 % de confianza a favor de la versión B. ¿Lanzas B ya, o cómo verificas que ese ganador es real?",
+  "naive_answer": "Si el tablero dice 95 %, solo hay 5 de cada 100 de probabilidad de equivocarse: lanzar B hoy ahorra días y no cuesta nada mirar el tablero cada mañana.",
+  "ingenious_move": "El 95 % vale para una sola mirada planeada. Si miras cada día y te detienes en cuanto cruza, le das al azar muchas oportunidades: en pruebas donde A y B son idénticas, el tablero declara un ganador mucho más de 5 de cada 100 veces. Se verifica corriendo cientos de pruebas A/A con la misma regla de parada y contando cuántas «ganan».",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "ab-testing",
+    "peeking",
+    "repeated-significance-testing",
+    "type-i-error",
+    "aa-test",
+    "sequential-testing",
+    "fixed-sample-size",
+    "simulation"
+  ],
+  "level_hint": 9,
+  "verified_claims": [
+    {
+      "claim": "El 20 de enero de 2015, Leonid Pekelis publicó en el blog de Optimizely «The story behind our Stats Engine»; según el artículo, desde el 21 de enero de 2015 Stats Engine calcula los resultados de todos los clientes de Optimizely.",
+      "sources": [
+        "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/"
+      ]
+    },
+    {
+      "claim": "Optimizely explica que correr una prueba al 95 % de significancia (una prueba t con alfa de 0.05) significa aceptar 5 % de probabilidad de un resultado significativo falso en una prueba A/A.",
+      "sources": [
+        "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/"
+      ]
+    },
+    {
+      "claim": "Optimizely simuló millones de pruebas A/A de 5,000 visitas: si se miran los resultados después de cada visita, más de 57 % declaran un ganador o un perdedor al menos una vez; si se mira cada 500 visitas, 26 %; si se mira cada 1000 visitas, 20 %.",
+      "sources": [
+        "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/"
+      ]
+    },
+    {
+      "claim": "Optimizely volvió a calcular 48,000 experimentos históricos (mediana de 10,000 visitas): la estadística de horizonte fijo declaró ganador o perdedor en 36 % de las pruebas (cuando se detuvo la prueba) y Stats Engine, en el mismo conjunto, en 22 %.",
+      "sources": [
+        "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/"
+      ]
+    },
+    {
+      "claim": "Optimizely describe la prueba de horizonte fijo como la que supone que los datos se evalúan una sola vez, con un tamaño de muestra fijado; Stats Engine combina pruebas secuenciales con control de la tasa de descubrimientos falsos.",
+      "sources": [
+        "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/"
+      ]
+    },
+    {
+      "claim": "Evan Miller publicó «How Not To Run an A/B Test» el 18 de abril de 2010: con conversión de 50 %, revisando la significancia después de cada observación hasta 150 y deteniendo la prueba al primer 5 % de significancia, los falsos positivos llegan a 26.1 %, más de cinco veces lo esperado. Recomienda decidir el tamaño de muestra antes y esperar a que termine el experimento.",
+      "sources": [
+        "https://www.evanmiller.org/how-not-to-run-an-ab-test.html"
+      ]
+    },
+    {
+      "claim": "Johari, Pekelis y Walsh (arXiv:1512.04922; primera versión del 15 de diciembre de 2015, versión 3 del 16 de julio de 2019) escriben en la versión 3 que, aun con 10,000 muestras, tamaño muy común en pruebas A/B en línea, el error tipo I puede multiplicarse fácilmente por cinco si se monitorea continuamente, y que su metodología es la base de la estadística de Optimizely.",
+      "sources": [
+        "https://arxiv.org/abs/1512.04922",
+        "https://ar5iv.arxiv.org/html/1512.04922"
+      ]
+    },
+    {
+      "claim": "Armitage, McPherson y Rowe publicaron «Repeated significance tests on accumulating data» en J. R. Statist. Soc. A 132, 235-244 (1969); Miller (2010) lo cita como lectura sobre el problema.",
+      "sources": [
+        "https://academic.oup.com/jrsssb/article/51/3/334/7027871",
+        "https://www.evanmiller.org/how-not-to-run-an-ab-test.html"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No se leyó el artículo de Armitage, McPherson y Rowe (1969): el caso solo cita su referencia y la idea general (pruebas repetidas sobre datos que se acumulan), sin cifras suyas.",
+    "El artículo de Optimizely no detalla la tasa de conversión ni el umbral exacto de sus simulaciones A/A, ni qué significa el asterisco de «48,000*».",
+    "El 36 % contra 22 % compara dos reglas distintas (falsos positivos contra descubrimientos falsos) sobre los mismos datos: no dice cuántos de los ganadores de antes eran falsos.",
+    "No hay pruebas A/B reales de empresas con licencia: el botón y las 20 pruebas espejo de la página son simulados (generar.py) y se avisa en pantalla.",
+    "No se encontró una cifra verificada de cuántas empresas usaban Optimizely en 2015: el caso no la da."
+  ],
+  "myths_to_avoid": [
+    "El 95 % del tablero quiere decir que hay 95 de cada 100 probabilidades de que B sea mejor.",
+    "Mirar el tablero no cambia nada: lo que cambia el error es detenerse cuando conviene, y mirar seguido lo facilita.",
+    "La solución es no mirar nunca: se puede mirar con una regla secuencial diseñada para eso, o fijar el tamaño de muestra antes.",
+    "Optimizely engañaba a sus clientes: la estadística de horizonte fijo es correcta si se usa como supone (una sola mirada); el problema era cómo se usaba el tablero."
+  ],
+  "sources": [
+    "https://www.optimizely.com/insights/blog/statistics-for-the-internet-age-the-story-behind-optimizelys-new-stats-engine/",
+    "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+    "https://arxiv.org/abs/1512.04922",
+    "https://ar5iv.arxiv.org/html/1512.04922",
+    "https://academic.oup.com/jrsssb/article/51/3/334/7027871"
+  ],
+  "dataset": {
+    "kind": "synthetic",
+    "path": "casos/data/optimizely-espiar-pruebas/boton.csv",
+    "provenance": "Prueba A/B del botón (boton.csv) y 20 pruebas espejo (espejo.csv) SIMULADAS por casos/data/optimizely-espiar-pruebas/generar.py (determinista, solo biblioteca estándar; A y B convierten 5 de cada 100; 800 visitas al día por 14 días). No son datos de Optimizely ni de ninguna empresa. Las cifras reales del caso están en cifras.csv de la misma carpeta, con su fuente. Consultado el 19 dic 2026.",
+    "license": "CC0 1.0 (pruebas simuladas y tabla de cifras); cifras citadas de Optimizely 2015, Miller 2010 y Johari, Pekelis y Walsh 2015",
+    "sha256": "72092f45c3da7508cec23b20ecb26540d7619a8ea128f9de50b20b9b1787bd51"
+  },
+  "story_bridge": "En la taquería: Don Juan prueba dos letreros para la promoción del martes y cuenta las ventas cada noche; quiere quitar el letrero perdedor en cuanto uno «se vea mejor».",
+  "analogy_limits": "En el caso real había miles de pruebas, tableros comerciales y equipos que decidían lanzamientos; la taquería solo conserva el mecanismo de mirar seguido y detenerse cuando conviene."
+}

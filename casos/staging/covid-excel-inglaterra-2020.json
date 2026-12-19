@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "covid-excel-inglaterra-2020",
+  "title": "Los casos de COVID que no llegaron (Inglaterra, 2020)",
+  "decision_question": "Un proceso automático carga cada noche los resultados positivos de los laboratorios al sistema que publica la cifra del día y avisa a los contactos. ¿Qué control debe pasar cada noche antes de publicar, para saber que no se perdió ningún caso?",
+  "naive_answer": "Confiar en el proceso mientras termine sin errores y vigilar que la cifra del día no dé saltos raros: si algo se perdiera, se notaría.",
+  "ingenious_move": "Contar en la fuente y en el destino y explicar la diferencia (un total de control): positivos que entran contra positivos que pasan al rastreo, con la semana anterior como lo esperado, y registros de cada archivo contra registros cargados. Un archivo con más filas que una hoja .xls (65,536) se corta en silencio y la suma de lo cargado no lo delata.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "control-totals",
+    "data-reconciliation",
+    "row-limits",
+    "file-formats",
+    "data-pipelines",
+    "verification"
+  ],
+  "level_hint": 5,
+  "verified_claims": [
+    {
+      "claim": "Public Health England publicó el 4 de octubre de 2020 (actualizado el 5) que, por un problema técnico ya resuelto, 15,841 casos de COVID-19 del 25 de septiembre al 2 de octubre quedaron fuera de las cifras diarias reportadas; la causa: algunos archivos con resultados positivos excedieron el tamaño máximo de archivo que admitía el proceso de carga.",
+      "sources": [
+        "https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases"
+      ]
+    },
+    {
+      "claim": "Tabla del comunicado de PHE, casos no incluidos por fecha de reporte esperada: 25 sep 957; 26 sep 744; 27 sep 757; 28 sep 0; 29 sep 1,415; 30 sep 3,049; 1 oct 4,133; 2 oct 4,786. Suman 15,841; 11,968 (más del 75 %) corresponden a casos que debieron reportarse del 30 de septiembre al 2 de octubre.",
+      "sources": [
+        "https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases"
+      ]
+    },
+    {
+      "claim": "Según PHE, todos los casos pendientes pasaron al sistema de rastreo de contactos antes de la 1 a. m. del 3 de octubre; todas las personas con positivo recibieron su resultado de la forma normal; la mitigación rápida divide los archivos grandes; se hizo una evaluación de riesgo para priorizar el rastreo y se pasó de 10 a 15 intentos de llamada en 96 horas.",
+      "sources": [
+        "https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases"
+      ]
+    },
+    {
+      "claim": "El informe semanal de NHS Test and Trace del 24 al 30 de septiembre de 2020 (publicado el 8 de octubre) da: 51,475 personas con positivo por primera vez (32,932 la semana anterior); 34,494 transferidas al sistema de rastreo (29,037 la semana anterior); alcanzadas 25,531 (74 %) y 21,675 (74.6 %). Dice que el problema técnico se identificó la noche del viernes 2 de octubre y que unos 11,000 positivos que normalmente habrían entrado al rastreo esa semana no lo hicieron hasta la siguiente. También advierte que las transferencias no siempre coinciden con los positivos.",
+      "sources": [
+        "https://www.gov.uk/government/publications/nhs-test-and-trace-england-and-coronavirus-testing-uk-statistics-24-september-to-30-september-2020/weekly-statistics-for-nhs-test-and-trace-england-and-coronavirus-testing-uk-24-september-to-30-september"
+      ]
+    },
+    {
+      "claim": "El informe semanal del 1 al 7 de octubre de 2020 revisó la semana del 24 al 30 de septiembre a 54,775 positivos y dice que incluye unos 11,000 casos que debieron estar en la semana anterior.",
+      "sources": [
+        "https://www.gov.uk/government/publications/nhs-test-and-trace-england-and-coronavirus-testing-uk-statistics-1-october-to-7-october-2020/weekly-statistics-for-nhs-test-and-trace-england-and-coronavirus-testing-uk-1-october-to-7-october"
+      ]
+    },
+    {
+      "claim": "En la Cámara de los Comunes, el 5 de octubre de 2020, el secretario de Salud Matt Hancock dijo que en los ocho días previos 15,841 resultados positivos no se incluyeron en los casos diarios reportados, por una falla en la transferencia automática de archivos de los laboratorios a los sistemas de datos de PHE, y que el problema surgió en un sistema heredado («legacy system») de PHE. En su declaración no nombró Excel.",
+      "sources": [
+        "https://hansard.parliament.uk/Commons/2020-10-05/debates/3DFBFED6-4B2E-4E70-9658-9D66EFB1E5DF/Covid-19Update"
+      ]
+    },
+    {
+      "claim": "Microsoft documenta 65,536 filas por hoja en el formato .xls y 1,048,576 en .xlsx; Excel avisa al abrir un archivo más grande que la cuadrícula que, si se guarda el libro, se pierden los datos que no se cargaron.",
+      "sources": [
+        "https://support.microsoft.com/en-us/office/what-to-do-if-a-data-set-is-too-large-for-the-excel-grid-976e6a34-9756-48f4-828c-ca80b3d0e15c",
+        "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
+        "https://learn.microsoft.com/en-us/sql/reporting-services/report-builder/work-around-the-excel-2003-row-limitation?view=sql-server-ver16"
+      ]
+    },
+    {
+      "claim": "Fetzer y Graeber (PNAS 2021;118(33):e2100814118, CC BY-NC-ND 4.0) describen que la información de los casos se truncó por accidente en hojas de Excel al alcanzar un límite de filas; que 15,841 casos (alrededor del 20 % de los casos del periodo) no tuvieron rastreo a tiempo; que unos 48,000 contactos cercanos no se rastrearon a tiempo; y estiman, con el error como experimento natural, entre 126,836 y 185,188 infecciones reportadas adicionales y entre 1,521 y 2,049 muertes adicionales por COVID-19 en las seis semanas siguientes.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8380024"
+      ]
+    },
+    {
+      "claim": "Paul Clough (Universidad de Sheffield, The Conversation, 7 oct 2020) explica, según lo reportado, que los laboratorios enviaban resultados en archivos de texto separados por comas, que PHE los pasaba a plantillas de Excel en el formato antiguo XLS y que cada plantilla admitía unas 65,000 filas (unos 1,400 casos); lo que pasaba del límite quedaba fuera.",
+      "sources": [
+        "https://theconversation.com/why-you-should-never-use-excel-to-count-coronavirus-cases-147681"
+      ]
+    },
+    {
+      "claim": "La explicación del formato .xls la dieron medios y analistas, no los comunicados oficiales: IT Pro (5 oct 2020) dice que ni la explicación ni el mecanismo exacto habían sido confirmados por fuentes oficiales; ICAEW (3 nov 2020) dice que se usaba el formato .xls con sus 65,536 filas, sin citar la fuente.",
+      "sources": [
+        "https://www.itpro.com/business-strategy/public-sector/357325/nhs-test-and-trace-technical-issue-excel-glitch",
+        "https://icaew.com/technical/technology/excel-community/excel-community-articles/2020/excel-tip-of-the-week-366-lost-coronavirus-cases"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Los comunicados oficiales consultados (PHE y Hansard) hablan de «tamaño máximo de archivo» y de un «sistema heredado»; no nombran Excel ni el formato .xls. El formato y el límite de filas vienen de la prensa (BBC, citada por The Conversation), de analistas (ICAEW) y del artículo de PNAS. El caso lo presenta así.",
+    "La nota de la BBC (5 oct 2020) que suele citarse no se pudo abrir desde el entorno de esta sesión; sus cifras (unos 65,000 filas, unos 1,400 casos por plantilla) se toman de The Conversation.",
+    "Cuántas filas ocupaba cada caso en la plantilla no está documentado oficialmente; 65,000 filas para unos 1,400 casos sugiere decenas de filas por caso, pero el caso no lo usa como dato.",
+    "Los tamaños de los archivos de los laboratorios no son públicos: el ejercicio de la sección «archivo» y la conciliación del asistente usan cifras ilustrativas (archivos_ilustrativos.csv), avisadas en pantalla.",
+    "Las cifras semanales de NHS Test and Trace se revisaron después; el caso usa las del informe del 8 de octubre de 2020 para las dos semanas.",
+    "Las infecciones y muertes adicionales son una estimación de Fetzer y Graeber con un diseño de experimento natural, no un conteo; el caso la menciona una vez y como estimación.",
+    "El encabezado de GOV.UK se redibujó como cita breve (título, emisor y fecha, sin escudo ni texto del comunicado); el sitio GOV.UK publica con la Open Government Licence v3.0. Falta confirmar con el autor que basta con esa nota."
+  ],
+  "myths_to_avoid": [
+    "«Excel borró 16,000 casos». Las personas recibieron su resultado; lo que se cortó fue la carga a las cifras diarias y al sistema de rastreo, y los casos entraron al rastreo con días de retraso.",
+    "«La culpa es de Excel». El límite de 65,536 filas del .xls está documentado; el error fue usar ese formato en un proceso automático sin contar lo que entraba y lo que salía.",
+    "«El gobierno confirmó que fue Excel». Los comunicados oficiales hablaron de tamaño máximo de archivo y de un sistema heredado; el formato lo reportaron la prensa y analistas.",
+    "«El error mató a 1,500 personas». Es una estimación de un estudio (entre 1,521 y 2,049 muertes adicionales), con supuestos, no un conteo.",
+    "«Con .xlsx no habría pasado». Un formato más grande mueve el límite; sin un control de conteos, un archivo puede cortarse o perderse por otras razones."
+  ],
+  "sources": [
+    "https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases",
+    "https://www.gov.uk/government/publications/nhs-test-and-trace-england-and-coronavirus-testing-uk-statistics-24-september-to-30-september-2020/weekly-statistics-for-nhs-test-and-trace-england-and-coronavirus-testing-uk-24-september-to-30-september",
+    "https://www.gov.uk/government/publications/nhs-test-and-trace-england-and-coronavirus-testing-uk-statistics-1-october-to-7-october-2020/weekly-statistics-for-nhs-test-and-trace-england-and-coronavirus-testing-uk-1-october-to-7-october",
+    "https://hansard.parliament.uk/Commons/2020-10-05/debates/3DFBFED6-4B2E-4E70-9658-9D66EFB1E5DF/Covid-19Update",
+    "https://support.microsoft.com/en-us/office/what-to-do-if-a-data-set-is-too-large-for-the-excel-grid-976e6a34-9756-48f4-828c-ca80b3d0e15c",
+    "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
+    "https://learn.microsoft.com/en-us/sql/reporting-services/report-builder/work-around-the-excel-2003-row-limitation?view=sql-server-ver16",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8380024",
+    "https://theconversation.com/why-you-should-never-use-excel-to-count-coronavirus-cases-147681",
+    "https://www.itpro.com/business-strategy/public-sector/357325/nhs-test-and-trace-technical-issue-excel-glitch",
+    "https://icaew.com/technical/technology/excel-community/excel-community-articles/2020/excel-tip-of-the-week-366-lost-coronavirus-cases"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/covid-excel-inglaterra-2020/casos_no_reportados.csv",
+    "provenance": "Public Health England, «PHE statement on delayed reporting of COVID-19 cases», GOV.UK, 4 oct 2020 (tabla por fecha); con rastreo_semanal.csv (informe semanal de NHS Test and Trace del 8 oct 2020) y limites_formato.csv (Microsoft). archivos_ilustrativos.csv es ilustrativo y se avisa en pantalla.",
+    "license": "Open Government Licence v3.0 (GOV.UK); transcripción CC0",
+    "sha256": "61d9457644d7fcf6efe14168ad4ce22c5d56c48317b017b2fef3569546a4788e"
+  },
+  "story_bridge": "La taquería: si la caja dice que se cobraron 120 órdenes, la cocina debió sacar 120; contar en los dos lados al cerrar el día antes de creerle al total.",
+  "analogy_limits": "En la taquería una diferencia se nota al día siguiente; en una epidemia, cada día de retraso en avisar a los contactos cuenta."
+}

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "id": "volkswagen-diesel-2015",
+  "title": "Dos mediciones del mismo auto: el diésel que pasaba la prueba",
+  "decision_question": "Tres autos diésel aprobaron la prueba de laboratorio de EE. UU.; medidos en carretera, dos echaron muchas veces lo que permite la norma. El fabricante lo atribuye a la forma de manejar y a fallas técnicas y pide certificar los modelos del año siguiente. ¿A cuál medición le crees y con qué la verificarías antes de firmar?",
+  "naive_answer": "Creerle a la prueba oficial de laboratorio porque es controlada y repetible, y atribuir la diferencia a que la carretera exige más; o comprobar la explicación del fabricante repitiendo la misma prueba de laboratorio.",
+  "ingenious_move": "Notar que la prueba de laboratorio se puede anticipar (curva de velocidad publicada, duración, temperatura, el auto quieto sobre rodillos) y que un auto de otra marca, en las mismas rutas, sí se quedó en la norma: la medición se vuelve objetivo y deja de medir (ley de Goodhart). Se verifica con una medición que el medido no controla ni anticipa: en carretera, en rutas y horarios que no conoce.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "metric-gaming",
+    "goodhart-law",
+    "measurement-audit",
+    "independent-verification",
+    "unit-conversion"
+  ],
+  "level_hint": 10,
+  "verified_claims": [
+    {
+      "claim": "El informe final «In-Use Emissions Testing of Light-Duty Diesel Vehicles in the United States», de Gregory J. Thompson (investigador principal), Daniel K. Carder, Marc C. Besch, Arvind Thiruvengadam y Hemanth K. Kappanna (CAFEE, West Virginia University), preparado para el ICCT, está fechado el 15 de mayo de 2014.",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf",
+        "https://theicct.org/publication/in-use-emissions-testing-of-light-duty-diesel-vehicles-in-the-u-s/"
+      ]
+    },
+    {
+      "claim": "Se probaron tres autos diésel: el A (2.0 L, trampa de NOx), el B (2.0 L, reducción catalítica con urea) y el C (3.0 L, reducción catalítica con urea); dos son modelo 2012 y uno modelo 2013 (el texto del informe no dice cuál es cuál), certificados a la norma Tier 2 Bin 5 de la EPA (y LEV-II de California). Los gases se midieron con un equipo portátil (PEMS, OBS-2200 de Horiba).",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf"
+      ]
+    },
+    {
+      "claim": "El límite de NOx de Tier 2 Bin 5 a vida útil completa es 0.07 g/mi (tabla 2.2 del informe; el texto lo redondea a 0.04 g/km). 0.07 ÷ 1.609344 = 0.0435 g/km (cálculo propio).",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf"
+      ]
+    },
+    {
+      "claim": "En cinco rutas de Los Ángeles, San Diego y San Francisco, el NOx del auto A superó la norma por un factor de 15 a 35 y el del auto B por un factor de 5 a 20; el auto C quedó en la norma o debajo y solo la superó en la ruta rural de subidas y bajadas, por un factor de ~10.",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf",
+        "https://theicct.org/news/epas-notice-violation-clean-air-act-volkswagen-press-statement"
+      ]
+    },
+    {
+      "claim": "El auto B recorrió además casi 4,000 km entre Los Ángeles y Seattle, con un promedio de 0.26 g/km de NOx (desviación estándar 0.21), cerca de 6 veces la norma. En tramos de autopista de poca pendiente con control de crucero quedó por debajo de la norma.",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf"
+      ]
+    },
+    {
+      "claim": "En el dinamómetro de CARB en El Monte, con el ciclo FTP-75, los dos autos que más emitieron en carretera quedaron por debajo de la norma: 0.022 g/km (± 0.006, 2 repeticiones) el A y 0.016 g/km (± 0.002, 3 repeticiones) el B. En carretera se midió con el motor y el escape ya calientes; el ciclo de laboratorio empieza con un arranque en frío.",
+      "sources": [
+        "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf"
+      ]
+    },
+    {
+      "claim": "La prueba de ciudad de la EPA (FTP-75) dura 31.2 minutos, simula 11 millas con 23 paradas, velocidad media de 21.2 mph y máxima de 56 mph, arranque en frío, laboratorio a 68-86 °F y aire acondicionado apagado; la rutina fija la velocidad para cada momento de la prueba. Las curvas de velocidad de los ciclos se publican como archivos descargables.",
+      "sources": [
+        "https://fueleconomy.gov/Feg/fe_test_schedules.shtml",
+        "https://epa.gov/vehicle-and-fuel-emissions-testing/dynamometer-drive-schedules"
+      ]
+    },
+    {
+      "claim": "Según el ICCT (18 de septiembre de 2015), los autos del estudio eran un Volkswagen Jetta (A, 15 a 35 veces), un Volkswagen Passat (B, 5 a 20 veces) y un BMW X5 (C, en la norma o debajo salvo en subidas rurales).",
+      "sources": [
+        "https://theicct.org/news/epas-notice-violation-clean-air-act-volkswagen-press-statement"
+      ]
+    },
+    {
+      "claim": "Según el anexo 2 del acuerdo de culpabilidad (DOJ, enero de 2017): empleados de VW conocieron los resultados del estudio hacia marzo de 2014; formaron un grupo que decidió no revelar el dispositivo; el 1 de octubre de 2014 dieron a CARB razones falsas («driving patterns and technical issues»); una actualización de software de 2014 se presentó como mejora cuando también mejoraba la detección de la prueba; CARB y la EPA hicieron sus propias pruebas; ante la amenaza de no certificar los modelos 2016 hubo una presentación interna el 27 de julio de 2015; el 19 de agosto de 2015 un empleado dijo por primera vez a los reguladores que algunos autos usaban un tratamiento de emisiones distinto en el dinamómetro y en carretera; el 3 de septiembre de 2015 un supervisor admitió el dispositivo de desactivación.",
+      "sources": [
+        "https://www.justice.gov/opa/press-release/file/924436/dl"
+      ]
+    },
+    {
+      "claim": "El software reconocía los ciclos de prueba estándar de los reguladores: en la prueba funcionaba en un modo que cumplía la norma y en carretera reducía el control de emisiones. La EPA dice que usaba la posición del volante, la velocidad, la duración del funcionamiento del motor y la presión barométrica. Desde 2013 se activó un reconocimiento del ángulo del volante para detectar el dinamómetro con más seguridad.",
+      "sources": [
+        "https://www.justice.gov/opa/press-release/file/924436/dl",
+        "https://www.epa.gov/sites/production/files/2015-10/documents/epa-grundler-brooks-testimony-_oct_8_hec_oversight_hearing_-vw.pdf",
+        "https://www.justice.gov/opa/pr/volkswagen-ag-agrees-plead-guilty-and-pay-43-billion-criminal-and-civil-penalties-six"
+      ]
+    },
+    {
+      "claim": "El 18 de septiembre de 2015 la EPA envió un aviso de violación de la Ley de Aire Limpio por unos 482,000 autos diésel de 2.0 L (años modelo 2009 a 2015) vendidos en EE. UU. desde 2008, que en manejo normal emitían NOx hasta 40 veces la norma.",
+      "sources": [
+        "https://www.epa.gov/sites/production/files/2015-10/documents/epa-grundler-brooks-testimony-_oct_8_hec_oversight_hearing_-vw.pdf",
+        "https://ww2.arb.ca.gov/news/epa-california-notify-volkswagen-clean-air-act-violations"
+      ]
+    },
+    {
+      "claim": "El 22 de septiembre de 2015 Volkswagen AG dijo que el asunto involucraba unos once millones de vehículos en el mundo con motor tipo EA 189 y que apartaría una provisión de unos 6,500 millones de euros.",
+      "sources": [
+        "https://www.globenewswire.com/news-release/2015/09/22/769954/0/en/DGAP-Adhoc-VOLKSWAGEN-AG-Volkswagen-AG-has-issued-the-following-information.html"
+      ]
+    },
+    {
+      "claim": "El 25 de septiembre de 2015 la EPA anunció que buscaría dispositivos de desactivación en su vigilancia de cumplimiento futura. En total el caso cubrió unos 590,000 vehículos diésel de 2.0 L y 3.0 L (años modelo 2009 a 2016) en EE. UU.",
+      "sources": [
+        "https://epa.gov/vw/learn-about-volkswagen-violations"
+      ]
+    },
+    {
+      "claim": "El 28 de junio de 2016 VW aceptó gastar hasta 14,700 millones de dólares por los autos de 2.0 L: hasta 10,030 millones en recompras, fin de arrendamientos y arreglos, 2,700 millones para un fondo de mitigación de NOx y 2,000 millones en vehículos de cero emisiones.",
+      "sources": [
+        "https://www.justice.gov/opa/pr/volkswagen-spend-147-billion-settle-allegations-cheating-emissions-tests-and-deceiving"
+      ]
+    },
+    {
+      "claim": "El 11 de enero de 2017 Volkswagen AG aceptó declararse culpable de tres delitos y pagar una multa penal de 2,800 millones de dólares; con 1,500 millones de sanciones civiles, 4,300 millones. Seis ejecutivos y empleados fueron acusados y la empresa quedó bajo un monitor independiente al menos tres años.",
+      "sources": [
+        "https://www.justice.gov/opa/pr/volkswagen-ag-agrees-plead-guilty-and-pay-43-billion-criminal-and-civil-penalties-six",
+        "https://www.justice.gov/opa/press-release/file/924436/dl",
+        "https://epa.gov/vw/learn-about-volkswagen-violations"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "La tabla 4.3 del informe (NOx promedio de cada auto en cada ruta) no se pudo leer en esta sesión; el caso solo usa los rangos del resumen y el promedio del viaje largo.",
+    "El informe da el límite en g/mi (tabla 2.2) y lo redondea a 0.04 g/km en el texto; el caso usa 0.043 g/km (cálculo propio).",
+    "Cuántos autos de 2.0 L cubría el aviso: 482,000 en el testimonio de la EPA y en el comunicado de CARB; la copia archivada del comunicado de la EPA dice 499,000.",
+    "Cuántas veces la norma: «hasta 40» (EPA y acuerdos), «a veces 35» (anexo 2 del acuerdo) y de 5 a 35 según la ruta (informe de 2014).",
+    "El DOJ fecha el estudio en marzo de 2014 (cuando VW conoció los resultados); el informe final es del 15 de mayo de 2014.",
+    "No se leyó el aviso de violación de la EPA del 18 de septiembre de 2015 completo: lo que el caso dice de él sale del testimonio de la EPA, del comunicado de CARB y de los documentos del DOJ.",
+    "Hay estimaciones del daño a la salud por el NOx de más, hechas con modelos; no se verificaron en esta sesión y el caso no las usa.",
+    "El caso no verificó en esta sesión el llamado a revisión («recall») voluntario de diciembre de 2014 ni las pruebas de CARB de mayo de 2015 que cuentan otras fuentes; usa solo lo que dice el anexo 2 del acuerdo (actualización de software de 2014 y pruebas propias de CARB y la EPA)."
+  ],
+  "myths_to_avoid": [
+    "Lo descubrió la EPA en sus pruebas: lo destapó una medición en carretera de una universidad, pagada por una organización independiente (ICCT), y después CARB y la EPA siguieron preguntando y midiendo.",
+    "Todos los diésel hacían trampa: en el mismo estudio, el auto C (otra marca) se quedó en la norma o debajo en casi todas las rutas.",
+    "El laboratorio mide mal: el laboratorio midió bien lo que pasaba en el laboratorio; el problema es que el auto sabía cuándo estaba ahí.",
+    "Fue un error de software: el acuerdo del DOJ describe una función diseñada para reconocer los ciclos de prueba y ocultada durante más de un año a los reguladores.",
+    "Los autos emitían 40 veces la norma siempre: «hasta 40 veces» es el máximo; dependía de la ruta y de cómo se manejaba."
+  ],
+  "sources": [
+    "https://theicct.org/wp-content/uploads/2021/06/WVU_LDDV_in-use_ICCT_Report_Final_may2014.pdf",
+    "https://theicct.org/publication/in-use-emissions-testing-of-light-duty-diesel-vehicles-in-the-u-s/",
+    "https://theicct.org/news/epas-notice-violation-clean-air-act-volkswagen-press-statement",
+    "https://fueleconomy.gov/Feg/fe_test_schedules.shtml",
+    "https://epa.gov/vehicle-and-fuel-emissions-testing/dynamometer-drive-schedules",
+    "https://www.epa.gov/sites/production/files/2015-10/documents/epa-grundler-brooks-testimony-_oct_8_hec_oversight_hearing_-vw.pdf",
+    "https://epa.gov/vw/learn-about-volkswagen-violations",
+    "https://ww2.arb.ca.gov/news/epa-california-notify-volkswagen-clean-air-act-violations",
+    "https://www.globenewswire.com/news-release/2015/09/22/769954/0/en/DGAP-Adhoc-VOLKSWAGEN-AG-Volkswagen-AG-has-issued-the-following-information.html",
+    "https://www.justice.gov/opa/pr/volkswagen-spend-147-billion-settle-allegations-cheating-emissions-tests-and-deceiving",
+    "https://www.justice.gov/opa/pr/volkswagen-ag-agrees-plead-guilty-and-pay-43-billion-criminal-and-civil-penalties-six",
+    "https://www.justice.gov/opa/press-release/file/924436/dl"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/volkswagen-diesel-2015/cifras.csv",
+    "provenance": "Cifras transcritas del informe de WVU para el ICCT (2014), fueleconomy.gov, EPA, CARB, Volkswagen AG y el Departamento de Justicia de EE. UU. Consultado el 19 dic 2026.",
+    "license": "Cifras de documentos públicos, citadas con su fuente",
+    "sha256": "2fc7bba44c57550a1d597d1290ca2afe2fa5a49e214cad5755221a8e0fac6e4d"
+  },
+  "story_bridge": "En la taquería: Don Juan califica la limpieza de cada turno con una revisión que siempre es el lunes a las 9; el turno que la conoce limpia a fondo el domingo en la noche. ¿Mide la limpieza o la revisión?",
+  "analogy_limits": "En el caso real hubo un software diseñado para reconocer la prueba, millones de autos, reguladores y delitos; la taquería solo conserva el mecanismo: una medición que el medido puede anticipar deja de medir lo que importa."
+}
