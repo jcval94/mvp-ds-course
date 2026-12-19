@@ -34,7 +34,7 @@
       s += '<line x1="' + X(v) + '" y1="92" x2="' + X(v) + '" y2="96" stroke="var(--tinta-suave)" stroke-width="1"/>' +
         '<text x="' + X(v) + '" y="108" font-size="11" text-anchor="' + (i === 0 ? 'start' : i === 2 ? 'end' : 'middle') + '" fill="var(--tinta-suave)">' + ctx.fmt(v) + '</text>';
     });
-    s += '<text x="' + x0 + '" y="126" font-size="11" font-weight="700" fill="var(--tinta-suave)">' + (cabe ? 'Cabe completo.' : 'No cabe: lo que pasa de la línea roja queda fuera.') + '</text>';
+    s += '<text x="' + x0 + '" y="126" font-size="11" font-weight="700" fill="var(--tinta-suave)">' + (cabe ? 'Cabe completo.' : 'No cabe: lo que pasa de la línea queda fuera.') + '</text>';
     svg.innerHTML = s; return svg;
   }
 
@@ -100,7 +100,7 @@
             pregunta: 'Si del 24 al 30 de septiembre hubiera pasado al rastreo la misma proporción de positivos que la semana anterior, ¿cuántas personas más habrían entrado?',
             etiqueta: 'Tu respuesta (personas, redondeada a la centena, sin comas)',
             pista: 'Saca la proporción de la semana del 17 al 23 (pasaron entre positivos), aplícala a los positivos del 24 al 30 y réstale los que sí pasaron.',
-            alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { ctx.listo(); } });
+            alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { nombrar(); ctx.listo(); } });
         }
         function nombrar() {
           if (nom.childNodes.length) return;
@@ -110,7 +110,7 @@
         }
         if (ctx.S.retos.reto_porcentaje_rastreo || (ctx.S.datos._luego || {}).reto_porcentaje_rastreo) paso2();
         if (ctx.S.retos.reto_por_que_cae || (ctx.S.datos._luego || {}).reto_por_que_cae) paso3();
-        if (ctx.S.retos.reto_faltan_semana) { nombrar(); ctx.listo(); } else if ((ctx.S.datos._luego || {}).reto_faltan_semana) ctx.listo();
+        if (ctx.S.retos.reto_faltan_semana || (ctx.S.datos._luego || {}).reto_faltan_semana) { nombrar(); ctx.listo(); }
       } },
 
       { id: 'archivo', titulo: 'EL ARCHIVO DE UNA NOCHE', render: function (ctx, cuerpo) {
@@ -190,9 +190,11 @@
           ctx.desplegable('¿Cómo se lee una consulta SQL?', ['SELECT: qué columnas quiero ver.', 'COUNT(*): cuántas filas hay.', 'FROM: de qué tabla se cuentan.', 'GROUP BY laboratorio: un conteo por cada laboratorio.'], resto);
           resto.appendChild(ctx.el('h3', null, 'TU MESA DE VERIFICACION'));
           var f = ctx.el('div', 'acciones'); resto.appendChild(f);
-          var lib, c = lab('C'), A = lab('A');
+          var lib, A = lab('A');
           function anotar(a, t) { if (lib.notas.indexOf(t) < 0) ctx.registrar('comprobacion', { accion: a, texto: t }); lib.anotar(t); }
-          ctx.boton('CONTAR EL ARCHIVO ORIGINAL DE C', function () { anotar('original_c', 'Tabla archivos_recibidos: el laboratorio C envió ' + ctx.fmt(c.registros_en_archivo) + ' registros.'); }, 'sec', f);
+          ctx.boton('CONTAR LOS ARCHIVOS ORIGINALES', function () {
+            anotar('originales', 'Tabla archivos_recibidos, registros por laboratorio: ' + D.archivos.map(function (x) { return x.laboratorio + ': ' + ctx.fmt(x.registros_en_archivo); }).join(' · ') + '.');
+          }, 'sec', f);
           ctx.boton('SUMAR LA COLUMNA DE CARGADOS', function () { anotar('suma', 'Los cargados de los cinco laboratorios suman ' + ctx.fmt(tot) + ': igual que el total del asistente.'); }, 'sec', f);
           ctx.boton('REVISAR A MANO EL LABORATORIO A', function () { anotar('caso_a', 'Laboratorio A: ' + ctx.fmt(A.registros_en_archivo) + ' registros en su archivo original y ' + ctx.fmt(A.registros_cargados) + ' en el sistema. Cuadra.'); }, 'sec', f);
           lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), resto, 'Todavía no compruebas nada.');
