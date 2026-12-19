@@ -332,7 +332,7 @@
       { id: 'revelacion', titulo: 'LA REVELACION', puerta: function (S) { return !!S.respuestas.firma; }, render: function (ctx, cuerpo) {
         ctx.h3('LO QUE HIZO LEINWEBER');
         cuerpo.appendChild(ctx.lista([
-          'En 1995, David J. Leinweber, investigador de Caltech que agradece en su artículo a la firma de inversión First Quadrant, armó la búsqueda a propósito, para mostrar una trampa.',
+          'En 1995, David J. Leinweber armó la búsqueda a propósito, para mostrar una trampa. En la versión de 2000 de su artículo firma desde Caltech y agradece a la firma de inversión First Quadrant.',
           'Tomó el cierre anual del S&P 500 de ' + v('leinweber_inicio') + ' a ' + v('leinweber_fin') + ' y un disco de la ONU con series de sus ' + v('leinweber_paises') + ' países miembros, y buscó la que mejor siguiera a la bolsa.',
           'Sola, la producción de mantequilla de Bangladesh daba un R² de ' + v('leinweber_r2_uno') + '. Al sumarle lácteos de EE. UU., ' + v('leinweber_r2_dos') + '. Con la población de ovejas de Bangladesh y EE. UU., ' + v('leinweber_r2_tres') + '.',
           'Él mismo escribió que ese modelo de las ovejas era completamente inútil para cualquier cosa fuera del periodo ajustado, antes de 1983 o después de 1993 (traducción propia).',

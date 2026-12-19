@@ -28,26 +28,26 @@ no hay respuestas ni rúbricas.
   página solo se podría leer la tabla de posiciones.
 - **Objetivo observable:** el alumno calcula el promedio de ocho calificaciones reales, ve que la regla «acierta» con las
   calificaciones que ya promedió y falla más del doble con las cuatro que no había visto, decide qué error reportar; en
-  Colab compara la mejora del modelo complejo en lo que vio y en lo que no vio, encuentra la fuga
-  en la cuenta del asistente con dos comprobaciones y firma qué pondría a funcionar.
+  Colab compara la mejora del modelo complejo en lo que vio y en lo que no vio, encuentra el error
+  plantado en la cuenta del asistente con dos comprobaciones y firma qué pondría a funcionar.
 - **Herramienta (se usa antes de nombrarse, en el cuaderno):** separar entrenamiento y prueba (validación fuera de
   muestra, temporal). En la página se usa con las manos (las cuatro calificaciones que el promedio no vio) y no se nombra.
-- **Trabajo con IA (nivel 7):** encargo al asistente en cuatro partes y verificación de su evaluación (error plantado: una
-  fuga), con filas que entran y salen y la misma receta aplicada a la línea base.
+- **Trabajo con IA (nivel 7):** encargo al asistente en cuatro partes y verificación de su evaluación (con un error
+  plantado; aquí no se dice cuál), con filas que entran y salen y la misma receta aplicada a la línea base.
 
 ## 1. Intro (`site/casos/8-4/`, «EL PREMIO DE NETFLIX»)
 
 | Escena | Plano y gesto | Narración | Interacción |
 | --- | --- | --- | --- |
 | 1. La casa | Portada «OCTUBRE 2006 · NETFLIX»; casa de noche con la tele encendida, buzón con tres sobres, cartero que camina (4 capas, reja en primer plano) | Octubre de 2006. Netflix renta películas por una cuota al mes. / Las manda en DVD por correo y el cliente las devuelve igual. / Cada cliente califica lo que vio, de una a cinco estrellas. / Toca tres sobres. | Tocar los sobres: sale la fila de estrellas de cada uno |
-| 2. El reto | Sala con cuatro equipos frente a sus computadoras y el letrero del reto; el encabezado de Bennett y Lanning (2007) clavado al centro; monedas | Netflix publica 100,480,507 calificaciones de 480,189 clientes. / Y lanza un reto: adivinar esas calificaciones mejor que su sistema. / Quien se equivoque 10 % menos gana un millón de dólares. / Toca las computadoras. | Tocar las cuatro pantallas; «más de 40,000 equipos de 186 países» |
+| 2. El reto | Sala con cuatro equipos frente a sus computadoras y el letrero del reto; el encabezado de Bennett y Lanning (2007) clavado al centro; monedas | Netflix publica 100,480,507 calificaciones de 480,189 clientes. / Y lanza un reto: adivinar calificaciones mejor que su sistema. / Quien se equivoque 10 % menos gana un millón de dólares. / Toca las computadoras. | Tocar las cuatro pantallas; «más de 40,000 equipos de 186 países» |
 | 3. El marcador | Marcador con dos marcos de HUD sobre un público a oscuras; odómetros; golpe «-10 %» | El error de su sistema, Cinematch: 0.9525. / Para ganar hay que bajarlo a 0.8572 o menos. / Toca el marcador. | Tocar el marcador: los odómetros llegan a 0.9525 y 0.8572 |
 | 4. La carrera | Barra de 0 a 13 % con la meta en 10; tres calendarios; una persona camina hasta cada marca; la bandera cae en 2009 | Durante tres años, el error baja de poco en poco. / Toca cada año. | Tocar 2007, 2008 y 2009: 8.4, 9.4 y 10.06 % |
 | 5. Expediente | Sello SIN RESOLVER | 21 de septiembre de 2009: un equipo de siete personas cobra el millón. / Netflix tiene en la mesa un sistema que se equivoca 10 % menos. / ¿Cómo sabrías si de verdad es mejor? | — |
 
 **Prueba de spoiler:** la intro no dice qué hizo Netflix con el ganador, cuánto costaba ni que mezclaba cientos de modelos,
 y no nombra la herramienta. La ficha lista «Comparar un modelo contra una línea base» y «Revisar la cuenta de un
-asistente» (no anuncia que el error del asistente es una fuga). Transiciones: `sobres` hacia la escena 2 (la de 4.2: el
+asistente» (no anuncia en qué consiste el error del asistente). Transiciones: `sobres` hacia la escena 2 (la de 4.2: el
 caso no tiene una propia en `motor.js`), `mosaico`, `iris` y `titulo` hacia el expediente.
 
 ## 2. Recorrido · «¿Qué sistema pones a funcionar?»

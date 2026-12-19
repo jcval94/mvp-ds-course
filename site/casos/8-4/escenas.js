@@ -278,7 +278,7 @@
       { t: 'Feuerverger, A., He, Y. y Khatri, S. (2012). Statistical Science 27(2): 202-231', u: 'https://www.asc.ohio-state.edu/statistics/dmsl/Feuerverger_2012.pdf',
         n: 'Las 100,480,507 calificaciones de 480,189 clientes y los errores de los premios: 0.8723 (2007), 0.8627 (2008) y 0.8567 (2009).' },
       { t: 'Netflix, boletín de prensa del 21 de septiembre de 2009', u: 'https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/NetflixAwardsOneMillionPrize2009.pdf',
-        n: 'La entrega del premio en Nueva York, el equipo de siete personas y los más de 40,000 equipos de 186 países.' }
+        n: 'El servicio de DVD con sobre de devolución, la entrega del premio en Nueva York, el equipo de siete personas y los más de 40,000 equipos de 186 países.' }
     ],
     escenas: [
       { alt: 'Una casa de noche con la ventana iluminada por la luz azul de una tele. Afuera, un buzón con tres sobres rojos. Un cartero pasa caminando. Al tocar cada sobre, aparece encima una fila de cinco estrellas con la calificación de quien vio la película.',
@@ -339,7 +339,7 @@
             g.camara(28, 0, 112, 2200, g.E.sua);
             g.archivo('encabezado-kdd-2007', { lado: 'centro', ms: 4400 });
           } },
-          { t: 'Y lanza un reto: adivinar esas calificaciones mejor que su sistema.', al: function (g) { g.quitarArchivo(); g.camara(0, 0, 160, 2000, g.E.sua); } },
+          { t: 'Y lanza un reto: adivinar calificaciones mejor que su sistema.', al: function (g) { g.quitarArchivo(); g.camara(0, 0, 160, 2000, g.E.sua); } },
           { t: 'Quien se equivoque 10 % menos gana un millón de dólares.', al: function (g) {
             g.chispas(80, 18, { n: 14, color: 'var(--tq-oro)', v: 22, g: 10, vida: 700, ang: -Math.PI / 2, abre: Math.PI });
             g.sfx('moneda');

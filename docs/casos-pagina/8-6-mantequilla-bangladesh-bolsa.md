@@ -11,8 +11,8 @@
   es un cuaderno que busque entre mil series; este diseño en la página no lo impide.
 - **Hábito principal:** `fuera` (¿funciona fuera de mis datos?). El caso principal de la clase, 8.4 Netflix Prize, entrena
   `simple`; el de costo anterior (E23, clase 14) entrena `mide` y el principal siguiente (D04, clase 16), `decision`.
-- **No repite el núcleo de 8.4:** 8.4 compara una línea base con un modelo complejo y busca una fuga. Aquí no hay modelo
-  complejo ni fuga: el alumno elige entre muchas series candidatas (la trampa es la búsqueda misma) y mide su elección en
+- **No repite el núcleo de 8.4:** 8.4 compara una línea base con un modelo complejo y revisa cómo los midió un asistente.
+  Aquí no hay modelo complejo: el alumno elige entre muchas series candidatas (la trampa es la búsqueda misma) y mide su elección en
   años que la búsqueda no vio, contra la regla más simple.
 - **Peldaño de la escalera:** 3 a 4. Una regla simple (una recta con una serie) y una comparación justa: los mismos años
   nuevos para todas las series y una línea base ingenua («igual que el año anterior»). No hay modelo más allá de la recta.

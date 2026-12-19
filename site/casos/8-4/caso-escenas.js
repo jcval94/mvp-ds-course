@@ -106,9 +106,10 @@
         [[18, 'HOY', 'var(--tq-anil-gris)'], [104, 'GANADOR', 'var(--tq-anil)']].forEach(function (m) {
           s += '<rect x="' + m[0] + '" y="14" width="38" height="30" fill="' + m[2] + '"/><rect x="' + m[0] + '" y="14" width="38" height="2" fill="var(--tq-cielo)"/>';
           for (var l = 0; l < 4; l++) s += '<rect x="' + (m[0] + 4) + '" y="' + (20 + l * 5) + '" width="22" height="2" fill="var(--tq-tinta)"/><rect x="' + (m[0] + 30) + '" y="' + (20 + l * 5) + '" width="3" height="2" fill="var(--tq-luz)"/>';
-          s += '<text x="' + (m[0] + 19) + '" y="11" font-size="5" text-anchor="middle" fill="var(--tq-crema)" font-family="Press Start 2P, monospace">' + m[1] + '</text>';
+          s += '<text x="' + (m[0] + 19) + '" y="11" font-size="5.5" text-anchor="middle" fill="var(--tq-crema)" font-family="Press Start 2P, monospace">' + m[1] + '</text>';
         });
-        s += '<rect x="118" y="8" width="10" height="4" fill="var(--tq-salsa)"/><rect x="121" y="6" width="4" height="8" fill="var(--tq-salsa)"/>';
+        /* El moño va sobre el borde de arriba de la máquina ganadora, debajo del rótulo, para no tapar sus letras. */
+        s += '<rect x="117" y="13" width="12" height="3" fill="var(--tq-salsa)"/><rect x="121" y="12" width="4" height="5" fill="var(--tq-salsa)"/>';
         s += '<text x="80" y="36" font-size="14" text-anchor="middle" fill="var(--tq-comal)" font-family="Press Start 2P, monospace">?</text>';
         svg.innerHTML = s; cuerpo.appendChild(svg);
         ctx.p('<b>Antes de ver datos: el ganador se equivoca 10 % menos que el sistema que ya funciona. Si la decisión fuera tuya, ¿qué harías con él?</b>');
