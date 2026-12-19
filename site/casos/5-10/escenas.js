@@ -149,7 +149,7 @@
 
   /* ---------- escena 1: una carretera de California al atardecer ---------- */
   function carretera() {
-    var s = P.capa(0.25, cielo('c69-e1-c', -20, 52, 'var(--tq-morado)', 'var(--tq-naranja)') +
+    var s = P.capa(0.25, cielo('c510-e1-c', -20, 52, 'var(--tq-morado)', 'var(--tq-naranja)') +
       P.disco(28, 18, 11, 'var(--tq-comal)', 'opacity=".18"') + P.disco(28, 18, 8, 'var(--tq-comal-claro)', 'opacity=".35"') +
       P.disco(28, 18, 6, 'var(--tq-luz)') +
       P.g('nube', 0, 0, R(52, 10, 30, 2, 'var(--tq-rosa-oscuro)') + R(58, 8, 16, 2, 'var(--tq-rosa-oscuro)') + R(120, 16, 26, 2, 'var(--tq-rosa-oscuro)') + R(-30, 14, 22, 2, 'var(--tq-rosa-oscuro)')));
@@ -170,7 +170,7 @@
     var c = R(-80, 58, 320, 34, 'var(--tq-suelo)') + R(-80, 58, 320, 1, 'var(--tq-piedra)') + R(-80, 66, 320, 1, 'var(--tq-crema-suave)', 'opacity=".5"');
     c += P.g('rayas', 0, 0, (function () { var r = ''; for (var x = -80; x < 260; x += 16) r += R(x, 80, 8, 1, 'var(--tq-crema)'); return r; })());
     // el auto, a escala 2 junto a la persona; la caja y la manguera van a escala 1 sobre la cajuela
-    c += P.g('autoA', 62, 36, '<g transform="scale(2)">' + auto('c69-e1-a') + R(1, 2, 7, 1, 'var(--tq-papel)') + R(1, 3, 1, 3, 'var(--tq-papel-sombra)') + '</g>' +
+    c += P.g('autoA', 62, 36, '<g transform="scale(2)">' + auto('c510-e1-a') + R(1, 2, 7, 1, 'var(--tq-papel)') + R(1, 3, 1, 3, 'var(--tq-papel-sombra)') + '</g>' +
       P.g('caja', 4, 7, medidor(), 'opacity="0"') + P.g('manguera', 0, 0, R(2, 12, 1, 9, 'var(--tq-gris)') + R(-2, 20, 5, 1, 'var(--tq-gris)'), 'opacity="0"'));
     c += persona('tec', -14, 36);
     s += P.capa(1, c);
@@ -187,18 +187,18 @@
     var lab = R(-30, -10, 110, 100, 'var(--tq-pared)') + R(-30, 58, 110, 40, 'var(--tq-suelo)') + R(-30, 58, 110, 1, 'var(--tq-piedra-oscura)');
     for (var y = -6; y < 58; y += 8) lab += R(-30, y, 110, 1, 'var(--tq-gris)', 'opacity=".5"');
     lab += R(10, 62, 10, 4, 'var(--tq-gris)') + R(34, 62, 10, 4, 'var(--tq-gris)') + R(10, 62, 10, 1, 'var(--tq-crema-suave)') + R(34, 62, 10, 1, 'var(--tq-crema-suave)');
-    lab += P.g('autoLab', 6, 47, auto('c69-e2-l'));
+    lab += P.g('autoLab', 6, 47, auto('c510-e2-l'));
     lab += R(52, 44, 4, 18, 'var(--tq-gris)') + P.disco(54, 46, 7, 'var(--tq-anil-gris)') + P.g('aspa', 54, 46, R(-1, -6, 2, 12, 'var(--tq-crema-suave)') + R(-6, -1, 12, 2, 'var(--tq-crema-suave)'));
     lab += R(26, -10, 1, 14, 'var(--tq-negro)') + R(23, 4, 7, 3, 'var(--tq-oro)') + R(24, 7, 5, 1, 'var(--tq-luz)');      // el foco
-    s += P.capa(1, lab + velo('c69-e2-m', -30, 110));
+    s += P.capa(1, lab + velo('c510-e2-m', -30, 110));
     // mitad derecha: la carretera de noche, con una subida
-    var cr = cielo('c69-e2-c', -10, 58, 'var(--tq-noche)', 'var(--tq-morado)', 80, 110) + P.estrellas([[96, 6], [118, 3], [140, 9], [152, 4], [104, 14]]);
+    var cr = cielo('c510-e2-c', -10, 58, 'var(--tq-noche)', 'var(--tq-morado)', 80, 110) + P.estrellas([[96, 6], [118, 3], [140, 9], [152, 4], [104, 14]]);
     for (var x = 80; x < 190; x += 4) cr += R(x, 52 - Math.round((x - 80) * 0.18), 4, 8 + Math.round((x - 80) * 0.18), 'var(--tq-morado-claro)');
     cr += R(80, 58, 110, 40, 'var(--tq-suelo)') + R(80, 58, 110, 1, 'var(--tq-piedra-oscura)');
     cr += P.g('rayas2', 0, 0, (function () { var r = ''; for (var x = 72; x < 210; x += 14) r += R(x, 76, 7, 1, 'var(--tq-crema)'); return r; })());
-    cr += P.g('autoRuta', 104, 52, auto('c69-e2-r') + P.g('caja2', 1, 1, medidor()) + R(-1, 6, 1, 5, 'var(--tq-gris)') + R(-1, 6, 3, 1, 'var(--tq-gris)'));
+    cr += P.g('autoRuta', 104, 52, auto('c510-e2-r') + P.g('caja2', 1, 1, medidor()) + R(-1, 6, 1, 5, 'var(--tq-gris)') + R(-1, 6, 3, 1, 'var(--tq-gris)'));
     cr += P.hot('medidor', 'Tocar el medidor del auto en la carretera', 98, 46, 22, 18, R(102, 50, 14, 10, 'var(--tq-oro)', 'opacity="0"')) + P.g('flecha', 0, 0, P.flecha(109, 40), 'opacity="0"');
-    s += '<g clip-path="url(#c69-e2-der)"><defs><clipPath id="c69-e2-der"><rect x="80" y="-20" width="120" height="130"/></clipPath></defs>' + cr + '</g>';
+    s += '<g clip-path="url(#c510-e2-der)"><defs><clipPath id="c510-e2-der"><rect x="80" y="-20" width="120" height="130"/></clipPath></defs>' + cr + '</g>';
     // la franja central con el VS
     s += R(78, -10, 4, 110, 'var(--tq-tinta)') + R(78, -10, 1, 110, 'var(--tq-piedra-oscura)');
     s += P.g('vs', 0, 0, R(72, 40, 16, 11, 'var(--tq-salsa)') + R(72, 40, 16, 1, 'var(--tq-salsa-clara)') + R(72, 50, 16, 1, 'var(--tq-ladrillo-oscuro)') +
@@ -260,7 +260,7 @@
             var a = g.q('autoA'), tec = g.q('tec');
             g.camara(0, 0, 160, 1600, g.E.sua);
             g.op(tec, 0);
-            rodar(g, 'c69-e1-a');
+            rodar(g, 'c510-e1-a');
             g.chispas(60, 57, { n: 8, color: 'var(--tq-crema-suave)', v: 10, g: -6, vida: 700, ang: Math.PI, abre: 0.6 });
             g.sfx('whoosh');
             if (!g.reducir) g.mover(a, 220, 36, 2600, g.E.ent);   // con movimiento reducido, el auto se queda listo para salir
@@ -271,10 +271,10 @@
         camara: { x: 0, y: 0, w: 160 },
         arte: dos,
         montar: function (g) {
-          var esc = g.q('c69-e2-m-esc'), hueco = g.q('c69-e2-m-hueco'), visto = false, aspa = g.q('aspa'), rayas = g.q('rayas2');
+          var esc = g.q('c510-e2-m-esc'), hueco = g.q('c510-e2-m-hueco'), visto = false, aspa = g.q('aspa'), rayas = g.q('rayas2');
           g.pos(hueco, 26, 52); esc.setAttribute('transform', 'scale(1.6)');
           parpadeo(g, esc, 1.6);
-          rodar(g, 'c69-e2-l'); rodar(g, 'c69-e2-r');
+          rodar(g, 'c510-e2-l'); rodar(g, 'c510-e2-r');
           if (!g.reducir) {
             g.cada(80, function (n) { aspa.setAttribute('transform', 'translate(54 46) rotate(' + (n % 2 ? 45 : 0) + ')'); });
             g.cada(90, function (n) { g.pos(rayas, -(n % 14), 0); });

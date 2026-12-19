@@ -223,7 +223,7 @@
         if (hecho(ctx, 'reto_mejor_acompana')) nombrar();
       } },
 
-      /* 5 · el encargo y el informe del asistente: divide solo entre los turnos al bat (error plantado) */
+      /* 5 · el encargo y el informe del asistente (trae un error plantado; la clave vive en la base) */
       { id: 'asistente', titulo: 'EL INFORME DEL ASISTENTE', render: function (ctx, cuerpo) {
         ctx.p('La dirección quiere el porcentaje de embase de los 30 equipos en una tabla lista para leer. Se lo vas a pedir al asistente, pero primero escribe el encargo: lo que no pidas, no lo va a cuidar.');
         var d = ctx.datos;
@@ -261,7 +261,7 @@
             anotar('kc', 'Kansas City con mi fórmula: (' + miles(KC.hits) + ' + ' + miles(KC.bases_por_bolas) + ' + ' + miles(KC.golpeados) + ') ÷ (' + miles(KC.turnos_al_bat) + ' + ' + miles(KC.bases_por_bolas) + ' + ' + miles(KC.golpeados) + ' + ' + miles(KC.elevados_de_sacrificio) + ') = ' + tasa(NUM.obp.f(KC)) + '. El informe dice ' + tasa(suyo(KC)) + '.');
           }, 'sec', acc);
           ctx.boton('REVISAR EL RANGO', function () { anotar('rango', 'En la gráfica de la sección anterior, ningún equipo de 2001 pasó de ' + tasa(maxBien) + ' en embase por visita. En el informe, ' + arribaMal + ' equipos pasan de .380.'); }, 'sec', acc);
-          ctx.boton('PREGUNTAR COMO LO CALCULO', function () { anotar('como', 'El asistente responde: «Sumé hits, bases por bolas y golpeados de cada equipo y lo dividí entre sus turnos al bat».'); }, 'sec', acc);
+          ctx.boton('PREGUNTAR COMO LO CALCULO', function () { anotar('como', 'El asistente responde con la cuenta de Oakland: «(' + miles(OAK.hits) + ' + ' + miles(OAK.bases_por_bolas) + ' + ' + miles(OAK.golpeados) + ') ÷ ' + miles(OAK.turnos_al_bat) + ' = ' + tasa(suyo(OAK)) + '. Hice lo mismo con cada equipo».'); }, 'sec', acc);
           ctx.reto({ id: 'reto_error_denominador', titulo: '★★ RETO 5', dificultad: 2, tipo: 'opcion', dentro: informe,
             pregunta: 'Compara el informe con tus cuentas. ¿Dónde está el error del asistente?',
             opciones: ['Divide solo entre los turnos al bat: deja fuera de abajo las visitas que no son turno',
