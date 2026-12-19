@@ -1,4 +1,4 @@
-/* Caso 6.9 (provisional; E19 de docs/ESTRUCTURA_GENERACION_1.md) · «Dos mediciones» — intro corta de 3 escenas (formato
+/* Caso 5.10 (provisional; E19 de docs/ESTRUCTURA_GENERACION_1.md) · «Dos mediciones» — intro corta de 3 escenas (formato
    del costo del error). Solo el gancho: la apuesta, las mediciones de los tres autos, el asistente y la revelación viven en
    caso.html. Hechos verificados (ficha del caso en casos/staging/): el informe final de West Virginia University
    para el ICCT (15 de mayo de 2014) midió tres autos diésel certificados en California, en cinco rutas y en un viaje de casi
@@ -210,14 +210,14 @@
   }
 
   var FINAL = C.final({
-    codigo: '6.9',
-    alt: 'Un expediente cerrado sobre un escritorio, con la etiqueta Caso 6.9, un sello rojo que dice sin resolver y una lupa que lo recorre.',
+    codigo: '5.10',
+    alt: 'Un expediente cerrado sobre un escritorio, con la etiqueta Caso 5.10, un sello rojo que dice sin resolver y una lupa que lo recorre.',
     lineas: ['El fabricante dio explicaciones: la forma de manejar, fallas técnicas.', 'Después, una sola multa en EE. UU. fue de 2,800 millones de dólares.',
       '¿Cómo sabrías cuál de las dos mediciones dice la verdad?']
   });
 
   window.CASO = {
-    id: '6.9',
+    id: '5.10',
     transiciones: { 1: 'humo', 2: 'titulo' }, /* cómo se entra a cada escena (motor.js, TRANS) */
     titulo: 'DOS MEDICIONES',
     volver: '../../index.html',

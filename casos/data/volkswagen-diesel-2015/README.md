@@ -1,4 +1,4 @@
-# Datos del caso 6.9 (E19) · Dos mediciones del mismo auto · reales
+# Datos del caso 5.10 (E19) · Dos mediciones del mismo auto · reales
 
 **Datos reales.** Lo que midieron en el laboratorio y en la carretera tres autos diésel certificados a la norma
 Tier 2 Bin 5 de EE. UU. (informe de West Virginia University para el ICCT, 2014), cómo es la prueba de ciudad del
@@ -11,7 +11,7 @@ página. Los autos se llaman A, B y C, como en el informe original; sus modelos 
 | `cifras.csv` | `id`, `valor`, `unidad`, `que` (qué es la cifra) y `fuente` (documento que la respalda) |
 
 SHA-256 de `cifras.csv`: `2fc7bba44c57550a1d597d1290ca2afe2fa5a49e214cad5755221a8e0fac6e4d`
-(debe coincidir con `dataset.sha256` en `casos/staging/volkswagen-diesel-2015.json`). `site/casos/6-9/datos.js` copia
+(debe coincidir con `dataset.sha256` en `casos/staging/volkswagen-diesel-2015.json`). `site/casos/5-10/datos.js` copia
 `id`, `valor` y `unidad`; `harness/tests/test_caso_pagina.py` comprueba que coincidan.
 
 ## Procedencia (consultadas el 19 de diciembre de 2026)

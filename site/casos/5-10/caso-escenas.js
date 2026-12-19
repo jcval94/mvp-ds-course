@@ -1,5 +1,5 @@
-/* Caso 6.9 (provisional; E19 de la estructura) · ¿Cuál medición creer? Tres autos diésel medidos en el laboratorio y en la
-   carretera (California, 2014) — se resuelve en la página (diseño en docs/casos-pagina/, carpeta 6-9). Caso de «el costo
+/* Caso 5.10 (provisional; E19 de la estructura) · ¿Cuál medición creer? Tres autos diésel medidos en el laboratorio y en la
+   carretera (California, 2014) — se resuelve en la página (diseño en docs/casos-pagina/, carpeta 5-10). Caso de «el costo
    del error», formato corto (~25 min). Hábito: ¿cómo lo verifico? Sin víctimas.
    DATOS (datos.js): cifras reales del informe de West Virginia University para el ICCT (2014), de fueleconomy.gov, de la EPA,
    de CARB, del fabricante y del Departamento de Justicia de EE. UU. Nada simulado. Los autos se llaman A, B y C, como en el
@@ -64,7 +64,7 @@
   }
 
   window.CASO_PAGINA = {
-    id: '6.9', version: 'pagina-1.0', titulo: '¿CUAL MEDICION CREER?', intro: './', minutos: 25,
+    id: '5.10', version: 'pagina-1.0', titulo: '¿CUAL MEDICION CREER?', intro: './', minutos: 25,
     secciones: [
 
       { id: 'preparacion', titulo: 'EL EXPEDIENTE', render: function (ctx, cuerpo) {
@@ -290,7 +290,7 @@
           ['Don Juan califica la limpieza de cada turno con una revisión que siempre es el lunes a las 9', 'La prueba oficial: siempre el mismo ciclo, publicado de antemano'],
           ['El turno limpia a fondo el domingo en la noche y la calificación sale perfecta', 'El auto aprueba en el laboratorio y en la calle echa muchas veces más'],
           ['Lo justo: revisar en días y horas que nadie sepa, y mirar otra señal (quejas, jabón gastado)', 'Medir en carretera sin avisar y comparar contra un auto que cumple']], { caja: 'La misma idea en la taquería' }));
-        ctx.cierre({ codigo: '6.9', pregunta: 'Piensa en una medición de tu trabajo que el medido conoce de antemano: una revisión anunciada, una meta con bono, una prueba que siempre es igual. ¿<b>Cómo la verificarías</b> por una ruta que no se pueda preparar?',
+        ctx.cierre({ codigo: '5.10', pregunta: 'Piensa en una medición de tu trabajo que el medido conoce de antemano: una revisión anunciada, una meta con bono, una prueba que siempre es igual. ¿<b>Cómo la verificarías</b> por una ruta que no se pueda preparar?',
           etiqueta: 'Mi decisión: qué medición verificaría y por qué ruta',
           frase: '¿Cómo lo verifico? Si quien es medido conoce la prueba, compruébala con otra medición que no pueda anticipar ni controlar.' });
         ctx.desplegable('Glosario', [

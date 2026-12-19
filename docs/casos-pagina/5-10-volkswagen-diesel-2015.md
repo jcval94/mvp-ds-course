@@ -1,8 +1,8 @@
-# Caso 6.9 en la página · «Dos mediciones» (California, 2014)
+# Caso 5.10 en la página · «Dos mediciones» (California, 2014)
 
 > **ID provisional.** Es el caso E19 «Volkswagen y el software que sabía cuándo lo medían» de
 > `docs/ESTRUCTURA_GENERACION_1.md` (clase 11, vie 2 abr 2027, «La métrica que mentía»). El backend pide un ID
-> «módulo.caso»; 6.9 es provisional hasta que el autor lo confirme. Si cambia, cambian la carpeta `site/casos/6-9/`, `id` en
+> «módulo.caso»; 5.10 es provisional hasta que el autor lo confirme. Si cambia, cambian la carpeta `site/casos/5-10/`, `id` en
 > `escenas.js` y `caso-escenas.js`, y el módulo del backend. **Ojo con el módulo:** `ESTRUCTURA_GENERACION_1.md` pone la
 > clase 11 en el Módulo 5 («¿Funcionó?», clases 9 a 11); el encargo pidió MODULO = 6 en el backend. Decisión del autor.
 
@@ -71,7 +71,7 @@ tampoco. «Auditar una medición» y «Goodhart» no aparecen antes de `ruta` (l
 Transiciones: `humo` a la escena 2 (la de 1.1; el escape del auto la justifica, pero conviene una propia, p. ej. un «cambio
 de canal» de laboratorio a carretera) y `titulo` al expediente.
 
-## 4. Material real (`site/casos/6-9/medios.json`)
+## 4. Material real (`site/casos/5-10/medios.json`)
 
 | id | tipo | Qué se muestra | Licencia | Estado |
 | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ de canal» de laboratorio a carretera) y `titulo` al expediente.
 
 ## 5. Dudas para el autor
 
-1. Confirmar el ID 6.9 y el módulo (5 según la estructura, 6 según el encargo).
+1. Confirmar el ID 5.10 y el módulo (5, el de la clase 11 en la estructura).
 2. Título visible: intro «DOS MEDICIONES», caso «¿CUAL MEDICION CREER?» y título de la base «Dos mediciones del mismo auto»
    (sin la marca, para no delatar el giro en Mi avance).
 3. ¿Se menciona el costo en salud? Hay estimaciones de muertes prematuras hechas con modelos; no se verificaron y el caso no
