@@ -40,7 +40,8 @@ SHA-256 de `cbs_composicion.csv`: `681042559c626eda414830e7d6ab16800ac9b62fbda51
     dio la calificación «opzet/grove schuld» (intención o negligencia grave) a entre 25,000 y 35,000 personas; una
     muestra posterior encontró que en 94 % de los casos esa calificación, con los criterios de hoy, era injusta (p. 21);
     cerca de dos tercios de las solicitudes de un plan de pagos se rechazaban por esa calificación (p. 15); 25 millones
-    de euros al año para más capacidad de supervisión, que debían recuperarse con menos pagos indebidos (p. 11).
+    de euros para más capacidad de supervisión, que debían recuperarse cada año con menos pagos indebidos (p. 11: «moet wel
+    jaarlijks terugverdiend worden»; el informe no dice si el monto era anual).
   - `rijksoverheid-2021`: gobierno de los Países Bajos, transcripción de la conferencia de prensa del 15 de enero de
     2021, <https://www.rijksoverheid.nl/documenten/2021/01/15/letterlijke-tekst-persconferentie-na-ministerraad-15-januari-2021>:
     renuncia del gabinete y primer pago de 30,000 euros a las familias afectadas registradas.

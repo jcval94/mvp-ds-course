@@ -302,7 +302,7 @@
         },
         lineas: [
           { t: 'Para vigilar el subsidio, un sistema elige qué solicitudes revisar.', al: function () {} },
-          { t: 'A miles les llega una marca: intención o negligencia grave.', al: function (g) { g.sfx('pop'); } },
+          { t: 'A miles, la oficina les pone una marca: intención o negligencia grave.', al: function (g) { g.sfx('pop'); } },
           { t: 'Toca los dos marcadores.', al: function () {} }
         ] },
       C.final({
