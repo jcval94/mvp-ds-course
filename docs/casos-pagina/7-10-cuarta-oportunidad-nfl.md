@@ -64,8 +64,7 @@ título se lee hasta la revelación.
 cada opción y busca qué número, si cambiara, cambiaría tu decisión.»
 
 **Biblioteca:** no hay laboratorio de nivel 7 enlazado todavía; la tarjeta que nombra la herramienta no enlaza ninguno.
-**Siguiente caso:** 8.8 Los subsidios en Países Bajos. El cierre no lo enlaza porque su carpeta no existe todavía;
-cuando exista, se agrega `siguiente` en `ctx.cierre` de `caso-escenas.js`.
+**Siguiente caso:** 8.8 Los subsidios en Países Bajos: el cierre lo enlaza (`siguiente` en `ctx.cierre`, «La marca»).
 
 **Lo que se protege en pantalla:** el control de umbral aparece hasta el primer intento (o el salto) del reto 3 y, si
 el reto 3 se saltó, la barra de ir queda oculta en 45 de cada 100; el control con «lo que sigue» aparece hasta el reto 6.

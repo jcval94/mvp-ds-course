@@ -419,7 +419,8 @@
           alResponder: function () {}, alSaltar: function () {} });
         ctx.cierre({ codigo: '7.10', pregunta: 'Piensa en una decisión de tu trabajo o tu negocio que se toma «porque así se hace». <b>¿Qué decisión cambiaría</b> si hicieras la cuenta? Escribe qué vale cada opción en promedio, desde qué probabilidad cambiaría y qué número falta en la cuenta de siempre.',
           etiqueta: 'Mi decisión: la costumbre, la cuenta y el número que la cambiaría',
-          frase: '¿Qué decisión cambia con esto? Antes de seguir la costumbre, calcula cuánto vale cada opción y busca qué número, si cambiara, cambiaría tu decisión.' });
+          frase: '¿Qué decisión cambia con esto? Antes de seguir la costumbre, calcula cuánto vale cada opción y busca qué número, si cambiara, cambiaría tu decisión.',
+          siguiente: ['../8-8/', 'La marca'] });
         ctx.desplegable('Glosario', ['Cuarta oportunidad: el último intento de una serie de cuatro para avanzar 10 yardas; si no se avanza, el balón pasa al rival.',
           'Gol de campo: patear el balón entre los postes; vale 3 puntos.',
           'Punto extra: la patada corta después de un touchdown; vale 1 punto.',
