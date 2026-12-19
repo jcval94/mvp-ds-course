@@ -36,14 +36,14 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
 | 11 | E19 (5.10, provisional) Volkswagen y el software que sabía cuándo lo medían | costo | — | página | — | pagina-1.0 | sí (1/2 medios listos) | sí | candidate | confirmar el id, licencia de la curva de la EPA |
 | 12 | S18 (6.10, provisional) ¿Sigue siendo cliente? | principal | — | mixto | Taquería (pedidos de Tacos Don Juan, simulados) | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | confirmar el id, subir el cuaderno a Drive y poner CUADERNO_URL |
 | 12 | 13.3 Los casos que no llegaron (COVID, Inglaterra 2020) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
-| 13 | 13.8 Google y MapReduce | principal | — | mixto | Taquería (pedidos a escala; reutiliza el reto del cruce que duplica, que salió de la clase 1) | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 13 | E56 Horizon: cuando el sistema acusó a cientos | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 14 | 8.1 El árbol del dolor de pecho | principal | m06-dolor-pecho (prevista) | mixto | Por decidir: caso o taquería | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 14 | E23 El algoritmo que confundía gasto con necesidad | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 15 | 8.4 El Netflix Prize | principal | — | mixto | Por decidir: caso o taquería | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 15 | 8.6 La mantequilla de Bangladesh y la bolsa | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 16 | D04 La cuarta oportunidad en el futbol americano | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 16 | 8.8 Los subsidios en Países Bajos | costo | m07-subsidios-paises-bajos (prevista) | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
+| 13 | 13.8 La pila que no cabe (Google, 2003) | principal | — | mixto | Taquería (renglones de comanda de Tacos Don Juan, simulados); texto real del Quijote en la página | v1.0 en el backend (sin Drive) | sí (1/2 medios listos) | sí (hasta la fricción) | candidate | correr el cuaderno con DuckDB en Colab, subirlo a Drive y poner CUADERNO_URL |
+| 13 | E56 (6.11, provisional) La sucursal que no cuadra (Horizon, Reino Unido) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 14 | 8.1 El árbol del dolor de pecho | principal | — | mixto | Caso (corto; datos reales de la UCI, CC BY 4.0) | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | subir el cuaderno a Drive y poner CUADERNO_URL; comparar con el archivo original de la UCI |
+| 14 | E23 (7.9, provisional) La lista de ayuda extra (Estados Unidos, estudio de 2019) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, licencia de los datos sintéticos de los autores |
+| 15 | 8.4 El premio de Netflix | principal | — | mixto | Caso (corto; MovieTweetings, MIT) | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | subir el cuaderno a Drive y poner CUADERNO_URL |
+| 15 | 8.6 La mantequilla de Bangladesh y la bolsa | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | serie de mantequilla de FAOSTAT pendiente; licencia del S&P 500 de Shiller |
+| 16 | D04 (7.10, provisional) La cuarta oportunidad en el futbol americano | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 16 | 8.8 La marca (subsidios en Países Bajos, 2012–2021) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
 | 17 | 9.1 Tesco Clubcard | principal | — | mixto | Taquería (clientes de Tacos Don Juan): los datos de la tarjeta son privados | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
 | 17 | 9.2 Markopolos y Madoff | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
 | 18 | D08 Cerrar la ciudad con pocos datos: influenza 2009 | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |

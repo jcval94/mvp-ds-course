@@ -44,6 +44,13 @@ HERRAMIENTA = {"1-1": ("faltantes", ["sesgo de supervivencia", "sesgo de sobrevi
                                  "correlacion", "metrica norte"]),
                "5-10": ("ruta", ["auditar una medicion", "auditoria de la medicion", "ley de goodhart", "goodhart"]),
                "13-3": ("semanas", ["total de control", "totales de control", "conciliacion de conteos", "conciliar los conteos"]),
+               "6-11": ("lineas", ["conciliacion linea por linea", "conciliar linea por linea", "cotejo de registros", "anti join"]),
+               "7-9": ("grafica", ["etiqueta proxy", "variable sustituta", "sesgo de la etiqueta", "sesgo de etiqueta"]),
+               "8-6": ("despues", ["validacion fuera de muestra", "fuera de muestra", "sobreajuste", "overfitting",
+                                   "mineria de datos a ciegas", "data snooping"]),
+               "7-10": ("valor", ["valor esperado", "punto de equilibrio", "umbral de decision", "analisis de sensibilidad"]),
+               "8-8": ("grupos", ["falsos positivos", "falso positivo", "tasa de falsos positivos", "matriz de confusion",
+                                  "equidad de los errores"]),
                "13-11": ("kilos", ["factor de conversion", "factores de conversion", "validar rangos", "validar el rango",
                                    "validacion de rangos", "analisis dimensional", "unidades de medida"])}
 # Ids de secciones y de retos, en orden, tal como están registrados en la base del curso.
@@ -103,13 +110,32 @@ RECORRIDO = {"1-1": (["preparacion", "apuesta", "registro", "asistente", "faltan
              "6-10": (["preparacion", "apuesta", "libreta", "friccion"], ["reto_ultimo_mes", "reto_quien_sigue", "reto_corte_ocho"]),
              "13-3": (["preparacion", "apuesta", "semanas", "archivo", "asistente", "firma", "revelacion", "cierre"],
                       ["reto_porcentaje_rastreo", "reto_por_que_cae", "reto_faltan_semana", "reto_filas_fuera", "reto_error_consulta"]),
+             "13-8": (["preparacion", "apuesta", "tarjetas", "friccion"], ["reto_contar_solo", "reto_juntar_distintas", "reto_juntar_listas"]),
+             "6-11": (["preparacion", "apuesta", "cuenta", "lineas", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_debe_haber", "reto_que_afirmas", "reto_sin_pareja", "reto_que_tienen", "reto_error_cotejo"]),
+             "8-1": (["preparacion", "apuesta", "fichas", "arbol"], ["reto_dolor_mas_alto", "reto_primera_pregunta", "reto_aciertos_arbol"]),
+             "7-9": (["preparacion", "apuesta", "grafica", "lista", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_grupos_gasto", "reto_grupos_enfermedades", "reto_que_predice", "reto_fuera_mas_enfermos", "reto_error_asistente"]),
+             "8-4": (["preparacion", "apuesta", "calificaciones", "tapadas"], ["reto_promedio_ocho", "reto_error_cuatro", "reto_que_reportas"]),
+             "8-6": (["preparacion", "apuesta", "busqueda", "despues", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_menos_de_diez", "reto_calendario", "reto_falla_1999", "reto_error_informe"]),
+             "7-10": (["preparacion", "apuesta", "premios", "valor", "asistente", "despues", "firma", "revelacion",
+                       "laboratorio", "cierre"],
+                      ["reto_sin_puntos", "reto_que_falta", "reto_puntos_ir", "reto_desde_cuanto", "reto_error_punto_extra",
+                       "reto_diferencia_completa", "reto_que_cambia", "reto_taqueria_domingo"]),
+             "8-8": (["preparacion", "apuesta", "muestra", "grupos", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_bien_clasificadas", "reto_senaladas_b", "reto_veces_mas", "reto_mover_umbral", "reto_error_auditoria"]),
              "13-11": (["preparacion", "apuesta", "cuentas", "asistente", "kilos", "firma", "revelacion", "cierre"],
                        ["reto_litros_total", "reto_error_factor", "reto_kilos_reales"])}
 # Casos mixtos (docs/PAGINA_O_COLAB.md, regla 3): la página termina en la fricción y una sola estafeta a un cuaderno corto;
 # la herramienta, la firma y la revelación viven en el cuaderno. Los nombres de la herramienta no aparecen en la página.
 MIXTOS = {"5-6": ["pruebas de significancia repetidas", "significancia repetida", "error tipo i", "tasa de falsos positivos",
                   "prueba secuencial", "pruebas secuenciales", "tamano de muestra fijo"],
-          "6-10": ["regla del hiato", "hiato"]}
+          "6-10": ["regla del hiato", "hiato"],
+          "13-8": ["mapreduce", "map reduce", "map/reduce", "funcion map", "funcion reduce", "combinador", "combiner"],
+          "8-1": ["linea base", "fuera de muestra"],
+          "8-4": ["conjunto de prueba", "entrenamiento y prueba", "fuera de muestra", "validacion temporal",
+                  "validacion fuera de muestra"]}
 # El único lugar de un caso mixto donde puede ir el enlace de Colab: la constante de su estafeta.
 CUADERNO_MIXTO = re.compile(r"var CUADERNO_URL = '(?:https://colab\.research\.google\.com/drive/[\w-]+)?';")
 
@@ -596,3 +622,163 @@ def test_covid_excel_usa_los_datos() -> None:
     for prohibido in ("67.0", "10,900", "10900", "4,677", "4677"):
         assert prohibido not in caso + texto, prohibido
     assert "Aviso de contenido" in caso and "Ilustrativo" in caso
+
+
+def test_contar_la_web_usa_el_texto_real() -> None:
+    import csv
+    datos = (ROOT / "site/casos/13-8/datos.js").read_text(encoding="utf-8")
+    d = json.loads(datos[datos.index("=") + 1: datos.rindex(";")])
+    with (ROOT / "casos/data/google-contar-la-web-2004/tarjetas.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert d["tarjetas"] == [r["texto"] for r in filas] and len(filas) == 12
+    caso = (ROOT / "site/casos/13-8/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("91241", "91,241", "396,212"):
+        assert prohibido not in caso + datos
+    assert "simulad" in caso.lower()
+
+
+def test_horizon_usa_los_datos() -> None:
+    import csv
+    texto = (ROOT / "site/casos/6-11/datos.js").read_text(encoding="utf-8")
+    d = _datos_js("6-11")
+    base = ROOT / "casos/data/horizon-post-office"
+    def leer(nombre):
+        with (base / nombre).open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    assert d["cifras"] == {r["id"]: int(r["valor"]) for r in leer("cifras.csv")}
+    assert d["sistema"] == [{"orden": int(r["orden"]), "operacion": r["operacion"], "referencia": r["referencia"],
+                             "monto": int(r["monto"])} for r in leer("dia_sistema.csv")]
+    assert d["persona"] == [{"orden": int(r["orden"]), "documento": r["documento"], "referencia": r["referencia"],
+                             "monto": int(r["monto"])} for r in leer("dia_persona.csv")]
+    assert d["caja"] == {r["concepto"]: int(r["monto"]) for r in leer("caja_dia.csv")}
+    rem = leer("remesas_ilustrativas.csv")
+    for t in ("salidas_principal", "entradas_extension"):
+        assert d["remesas"][t] == [{"bolsa": int(r["bolsa"]), "dia": int(r["dia"]), "monto": int(r["monto"])} for r in rem if r["tabla"] == t]
+    c = d["cifras"]
+    bolsa = [x for x in d["sistema"] if x["monto"] == c["remesa_bolsa"]]
+    assert len(bolsa) == c["registros_de_la_bolsa"] and sum(x["monto"] for x in bolsa) == c["total_registrado"]
+    esperado = d["caja"]["efectivo_al_abrir"] + sum(x["monto"] for x in d["sistema"])
+    assert d["caja"]["efectivo_al_abrir"] + sum(x["monto"] for x in d["persona"]) == d["caja"]["efectivo_contado_al_cierre"]
+    assert esperado - d["caja"]["efectivo_contado_al_cierre"] == c["faltante_aparente"] == 24000
+    caso = (ROOT / "site/casos/6-11/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("32351", "32,351"):
+        assert prohibido not in caso + texto, prohibido
+    assert "Aviso de contenido" in caso and "Ilustrativo" in caso
+    assert "aviso:" in (ROOT / "site/casos/6-11/escenas.js").read_text(encoding="utf-8")
+
+
+def test_arbol_dolor_de_pecho_usa_los_datos_reales() -> None:
+    import csv
+    d = _datos_js("8-1")
+    with (ROOT / "casos/data/arbol-dolor-de-pecho/pacientes.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert len(filas) == 303 and sum(r["grupo"] == "sellado" for r in filas) == 100
+    enteros = ("paciente", "edad", "presion", "colesterol", "fc_max")
+    abiertas = [[int(r[c]) if c in enteros else r[c] for c in d["columnas"]] for r in filas if r["grupo"] == "abierto"]
+    assert d["abiertos"] == abiertas and d["sellados"] == 100
+    assert d["curva"][0] == sum(r[-1] == "si" for r in abiertas) and d["curva"][-1] == 0
+    assert all(a >= b for a, b in zip(d["curva"], d["curva"][1:]))
+    caso = (ROOT / "site/casos/8-1/caso-escenas.js").read_text(encoding="utf-8")
+    assert "consejo médico" in caso and "Datos reales" in caso
+    assert "consejo médico" in (ROOT / "site/casos/8-1/escenas.js").read_text(encoding="utf-8")
+
+
+def test_netflix_usa_los_datos_reales() -> None:
+    import csv
+    texto = (ROOT / "site/casos/8-4/datos.js").read_text(encoding="utf-8")
+    d = json.loads(texto[texto.index("{", texto.index("window.DatosNetflix")): texto.rindex("}") + 1])
+    base = ROOT / "casos/data/netflix-prize"
+    with (base / "the_martian_primeras_12.csv").open(encoding="utf-8") as f:
+        filas = [(int(r["orden"]), r["fecha_hora_utc"], int(r["calificacion"]), r["tramo"]) for r in csv.DictReader(f)]
+    assert [(c["orden"], c["fecha"], c["c"], c["tramo"]) for c in d["calificaciones"]] == filas and len(filas) == 12
+    with (base / "cifras.csv").open(encoding="utf-8") as f:
+        cifras = {r["id"]: float(r["valor"]) for r in csv.DictReader(f)}
+    assert {k: float(v) for k, v in d["cifras"].items()} == cifras
+    intro = (ROOT / "site/casos/8-4/escenas.js").read_text(encoding="utf-8")
+    for k in ("cinematch_test", "meta_test", "mejora_ganador"):
+        assert str(d["cifras"][k]) in intro, k
+    assert "100,480,507" in intro and "480,189" in intro and "40,000" in intro and "186" in intro
+
+
+def test_mantequilla_usa_las_series_reales() -> None:
+    import csv
+    d = _datos_js("8-6")
+    base = ROOT / "casos/data/mantequilla-bangladesh-bolsa"
+    with (base / "series.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert d["anios"] == [int(r["anio"]) for r in filas] == list(range(1983, 2004))
+    for col, vals in d["series"].items():
+        assert vals == [float(r[col]) for r in filas], col
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: {"valor": float(r["valor"]), "unidad": r["unidad"]} for r in csv.DictReader(f)}
+    assert {k: {"valor": float(x["valor"]), "unidad": x["unidad"]} for k, x in d["cifras"].items()} == cifras
+    sp, anios = d["series"]["sp500_dic"], d["anios"]
+    busq, desp = [k for k, a in enumerate(anios) if a <= 1993], [k for k, a in enumerate(anios) if a > 1993]
+    def recta(x):
+        n = len(busq); mx = sum(x[k] for k in busq) / n; my = sum(sp[k] for k in busq) / n
+        b = sum((x[k] - mx) * (sp[k] - my) for k in busq) / sum((x[k] - mx) ** 2 for k in busq)
+        return [my - b * mx + b * v for v in x]
+    def error(p, ks):
+        return round(100 * sum(abs(p[k] - sp[k]) / sp[k] for k in ks) / len(ks), 1)
+    for col in [c for c in d["series"] if c != "sp500_dic"] + ["calendario"]:
+        p = recta([float(a) for a in anios] if col == "calendario" else d["series"][col])
+        assert error(p, busq) == cifras["error_busqueda_" + col]["valor"], col
+        assert error(p, desp) == cifras["error_despues_" + col]["valor"], col
+    ingenua = [None] + sp[:-1]
+    assert error(ingenua, desp) == cifras["error_despues_ingenua"]["valor"]
+    assert error(ingenua, busq[1:]) == cifras["error_busqueda_ingenua"]["valor"]
+    assert round(recta(d["series"]["pob_usa"])[anios.index(1999)]) == cifras["pred_1999_pob_usa"]["valor"]
+    caso = (ROOT / "site/casos/8-6/caso-escenas.js").read_text(encoding="utf-8")
+    texto = (ROOT / "site/casos/8-6/datos.js").read_text(encoding="utf-8")
+    for prohibido in ("50.9", "50.8", "50,9"):
+        assert prohibido not in caso + texto, prohibido
+    assert "no se pudo descargar" in caso
+
+
+def test_subsidios_usa_los_datos_reales() -> None:
+    import csv
+    texto = (ROOT / "site/casos/8-8/datos.js").read_text(encoding="utf-8")
+    d = json.loads(texto[texto.index("=") + 1: texto.rindex(";")])
+    base = ROOT / "casos/data/subsidios-paises-bajos"
+    with (base / "solicitudes_ilustrativas.csv").open(encoding="utf-8", newline="") as f:
+        sol = [{"id": int(r["id"]), "grupo": r["grupo"], "derecho": r["con_derecho"] == "si", "puntaje": float(r["puntaje"])}
+               for r in csv.DictReader(f)]
+    assert d["solicitudes"] == sol and len(sol) == 200
+    assert [sum(1 for s in sol if s["grupo"] == g and not s["derecho"]) for g in "AB"] == [6, 2]
+    assert all(round(s["puntaje"] * 100) % 5 for s in sol)
+    with (base / "cbs_composicion.csv").open(encoding="utf-8", newline="") as f:
+        cbs = [{"tabla": r["tabla"], "caracteristica": r["caracteristica"], "categoria": r["categoria"],
+                "gedupeerd": int(r["gedupeerd_pct"]), "niet_gedupeerd": int(r["niet_gedupeerd_pct"])} for r in csv.DictReader(f)]
+    assert d["cbs"] == cbs
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        assert d["cifras"] == {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    caso = (ROOT / "site/casos/8-8/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("91.5", "25.0", "12.0"):
+        assert prohibido not in caso + texto
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/8-8/escenas.js").read_text(encoding="utf-8")
+
+
+def test_algoritmo_salud_usa_los_agregados_sinteticos() -> None:
+    import csv
+    d = _datos_js("7-9")
+    base = ROOT / "casos/data/algoritmo-salud-obermeyer-2019"
+    with (base / "grupos_puntaje.csv").open(encoding="utf-8", newline="") as f:
+        filas = [(int(r["grupo_puntaje"]), r["pacientes"], int(r["registros"]), int(r["gasto_medio_usd"]), float(r["enfermedades_cronicas_medias"]))
+                 for r in csv.DictReader(f)]
+    assert [(x["grupo"], x["pacientes"], x["registros"], x["gasto"], x["enfermedades"]) for x in d["grupos"]] == filas
+    assert sum(n for _, _, n, _, _ in filas) == 48784
+    with (base / "entrada_programa.csv").open(encoding="utf-8", newline="") as f:
+        ent = [(r["orden"], r["pacientes"], int(r["registros_que_entran"]), float(r["enfermedades_cronicas_medias"])) for r in csv.DictReader(f)]
+    assert [(x["orden"], x["pacientes"], x["entran"], x["enfermedades"]) for x in d["entrada"]] == ent
+    with (base / "bajo_la_linea.csv").open(encoding="utf-8", newline="") as f:
+        bajo = [(r["pacientes"], r["enfermedades_cronicas"], int(r["registros"])) for r in csv.DictReader(f)]
+    assert [(x["pacientes"], x["enfermedades"], x["registros"]) for x in d["bajo_la_linea"]] == bajo
+    with (base / "totales.csv").open(encoding="utf-8", newline="") as f:
+        assert {r["pacientes"]: int(r["registros"]) for r in csv.DictReader(f)} == {x["pacientes"]: x["registros"] for x in d["totales"]}
+    # La lista del programa coincide con la cifra publicada por los autores (results/figure1b.csv, percentil 97: 0.1841).
+    neg, bla = (x["entran"] for x in d["entrada"] if x["orden"] == "puntaje")
+    assert round(neg / (neg + bla), 4) == 0.1841
+    caso = (ROOT / "site/casos/7-9/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("536",):
+        assert prohibido not in caso, prohibido
+    assert "Aviso de contenido" in caso and "sintétic" in caso
