@@ -58,7 +58,9 @@ marcha el programa en 1997 y, en la firma, asesor de un gobierno nuevo en 2000) 
 **Criterio en una frase** (propuesta): «¿Contra qué lo comparo? Si no puedes llegar a todos a la vez, sortea quién va
 primero, revisa que los grupos queden parecidos y deja que los que esperan sean tu comparación.»
 
-**Biblioteca:** no hay laboratorio de nivel 9 todavía; la tarjeta que nombra la herramienta no enlaza ninguno.
+**Biblioteca:** la tarjeta que nombra la herramienta no enlaza ningún laboratorio. Ya existe uno de nivel 9 sobre asignación
+aleatoria (`labs/level-9/ab-testing.html`; 5.8 enlaza `labs/level-9/experimentacion.html`): enlazarlo es decisión del autor
+(cambia `nombrar()` en `caso-escenas.js` y `BIBLIOTECA` en el `.py`).
 **Siguiente caso:** E15 Scared Straight (`../5-8/`, carpeta provisional de la otra tanda; confirmar).
 
 ## 3. Intro (5 escenas, ~1 min) · «320 DE 506»

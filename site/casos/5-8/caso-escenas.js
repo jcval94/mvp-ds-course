@@ -83,7 +83,7 @@
   function piezaVisita(ctx, dentro) {
     var n = ctx.el('div', 'pieza'); n.appendChild(ctx.el('b', null, 'LA VISITA · PRISION DE RAHWAY, DESDE 1976'));
     n.appendChild(ctx.el('p', null, 'Un grupo de presos con condenas largas, los Lifers, recibe a jóvenes de 12 a 19 años que le mandan distintas agencias. En dos o tres horas les cuentan, de frente y con dureza, cómo es la vida en la prisión.'));
-    n.appendChild(ctx.el('p', null, 'Hacia 1979 pasan por ahí más de 3,000 jóvenes al año. Sus promotores dicen que entre 80 y 90 % no vuelve a delinquir.'));
+    n.appendChild(ctx.el('p', null, 'Un informe de 1979 cuenta 3,257 jóvenes al año en la visita. Sus promotores dicen que entre 80 y 90 % no vuelve a delinquir.'));
     dentro.appendChild(n);
   }
 
@@ -200,7 +200,7 @@
           FILAS.forEach(function (id) {
             var e = est(id);
             ctx.boton('NOTA: ' + e.estado.toUpperCase() + ' ' + e.anio, function () {
-              var t = nombreEst(e) + ' (' + e.programa + '): ' + pct(e.pct_fueron) + ' de los que fueron contra ' + pct(e.pct_no_fueron) +
+              var t = nombreEst(e) + ', ' + e.programa + ': ' + pct(e.pct_fueron) + ' de los que fueron contra ' + pct(e.pct_no_fueron) +
                 ' de los que no fueron. Contó: ' + e.que_se_conto.toLowerCase() + (e.seguimiento ? ', ' + e.seguimiento : '') + '. ' + e.nota + '.';
               anotar(id, t);
             }, 'sec', f);
@@ -318,7 +318,7 @@
           ['Total', comas(tot)]], { caja: 'Daño esperado por joven, según WSIPP' }));
         ctx.p('El Instituto de Políticas Públicas del Estado de Washington (WSIPP) estima que el programa cuesta unos ' + (-WS.costo_neto_del_programa) + ' dólares por joven y que su daño esperado es de ' + comas(tot) + ': más de la mitad recae en personas que nunca decidieron nada. Es un modelo, no una factura: le da solo 4 % de probabilidad a que los beneficios superen los costos.');
         ctx.verificado('SCARED STRAIGHT · VERIFICADO', [
-          ['LO QUE SI PASO', 'El documental sobre la visita ganó el Óscar el 9 de abril de 1979 y, para fin de ese año, unos 38 estados tenían o planeaban programas parecidos. El estudio con grupo de control decía lo contrario que la tasa de éxito.'],
+          ['LO QUE SI PASO', 'El documental sobre la visita ganó el Óscar el 9 de abril de 1979 y ese mismo año se habló en el Congreso de unos 38 estados que tenían o planeaban programas parecidos. El estudio con grupo de control decía lo contrario que la tasa de éxito.'],
           ['DESPUES', 'En 2011, dos responsables federales de justicia de EE. UU. (Laurie O. Robinson, de la Oficina de Programas de Justicia, y Jeff Slowikowski, de la oficina de justicia juvenil) escribieron que estos programas son ineficaces y potencialmente dañinos, y que el Departamento de Justicia desalienta financiarlos.'],
           ['LO QUE SE DISCUTE', 'Nueva Jersey no fue un sorteo puro; cada estudio contó algo distinto (arrestos, tribunal, policía) en plazos de 5 a 15 meses. Los estudios miden el efecto, no por qué ocurre: las razones siguen sin probarse.']]);
         var m = /^Recomiendo: (.+?)\. Para el tribunal/.exec(ctx.S.respuestas.firma || '');
