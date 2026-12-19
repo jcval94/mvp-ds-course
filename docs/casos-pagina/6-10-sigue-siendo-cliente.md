@@ -68,6 +68,9 @@ Material real: el encabezado redibujado (cita breve, `listo`).
   no aparece en la página, que no hay puerta de firma y que la última sección lleva la estafeta.
 - `site/alumno.js`: `INTROS` y `EN_PAGINA` (la página del caso). El enlace del cuaderno, cuando exista, va en la constante
   `CUADERNO` de `caso-escenas.js`.
+- `harness/tests/test_intro_despues.py` no deja que una intro con `resolver` mencione Colab en `despues`; por eso el tercer
+  título dice «un cuaderno corto». Si se admite la palabra para los mixtos, el título puede volver a «Terminas en Google
+  Colab…» con el enlace a la guía.
 - `site/casos/motor.js`: la ficha de la intro dice «El caso se resuelve aquí mismo, en el sitio»; para un mixto convendría un
   texto que diga que termina en Colab (los títulos de `despues` ya lo dicen).
 
