@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · Empaquetado y entornos</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: tres casos reales sobre dependencias y lockfile, imágenes y contenedores, y artefactos y runtime, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee un Dockerfile y comandos explicados línea por línea, y firma una decisión antes de ver qué pasó. Estilo arcade de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N12 · Empaquetado y entornos, estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+
+/* ===== código en receta: cada línea con su traducción (modelo N12) ===== */
+.stepper.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.stepper.rc .st-tit{font-family:var(--mono);font-size:13px;color:var(--lime);font-weight:600;margin:0 0 8px;overflow-wrap:anywhere}
+.stepper.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper.rc .expl b{color:var(--lime)}
+.stepper.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-ctit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-crema-suave);margin:0 0 6px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:20px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-uni{font-size:14px;color:#c7d2dc}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-size:14px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris);text-align:left}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;margin:0}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600;overflow-wrap:anywhere}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * .8ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * .8ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-res[hidden]{display:none}
+.rc-msg{margin:0;font-size:15px;font-weight:700;line-height:1.4}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.aviso{color:var(--tq-comal-claro)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+/* piezas de dibujo para los resultados */
+.dz-fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dz-t{width:26px;height:26px;display:inline-grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:9px;border-radius:2px;background:var(--tq-vacio);color:var(--tq-crema);box-shadow:inset -3px -3px 0 #00000040}
+.dz-t.ok{background:var(--lime);color:var(--navy)}
+.dz-t.mal{background:var(--tq-salsa);color:#fff}
+.dz-t.oro{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-t.azul{background:var(--tq-anil);color:#fff}
+.dz-t.gris{background:var(--tq-gris);color:var(--tq-crema)}
+.dz-t.hueco{background:transparent;border:2px dashed var(--tq-gris);box-shadow:none}
+.dz-t.chico{width:12px;height:12px;box-shadow:none}
+.dz-letrero{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:10px;line-height:1.5;padding:7px 10px;border:3px solid var(--tq-sombra);box-shadow:3px 3px 0 var(--tq-sombra);background:var(--tq-vacio);color:var(--tq-crema)}
+.dz-letrero.ok{background:var(--lime);color:var(--navy)}
+.dz-letrero.mal{background:var(--tq-salsa);color:#fff}
+.dz-letrero.aviso{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-letrero.azul{background:var(--tq-anil);color:#fff}
+.dz-carril{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.dz-et{flex:1 1 0;min-width:64px;display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;line-height:1.25;color:var(--tq-crema);background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);border-radius:4px;padding:8px 4px}
+.dz-et b{font-family:var(--pixel);font-size:14px;line-height:1}
+.dz-et.ok{border-color:var(--lime)}.dz-et.ok b{color:var(--lime)}
+.dz-et.mal{border-color:var(--tq-salsa)}.dz-et.mal b{color:var(--tq-salsa-clara)}
+.dz-et.gris{opacity:.45}
+.dz-et.aviso{border-color:var(--tq-comal)}.dz-et.aviso b{color:var(--tq-comal-claro)}
+.dz-flecha{align-self:center;color:var(--tq-gris);font-family:var(--pixel);font-size:10px}
+.dz-barra{display:flex;height:24px;border:2px solid var(--tq-sombra);background:var(--tq-tinta)}
+.dz-barra i{display:block;height:100%;min-width:0}
+.dz-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c7d2dc}
+.dz-ley span{display:inline-flex;align-items:center;gap:5px}
+.dz-ley i{width:10px;height:10px;display:inline-block}
+.dz-ficha{background:var(--tq-crema);color:var(--ink);border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.dz-ficha .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dashed #00000025;padding:2px 0}
+.dz-ficha .r:last-child{border-bottom:0}
+.dz-ficha .r span{overflow-wrap:anywhere}
+.dz-ficha .r.oculto{background:repeating-linear-gradient(45deg,#00000010 0 4px,transparent 4px 8px)}
+.dz-ficha .r.malo{color:#9b2d20;font-weight:700}
+.dz-ficha .tit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--muted)}
+.dz-chat{display:grid;gap:6px}
+.dz-burb{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.dz-burb.cli{justify-self:end;background:var(--tq-crema);color:var(--ink);border-bottom-right-radius:2px}
+.dz-burb.bot{justify-self:start;background:var(--tq-anil);color:#fff;border-bottom-left-radius:2px}
+.dz-burb.tachado{opacity:.55;text-decoration:line-through}
+.dz-burb small{display:block;font-family:var(--pixel);font-size:8px;line-height:1.5;opacity:.85;margin-bottom:2px;text-decoration:none}
+.dz-rejilla{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.dz-rejilla i{aspect-ratio:1;background:var(--tq-vacio)}
+.dz-rejilla i.ok{background:var(--lime)}.dz-rejilla i.mal{background:var(--tq-salsa)}
+.dz-tabla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);background:var(--tq-crema);color:var(--ink);font-size:13px}
+.dz-tabla span{padding:4px 6px;border:1px solid #00000020;overflow-wrap:anywhere}
+.dz-tabla .h{font-weight:700;background:#0000000d}
+.dz-tabla .malo{background:var(--tq-salsa);color:#fff;font-weight:700}
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · Empaquetado y entornos<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Software que otros usan</p>
+    <h1>Nivel 12 · Empaquetado y entornos</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Clase 8</b><span>Sáb 13 mar 2027</span></span><span class="min"></span></a><a href="#deps"><span class="when despues">DESPUÉS</span><span class="what"><b>Dependencias y lockfile</b><span>La librería de los colores · 2022</span></span><span class="min" data-min="deps">~15 min</span></a><a href="#imagen"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Imagen y contenedor</b><span>Las imágenes de docker123321 · 2017</span></span><span class="min" data-min="imagen">~15 min</span></a><a href="#artefacto"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Runtime y artefacto</b><span>La actualización de Orion · 2020</span></span><span class="min" data-min="artefacto">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">La primera va después de la clase 8. Las otras dos son práctica libre: hazlas cuando quieras. Tú trabajas en Colab, guardas en Git y GitHub y le encargas código a Codex; aquí ves de qué depende que ese código corra igual en otra máquina. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · DEPENDENCIAS Y LOCKFILE ============ -->
+  <article class="concepto" id="deps" aria-labelledby="t-deps">
+    <div class="escena" data-escena="npm" data-modo="antes" data-alt="Una bodega de paquetes: por la banda llegan cajas con números de versión y una caja nueva envuelta, sin abrir"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 8</p>
+      <h2 id="t-deps">La librería de los colores</h2>
+      <p class="caso">Registro npm, 8 de enero de 2022</p>
+      <div class="chips"><span class="chip lime">Dependencias y lockfile</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué versión instalé de verdad?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>colors</b> es una librería diminuta de JavaScript que pinta de colores el texto de la terminal. La descargan más de 20 millones de veces por semana, casi siempre sin saberlo: viene metida dentro de otras herramientas, como el kit de nube de Amazon (<code>aws-cdk</code>). La mantiene una sola persona, <b>Marak Squires</b>.</p>
+        <p>Miles de proyectos la piden con un rango: <code>"colors": "^1.4.0"</code>, que quiere decir «la 1.4.0 o cualquier 1.x más nueva». El sábado 8 de enero de 2022 aparece una versión nueva en npm, el registro de paquetes de JavaScript.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Tu proyecto pide «^1.4.0» y no guarda las versiones exactas. Hoy instalas en una máquina nueva. ¿Qué te llega?</h3>
+      <div class="mc" data-mc="d1"></div>
+    </div>
+
+    <div class="paso locked" data-after="d1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía ese fin de semana</h3>
+      <ol class="pistas">
+        <li>El rango <code>^1.4.0</code> acepta la 1.4.1, la 1.5 o la 1.9 sin preguntarte. Solo deja fuera la 2.0.</li>
+        <li>colors llevaba años estable y es de las librerías más descargadas del registro.</li>
+        <li>En noviembre de 2020, Squires escribió que ya no iba a apoyar con su trabajo gratuito a las empresas del Fortune 500 y pidió que le pagaran un contrato «de seis cifras» o hicieran su propia copia.</li>
+      </ol>
+      <p class="body">Pista 4: la salsa de una fonda inventada lleva «chile de árbol de la marca que haya». Otra fonda anota marca y lote exactos. A la mitad del año, el proveedor cambia de chile. Avanza las semanas.</p>
+      <div class="viz">
+        <label class="slider">Semana: <output id="d-sout">1</output><input type="range" id="d-sem" min="1" max="52" step="1" value="1"></label>
+        <svg id="d-salsa" viewBox="0 0 360 150" role="img" aria-label="Dos frascos de salsa: el de receta suelta cambia cuando cambia el proveedor; el de receta exacta no"></svg>
+        <div class="stats">
+          <div class="stat"><small>Receta suelta</small><span class="big" id="d-suelta">—</span></div>
+          <div class="stat"><small>Receta con lote</small><span class="big" id="d-fija">—</span></div>
+        </div>
+        <span class="simu">Fondas inventadas: el proveedor cambia de chile en la semana 27.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="d1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Fijar todo también cuesta</h3>
+      <div class="body">
+        <p>Si fijas la versión exacta, no te llega nada que no hayas probado, pero tampoco los arreglos de seguridad: alguien tiene que actualizar a mano. Si dejas el rango abierto, te llegan los arreglos y también cualquier otra cosa.</p>
+        <p>Es fin de semana y tu herramienta se instala sola en máquinas que no controlas.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="d1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Dependencias y lockfile</h3>
+      <div class="body">
+        <p>Una <b>dependencia</b> es código de otros que tu proyecto necesita. Lo que <i>pides</i> («pandas 2 o más nueva») no es lo que <i>instalas</i> (pandas 2.2.2 exacta, más sus propias dependencias). El <b>lockfile</b> es la lista de lo que se instaló de verdad, versión por versión, para repetirlo igual en otra máquina.</p>
+        <p>Prueba con una librería inventada, <code>salsita</code>, que saca versiones a lo largo del año. Una de ellas sale rota. Escoge cómo la pides y cuándo instalas.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo la pides">
+          <button type="button" data-dp="0" aria-pressed="true">salsita</button>
+          <button type="button" data-dp="1" aria-pressed="false">salsita~=2.3.0</button>
+          <button type="button" data-dp="2" aria-pressed="false">salsita==2.3.0</button>
+        </div>
+        <div class="seg" role="group" aria-label="Lockfile">
+          <button type="button" data-dl="0" aria-pressed="true">Sin lockfile</button>
+          <button type="button" data-dl="1" aria-pressed="false">Con lockfile de marzo</button>
+        </div>
+        <label class="slider">Mes en que instalas: <output id="d-mout">marzo</output><input type="range" id="d-mes" min="2" max="11" step="1" value="2"></label>
+        <div class="pila" id="d-vers" aria-label="Versiones publicadas de salsita"></div>
+        <div class="stats">
+          <div class="stat"><small>Te instala</small><span class="big" id="d-inst">—</span></div>
+          <div class="stat"><small>Tu notebook</small><span class="big" id="d-est">—</span></div>
+        </div>
+        <span class="simu">Librería inventada. En Python, <code>~=2.3.0</code> acepta 2.3.x pero no 2.4.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se anota y se repite lo instalado en Colab. No necesitas leer código: cada línea trae su traducción. Elige cómo instalas en septiembre y avanza paso a paso.</p>
+      <div data-receta="versiones"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Dependencia</dt><dd>Paquete de otros que tu código necesita. Las dependencias de tus dependencias se llaman transitivas.</dd>
+        <dt>Versión semántica</dt><dd>Números MAYOR.MENOR.PARCHE: un cambio en MAYOR avisa que algo se rompe; los otros prometen no romper (y a veces no cumplen).</dd>
+        <dt>Rango de versiones</dt><dd>Pedir «esta versión o una más nueva» (<code>^1.4.0</code>, <code>&gt;=2.0</code>): deja entrar versiones futuras sin preguntarte.</dd>
+        <dt>Lista de lo instalado (lockfile)</dt><dd>Archivo con la versión exacta de todo lo instalado, para repetirlo igual en otra máquina; por ejemplo, <code>requirements.txt</code>.</dd>
+        <dt>Registro</dt><dd>El almacén público de paquetes: npm para JavaScript, PyPI para Python.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="d1" data-firma-paso="deps" data-apuesta="d1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Hoy publicas una versión de tu herramienta. ¿Cómo declaras colors?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">«^1.4.0», como siempre</button>
+        <button type="button" data-dec aria-pressed="false">«1.4.0» exacta</button>
+        <button type="button" data-dec aria-pressed="false">Quitar colors del todo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Lo que instalo debe ser…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-deps">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>LIBERTY LIBERTY LIBERTY</h3>
+      <div class="escena" data-escena="npm" data-modo="despues" data-alt="La misma bodega: la caja nueva se abre y la terminal se llena de la palabra LIBERTY y de caracteres sin sentido, sin parar"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="deps">—</b>. El 8 de enero, el propio Squires publicó <b>colors 1.4.1</b> (y otras versiones, como la 1.4.44-liberty-2) con un ciclo infinito a propósito: al cargarse, la librería imprimía «LIBERTY LIBERTY LIBERTY» y caracteres sin sentido para siempre. Días antes había saboteado faker, otra librería suya.</p>
+        <p>Cualquier proyecto que instalara de cero con <code>^1.4.0</code> recibía la 1.4.1 sin pedirla. Los usuarios de <code>aws-cdk</code> vieron sus terminales llenas de basura. La recomendación de los expertos en seguridad fue fijar la 1.4.0 o instalar desde un lockfile. Npm retiró las versiones saboteadas el 13 de enero.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Descargas por semana</small><span class="big" data-hud="20 millones">—</span></div>
+        <div class="stat"><small>Bajadas de la 1.4.1</small><span class="big" data-hud="95,397">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Las 95,397 descargas de la 1.4.1 son las que llevaba al día siguiente, el 9 de enero. Nadie tuvo que atacar nada desde fuera: el rango abierto hizo el trabajo.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Años de estabilidad y millones de descargas hablan de las versiones viejas, no de la próxima. Un rango abierto confía por adelantado en código que todavía nadie ha visto.</p>
+      <p class="veredicto" data-veredicto="d1"></p>
+      <p class="veredicto" data-eco-frase="deps"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando tu notebook funcione, guarda las versiones con <code>pip freeze &gt; requirements.txt</code> y súbelo a GitHub. Si Codex agrega una librería, pídele que la anote con versión.</span></div>
+      <p class="frase">Lo que pides no es lo que instalas: guarda lo que instalaste.</p>
+      <p class="src">Fuentes: <a href="https://snyk.io/blog/open-source-maintainer-pulls-the-plug-on-npm-packages-colors-and-faker-now-what">Snyk, «Open source maintainer pulls the plug on npm packages colors and faker»</a> (9 ene 2022); <a href="https://www.bleepingcomputer.com/news/security/dev-corrupts-npm-libs-colors-and-faker-breaking-thousands-of-apps/">BleepingComputer, «Dev corrupts NPM libs colors and faker»</a>; <a href="https://www.sonatype.com/blog/npm-libraries-colors-and-faker-sabotaged-in-protest-by-their-maintainer-what-to-do-now">Sonatype, «npm libraries colors and faker sabotaged in protest»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-deps">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El notebook de diciembre</h3>
+      <p class="body">El notebook de ventas de Paco empieza con <code>!pip install pandas</code>, sin versión. En diciembre funcionaba; hoy, en enero, truena en la celda 4. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="d2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="deps" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · IMAGEN Y CONTENEDOR ============ -->
+  <article class="concepto" id="imagen" aria-labelledby="t-img">
+    <div class="escena" data-escena="puerto" data-modo="antes" data-alt="Un puerto de noche: una grúa carga contenedores con nombres de programas conocidos, tomcat y mysql"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Práctica libre</p>
+      <h2 id="t-img">Las imágenes de docker123321</h2>
+      <p class="caso">Docker Hub, mayo de 2017</p>
+      <div class="chips"><span class="chip lime">Imagen y contenedor</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién armó lo que voy a correr?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Una <b>imagen</b> de Docker es una foto lista para correr de un sistema: sistema operativo, programas y configuración. Un <b>contenedor</b> es esa imagen echada a andar. Docker Hub es el registro donde cualquiera sube y baja imágenes.</p>
+        <p>En mayo de 2017, una cuenta llamada <b>docker123321</b> sube tres imágenes: <code>tomcat</code>, <code>tomcat11</code> y <code>tomcat22</code>. Tomcat es un servidor web muy usado. Meses después suben <code>mysql</code>, <code>mysql0</code>, <code>kk</code> y <code>data</code>. Equipos de todo el mundo las descargan para levantar servidores rápido.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una imagen con nombre conocido y miles de descargas. ¿Qué tan segura es?</h3>
+      <div class="mc" data-mc="i1"></div>
+    </div>
+
+    <div class="paso locked" data-after="i1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el registro</h3>
+      <ol class="pistas">
+        <li>La cuenta no es de la empresa que hace Tomcat ni de la que hace MySQL. Las imágenes oficiales de esos programas viven aparte, sin nombre de usuario delante.</li>
+        <li>Docker Hub es el registro oficial de Docker: de ahí bajan imágenes casi todos los que usan Docker.</li>
+        <li>Desde septiembre de 2017, usuarios y empresas de seguridad empiezan a reportar la cuenta.</li>
+      </ol>
+      <p class="body">Pista 4: una cocina inventada congela guisos en tápers. Cada táper es una imagen; cada plato que sirves al calentarlo es un contenedor. Escoge de dónde viene el táper y sirve platos.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="De dónde viene el táper">
+          <button type="button" data-it="0" aria-pressed="true">Táper de la cocina conocida</button>
+          <button type="button" data-it="1" aria-pressed="false">Táper sin etiqueta</button>
+        </div>
+        <svg id="i-taper" viewBox="0 0 360 150" role="img" aria-label="Un táper y los platos servidos a partir de él"></svg>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="i-servir">Servir 4 platos</button></div>
+        <div class="stats">
+          <div class="stat"><small>Platos servidos</small><span class="big" id="i-platos">0</span></div>
+          <div class="stat"><small>Con chile extra</small><span class="big" id="i-chile">0</span></div>
+        </div>
+        <span class="simu">Cocina inventada: el táper sin etiqueta trae chile habanero escondido en el fondo.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="i1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La imagen jala, y hay prisa</h3>
+      <div class="body">
+        <p>La imagen de la cuenta desconocida ya viene configurada; la oficial pide leer documentación. Revisar qué trae una imagen por dentro toma tiempo que nadie tiene presupuestado.</p>
+        <p>Y si el contenedor arranca y responde, ¿quién va a sospechar?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="i1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Imagen y contenedor</h3>
+      <div class="body">
+        <p>Una imagen se arma en <b>capas</b>, una por cada instrucción del <code>Dockerfile</code>, empezando por una <b>imagen base</b>. Todo lo que trae la base lo heredan todas las capas de arriba y todos los contenedores que salgan de ella.</p>
+        <p>Arma una imagen inventada para una app de inventario y corre tres contenedores. Cambia la base y mira qué heredan.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Imagen base">
+          <button type="button" data-ib="0" aria-pressed="true">python:3.12-slim (oficial)</button>
+          <button type="button" data-ib="1" aria-pressed="false">base vieja de un desconocido</button>
+        </div>
+        <div class="pila" id="i-capas" aria-label="Capas de la imagen"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="i-run">docker run × 3</button></div>
+        <div class="cajas" id="i-conts" aria-live="polite"></div>
+        <div class="stats">
+          <div class="stat"><small>Contenedores</small><span class="big" id="i-nc">0</span></div>
+          <div class="stat"><small>Con la falla</small><span class="big" id="i-nf">0</span></div>
+        </div>
+        <span class="simu">Imagen inventada. La base vieja trae una librería de cifrado de 2019 con fallas conocidas.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se ve un Dockerfile: cada línea es una capa. Elige la imagen base y avanza paso a paso.</p>
+      <div data-receta="capas"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Imagen</dt><dd>Un paquete de solo lectura con todo lo necesario para correr un programa. Se baja de un registro o se construye con un Dockerfile.</dd>
+        <dt>Contenedor</dt><dd>Una imagen en ejecución. De una imagen salen muchos contenedores iguales.</dd>
+        <dt>Capa</dt><dd>Cada paso del Dockerfile agrega una capa encima de la anterior.</dd>
+        <dt>Imagen base</dt><dd>La primera capa (<code>FROM</code>). Lo que traiga, lo heredan todos.</dd>
+        <dt>Imagen oficial</dt><dd>Imágenes que Docker revisa y publica sin nombre de usuario delante (<code>python</code>, no <code>fulano/python</code>).</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="i1" data-firma-paso="imagen" data-apuesta="i1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Tu equipo ya usa docker123321/tomcat porque «jala». ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejarla: funciona y es popular</button>
+        <button type="button" data-dec aria-pressed="false">Cambiar a la oficial y revisar</button>
+        <button type="button" data-dec aria-pressed="false">Dejarla, pero vigilarla</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de correr una imagen…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-imagen">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Mineros en cada contenedor</h3>
+      <div class="escena" data-escena="puerto" data-modo="despues" data-alt="El mismo puerto: de cada contenedor salen monedas que vuelan a una cartera, hasta que la cuenta desaparece"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="imagen">—</b>. Las 17 imágenes de docker123321 traían escondido un <b>minero de criptomonedas</b>: cada contenedor que se echaba a andar usaba la computadora de su dueño para minar Monero para la cuenta. Algunas abrían además una puerta trasera.</p>
+        <p>Se descargaron unos <b>5 millones de veces</b>. La cartera ligada juntó más de 544 Monero, unos 90,000 dólares de entonces. Docker borró la cuenta en mayo de 2018, cerca de una semana después de un reporte de Fortinet y al menos ocho meses después de las primeras quejas. Su explicación: normalmente no vigila las imágenes de la comunidad, salvo contenido ilegal.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Descargas</small><span class="big" data-hud="5 millones">—</span></div>
+        <div class="stat"><small>Minado</small><span class="big" data-hud="~90,000 USD">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Docker Hub es el registro oficial, pero no todo lo que hay ahí es oficial. Las imágenes de la comunidad las sube cualquiera y nadie las revisa por ti. Docker recomendó conocer al autor, escanear antes de correr y preferir imágenes oficiales.</p>
+      <p class="veredicto" data-veredicto="i1"></p>
+      <p class="veredicto" data-eco-frase="imagen"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Si Codex te propone un Dockerfile, revisa la línea <code>FROM</code>: que sea una imagen oficial y con versión (<code>python:3.12-slim</code>), no <code>fulano/python:latest</code>.</span></div>
+      <p class="frase">Una imagen trae todo lo que su autor quiso meter.</p>
+      <p class="src">Fuentes: <a href="https://cyberscoop.com/hackers-mined-90000-worth-monero-simple-docker-hub-trick/">CyberScoop, «Hackers mined $90,000 worth of Monero with simple Docker Hub trick»</a> (14 jun 2018); <a href="https://thenewstack.io/repository-attacks-continue-with-backdoored-docker-images/">The New Stack, «Repository attacks continue with backdoored Docker images»</a>; <a href="https://techcrunch.com/2018/06/15/tainted-crypto-mining-containers-pulled-from-docker-hub/">TechCrunch, «Tainted, crypto-mining containers pulled from Docker Hub»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-imagen">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El sistema de cobro en una caja</h3>
+      <p class="body">Paco quiere correr el sistema de cobro de Tacos Don Juan en un contenedor. Encontró la imagen <code>taqueropro/pos-completo</code>, de un usuario que no conoce, con todo ya instalado. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="i2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="imagen" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · RUNTIME Y ARTEFACTO ============ -->
+  <article class="concepto" id="artefacto" aria-labelledby="t-art">
+    <div class="escena" data-escena="fabrica" data-modo="antes" data-alt="Una fábrica de software: el código fuente entra a una máquina de compilación y salen cajas selladas con la firma de la empresa"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Práctica libre</p>
+      <h2 id="t-art">La actualización de Orion</h2>
+      <p class="caso">Austin, Texas, primavera de 2020</p>
+      <div class="chips"><span class="chip lime">Runtime y artefacto</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿lo que corre es lo que revisé?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>SolarWinds</b> vende <b>Orion</b>, un programa para vigilar redes y servidores. Lo usan decenas de miles de clientes, entre ellos dependencias de gobierno y grandes empresas. Para vigilar una red, Orion corre dentro de ella con permisos muy amplios.</p>
+        <p>El código fuente de Orion pasa por el sistema automático de compilación de SolarWinds, que produce el <b>artefacto</b>: los archivos que se instalan. Entre marzo y junio de 2020, SolarWinds publica actualizaciones de Orion, firmadas digitalmente. Tú administras la red de un cliente y te llega una.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La actualización viene firmada por SolarWinds. ¿Qué te garantiza esa firma?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del proceso</h3>
+      <ol class="pistas">
+        <li>El artefacto lo arma un sistema automático a partir del repositorio de código, sin que nadie lo toque a mano.</li>
+        <li>Cada actualización está firmada con el certificado de SolarWinds, y Windows la reconoce como legítima.</li>
+        <li>Orion corre con permisos de administrador sobre la red que vigila.</li>
+      </ol>
+      <p class="body">Pista 4: una editorial inventada imprime un libro. El manuscrito está bien, pero en la imprenta una plancha está dañada. Todos los ejemplares llevan el sello de la editorial. Compara un ejemplar contra el manuscrito.</p>
+      <div class="viz">
+        <svg id="a-libro" viewBox="0 0 360 150" role="img" aria-label="Manuscrito y libro impreso, página por página"></svg>
+        <div class="row" style="justify-content:center">
+          <button class="btn ghost" type="button" id="a-sello">Revisar el sello</button>
+          <button class="btn ghost" type="button" id="a-comp">Comparar página por página</button>
+        </div>
+        <p class="fb" id="a-fb" aria-live="polite">Elige cómo revisas el libro.</p>
+        <span class="simu">Editorial inventada: 8 páginas, la plancha dañada cambia la página 6.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>No actualizar también es riesgo</h3>
+      <div class="body">
+        <p>Las actualizaciones traen arreglos de seguridad: quedarse en la versión vieja deja huecos conocidos. Y nadie en tu equipo puede revisar por dentro un programa de miles de archivos.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Runtime y artefacto</h3>
+      <div class="body">
+        <p>El <b>artefacto</b> es lo que sale de la compilación y se instala: un <code>.whl</code> de Python, un <code>.exe</code>, una imagen. El <b>runtime</b> es donde corre: la versión de Python, el sistema y los permisos que tiene. Revisar el código fuente no basta si el artefacto pudo cambiar en el camino, y un mismo artefacto se comporta distinto en otro runtime.</p>
+        <p>Una huella <b>SHA-256</b> resume un archivo en 64 caracteres: si cambia un solo byte, cambia toda. Prueba con una app inventada de propinas, compilada en dos máquinas independientes.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Máquina B">
+          <button type="button" data-ab="0" aria-pressed="true">Máquina B limpia</button>
+          <button type="button" data-ab="1" aria-pressed="false">Máquina B con otra versión del compilador</button>
+        </div>
+        <div class="flujo" id="a-flujo"></div>
+        <div class="stats">
+          <div class="stat"><small>Huella A</small><span class="big" id="a-ha">—</span></div>
+          <div class="stat"><small>Huella B</small><span class="big" id="a-hb">—</span></div>
+        </div>
+        <div class="seg" role="group" aria-label="Runtime">
+          <button type="button" data-ar="0" aria-pressed="true">Corre en Python 3.12</button>
+          <button type="button" data-ar="1" aria-pressed="false">Corre en Python 3.8</button>
+        </div>
+        <p class="fb" id="a-run" aria-live="polite"></p>
+        <span class="simu">App inventada. Las huellas se muestran recortadas a 8 caracteres.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se comprueba una huella antes de instalar. Elige qué archivo bajaste y avanza paso a paso.</p>
+      <div data-receta="huella"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Artefacto</dt><dd>El producto de la compilación que se distribuye e instala.</dd>
+        <dt>Donde corre (runtime)</dt><dd>El entorno donde corre el artefacto: intérprete, sistema operativo, librerías y permisos.</dd>
+        <dt>Firma digital</dt><dd>Sello criptográfico que pone quien publica un archivo; la computadora lo comprueba antes de instalarlo.</dd>
+        <dt>Huella (hash)</dt><dd>Resumen de un archivo: dos archivos con la misma huella son idénticos.</dd>
+        <dt>Compilación reproducible</dt><dd>Que dos máquinas independientes produzcan, desde el mismo código, el mismo artefacto byte por byte.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="artefacto" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Llega la actualización firmada de Orion. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Instalarla: la firma lo garantiza</button>
+        <button type="button" data-dec aria-pressed="false">Instalarla y limitar sus permisos</button>
+        <button type="button" data-dec aria-pressed="false">Esperar unos meses para instalarla</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Una firma me dice…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-artefacto">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>SUNBURST</h3>
+      <div class="escena" data-escena="fabrica" data-modo="despues" data-alt="La misma fábrica: dentro de la máquina, una mano cambia una pieza mientras compila; las cajas salen selladas pero brillan en rojo por dentro"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="artefacto">—</b>. Unos atacantes se habían metido al <b>sistema de compilación</b> de SolarWinds. Un programa suyo, SUNSPOT, vigilaba cada compilación de Orion, cambiaba un archivo de código justo antes de compilar y lo regresaba a su lugar al terminar. El repositorio de código nunca cambió; el artefacto, sí.</p>
+        <p>El archivo resultante traía una puerta trasera, SUNBURST, y salió <b>firmado por SolarWinds</b>. Esperaba hasta dos semanas sin hacer nada y luego llamaba a los atacantes. FireEye lo descubrió y lo publicó el 13 de diciembre de 2020. SolarWinds avisó a unos 33,000 clientes de Orion.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Clientes con la versión</small><span class="big" data-hud="&lt;18,000">—</span></div>
+        <div class="stat"><small>Clientes avisados</small><span class="big" data-hud="~33,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En 2022, SolarWinds presentó un sistema de compilación nuevo que corre cada compilación por varios caminos duplicados, para tener contra qué verificar la integridad del resultado. La otra lección vale para cualquier cliente: entre menos permisos tenga el runtime, menos daño puede hacer un artefacto envenenado.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La firma era auténtica: el artefacto sí salió de SolarWinds. Una firma dice quién publicó, no qué hay adentro. Si el veneno entra antes de firmar, la firma lo certifica.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="artefacto"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Cuando entregues un modelo o un paquete, anota su huella SHA-256 y la versión de Python con que lo probaste. Así quien lo use puede verificar que corre lo mismo que tú revisaste.</span></div>
+      <p class="frase">Lo que corre es el artefacto, no el código que revisaste.</p>
+      <p class="src">Fuentes: <a href="https://www.sec.gov/Archives/edgar/data/1739942/000162828020017451/swi-20201214.htm">SolarWinds, Form 8-K ante la SEC</a> (14 dic 2020); <a href="https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor">FireEye (Mandiant), «Highly Evasive Attacker Leverages SolarWinds Supply Chain»</a> (13 dic 2020); <a href="https://crowdstrike.com/blog/sunspot-malware-technical-analysis/">CrowdStrike, «SUNSPOT: An Implant in the Build Process»</a>; <a href="https://www.helpnetsecurity.com/2022/06/24/solarwinds-next-generation-build-system">Help Net Security, sistema de compilación nuevo</a> (24 jun 2022).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-artefacto">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El instalador del proveedor</h3>
+      <p class="body">El proveedor de la caja registradora le manda a Don Juan un instalador nuevo por correo. En su sitio publica la huella SHA-256 de cada versión. ¿Qué le recomiendas a Paco?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="artefacto" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · Empaquetado y entornos</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    d1: { a: 2, opts: [
+      "La 1.4.0, que es la que probaste y funcionaba",
+      "La más nueva de todas, sea la 1.x o la 2.x",
+      "La 1.x más nueva que haya hoy en el registro",
+      "La que el becario guardó en su USB desde 2019" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El USB tenía fotos de la posada. " + REGISTRADA] },
+    d2: { a: 1, opts: [
+      "Reinstalar varias veces hasta que la celda 4 funcione",
+      "Anotar en requirements.txt las versiones que servían",
+      "Usar siempre lo más nuevo, que trae más arreglos",
+      "Archivar el notebook en «Ventas FINAL v2 ahora sí»" ],
+      fb: ["Reinstalar trae la misma versión nueva: el problema no es la suerte, es que cambió pandas.", "Eso. Con las versiones exactas en un archivo, el notebook de enero instala lo mismo que el de diciembre. Para actualizar, cambias el archivo a propósito y pruebas.", "Lo más nuevo puede romper lo que ya tenías. Actualizar está bien, pero a propósito y probando.", "La carpeta ya tiene 14 versiones finales. Ninguna corre."] },
+    i1: { a: 1, opts: [
+      "Segura: miles de descargas son miles de pruebas",
+      "No se sabe sin ver quién la hizo y qué corre",
+      "Segura: el registro revisa lo que se sube",
+      "Como el táper sin nombre del refri de la oficina" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Nadie sabe de quién es, pero alguien se lo comió. " + REGISTRADA] },
+    i2: { a: 3, opts: [
+      "Usarla: si ya trae todo, ahorra días de trabajo",
+      "Usarla, pero solo en la computadora de la caja",
+      "Buscar otra imagen del mismo tipo con más estrellas",
+      "Armar la suya desde una imagen base oficial" ],
+      fb: ["Ahorra días, pero corre lo que un desconocido quiso meter, junto al dinero de la caja.", "La caja es justo donde más daño hace: ahí se cobra.", "Las estrellas y descargas no dicen qué trae adentro.", "Eso. Con un Dockerfile propio, que parte de una base oficial con versión, sabes qué contiene cada capa."] },
+    a1: { a: 0, opts: [
+      "Que salió de SolarWinds, no qué trae adentro",
+      "Que el código es exactamente el que escribieron",
+      "Que una agencia externa revisó su contenido",
+      "Que alguien leyó el correo «RE: RE: RV: firma»" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El correo sigue sin abrir, con 31 personas en copia. " + REGISTRADA] },
+    a2: { a: 2, opts: [
+      "Instalarlo: viene del correo de su proveedor",
+      "Instalarlo solo si su antivirus no se queja",
+      "Comparar su huella con la del sitio web",
+      "Pegar la contraseña de la caja en el monitor" ],
+      fb: ["Un correo se puede falsificar o un archivo se puede alterar en el camino.", "Un antivirus no detecta un cambio que nadie conoce todavía.", "Eso. Si la huella del archivo coincide con la del sitio, es el mismo archivo que el proveedor publicó. Si no coincide, no lo instales.", "Ahora la contraseña la conoce toda la fila de clientes."] },
+  };
+  const RC = {
+    versiones: {
+      tit: "Colab · anotar lo que instalaste y repetirlo",
+      contrato: [["Recibe", "la lista con la versión exacta de cada paquete"], ["Entrega", "las mismas versiones en otra máquina, otro día"], ["Si falta", "sin lista, instala lo más nuevo que exista ese día, venga como venga"]],
+      lineas: (v) => [
+        ["!pip install salsita", "Marzo. Pide salsita sin versión: hoy la más nueva es la 2.3.0."],
+        ["!pip freeze > requirements.txt", "Anota en un archivo la versión exacta que quedó: salsita==2.3.0."],
+        ["# septiembre, otra máquina", "Pasan los meses. Ya salió la 2.4.1, que viene rota."],
+        v === "Solo el nombre"
+          ? ["!pip install salsita", "Vuelve a pedir salsita sin versión: te da la más nueva de hoy."]
+          : ["!pip install -r requirements.txt", "Instala lo anotado en la lista, no lo más nuevo."],
+        ["import salsita", "Tu notebook la usa."],
+      ],
+      control: { tipo: "opc", etiqueta: "En septiembre instalas con…", opciones: ["La lista anotada", "Solo el nombre"], inicial: "La lista anotada" },
+      pista: "Cambia a «Solo el nombre». El código de tu notebook es el mismo; lo que cambió fue lo instalado.",
+      correr(v) {
+        const lista = v !== "Solo el nombre", ver = lista ? "2.3.0" : "2.4.1";
+        return { pasos: [
+          { l: 0, msg: "Marzo: se instala <b>salsita 2.3.0</b>." },
+          { l: 1, msg: "Queda anotado en requirements.txt: <b>salsita==2.3.0</b>." },
+          { l: 2, msg: "Septiembre: en el registro ya están la 2.4.0 y la <b>2.4.1 rota</b>." },
+          { l: 3, msg: lista ? "Lee la lista y vuelve a instalar <b>la 2.3.0</b>." : "Sin lista, recibe lo más nuevo: <b>la 2.4.1</b>." },
+          { l: 4, msg: lista ? "Carga la 2.3.0: tu notebook corre igual que en marzo." : "Carga la 2.4.1 y <b>truena</b>. No cambiaste ni una línea de tu código." },
+        ], res: { ver } };
+      },
+      pinta(r) {
+        const vs = [["2.3.0", "ok"], ["2.4.0", "gris"], ["2.4.1", "mal"]];
+        return `<div class="dz-carril">${vs.map(([x, c]) => `<div class="dz-et ${x === r.ver ? (c === "mal" ? "mal" : "ok") : "gris"}"><b>${x === r.ver ? "▼" : "·"}</b>${x}${c === "mal" ? "<br>rota" : ""}</div>`).join("")}</div>`
+          + (r.ver === "2.3.0" ? `<div>${dzL("ok", "✓ NOTEBOOK CORRE")}</div><p class="rc-msg ok">Lo que instalaste en marzo es lo que instalas hoy.</p>` : `<div>${dzL("mal", "✗ NOTEBOOK TRUENA")}</div><p class="rc-msg mal">Pediste lo mismo, pero instalaste otra cosa.</p>`);
+      },
+    },
+    capas: {
+      tit: "Dockerfile · una imagen para tu app, capa por capa",
+      contrato: [["Recibe", "una imagen base y tu código"], ["Entrega", "una imagen; de ella salen contenedores iguales"], ["Si falla", "lo malo de la base lo heredan todas las capas y todos los contenedores"]],
+      lineas: (v) => [
+        v === "De un desconocido"
+          ? ["FROM fulano/todo-listo:latest", "La base: una imagen de un usuario que no conoces, sin versión fija."]
+          : ["FROM python:3.12-slim", "La base: la imagen oficial de Python, con versión fija."],
+        ["COPY requirements.txt .", "Copia la lista de versiones."],
+        ["RUN pip install -r requirements.txt", "Instala esas versiones exactas."],
+        ["COPY . .", "Copia tu código."],
+        ["CMD [\"python\", \"app.py\"]", "Lo que corre cada vez que arranca un contenedor de esta imagen."],
+      ],
+      control: { tipo: "opc", etiqueta: "Imagen base", opciones: ["Oficial", "De un desconocido"], inicial: "Oficial" },
+      pista: "Cambia la base. Tus cuatro líneas de abajo no cambian, pero ¿qué heredan?",
+      correr(v) {
+        const mala = v === "De un desconocido";
+        return { pasos: [
+          { l: 0, msg: mala ? "Capa 1: la base del desconocido. Trae una <b>falla vieja sin parchar</b> que no se ve desde afuera." : "Capa 1: la base oficial, revisada y con versión." },
+          { l: 1, msg: "Capa 2, encima: tu lista de versiones." },
+          { l: 2, msg: "Capa 3: instala tus paquetes." },
+          { l: 3, msg: "Capa 4: tu código." },
+          { l: 4, msg: `Arrancas 3 contenedores. Cada uno lleva las 4 capas${mala ? ", <b>con la falla incluida</b>" : ""}.` },
+        ], res: { mala } };
+      },
+      pinta(r) {
+        const capa = (t, c) => `<div class="dz-et ${c}">${t}</div>`;
+        const pila = `<div style="display:grid;gap:4px;max-width:260px">${capa("4 · tu código", "")}${capa("3 · paquetes", "")}${capa("2 · lista de versiones", "")}${capa(r.mala ? "<b>!</b>1 · base del desconocido" : "<b>✓</b>1 · python:3.12-slim", r.mala ? "mal" : "ok")}</div>`;
+        const conts = `<div class="dz-fila">${Array.from({ length: 3 }, (_, i) => dzL(r.mala ? "mal" : "ok", `C${i + 1} ${r.mala ? "!" : "✓"}`)).join("")}</div>`;
+        return pila + conts + (r.mala ? '<p class="rc-msg mal">3 de 3 contenedores heredan la falla de la base.</p>' : '<p class="rc-msg ok">3 contenedores iguales, sobre una base que alguien revisa.</p>');
+      },
+    },
+    huella: {
+      tit: "instalar.py · comprobar la huella del artefacto",
+      contrato: [["Recibe", "el artefacto que bajaste y la huella que publicó su autor"], ["Entrega", "el artefacto instalado, solo si las huellas coinciden"], ["Si falla", "las huellas no coinciden: se detiene con un aviso y no instala nada"]],
+      lineas: [
+        ["datos = open(\"propinas-1.0.whl\", \"rb\").read()", "Lee el artefacto que bajaste, byte por byte."],
+        ["huella = sha256(datos).hexdigest()", "Calcula su huella: 64 caracteres que cambian si cambia un solo byte."],
+        ["if huella != HUELLA_PUBLICADA:", "¿Es distinta de la huella que publicó el autor?"],
+        ["    raise ValueError(\"No es el publicado\")", "Sí: se detiene. No instala nada."],
+        ["instalar(\"propinas-1.0.whl\")", "No: coinciden. Instala."],
+      ],
+      control: { tipo: "opc", etiqueta: "El artefacto que bajaste", opciones: ["Idéntico", "Con un byte cambiado"], inicial: "Idéntico" },
+      pista: "Cambia un solo byte y mira cuánto cambia la huella.",
+      correr(v) {
+        const mal = v !== "Idéntico", h = mal ? "4be07a19" : "9c41e07b";
+        const p = [{ l: 0, msg: "Lee el archivo .whl que bajaste." }, { l: 1, msg: `Su huella empieza con <b>${h}…</b>` }, { l: 2, msg: mal ? "La publicada empieza con 9c41e07b… ¿Son distintas? <b>Sí.</b>" : "La publicada empieza con 9c41e07b… ¿Son distintas? No." }];
+        p.push(mal ? { l: 3, msg: "Se detiene con el aviso <b>«No es el publicado»</b>." } : { l: 4, msg: "Instala el artefacto." });
+        return { pasos: p, res: { mal, h } };
+      },
+      pinta(r) {
+        const tira = (h, ref) => `<div class="dz-fila">${h.split("").map((ch, i) => dzT(ref && ch !== ref[i] ? "mal" : "azul", ch)).join("")}</div>`;
+        return `<p class="rc-msg" style="color:#c7d2dc;font-weight:400">Huella publicada</p>${tira("9c41e07b")}<p class="rc-msg" style="color:#c7d2dc;font-weight:400">Huella de tu archivo</p>${tira(r.h, "9c41e07b")}`
+          + (r.mal ? `<div>${dzL("aviso", "NO SE INSTALA")}</div><p class="rc-msg ok">Un byte distinto cambió casi toda la huella. Se detuvo antes de instalar.</p>` : `<div>${dzL("ok", "✓ INSTALADO")}</div><p class="rc-msg ok">Las huellas coinciden: es el mismo archivo que publicó el autor.</p>`);
+      },
+    },
+  };
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato?: [[qué, texto]], lineas: [[código, traducción]] | (valor) => [...], control: { tipo: "num"|"opc", etiqueta, ... },
+  //            toggle?: { etiqueta, lineas: [índices] }, pista?, correr(valor, sinLineas) → { pasos: [{ l, msg }], res }, pinta(res, valor, sinLineas) → html }
+  function receta(box) {
+    const d = RC[box.dataset.receta]; if (!d) return;
+    const ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run, lis = [];
+    box.classList.add("stepper", "rc");
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Menos"}">−</button><output aria-live="polite"></output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Más"}">+</button>${ctl.unidad ? `<span class="rc-uni">${ctl.unidad}</span>` : ""}</div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${esc(ctl.etiqueta)}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<p class="rc-ctit">Antes del código, el trato:</p><dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod"></ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const ol = $(".rc-cod", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function pintarLineas() {
+      const ls = typeof d.lineas === "function" ? d.lineas(val) : d.lineas;
+      ol.innerHTML = ls.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      lis = $$("li", ol);
+    }
+    function recalcular() {
+      run = d.correr(val, sin); k = -1;
+      if (ctl.tipo === "num") $("output", box).textContent = String(val).replace("-", "−");
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val);
+      pintarLineas(); pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (+b.dataset.d) * (ctl.paso || 1))); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  // Piezas de dibujo para los resultados
+  const dzT = (cls, t = "") => `<i class="dz-t ${cls}">${t}</i>`;
+  const dzL = (cls, t) => `<span class="dz-letrero ${cls}">${t}</span>`;
+  $$("[data-receta]").forEach(receta);
+
+  // ---------- 1 · Dependencias: dos fondas inventadas ----------
+  function salsa() {
+    const s = +$("#d-sem").value; $("#d-sout").textContent = s;
+    const cambio = s >= 27, svg = $("#d-salsa"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 150, fill: css("--tq-noche"), rx: 6 }, svg);
+    [[60, cambio ? "--tq-cafe-oscuro" : "--tq-salsa", "Receta suelta"], [220, "--tq-salsa", "Receta con lote"]].forEach(([x, c, t]) => {
+      sv("rect", { x, y: 30, width: 80, height: 90, fill: css("--tq-vidrio"), opacity: 0.35, rx: 6 }, svg);
+      sv("rect", { x: x + 6, y: 50, width: 68, height: 64, fill: css(c), rx: 4 }, svg);
+      sv("rect", { x: x + 10, y: 20, width: 60, height: 12, fill: css("--tq-oro") }, svg);
+      txt(svg, x + 40, 140, t, { fill: css("--tq-crema"), "font-size": 11 });
+    });
+    if (cambio) txt(svg, 100, 44, "¡otro chile!", { fill: css("--tq-comal-claro"), "font-size": 10, "font-weight": 700 });
+    hud($("#d-suelta"), cambio ? "Cambió" : "Igual"); hud($("#d-fija"), "Igual");
+  }
+  $("#d-sem").addEventListener("input", salsa); salsa();
+
+  // Herramienta: versiones de la librería inventada «salsita».
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const VERS = [["2.3.0", 1, ""], ["2.3.1", 3, ""], ["2.4.0", 5, ""], ["2.4.1", 7, "rota"], ["2.4.2", 8, ""], ["3.0.0", 10, "api"]];
+  let dp = 0, dl = 0;
+  function versiones() {
+    const m = +$("#d-mes").value; $("#d-mout").textContent = MESES[m];
+    const salidas = VERS.filter((v) => v[1] <= m);
+    let inst;
+    if (dl === 1 || dp === 2) inst = "2.3.0";
+    else if (dp === 1) inst = salidas.filter((v) => v[0].startsWith("2.3.")).pop()[0];
+    else inst = salidas[salidas.length - 1][0];
+    const box = $("#d-vers"); box.replaceChildren();
+    VERS.forEach(([v, mm, k]) => {
+      const s = document.createElement("span");
+      s.textContent = `salsita ${v} · ${MESES[mm]}${k === "rota" ? " · sale rota" : k === "api" ? " · cambia cómo se usa" : ""}${v === inst ? "  ← instalada" : ""}`;
+      if (k) s.classList.add("mal"); if (v === inst) s.classList.add("nuevo"); if (mm > m) s.style.opacity = ".35";
+      box.appendChild(s);
+    });
+    const k = VERS.find((v) => v[0] === inst)[2];
+    hud($("#d-inst"), inst); hud($("#d-est"), k === "rota" ? "Truena" : k === "api" ? "Truena" : "Funciona");
+  }
+  $$("[data-dp]").forEach((b) => (b.onclick = () => { dp = +b.dataset.dp; $$("[data-dp]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); versiones(); }));
+  $$("[data-dl]").forEach((b) => (b.onclick = () => { dl = +b.dataset.dl; $$("[data-dl]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); versiones(); }));
+  $("#d-mes").addEventListener("input", versiones); versiones();
+
+  // ---------- 2 · Imagen: tápers y platos ----------
+  let it = 0, platos = 0, conChile = 0;
+  function taper() {
+    const svg = $("#i-taper"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 150, fill: css("--tq-noche"), rx: 6 }, svg);
+    sv("rect", { x: 20, y: 40, width: 80, height: 60, fill: css("--tq-vidrio"), opacity: 0.4, rx: 6 }, svg);
+    sv("rect", { x: 26, y: 54, width: 68, height: 40, fill: css("--tq-suadero"), rx: 3 }, svg);
+    sv("rect", { x: 16, y: 32, width: 88, height: 10, fill: css(it ? "--tq-gris" : "--teal"), rx: 3 }, svg);
+    txt(svg, 60, 120, it ? "sin etiqueta" : "Cocina Lupita · lunes", { fill: css("--tq-crema"), "font-size": 10 });
+    if (it) for (let k = 0; k < 4; k++) sv("rect", { x: 34 + k * 14, y: 86, width: 5, height: 5, fill: css("--tq-salsa") }, svg);
+    const n = Math.min(platos, 8);
+    for (let i = 0; i < n; i++) {
+      const x = 130 + (i % 4) * 56, y = i < 4 ? 30 : 86, g = sv("g", {}, svg);
+      sv("ellipse", { cx: x + 22, cy: y + 18, rx: 24, ry: 14, fill: css("--tq-blanco") }, g);
+      sv("ellipse", { cx: x + 22, cy: y + 18, rx: 15, ry: 8, fill: css("--tq-suadero") }, g);
+      if (it) { sv("rect", { x: x + 16, y: y + 14, width: 4, height: 4, fill: css("--tq-salsa") }, g); sv("rect", { x: x + 25, y: y + 18, width: 4, height: 4, fill: css("--tq-salsa") }, g); }
+    }
+    hud($("#i-platos"), String(platos)); hud($("#i-chile"), String(conChile));
+  }
+  $$("[data-it]").forEach((b) => (b.onclick = () => { it = +b.dataset.it; platos = 0; conChile = 0; $$("[data-it]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); taper(); }));
+  $("#i-servir").onclick = () => { platos += 4; if (it) conChile += 4; taper(); };
+  taper();
+
+  // Herramienta: capas de una imagen inventada y tres contenedores.
+  let ib = 0;
+  function capas() {
+    const box = $("#i-capas"); box.replaceChildren();
+    const L = [["CMD python app.py", ""], ["COPY . .  (tu código)", ""], ["RUN pip install -r requirements.txt", ""], ["COPY requirements.txt", ""], ["WORKDIR /app", ""],
+      [ib ? "FROM fulano/python-todo:latest · trae cifrado de 2019" : "FROM python:3.12-slim · oficial", ib ? "mal" : "nuevo"]];
+    L.forEach(([t, k]) => { const s = document.createElement("span"); s.textContent = t; if (k) s.classList.add(k); box.appendChild(s); });
+    $("#i-conts").replaceChildren(); hud($("#i-nc"), "0"); hud($("#i-nf"), "0");
+  }
+  $$("[data-ib]").forEach((b) => (b.onclick = () => { ib = +b.dataset.ib; $$("[data-ib]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); capas(); }));
+  $("#i-run").onclick = () => {
+    const box = $("#i-conts"); box.replaceChildren();
+    for (let i = 0; i < 3; i++) { const d = document.createElement("div"); d.className = "caja " + (ib ? "mal" : "ok"); d.innerHTML = `<b>CONT ${i + 1}</b>${ib ? "Hereda el cifrado viejo" : "Base al día"}`; box.appendChild(d); brinca(d); }
+    hud($("#i-nc"), "3"); hud($("#i-nf"), ib ? "3" : "0");
+  };
+  capas();
+
+  // ---------- 3 · Artefacto: el libro de la editorial inventada ----------
+  let comparado = false;
+  function libro() {
+    const svg = $("#a-libro"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 150, fill: css("--tq-noche"), rx: 6 }, svg);
+    txt(svg, 8, 20, "Manuscrito", { "text-anchor": "start", fill: css("--tq-crema"), "font-size": 10 });
+    txt(svg, 8, 90, "Impreso", { "text-anchor": "start", fill: css("--tq-crema"), "font-size": 10 });
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) {
+      const x = 72 + i * 35, y = r ? 76 : 8, mal = r === 1 && i === 5;
+      sv("rect", { x, y, width: 28, height: 40, fill: css("--tq-papel"), stroke: comparado && mal ? css("--tq-salsa") : "none", "stroke-width": 3 }, svg);
+      for (let l = 0; l < 4; l++) sv("rect", { x: x + 4, y: y + 7 + l * 8, width: mal && l === 2 ? 12 : 20, height: 2, fill: css("--tq-tinta") }, svg);
+      if (mal) sv("rect", { x: x + 17, y: y + 22, width: 8, height: 6, fill: css("--tq-tinta"), opacity: 0.6 }, svg);
+      txt(svg, x + 14, y + 50, String(i + 1), { fill: css("--tq-crema-suave"), "font-size": 9 });
+    }
+    sv("circle", { cx: 40, cy: 112, r: 10, fill: css("--tq-oro") }, svg);
+  }
+  $("#a-sello").onclick = () => { $("#a-fb").innerHTML = "<b>El sello es auténtico.</b>La editorial sí imprimió este libro. El sello no dice nada de lo que pasó en la imprenta."; };
+  $("#a-comp").onclick = () => { comparado = true; libro(); $("#a-fb").innerHTML = "<b>La página 6 no coincide.</b>Solo comparando el resultado contra el original aparece la diferencia, y el libro lleva el sello igual."; };
+  libro();
+
+  // Herramienta: dos compilaciones y dos runtimes.
+  let ab = 0, ar = 0;
+  function build() {
+    const ha = "9c41e07b", hb = ab ? "5e0aa913" : "9c41e07b";
+    $("#a-flujo").innerHTML = `<span class="ok">código v1.0</span><i>→</i><span class="ok">máquina A</span><span class="${ab ? "mal" : "ok"}">máquina B</span><i>→</i><span class="${ab ? "mal" : "ok"}">${ab ? "dos artefactos distintos" : "mismo artefacto"}</span>`;
+    hud($("#a-ha"), ha); hud($("#a-hb"), hb);
+    const fb = $("#a-run");
+    fb.className = "fb " + (ar ? "bad" : "ok");
+    fb.innerHTML = ar ? "<b>Falla en Python 3.8.</b>El artefacto usa <code>match</code>, que existe desde Python 3.10: <code>SyntaxError: invalid syntax</code>. Mismo archivo, otro runtime." : "<b>Corre en Python 3.12.</b>" + (ab ? " Pero ¿cuál artefacto instalaste? Las huellas no coinciden: algo distinto pasó en una de las máquinas." : " Y las dos máquinas dieron la misma huella: lo que instalas es lo que salió del código.");
+  }
+  $$("[data-ab]").forEach((b) => (b.onclick = () => { ab = +b.dataset.ab; $$("[data-ab]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); build(); }));
+  $$("[data-ar]").forEach((b) => (b.onclick = () => { ar = +b.dataset.ar; $$("[data-ar]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); build(); }));
+  build();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

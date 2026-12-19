@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · Del notebook al proyecto</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre estructura de proyectos, ejecución reproducible de notebooks y el paso de un notebook a producción. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 12 · Del notebook al proyecto: estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 4: código paso a paso y visuales de ingeniería ===== */
+.stepper{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px;color:#e6edf3}
+.stepper .st-tit{font-family:var(--mono);font-size:12px;color:var(--lime);font-weight:600;margin-bottom:8px}
+.stepper ol.cod{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:13px;line-height:1.5;overflow-x:auto}
+.stepper ol.cod li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:2px 6px;border-radius:6px;white-space:pre;cursor:pointer}
+.stepper ol.cod li span.n{color:#6f8398;text-align:right;user-select:none}
+.stepper ol.cod li.hecha{color:#b8c6d4}
+.stepper ol.cod li.actual{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--lime)}
+.stepper ol.cod li.pend{color:#6f8398}
+.stepper .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper .expl b{color:var(--lime)}
+.stepper .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:520px){.stepper .paneles{grid-template-columns:1fr}}
+.stepper .panel{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:6px;padding:8px;min-height:74px}
+.stepper .panel h4{margin:0 0 6px;font-family:var(--pixel);font-size:8px;color:var(--tq-comal-claro);letter-spacing:.04em}
+.stepper .mem{display:flex;flex-wrap:wrap;gap:6px}
+.stepper .var{font-family:var(--mono);font-size:12px;background:var(--tq-tinta);border:1px solid var(--tq-gris);border-radius:4px;padding:3px 6px;max-width:100%;overflow-wrap:anywhere}
+.stepper .var b{color:var(--tq-comal-claro);font-weight:600}
+.stepper .var.nueva{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.stepper .var.mal{border-color:var(--tq-salsa);box-shadow:0 0 0 1px var(--tq-salsa)}
+.stepper .out{font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--tq-crema);overflow-wrap:anywhere}
+.stepper .out .err{color:var(--tq-salsa-clara)}
+.stepper .out .ok{color:var(--lime)}
+.stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
+.grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
+.grid-px i.v{background:var(--teal)}
+.grid-px i.r{background:var(--tq-salsa)}
+.grid-px i.a{background:var(--tq-comal)}
+.grid-px i.g{background:var(--tq-anil)}
+.toggles{display:grid;gap:6px;margin-top:6px}
+.toggles label{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.toggles input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.toggles label>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){.stepper ol.cod{font-size:12px}}
+.celdas{display:grid;gap:6px;margin-top:10px}
+.celda{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12.5px}
+.celda .cnt{color:var(--muted)}
+.celda .est{font-weight:700;font-size:12px;white-space:nowrap}
+.celda.ok{border-color:var(--teal);background:var(--teal-soft)}
+.celda.ok .est{color:var(--teal-dark)}
+.celda.mal{border-color:var(--coral);background:var(--coral-soft)}
+.celda.mal .est{color:var(--coral)}
+.celda code{white-space:pre-wrap;overflow-wrap:anywhere}
+.chk-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.chk-tbl th,.chk-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.chk-tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.chk-tbl td.res{font-weight:700;white-space:nowrap}
+.chk-tbl td.res.ok{color:var(--teal-dark)}
+.chk-tbl td.res.mal{color:var(--coral)}
+.chk-tbl code{font-size:12px;overflow-wrap:anywhere}
+.lineas-sec{display:grid;gap:4px;margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.lineas-sec button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px;min-height:40px}
+.lineas-sec button.si{border-color:var(--coral);background:var(--coral-soft)}
+.lineas-sec button.no{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+.tag-ok{color:var(--teal-dark);font-weight:700}
+.tag-mal{color:var(--coral);font-weight:700}
+
+/* ===== código en receta: cada línea con su traducción (mismo modelo que N12·T2) ===== */
+.rc{padding:12px 10px}
+.rc .st-tit{font-size:13px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc .expl{font-size:15px}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+/* dibujos de resultado: filas, máquinas, bitácora y tortillas */
+.tks{display:flex;flex-wrap:wrap;gap:5px}
+.tk{width:20px;height:20px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:8px;border-radius:2px}
+.tk.llena{background:var(--tq-papel);box-shadow:inset -3px -3px 0 var(--tq-papel-sombra)}
+.tk.vacia{background:transparent;border:2px dashed var(--tq-salsa-clara)}
+.tk.elegida{background:var(--lime);color:var(--navy);box-shadow:inset -3px -3px 0 #8fb43a}
+.tk.torti{border-radius:50%;background:var(--tq-arena);box-shadow:inset -3px -3px 0 var(--tq-piedra-oscura),inset 3px 3px 0 #efe3bf}
+.pz-l{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);margin-bottom:6px}
+.pz-f{text-align:center;color:var(--lime);font-size:14px;line-height:1;margin:6px 0}
+.pz-total{font-family:var(--pixel);font-size:20px;color:var(--lime);text-shadow:2px 2px 0 var(--tq-sombra)}
+.mqs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mq{background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);border-radius:6px;padding:8px}
+.mq-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mq-g .tk{width:auto;aspect-ratio:1;height:auto}
+.mq-p{margin-top:8px;font-family:var(--pixel);font-size:13px;color:var(--tq-crema);text-align:center}
+.bt{background:var(--tq-papel);color:var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--tq-sombra);padding:8px 10px;margin-bottom:10px}
+.bt-t{font-family:var(--pixel);font-size:9px;color:var(--muted);border-bottom:2px dashed var(--tq-papel-sombra);padding-bottom:6px;margin-bottom:6px}
+.bt-l{font-family:var(--mono);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.bt-l.err{color:#b23a26}.bt-l.ok{color:var(--teal-dark)}
+.alerta{display:inline-block;font-family:var(--pixel);font-size:12px;background:var(--tq-salsa);color:#fff;padding:8px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+/* celdas del notebook: código ≥14 px y traducción debajo */
+.celda{grid-template-columns:40px minmax(0,1fr);align-items:start;font-size:14px}
+.celda .cnt{padding-top:1px}
+.celda .est{grid-column:2}
+.celda .tr{display:block;margin-top:2px;font-family:var(--font);font-size:14px;color:var(--muted)}
+.celda .msg{display:block;margin-top:4px;font-family:var(--font);font-size:14px;font-weight:700;color:var(--coral)}
+.celda .msg.ok{color:var(--teal-dark)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · Del notebook al proyecto<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Código que otros pueden usar</p>
+    <h1>Nivel 12 · Del notebook al proyecto</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero de 2027"><span class="when clase">CLASE 3</span><span class="what"><b>Clase 3</b><span>Vie 26 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#estructura"><span class="when despues">DESPUÉS</span><span class="what"><b>Estructura y responsabilidades</b><span>Un Camry en Oklahoma · 2013</span></span><span class="min" data-min="estructura">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 5, viernes 5 de marzo de 2027"><span class="when clase">CLASE 5</span><span class="what"><b>Clase 5</b><span>Vie 5 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#reproducible"><span class="when despues">DESPUÉS</span><span class="what"><b>Ejecución reproducible</b><span>Un millón de notebooks · 2018</span></span><span class="min" data-min="reproducible">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Clase 8</b><span>Sáb 13 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#produccion"><span class="when despues">DESPUÉS</span><span class="what"><b>Notebook frente a producción</b><span>Una batería en Dhahran · 1991</span></span><span class="min" data-min="produccion">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Estos tres temas son vocabulario del taller con IA: trabajas en Colab, guardas en Git y GitHub y le encargas código a Codex. Aquí ves qué separa un notebook que solo corre en tu máquina de un proyecto que otros pueden usar. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · ESTRUCTURA Y RESPONSABILIDADES ============ -->
+  <article class="concepto" id="estructura" aria-labelledby="t-es">
+    <div class="escena" data-escena="jurado" data-modo="antes" data-alt="Sala de un juzgado en Oklahoma: un perito proyecta en la pantalla las piezas de un programa de control del motor mientras el jurado observa"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 3</p>
+      <h2 id="t-es">Un Camry en Oklahoma</h2>
+      <p class="caso">Oklahoma, Estados Unidos, 2007 a 2013</p>
+      <div class="chips"><span class="chip lime">Estructura y responsabilidades</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cada pieza hace una sola cosa?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Septiembre de 2007, carretera 69, Oklahoma. <b>Jean Bookout</b> maneja un Toyota Camry 2005 con su amiga <b>Barbara Schwarz</b> de copiloto. Al bajar por una salida, el auto acelera y no se detiene. Choca. Bookout pasa meses en recuperación; Schwarz muere por sus heridas.</p>
+        <p>La familia demanda a Toyota. El juicio llega a un tribunal de Oklahoma en octubre de 2013. Toyota sostiene que fue un error de la conductora. Del otro lado, el ingeniero <b>Michael Barr</b>, experto en software de dispositivos, lleva más de 20 meses revisando el código fuente que controla el acelerador del Camry. El jurado tiene que decidir.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Barr revisó durante meses el código que controla el acelerador. ¿Qué tan fácil es demostrar que un programa así es seguro?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se dijo en el juicio</h3>
+      <ol class="pistas">
+        <li>Barr describió varias funciones del control del acelerador como tan enredadas que no se podían probar ni mantener.</li>
+        <li>Un estudio de la NASA para el gobierno de Estados Unidos, publicado en 2011, no encontró evidencia de que la electrónica causara aceleraciones grandes.</li>
+        <li>Un documento interno de Toyota de 2007 ya describía el software de control del motor como «tipo espagueti».</li>
+      </ol>
+      <p class="body">Pista 4: una cocina simulada con 12 estaciones. En un modo, todas leen y escriben en el mismo pizarrón. En el otro, cada estación recibe lo suyo y le entrega su resultado a la siguiente. Toca una estación para que cambie lo que anota y mira a quién afecta.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo comparten datos las estaciones">
+          <button type="button" data-ekm="pizarron" aria-pressed="true">Pizarrón compartido</button>
+          <button type="button" data-ekm="cadena" aria-pressed="false">Cada una recibe lo suyo</button>
+        </div>
+        <svg id="e-cocina" viewBox="0 0 320 260" role="img" aria-label="Doce estaciones de cocina y cómo se afectan entre sí"></svg>
+        <div class="stats">
+          <div class="stat"><small>Afectadas</small><span class="big" id="e-afe">—</span></div>
+          <div class="stat"><small>Cruces a revisar</small><span class="big" id="e-cru">—</span></div>
+        </div>
+        <p class="fine">«Cruces a revisar»: parejas de estaciones donde una anota algo que la otra lee. Cada cruce es algo que habría que revisar.</p>
+        <span class="simu">Cocina simulada: 12 estaciones y 5 datos del pizarrón, inventados. No es el código de Toyota.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Probar una pieza ya no dice nada</h3>
+      <div class="body">
+        <p>Cuando cualquier parte del programa puede cambiar un valor que usan muchas otras, probar una función sola no basta: su resultado depende de lo que hayan hecho todas las demás antes. Para revisar todo habría que probar cada cruce.</p>
+        <p>Y el jurado no programa. Tiene peritos que dicen que el código es seguro y peritos que dicen que no se puede saber.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Estructura y responsabilidades</h3>
+      <div class="body">
+        <p>Un proyecto ordenado reparte el trabajo: cada función tiene <b>una sola responsabilidad</b>, recibe lo que necesita como argumentos y devuelve su resultado. Las funciones parecidas viven juntas en un <b>módulo</b> (un archivo <code>.py</code>), y el proyecto separa carpetas: <code>datos/</code>, <code>notebooks/</code>, <code>src/</code> y <code>tests/</code>.</p>
+        <p>Pruébalo con un notebook inventado de una papelería. Manda cada bloque al archivo que le toca y revisa la estructura.</p>
+      </div>
+      <div class="viz">
+        <table class="chk-tbl" id="e-rep"><thead><tr><th>Bloque del notebook</th><th>Va a…</th></tr></thead><tbody></tbody></table>
+        <div class="row"><button class="btn" type="button" id="e-rev">Revisar estructura</button></div>
+        <p class="fb" id="e-fb" hidden></p>
+        <span class="simu">Notebook inventado de una papelería; los bloques son de ejemplo.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se ve el archivo principal de un proyecto ordenado: llama a sus tres piezas, una tras otra. No necesitas leer Python: cada línea trae su traducción. Cambia cuántas filas vacías trae el archivo y avanza paso a paso.</p>
+      <div data-receta="piezas"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Responsabilidad única</dt><dd>Cada función hace una sola tarea. Si para describirla necesitas decir «y además», probablemente son dos.</dd>
+        <dt>Variable global</dt><dd>Un valor que cualquier parte del programa puede leer y cambiar. Cómoda al principio; imposible de rastrear cuando crece el código.</dd>
+        <dt>Módulo</dt><dd>Un archivo <code>.py</code> que junta funciones de una misma tarea. Otro archivo las trae con <code>import</code>, como quien saca una herramienta de su caja.</dd>
+        <dt>Estructura de proyecto</dt><dd>La forma de repartir carpetas y archivos para que cualquiera sepa dónde está cada cosa: datos, notebooks, código y pruebas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="estructura" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres parte del jurado en Oklahoma, octubre de 2013. ¿Qué decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Toyota es responsable</button>
+        <button type="button" data-dec aria-pressed="false">Toyota no es responsable</button>
+        <button type="button" data-dec aria-pressed="false">No sin ver la falla repetida</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un código es confiable cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-estructura">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Más de 10,000 variables globales</h3>
+      <div class="escena" data-escena="jurado" data-modo="despues" data-alt="La misma sala: en la pantalla, las piezas del programa se llenan de líneas cruzadas y aparece el letrero 10,000 variables globales; luego el veredicto"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="estructura">—</b>. El jurado de Oklahoma concluyó que Toyota actuó con «desprecio temerario» y otorgó <b>3 millones de dólares</b> a los demandantes. Toyota llegó a un acuerdo unas horas después, antes de que el jurado decidiera una indemnización adicional.</p>
+        <p>Barr mostró que el código tenía <b>más de 10,000 variables globales</b>, cuando el estándar académico es cero, y lo describió como un «castillo de naipes». También encontró 81,514 violaciones de las reglas de programación segura MISRA-C de 2004.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Globales · Toyota</small><span class="big" data-hud="10,000+">—</span></div>
+        <div class="stat"><small>Globales · ideal</small><span class="big" data-hud="0">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La NASA trabajó con tiempo limitado y sin acceso completo al código, y su propio reporte aclaró que no encontrar la prueba no significaba que la falla no pudiera ocurrir. Un código tan enredado que no se puede probar tampoco se puede declarar seguro.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="estructura"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 3, John Snow puso cada caso de cólera en su lugar del mapa para ver de dónde venía la epidemia. Repartir el código en piezas con una sola tarea hace lo mismo: deja ver de dónde viene cada valor.</span></div>
+      <p class="frase">Si no puedes probar una pieza sola, todavía no es una pieza.</p>
+      <p class="src">Fuentes: <a href="https://www.safetyresearch.net/?p=898">Safety Research &amp; Strategies, análisis del juicio Bookout contra Toyota (7 de noviembre de 2013)</a>; <a href="https://homepage.cs.uiowa.edu/~tinelli/classes/181/Fall20/Papers/Barr13.pdf">presentación de Michael Barr sobre su análisis del código de Toyota</a> (2013); Philip Koopman, <a href="https://users.ece.cmu.edu/~koopman/lectures/2014_toyota_ua.pdf">«A Case Study of Toyota Unintended Acceleration and Software Safety»</a>, Carnegie Mellon (2014).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-estructura">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El 2x1 de los martes</h3>
+      <p class="body">El sistema de pedidos de Tacos Don Juan es un solo archivo donde todas las funciones leen y cambian la variable <code>precio</code>. Paco quiere agregar el 2x1 de los martes. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="estructura" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · EJECUCIÓN REPRODUCIBLE ============ -->
+  <article class="concepto" id="reproducible" aria-labelledby="t-re">
+    <div class="escena" data-escena="notebooks" data-modo="antes" data-alt="Un servidor corre, uno por uno, una pared de notebooks descargados de GitHub; cada uno parpadea mientras se ejecuta"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 5</p>
+      <h2 id="t-re">Un millón de notebooks</h2>
+      <p class="caso">Niterói, Brasil, y Nueva York, 2018 a 2019</p>
+      <div class="chips"><span class="chip lime">Ejecución reproducible</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿corre en una máquina limpia?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>João Felipe Pimentel</b>, <b>Leonardo Murta</b> y <b>Vanessa Braganholo</b>, de la Universidade Federal Fluminense, en Niterói, y <b>Juliana Freire</b>, de la Universidad de Nueva York, se hacen una pregunta sencilla: los notebooks de Jupyter que la gente comparte en GitHub, ¿de verdad se pueden volver a correr?</p>
+        <p>Descargan <b>más de un millón</b> de notebooks públicos. El plan: correr cada uno en una máquina limpia, celda por celda, y comparar lo que sale con los resultados que el autor dejó guardados.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>De los notebooks que intentaron correr, ¿cuántos dieron los mismos resultados guardados?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que traían los repositorios</h3>
+      <ol class="pistas">
+        <li>Muchos repositorios no tenían un archivo con las librerías y versiones que el notebook necesitaba, como <code>requirements.txt</code>.</li>
+        <li>Al abrirlos en GitHub, los notebooks mostraban sus gráficas y tablas: los resultados estaban ahí, guardados.</li>
+        <li>En muchos, los contadores de ejecución <code>[1] [2] [3]</code> tenían huecos o iban en desorden.</li>
+      </ol>
+      <p class="body">Pista 4: un recetario compartido entre 20 cocineros. Cada receta salía perfecta en la cocina de su autor. Prepáralas todas en una cocina nueva.</p>
+      <div class="viz">
+        <div class="grid-px" id="r-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="20 recetas simuladas"></div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-salsa)"></i>Falta un ingrediente</span><span><i class="fig" style="background:var(--tq-anil)"></i>«En mi horno de siempre»</span><span><i class="fig" style="background:var(--tq-rosa)"></i>Pide una masa que ya no está</span><span><i class="fig" style="background:var(--tq-comal)"></i>Sale, pero sabe distinto</span><span><i class="fig" style="background:var(--teal)"></i>Igual</span></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="r-correr">Cocinar en una cocina nueva</button></div>
+        <div class="stats">
+          <div class="stat"><small>Salieron</small><span class="big" id="r-cor">—</span></div>
+          <div class="stat"><small>Saben igual</small><span class="big" id="r-igu">—</span></div>
+        </div>
+        <span class="simu">Recetario simulado de 20 recetas; las proporciones son inventadas, no las del estudio.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>En la máquina del autor, todo corre</h3>
+      <div class="body">
+        <p>En tu computadora están las librerías que instalaste hace meses, el archivo en <code>C:/Users/tu_nombre/Escritorio</code> y las variables de celdas que ya borraste. La máquina limpia no tiene nada de eso.</p>
+        <p>Y el equipo tiene que decidir qué va a contar como «reproducible» antes de publicar su conteo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Ejecución reproducible</h3>
+      <div class="body">
+        <p>Un notebook es <b>reproducible</b> cuando otra persona lo corre en una máquina limpia, de arriba abajo, y obtiene lo mismo. Cuatro hábitos lo logran: lista de librerías con versión, rutas relativas a la carpeta del proyecto, semilla fija para el azar y <b>Reiniciar y ejecutar todo</b> antes de compartir.</p>
+        <p>Activa los hábitos y corre este notebook inventado de una papelería en una máquina limpia.</p>
+      </div>
+      <div class="viz">
+        <div class="toggles" id="r-hab">
+          <label><input type="checkbox" data-h="req"> <span>Archivo <code>requirements.txt</code> con versiones</span></label>
+          <label><input type="checkbox" data-h="ruta"> <span>Rutas relativas: <code>datos/ventas.csv</code></span></label>
+          <label><input type="checkbox" data-h="todo"> <span>Reiniciar y ejecutar todo antes de compartir</span></label>
+          <label><input type="checkbox" data-h="sem"> <span>Semilla fija para la muestra</span></label>
+        </div>
+        <div class="row"><button class="btn" type="button" id="r-limpia">Correr en máquina limpia</button></div>
+        <div class="celdas" id="r-celdas"></div>
+        <span class="simu">Notebook inventado; las fallas son las típicas, no casos reales.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve el hábito de la semilla en código. Elige una semilla y avanza paso a paso: al final, el mismo notebook corre en tu laptop y en una máquina limpia.</p>
+      <div data-receta="semilla"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Máquina limpia</dt><dd>Una computadora o sesión nueva, sin nada instalado ni guardado de antes. En Colab: «Desconectar y borrar el entorno de ejecución».</dd>
+        <dt>Dependencias</dt><dd>Las librerías que tu código necesita. Con su versión anotada (<code>pandas==2.2.2</code>), cualquiera instala exactamente las mismas.</dd>
+        <dt>Ruta relativa</dt><dd>Una ruta que parte de la carpeta del proyecto (<code>datos/ventas.csv</code>), no de tu computadora (<code>C:/Users/…</code>).</dd>
+        <dt>Semilla</dt><dd>Un número que fija el azar: con la misma semilla, la misma muestra «al azar» sale igual cada vez.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="reproducible" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo y vas a publicar el estudio. ¿Qué cuentas como «reproducible»?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Que corra sin errores</button>
+        <button type="button" data-dec aria-pressed="false">Que corra y dé lo mismo</button>
+        <button type="button" data-dec aria-pressed="false">Que el autor diga que corre</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un notebook está listo para compartir cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-reproducible">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Uno de cada 25</h3>
+      <div class="escena" data-escena="notebooks" data-modo="despues" data-alt="La misma pared de notebooks: casi todos se ponen rojos, algunos amarillos y muy pocos verdes; aparece el letrero 24 por ciento corren, 4 por ciento igual"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="reproducible">—</b>. El equipo contó las dos cosas por separado. Juntaron 1,159,568 notebooks de 264,020 repositorios e intentaron correr 863,878 de Python. Solo el <b>24.11 %</b> terminó sin errores, y solo el <b>4.03 %</b> dio los mismos resultados que tenía guardados.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Sin errores</small><span class="big" data-hud="24.11 %">—</span></div>
+        <div class="stat"><small>Mismo resultado</small><span class="big" data-hud="4.03 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Lo presentaron en la conferencia MSR de 2019, en Montreal, y en 2021 publicaron una versión ampliada con más de un millón de notebooks únicos. Entre las fallas más comunes: librerías que no se podían importar, archivos con rutas de la computadora del autor y variables de celdas que ya no existían. Más de un tercio de los notebooks con un orden de ejecución claro tenían celdas corridas en desorden.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Los resultados guardados son una foto de la última vez que el autor corrió el notebook en su máquina, con lo que tenía en memoria ese día. No prueban que hoy corra en otra.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="reproducible"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 5 te preguntaste si un resultado era azar o descubrimiento. Para que alguien más se haga esa pregunta sobre tu resultado, primero tiene que poder volver a correrlo.</span></div>
+      <p class="frase">Antes de compartir un notebook, córrelo desde cero en una máquina que no sea la tuya.</p>
+      <p class="src">Fuentes: Pimentel, Murta, Braganholo y Freire, <a href="https://link.springer.com/10.1007/s10664-021-09961-9">«Understanding and improving the quality and reproducibility of Jupyter notebooks»</a>, Empirical Software Engineering (2021), que resume también el estudio de MSR 2019; <a href="https://zenodo.org/records/2592524">datos y código del estudio de 2019 en Zenodo</a>; <a href="https://discourse.jupyter.org/t/a-large-scale-study-about-quality-and-reproducibility-of-jupyter-notebooks/1360">presentación del estudio en el foro de Jupyter</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-reproducible">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El notebook de Lupe</h3>
+      <p class="body">Lupe hizo un notebook con las ventas de la semana. En su laptop corre perfecto; a Beto le truena en la primera celda. ¿Qué le recomiendas a Lupe?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="reproducible" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · NOTEBOOK FRENTE A PRODUCCIÓN ============ -->
+  <article class="concepto" id="produccion" aria-labelledby="t-pr">
+    <div class="escena" data-escena="radar" data-modo="antes" data-alt="Noche en el desierto de Dhahran: el radar de una batería Patriot gira y un reloj cuenta las horas que lleva encendido"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 8</p>
+      <h2 id="t-pr">Una batería en Dhahran</h2>
+      <p class="caso">Dhahran, Arabia Saudita, febrero de 1991</p>
+      <div class="chips"><span class="chip lime">Notebook frente a producción</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo se porta al día cien?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Guerra del Golfo, febrero de 1991. La <b>batería Alfa</b> del sistema de defensa Patriot, del Ejército de Estados Unidos, protege Dhahran, en Arabia Saudita, de los misiles Scud que lanza Irak. Su radar detecta el misil, calcula dónde estará y dispara para interceptarlo.</p>
+        <p>La batería lleva días encendida, sin apagarse. El 21 de febrero llega un aviso del Ejército: correr el sistema por «tiempos muy largos» puede afectar su puntería. El aviso no dice cuántas horas son muchas.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El sistema pasó todas sus pruebas. ¿Qué puede cambiar si se queda encendido días y no horas?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en la base</h3>
+      <ol class="pistas">
+        <li>El Patriot se diseñó para ser móvil: operar unas pocas horas en un sitio y cambiar de lugar.</li>
+        <li>La batería no había reportado ninguna falla en los días que llevaba encendida.</li>
+        <li>El 11 de febrero, Israel compartió datos: tras 8 horas seguidas, la «ventana» donde el radar busca el misil se había corrido un 20 %.</li>
+      </ol>
+      <p class="body">Pista 4: un programa simulado de una tienda guarda un registro cada hora y nunca borra los viejos. En el notebook lo corriste 5 minutos y salió perfecto. Déjalo encendido más días.</p>
+      <div class="viz">
+        <label class="slider">Días encendido: <output id="p-dout">0</output><input type="range" id="p-dias" min="0" max="30" step="1" value="0"></label>
+        <svg id="p-mem" viewBox="0 0 360 180" role="img" aria-label="Memoria usada por el programa simulado según los días encendido"></svg>
+        <div class="stats">
+          <div class="stat"><small>Memoria usada</small><span class="big" id="p-uso">—</span></div>
+          <div class="stat"><small>Estado</small><span class="big" id="p-est">—</span></div>
+        </div>
+        <span class="simu">Programa simulado de una tienda: cada hora suma un registro; la memoria del equipo es de 2 GB. No es el Patriot.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que no se ve en cinco minutos</h3>
+      <div class="body">
+        <p>En una prueba corta, un error que crece con el tiempo mide casi cero. En producción, el mismo código corre días sin que nadie lo reinicie, y el error sigue creciendo en silencio.</p>
+        <p>Reiniciar el sistema deja la ciudad sin protección más o menos un minuto y medio. Y nadie ha dicho cada cuánto hay que hacerlo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Notebook frente a producción</h3>
+      <div class="body">
+        <p>Un notebook se corre una vez, con datos de ejemplo, mientras tú lo vigilas. <b>Producción</b> es cuando el código corre solo, por días, con datos reales y sin nadie mirando. Para pasar de uno a otro: convertirlo en script, dejar registros (logs), revisar los datos al entrar y probarlo el tiempo que de verdad va a correr.</p>
+        <p>Abajo hay un pronóstico inventado de tortillas con seis errores escondidos. Elige qué tan larga es tu prueba y qué hábitos tiene.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Duración de la prueba">
+          <button type="button" data-pd="0.1" aria-pressed="true">5 minutos</button>
+          <button type="button" data-pd="24" aria-pressed="false">1 día</button>
+          <button type="button" data-pd="168" aria-pressed="false">1 semana</button>
+        </div>
+        <div class="toggles" id="p-hab">
+          <label><input type="checkbox" data-ph="reales"> <span>Con datos reales, no de ejemplo</span></label>
+          <label><input type="checkbox" data-ph="logs"> <span>Con registros y una alerta si algo falla</span></label>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Error escondido</th><th>Aparece</th><th>¿Lo ves?</th></tr></thead><tbody id="p-bugs"></tbody></table>
+        <div class="stats">
+          <div class="stat"><small>Encontrados</small><span class="big" id="p-enc">—</span></div>
+        </div>
+        <span class="simu">Pronóstico de tortillas inventado; los seis errores son típicos de producción.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve la parte de un script que revisa los datos al entrar y deja registro en una bitácora. Cambia cuántos pedidos llegaron hoy y avanza paso a paso.</p>
+      <div data-receta="bitacora"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Producción</dt><dd>El lugar donde el código trabaja de verdad, solo y con datos reales, y otros dependen de lo que entrega.</dd>
+        <dt>Script</dt><dd>Un archivo <code>.py</code> que corre de arriba abajo sin que nadie toque celdas, por ejemplo <code>python pronostico.py</code>.</dd>
+        <dt>Registro (log)</dt><dd>Un archivo donde el programa anota qué hizo y cuándo. Es lo único que te cuenta qué pasó mientras no mirabas.</dd>
+        <dt>Fuga de memoria</dt><dd>Un programa que guarda cosas y nunca las suelta. En una prueba corta no se nota; tras días de uso, llena la memoria.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="produccion" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Estás a cargo de la batería Alfa, 25 de febrero de 1991. Lleva días encendida y sin fallas. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La dejo encendida</button>
+        <button type="button" data-dec aria-pressed="false">La reinicio ya</button>
+        <button type="button" data-dec aria-pressed="false">Espero el parche</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de dejar un programa corriendo solo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-produccion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un tercio de segundo, 687 metros</h3>
+      <div class="escena" data-escena="radar" data-modo="despues" data-alt="El mismo desierto: el reloj pasa de 100 horas, cruza un Scud y la ventana del radar queda corrida, lejos del misil"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="produccion">—</b>. La noche del 25 de febrero, la batería llevaba <b>más de 100 horas</b> encendida. Su reloj interno sumaba el tiempo en décimas de segundo, y cada suma recortaba un poquito por cómo se guardaba el número. Tras 100 horas, el reloj iba atrasado <b>0.34 segundos</b>. Un Scud recorre más de medio kilómetro en ese tiempo: la ventana donde el radar buscaba el misil se corrió unos 687 metros, y el Patriot no lo siguió.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Horas encendida</small><span class="big" data-hud="100+">—</span></div>
+        <div class="stat"><small>Atraso del reloj</small><span class="big" data-hud="0.34 s">—</span></div>
+        <div class="stat"><small>Ventana corrida</small><span class="big" data-hud="687 m">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El misil cayó en un cuartel del Ejército en Dhahran y mató a 28 soldados estadounidenses. El software corregido llegó a Dhahran al día siguiente, el 26 de febrero. Según la oficina de auditoría del Congreso (GAO), reiniciar cada pocas horas habría evitado el corrimiento; un reinicio tardaba de 60 a 90 segundos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que no hubiera fallas visibles no decía nada: el error crecía en silencio y solo se notaba cuando llegaba un Scud. Un sistema sin quejas no es lo mismo que un sistema probado en esas condiciones.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="produccion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 8 viste que una política se juzga por lo que pasa después, no el día que se anuncia. Con el código pasa igual: se juzga por cómo se porta en producción, no en la demo.</span></div>
+      <p class="frase">Una prueba de cinco minutos no dice cómo se porta el código al día cien.</p>
+      <p class="src">Fuentes: GAO, <a href="https://www.gao.gov/products/imtec-92-26">«Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia»</a>, IMTEC-92-26 (1992); Robert Skeel, <a href="https://www-users.cse.umn.edu/~arnold/disasters/Patriot-dharan-skeel-siam.pdf">«Roundoff Error and the Patriot Missile»</a>, SIAM News (1992); <a href="https://www.jta.org/archive/u-s-says-action-on-israeli-warnings-could-have-averted-deaths-from-scuds">JTA (1992)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-produccion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El pronóstico de tortillas</h3>
+      <p class="body">Paco hizo un notebook que pronostica cuántas tortillas pedir. Quiere dejarlo corriendo solo todas las noches en la computadora del local. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="produccion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · Del notebook al proyecto</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 0) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+
+  const MC = {
+    e1: { a: 1, opts: [
+      "Fácil: si ya rodó años en millones de autos, está probado",
+      "Muy difícil: depende de cómo esté escrito, no de sus kilómetros",
+      "Igual que cualquiera: lo que cuenta es el total de pruebas",
+      "Se sabrá cuando alguien imprima el código y lo pegue en el pasillo" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Ya van 300 hojas y la impresora pide tóner. " + REGISTRADA] },
+    e2: { a: 2, opts: [
+      "Que cambie «precio» en cada lugar donde haga falta el 2x1",
+      "Que mande el cambio al grupo de WhatsApp y vea quién se queja",
+      "Que una función reciba el pedido y devuelva el total con 2x1",
+      "Que copie el archivo completo y haga otro solo para los martes" ],
+      fb: ["Si todas leen y cambian «precio», un cambio para el 2x1 puede alterar lo que calculan las demás, también los otros días.", "El grupo respondió con 14 stickers. El 2x1 sigue sin existir.", "Una pieza con una sola tarea, que recibe el pedido y devuelve el total, se puede probar sola y no toca nada más.", "Dos copias del mismo sistema: cada arreglo futuro hay que hacerlo dos veces, y tarde o temprano se olvida una."] },
+    r1: { a: 3, opts: [
+      "Casi todos: si se ven resultados en GitHub, el notebook ya corrió",
+      "Cerca de la mitad: algunos fallarán por librerías viejas",
+      "Los que pasen por la impresora del tercer piso sin atorarse",
+      "Muy pocos: corrieron en la máquina del autor, no en una limpia" ],
+      fb: [REGISTRADA, REGISTRADA, "La impresora del tercer piso atoró el notebook 4. " + REGISTRADA, REGISTRADA] },
+    r2: { a: 0, opts: [
+      "Que anote librerías, use rutas relativas y lo corra desde cero",
+      "Que Beto instale lo que le falte hasta que le salga lo mismo",
+      "Que le mande capturas de pantalla con lo que salió en su laptop",
+      "Que lo deje impreso en el refri de la oficina con un post-it" ],
+      fb: ["Con eso, cualquiera repite el notebook en otra máquina, y Lupe lo comprueba antes de compartir con Reiniciar y ejecutar todo.", "Beto adivinaría versiones y archivos a ciegas. Aunque al final corra, nadie sabe si es el mismo análisis.", "Una captura muestra un resultado; no deja repetirlo ni revisar cómo salió.", "El post-it se lo llevó alguien junto con un yogurt. El notebook sigue sin correr."] },
+    p1: { a: 0, opts: [
+      "Errores chiquitos que se suman cada hora que está encendido",
+      "Nada: una computadora hace lo mismo a la hora 1 que a la 100",
+      "Solo el desgaste del radar, porque el software no se cansa",
+      "El ánimo del equipo, según la encuesta de clima laboral" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La encuesta tuvo 3 respuestas, una de ellas en blanco. " + REGISTRADA] },
+    p2: { a: 3, opts: [
+      "Que lo deje así: si hoy corrió bien, mañana correrá igual",
+      "Que lo corra a mano cada noche para vigilar que salga algo",
+      "Que antes lo autorice Sistemas con un formato en triplicado",
+      "Que lo pase a script con registros y lo pruebe varios días" ],
+      fb: ["Hoy corrió con los datos de hoy. Mañana puede faltar un archivo, llegar un dato raro o llenarse el disco, y nadie se va a enterar.", "Si alguien tiene que vigilarlo a mano, todavía no está en producción. Y el día que falte Paco, no corre.", "El formato regresó porque faltaba la tercera copia. Las tortillas se pidieron a ojo.", "Un script con registros corre solo y cuenta qué pasó; probarlo varios días saca los errores que tardan en aparecer."] },
+  };
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato, lineas: [[código, traducción]] (pueden ser funciones del valor), control, toggle?, correr(valor, sinRevision) → { pasos: [{ l, msg }], res }, pinta(res, valor) → html }
+  const MONTOS = [35, 20, 50, 15, 40, 25, 30, 45, 20, 10, 60, 25]; // papelería inventada: 12 ventas
+  const VACIAS = [2, 7, 10, 4, 9, 0]; // qué filas llegan vacías, en orden
+  const VENTAS20 = [120, 85, 210, 60, 150, 95, 300, 70, 180, 110, 45, 260, 130, 90, 175, 55, 220, 100, 140, 80]; // 20 ventas inventadas
+  const peso = (n) => "$" + fmt(n);
+  const tick = (cls, t = "") => `<i class="tk ${cls}">${t}</i>`;
+  // azar con semilla (mismo número → mismas 5 ventas, en cualquier máquina)
+  const elegir5 = (semilla) => {
+    let s = semilla >>> 0; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const idx = VENTAS20.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return idx.slice(0, 5).sort((a, b) => a - b);
+  };
+  const prom = (sel) => sel.reduce((a, i) => a + VENTAS20[i], 0) / sel.length;
+  const RC = {
+    piezas: {
+      tit: "main.py · el proyecto llama a sus piezas",
+      contrato: [["Recibe", "la ruta del archivo de ventas"], ["Devuelve", "el total vendido"], ["Si algo falla", "cada pieza vive en su archivo: revisas una sola"]],
+      lineas: [
+        ["from src.datos import cargar", "Trae la pieza «cargar», que vive en el archivo src/datos.py."],
+        ["from src.limpieza import limpiar", "Trae la pieza «limpiar», de src/limpieza.py."],
+        ["from src.reporte import resumir", "Trae la pieza «resumir», de src/reporte.py."],
+        ["ventas = cargar(\"datos/ventas.csv\")", "Le da a «cargar» la ruta del archivo. Entrega la tabla de ventas."],
+        ["limpias = limpiar(ventas)", "Le da a «limpiar» esa tabla. Entrega otra tabla, sin filas vacías."],
+        ["total = resumir(limpias)", "Le da a «resumir» la tabla limpia. Entrega el total vendido."],
+      ],
+      control: { tipo: "num", etiqueta: "Filas vacías en el archivo", min: 0, max: 6, inicial: 2, menos: "Una fila vacía menos", mas: "Una fila vacía más" },
+      pista: "Prueba 0 y luego 5 filas vacías: ¿qué pieza entrega algo distinto?",
+      correr(v) {
+        const vac = new Set(VACIAS.slice(0, v)), buenas = MONTOS.filter((_, i) => !vac.has(i)), total = buenas.reduce((a, b) => a + b, 0);
+        return { pasos: [
+          { l: 0, msg: "Trae <b>cargar</b>. Todavía no lee nada: solo la deja lista para usarse." },
+          { l: 1, msg: "Trae <b>limpiar</b>. Cada archivo de <b>src/</b> tiene una sola tarea." },
+          { l: 2, msg: "Trae <b>resumir</b>. Ya están las tres piezas." },
+          { l: 3, msg: `<b>cargar</b> lee el archivo y entrega <b>12 filas</b>${v ? `, ${v} de ellas vacías` : ", ninguna vacía"}.` },
+          { l: 4, msg: `<b>limpiar</b> recibe esas 12 y entrega <b>${12 - v} filas</b>. La tabla original no cambia: sale una nueva.` },
+          { l: 5, msg: `<b>resumir</b> recibe solo la tabla limpia y entrega el total: <b>${peso(total)}</b>.` },
+        ], res: { vac, total, n: 12 - v } };
+      },
+      pinta(r) {
+        const fila = (lbl, html) => `<div class="pz"><p class="pz-l">${lbl}</p><div class="tks">${html}</div></div>`;
+        return fila("cargar · entrega 12 filas", MONTOS.map((m, i) => r.vac.has(i) ? tick("vacia") : tick("llena")).join(""))
+          + `<p class="pz-f" aria-hidden="true">▼</p>`
+          + fila(`limpiar · entrega ${r.n} filas`, MONTOS.filter((_, i) => !r.vac.has(i)).map(() => tick("llena")).join(""))
+          + `<p class="pz-f" aria-hidden="true">▼</p>`
+          + fila("resumir · entrega el total", `<span class="pz-total">${peso(r.total)}</span>`)
+          + `<p class="rc-msg ok">Cada pieza recibió algo y entregó algo. Si el total se ve raro, pruebas una pieza a la vez.</p>`;
+      },
+    },
+    semilla: {
+      tit: "notebook.ipynb · la misma muestra en cualquier máquina",
+      contrato: [["Recibe", "el archivo datos/ventas.csv (20 ventas)"], ["Devuelve", "el promedio de 5 ventas elegidas al azar"], ["Sin semilla", "cada máquina elige otras 5 y el número cambia"]],
+      lineas: [
+        ["import pandas as pd", "Trae pandas, la herramienta para trabajar con tablas."],
+        [(v) => `SEMILLA = ${v === "Sin semilla" ? 7 : v}`, "Anota arriba un número fijo para el azar."],
+        ["ventas = pd.read_csv(\"datos/ventas.csv\")", "Lee las 20 ventas. La ruta parte de la carpeta del proyecto."],
+        [(v) => v === "Sin semilla" ? "muestra = ventas.sample(5)" : "muestra = ventas.sample(5, random_state=SEMILLA)",
+          (v) => v === "Sin semilla" ? "Elige 5 ventas al azar, sin semilla: cada vez, otras 5." : "Elige 5 ventas «al azar» con la semilla: siempre las mismas 5."],
+        ["promedio = muestra[\"total\"].mean()", "Saca el promedio de esas 5 ventas."],
+      ],
+      control: { tipo: "opc", etiqueta: "Semilla", opciones: ["7", "42", "Sin semilla"], inicial: "7" },
+      quita: (v) => v === "Sin semilla" ? [1] : [],
+      pista: "Prueba 7, luego 42, luego «Sin semilla». Con «Sin semilla», toca «Otra vez» y avanza de nuevo.",
+      correr(v) {
+        const sin = v === "Sin semilla";
+        let tuya = elegir5(sin ? Math.floor(Math.random() * 1e9) : +v), limpia = elegir5(sin ? Math.floor(Math.random() * 1e9) : +v);
+        while (sin && tuya.join() === limpia.join()) limpia = elegir5(Math.floor(Math.random() * 1e9));
+        const nums = tuya.map((i) => i + 1).join(", ");
+        const p = [{ l: 0, msg: "Trae <b>pandas</b>. En una máquina limpia funciona porque su versión quedó anotada en <b>requirements.txt</b>." }];
+        if (!sin) p.push({ l: 1, msg: `SEMILLA vale <b>${v}</b>.` });
+        p.push({ l: 2, msg: "Lee el archivo: <b>20 ventas</b>." });
+        p.push({ l: 3, msg: sin ? `Elige 5 al azar. En tu laptop, esta vez: las ventas <b>${nums}</b>.` : `Elige 5 con la semilla ${v}: las ventas <b>${nums}</b>.` });
+        p.push({ l: 4, msg: `Promedio de esas 5 en tu laptop: <b>${peso(prom(tuya))}</b>. ¿Saldrá igual en una máquina limpia?` });
+        return { pasos: p, res: { sin, tuya, limpia } };
+      },
+      pinta(r) {
+        const maq = (nom, sel) => `<div class="mq"><p class="pz-l">${nom}</p><div class="mq-g">${VENTAS20.map((_, i) => tick(sel.includes(i) ? "elegida" : "llena", sel.includes(i) ? i + 1 : "")).join("")}</div><p class="mq-p">${peso(prom(sel))}</p></div>`;
+        const igual = r.tuya.join() === r.limpia.join();
+        return `<div class="mqs">${maq("Tu laptop", r.tuya)}${maq("Máquina limpia", r.limpia)}</div>`
+          + (igual ? `<p class="rc-msg ok">Las dos máquinas eligieron las mismas 5 ventas y dan ${peso(prom(r.tuya))}. Cualquiera puede comprobar tu número.</p>`
+            : `<p class="rc-msg mal">Tu laptop da ${peso(prom(r.tuya))}; la máquina limpia, ${peso(prom(r.limpia))}. Nadie puede comprobar cuál es «el» resultado.</p>`);
+      },
+    },
+    bitacora: {
+      tit: "pronostico.py · revisa al entrar y deja registro",
+      contrato: [["Recibe", "el archivo de pedidos de hoy"], ["Devuelve", "los kilos de tortilla que hay que pedir"], ["Si llega vacío", "lo anota en la bitácora y se detiene con alerta"]],
+      lineas: [
+        ["pedidos = cargar_pedidos(\"datos/hoy.csv\")", "Lee los pedidos de hoy con una función propia."],
+        ["if len(pedidos) == 0:", "Revisión: ¿el archivo llegó vacío?"],
+        ["    logging.error(\"Sin pedidos hoy\")", "Si es así: lo anota como error en la bitácora pronostico.log."],
+        ["    raise SystemExit(1)", "Y se detiene con aviso, para que llegue una alerta."],
+        ["kilos = pronosticar(pedidos)", "Calcula cuántos kilos de tortilla pedir (en este ejemplo inventado, 2 kg por pedido)."],
+        ["logging.info(\"Pronóstico listo\")", "Anota en la bitácora que todo salió bien."],
+      ],
+      control: { tipo: "num", etiqueta: "Pedidos que llegaron hoy", min: 0, max: 8, inicial: 3, menos: "Un pedido menos", mas: "Un pedido más" },
+      toggle: { etiqueta: "Quitar la revisión de la entrada (líneas 2 a 4)", lineas: [1, 2, 3] },
+      pista: "Prueba 3 y luego 0. Después quita la revisión y vuelve a probar 0.",
+      correr(n, sin) {
+        const p = [{ l: 0, msg: `Lee el archivo de hoy: <b>${n} ${n === 1 ? "pedido" : "pedidos"}</b>.` }];
+        if (!sin) {
+          p.push({ l: 1, msg: n === 0 ? "¿Llegó vacío? <b>Sí.</b>" : `¿Llegó vacío? No: trae ${n}. Sigue.` });
+          if (n === 0) {
+            p.push({ l: 2, msg: "Anota <b>«ERROR Sin pedidos hoy»</b> en la bitácora." });
+            p.push({ l: 3, msg: "Se detiene con aviso. Las últimas dos líneas nunca se ejecutan: no se pide nada a ciegas." });
+            return { pasos: p, res: { tipo: "alto" } };
+          }
+        }
+        p.push({ l: 4, msg: `Pronóstico: ${n} × 2 = <b>${n * 2} kg</b>.` + (n === 0 ? " Nadie revisó la entrada." : "") });
+        p.push({ l: 5, msg: "Anota <b>«INFO Pronóstico listo»</b> en la bitácora." });
+        return { pasos: p, res: { tipo: n === 0 ? "mudo" : "ok", kg: n * 2 } };
+      },
+      pinta(r) {
+        const log = (cls, t) => `<div class="bt"><p class="bt-t">pronostico.log</p><p class="bt-l ${cls}">${t}</p></div>`;
+        if (r.tipo === "alto") return log("err", "ERROR Sin pedidos hoy") + `<p class="alerta">¡ALERTA!</p><p class="rc-msg ok">Se detuvo y avisó. Alguien revisa el archivo antes de pedir tortillas.</p>`;
+        const torti = `<div class="tks">${r.kg ? tick("torti").repeat(r.kg) : '<span class="pz-total">0 kg</span>'}</div>`;
+        if (r.tipo === "mudo") return log("ok", "INFO Pronóstico listo") + torti + `<p class="rc-msg mal">Pide 0 kg y la bitácora dice «listo». Nadie se entera de que el archivo llegó vacío.</p>`;
+        return log("ok", "INFO Pronóstico listo") + torti + `<p class="rc-msg ok">Pide ${r.kg} kg de tortilla (cada círculo es 1 kg) y queda anotado.</p>`;
+      },
+    },
+  };
+
+  function receta(box) {
+    const d = RC[box.dataset.receta], ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run, lis = [];
+    box.classList.add("stepper", "rc");
+    const de = (x) => (typeof x === "function" ? x(val) : x);
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos}">−</button><output aria-live="polite">${val}</output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas}">+</button></div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod"></ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const ol = $(".rc-cod", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function lineas() {
+      ol.innerHTML = d.lineas.map(([c0, t0], i) => {
+        const c = de(c0), ind = (c.match(/^ */)[0].length) / 4;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${de(t0)}</span></div></li>`;
+      }).join("");
+      lis = $$("li", ol);
+    }
+    function recalcular() {
+      run = d.correr(val, sin); k = -1; lineas();
+      if (ctl.tipo === "num") $("output", box).textContent = String(val);
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = new Set([...(sin && d.toggle ? d.toggle.lineas : []), ...(d.quita ? d.quita(val) : [])]);
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + +b.dataset.d)); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { if (k === run.pasos.length - 1) { recalcular(); return; } k++; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  $$("[data-receta]").forEach(receta);
+
+  // ---------- 1 · Estructura: la cocina de 12 estaciones ----------
+  // Simulado. Modo pizarrón: cada estación lee y anota algunos de 5 datos compartidos. Modo cadena: cada una solo recibe de la anterior.
+  const EST = ["Pedidos", "Inventario", "Compras", "Recetas", "Picar", "Asar", "Salsas", "Tortillas", "Armar", "Cobrar", "Caja", "Limpieza"];
+  const DATO = ["precio", "stock", "hora", "mesa", "total"];
+  // [lee, anota] por estación (índices de DATO), fijo para que el conteo sea estable
+  const RW = [[[2, 3], [3]], [[1], [1]], [[1, 0], [0, 1]], [[1, 2], [1]], [[1], [1, 2]], [[2, 3], [4]], [[1], [0]], [[1, 2], [1]], [[3, 4, 0], [4]], [[4, 0], [4, 0]], [[4], [2, 4]], [[2], [1, 3]]];
+  let ekm = "pizarron", eSel = -1;
+  function cruces() { let n = 0; if (ekm === "cadena") return 11; RW.forEach((a, i) => RW.forEach((b, j) => { if (i !== j && a[1].some((d) => b[0].includes(d))) n++; })); return n; }
+  function cocina() {
+    const svg = $("#e-cocina"); svg.replaceChildren();
+    const cx = 160, cy = 130;
+    const pos = EST.map((_, i) => i < 6 ? [48, 26 + i * 42] : [272, 26 + (11 - i) * 42]);
+    let afect = new Set();
+    if (eSel >= 0) {
+      if (ekm === "pizarron") RW.forEach((b, j) => { if (j !== eSel && RW[eSel][1].some((d) => b[0].includes(d))) afect.add(j); });
+      else if (eSel < 11) afect.add(eSel + 1);
+    }
+    if (ekm === "pizarron") {
+      sv("rect", { x: cx - 46, y: cy - 30, width: 92, height: 60, rx: 4, fill: css("--tq-panel"), stroke: css("--tq-anil-gris"), "stroke-width": 2 }, svg);
+      txt(svg, cx, cy - 17, "PIZARRÓN", { fill: css("--tq-comal-claro"), "font-size": 9, "font-weight": 700 });
+      DATO.forEach((d, k) => txt(svg, cx, cy - 5 + k * 8.2, d, { fill: eSel >= 0 && RW[eSel][1].includes(k) ? css("--lime") : css("--tq-crema-suave"), "font-size": 8.5, "font-family": "JetBrains Mono" }));
+      pos.forEach(([x, y], i) => { const on = i === eSel || afect.has(i); sv("line", { x1: x, y1: y, x2: cx, y2: cy, stroke: on ? (i === eSel ? css("--teal") : css("--coral")) : css("--line"), "stroke-width": on ? 2.2 : 1 }, svg); });
+    } else {
+      for (let i = 0; i < 11; i++) { const [x1, y1] = pos[i], [x2, y2] = pos[i + 1]; const on = i === eSel; sv("line", { x1, y1, x2, y2, stroke: on ? css("--coral") : css("--line"), "stroke-width": on ? 2.4 : 1.2, "stroke-dasharray": "4 3" }, svg); }
+      txt(svg, cx, cy - 4, "cada una le entrega", { "font-size": 11 }); txt(svg, cx, cy + 10, "a la siguiente", { "font-size": 11 });
+    }
+    pos.forEach(([x, y], i) => {
+      const g = sv("g", { tabindex: 0, role: "button", "aria-label": `Estación ${EST[i]}`, style: "cursor:pointer" }, svg);
+      const fill = i === eSel ? css("--teal") : afect.has(i) ? css("--coral") : css("--paper");
+      sv("rect", { x: x - 34, y: y - 13, width: 68, height: 26, rx: 6, fill, stroke: css("--ink"), "stroke-width": 1.2 }, g);
+      txt(g, x, y + 4.5, EST[i], { fill: i === eSel || afect.has(i) ? "#fff" : css("--ink"), "font-size": 11.5, "font-weight": 600 });
+      const tocar = () => { eSel = i; cocina(); };
+      g.addEventListener("click", tocar); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(); } });
+    });
+    hud($("#e-afe"), eSel < 0 ? "toca una" : `${afect.size} de 11`);
+    hud($("#e-cru"), String(cruces()));
+  }
+  $$("[data-ekm]").forEach((b) => (b.onclick = () => { ekm = b.dataset.ekm; $$("[data-ekm]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); cocina(); }));
+  cocina();
+
+  // Herramienta: repartir bloques del notebook en módulos
+  const BLOQ = [
+    ["leer el archivo datos/ventas.csv", "src/datos.py"],
+    ["quitar filas sin precio", "src/limpieza.py"],
+    ["convertir fechas de texto a fecha", "src/limpieza.py"],
+    ["total por producto", "src/reporte.py"],
+    ["gráfica de ventas por mes", "src/reporte.py"],
+    ["comprobar que el total no sea negativo", "tests/test_reporte.py"],
+  ];
+  const DEST = ["(elige)", "src/datos.py", "src/limpieza.py", "src/reporte.py", "tests/test_reporte.py"];
+  $("#e-rep tbody").innerHTML = BLOQ.map(([b], i) => `<tr><td>${esc(b)}</td><td><select aria-label="Destino de ${esc(b)}" data-bq="${i}">${DEST.map((d) => `<option>${d}</option>`).join("")}</select></td></tr>`).join("");
+  $("#e-rev").onclick = () => {
+    let bien = 0, faltan = 0;
+    $$("[data-bq]").forEach((s) => { const ok = s.value === BLOQ[+s.dataset.bq][1]; if (s.value === DEST[0]) faltan++; else if (ok) bien++; s.style.borderColor = s.value === DEST[0] ? "" : ok ? css("--teal") : css("--coral"); });
+    const fb = $("#e-fb"); fb.hidden = false;
+    if (faltan) { fb.className = "fb"; fb.innerHTML = `<b>Faltan ${faltan} bloques.</b>Elige un archivo para cada uno.`; return; }
+    fb.className = "fb " + (bien === 6 ? "ok" : "bad");
+    fb.innerHTML = bien === 6 ? "<b>Estructura limpia.</b>Leer, limpiar y resumir viven en archivos distintos, y la comprobación va en <code>tests/</code>. Si mañana cambia el formato del CSV, solo tocas <code>src/datos.py</code>." : `<b>${bien} de 6 en su lugar.</b>Pregúntate qué responsabilidad tiene cada bloque: ¿trae datos, los arregla, los resume o comprueba algo?`;
+  };
+
+  // ---------- 2 · Reproducible: el recetario en una cocina nueva ----------
+  // Simulado: 20 recetas; 5 sin ingrediente, 3 «en mi horno», 3 con masa previa, 4 «al gusto», 5 iguales.
+  const FATE = [].concat(Array(5).fill("r"), Array(3).fill("g"), Array(3).fill("p"), Array(4).fill("a"), Array(5).fill("v"));
+  const RCOL = { r: "--tq-salsa", g: "--tq-anil", p: "--tq-rosa", a: "--tq-comal", v: "--teal" };
+  const rg = $("#r-grid"); for (let i = 0; i < 20; i++) rg.appendChild(document.createElement("i"));
+  $("#r-correr").onclick = async () => {
+    const orden = FATE.map((f) => f).sort(() => Math.random() - 0.5), celdas = $$("i", rg);
+    celdas.forEach((c) => (c.style.background = ""));
+    $("#r-correr").disabled = true; let cor = 0, igu = 0;
+    for (let i = 0; i < 20; i++) {
+      celdas[i].style.background = css(RCOL[orden[i]]); brinca(celdas[i]);
+      if (orden[i] === "a" || orden[i] === "v") cor++; if (orden[i] === "v") igu++;
+      hud($("#r-cor"), `${cor} de ${i + 1}`); hud($("#r-igu"), `${igu} de ${i + 1}`);
+      if (!REDUCIR) await new Promise((r) => setTimeout(r, 90));
+    }
+    hud($("#r-cor"), pct(cor / 20)); hud($("#r-igu"), pct(igu / 20));
+    $("#r-correr").disabled = false;
+  };
+
+  // Herramienta: un notebook en máquina limpia según los hábitos
+  const CELDAS = [
+    { c: "import pandas as pd, plotly.express as px", t: "Trae pandas y plotly: tablas y gráficas.", h: "req", err: "Esta máquina no tiene plotly instalado (ModuleNotFoundError)." },
+    { c: (on) => on.ruta ? "ventas = pd.read_csv(\"datos/ventas.csv\")" : "ventas = pd.read_csv(\"C:/Users/lupe/Escritorio/ventas.csv\")", t: "Lee el archivo de ventas.", h: "ruta", err: "No existe esa carpeta: es la de la laptop de Lupe (FileNotFoundError)." },
+    { c: "ventas[\"total\"] = ventas[\"piezas\"] * precio_unitario", t: "Multiplica piezas por precio para sacar el total.", h: "todo", err: "precio_unitario no existe: venía de una celda que ya se borró (NameError)." },
+    { c: (on) => on.sem ? "muestra = ventas.sample(100, random_state=7)" : "muestra = ventas.sample(100)", t: (on) => on.sem ? "Elige 100 ventas al azar, con semilla: siempre las mismas." : "Elige 100 ventas al azar: cada vez, otras.", h: "sem", difiere: true },
+    { c: "print(round(muestra[\"total\"].mean(), 2))", t: "Muestra el promedio de esas 100 ventas." },
+  ];
+  function pintaCeldas(correr) {
+    const on = {}; $$("[data-h]").forEach((x) => (on[x.dataset.h] = x.checked));
+    let roto = false, distinto = false, cnt = 0;
+    const de = (x) => (typeof x === "function" ? x(on) : x);
+    const celda = (cls, n, c, extra, est) => `<div class="celda ${cls}"><span class="cnt">[${n}]</span><div><code>${esc(de(c.c))}</code><span class="tr">→ ${esc(de(c.t))}</span>${extra}</div><span class="est">${est}</span></div>`;
+    $("#r-celdas").innerHTML = CELDAS.map((c) => {
+      if (!correr) return celda("", " ", c, "", "");
+      if (roto) return celda("", " ", c, "", "no corrió");
+      cnt++;
+      if (c.h && !on[c.h] && c.err) { roto = true; return celda("mal", cnt, c, `<span class="msg">✖ ${esc(c.err)}</span>`, "ERROR"); }
+      if (c.difiere && !on[c.h]) distinto = true;
+      if (c.difiere !== undefined || c.h) return celda("ok", cnt, c, "", "OK");
+      return celda(distinto ? "mal" : "ok", cnt, c, `<span class="msg${distinto ? "" : " ok"}">${distinto ? "Da 179.12; el autor tenía 187.35" : "Da 187.35, igual que el autor"}</span>`, distinto ? "OTRO NÚMERO" : "OK");
+    }).join("");
+    if (correr) brinca($("#r-celdas"));
+  }
+  $$("[data-h]").forEach((x) => x.addEventListener("change", () => pintaCeldas(false)));
+  $("#r-limpia").onclick = () => pintaCeldas(true);
+  pintaCeldas(false);
+
+  // ---------- 3 · Producción: memoria que crece y errores que tardan ----------
+  // Simulado: arranca en 300 MB y suma 3.5 MB por hora; límite 2,048 MB → se cae hacia el día 20.
+  const MB0 = 300, MBH = 3.5, LIM = 2048;
+  function memoria() {
+    const d = +$("#p-dias").value; $("#p-dout").textContent = d === 0 ? "5 minutos" : d === 1 ? "1 día" : `${d} días`;
+    const svg = $("#p-mem"); svg.replaceChildren();
+    const W = 360, H = 180, L = 46, Rr = 10, T = 16, B = 26, X = (v) => L + v / 30 * (W - L - Rr), Y = (v) => T + (1 - v / 2400) * (H - T - B);
+    [0, 1000, 2000].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, fmt(v) + " MB", { "text-anchor": "end", "font-size": 9 }); });
+    sv("line", { x1: L, x2: W - Rr, y1: Y(LIM), y2: Y(LIM), stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "5 3" }, svg);
+    txt(svg, W - Rr, Y(LIM) - 5, "límite del equipo", { "text-anchor": "end", fill: css("--coral"), "font-size": 9.5, "font-weight": 700 });
+    [0, 10, 20, 30].forEach((v) => txt(svg, X(v), H - 8, v === 0 ? "día 0" : `día ${v}`, { "font-size": 9, "text-anchor": v === 30 ? "end" : v === 0 ? "start" : "middle" }));
+    let dd = "", cae = null;
+    for (let k = 0; k <= d * 24; k += 2) { const v = MB0 + MBH * k; if (v >= LIM && cae === null) cae = k; const vv = Math.min(v, LIM); dd += (dd ? "L" : "M") + X(k / 24).toFixed(1) + "," + Y(vv).toFixed(1); if (cae !== null) break; }
+    if (d === 0) dd = `M${X(0)},${Y(MB0)}L${X(0.2)},${Y(MB0)}`;
+    sv("path", { d: dd, fill: "none", stroke: css("--teal"), "stroke-width": 2.5 }, svg);
+    const uso = Math.min(LIM, MB0 + MBH * (d === 0 ? 0.08 : d * 24));
+    hud($("#p-uso"), fmt(uso) + " MB");
+    if (cae !== null) { const xc = X(cae / 24); sv("text", { x: xc, y: Y(LIM) + 16, "font-size": 16, "text-anchor": "middle", fill: css("--coral") }, svg).textContent = "✖"; hud($("#p-est"), `cae día ${Math.floor(cae / 24)}`); }
+    else hud($("#p-est"), "corre bien");
+  }
+  $("#p-dias").addEventListener("input", memoria); memoria();
+
+  // Herramienta: prueba de resistencia del pronóstico de tortillas
+  const BUGS = [
+    ["Un nombre de columna mal escrito", 0, null, "al instante"],
+    ["Un producto nuevo que el modelo no conoce", 20, "reales", "a las 20 h, con datos reales"],
+    ["El archivo del domingo no llega", 120, "logs", "al día 5; sin alerta nadie lo nota"],
+    ["El registro llena el disco", 140, null, "a las 140 h"],
+    ["La hora del servidor está en otra zona", 30, "reales", "a las 30 h, con datos reales"],
+    ["El pronóstico falla y no avisa", 48, "logs", "a las 48 h; sin alerta nadie lo nota"],
+  ];
+  let pdur = 0.1;
+  function bugs() {
+    const on = {}; $$("[data-ph]").forEach((x) => (on[x.dataset.ph] = x.checked));
+    let n = 0;
+    $("#p-bugs").innerHTML = BUGS.map(([q, h, req, cuando]) => {
+      const ve = pdur >= h && (!req || on[req]); if (ve) n++;
+      return `<tr><td>${q}</td><td>${cuando}</td><td class="res ${ve ? "ok" : "mal"}">${ve ? "Sí" : "No"}</td></tr>`;
+    }).join("");
+    hud($("#p-enc"), `${n} de 6`);
+  }
+  $$("[data-pd]").forEach((b) => (b.onclick = () => { pdur = +b.dataset.pd; $$("[data-pd]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); bugs(); }));
+  $$("[data-ph]").forEach((x) => x.addEventListener("change", bugs));
+  bugs();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

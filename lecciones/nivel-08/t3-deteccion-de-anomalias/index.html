@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 8 · Detección de anomalías</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos con estética de arcade de 8 bits sobre detección de anomalías: rareza, umbral de anomalía y aislamiento. Tres casos reales con el final tapado; apuestas, juntas pistas, mueves umbrales, aíslas puntos con cortes al azar y firmas una decisión antes de ver qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 8 · Detección de anomalías, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados del nivel 8 ===== */
+canvas.fig8{display:block;width:100%;image-rendering:auto;border-radius:8px;background:var(--paper);border:1px solid var(--line);touch-action:manipulation}
+canvas.fig8.pix{image-rendering:pixelated;background:var(--tq-noche);border-color:var(--tq-sombra)}
+.barras{display:grid;gap:6px;margin-top:10px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.barra .pista-b{height:14px;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.barra .pista-b i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:3px;transition:all .35s steps(6,end)}
+.barra .pista-b i.neg{background:var(--coral)}
+.barra .pista-b.centro::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.barra b{font-family:var(--mono);font-size:12px;text-align:right;white-space:nowrap}
+.caras{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.caras figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted)}
+.caras canvas{width:72px;height:72px;image-rendering:pixelated;border-radius:6px;border:2px solid var(--tq-sombra);background:var(--tq-noche)}
+.preguntas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.preguntas button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;cursor:pointer}
+.preguntas button:disabled{opacity:.45;cursor:default}
+.preguntas button.usada{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 8 · Detección de anomalías<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 8 · Lo que no se parece al resto</p>
+    <h1>Nivel 8 · Detección de anomalías</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Clase 17</b><span>Vie 23 abr 2027</span></span><span class="min"></span></a>
+        <a href="#rareza"><span class="when despues">DESPUÉS</span><span class="what"><b>Rareza</b><span>La estrella que parpadea · 2015</span></span><span class="min" data-min="rareza">~15 min</span></a>
+        <a href="#umbral"><span class="when despues">DESPUÉS</span><span class="what"><b>Umbral de anomalía</b><span>Un mes de pitidos · 2013</span></span><span class="min" data-min="umbral">~15 min</span></a>
+        <a href="#aislamiento"><span class="when despues">DESPUÉS</span><span class="what"><b>Aislamiento</b><span>35 órdenes en jueves · 2016</span></span><span class="min" data-min="aislamiento">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Los tres temas van después de la clase 17. En clase trabajas con Tesco y Madoff; aquí practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · RAREZA ============ -->
+  <article class="concepto" id="rareza" aria-labelledby="t-rar">
+    <div class="escena" data-escena="observatorio" data-modo="antes" data-alt="Un observatorio de noche: en la pantalla, la luz de una estrella cae de golpe varias veces y una astrónoma la mira con un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 17</p>
+      <h2 id="t-rar">La estrella que parpadea</h2>
+      <p class="caso">Estados Unidos, otoño de 2015</p>
+      <div class="chips"><span class="chip lime">Rareza</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿rara comparada con qué?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El telescopio espacial Kepler vigiló el brillo de más de 100,000 estrellas para encontrar planetas: cuando uno pasa enfrente, la estrella se apaga un poquito, alrededor de 1 % para un planeta del tamaño de Júpiter, y siempre con el mismo ritmo.</p>
+        <p>Voluntarios del proyecto Planet Hunters señalan una estrella, KIC 8462852, que no hace eso: se apaga hasta <b>15 %</b> en marzo de 2011 y hasta <b>22 %</b> en febrero de 2013, sin ritmo. En septiembre de 2015, <b>Tabetha Boyajian</b>, de Yale, publica el análisis: «¿Dónde está el flujo?». En octubre, el astrónomo <b>Jason Wright</b>, de Penn State, la propone como candidata en su búsqueda de megaestructuras de civilizaciones extraterrestres. El SETI Institute tiene que decidir si le dedica su radiotelescopio.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La estrella más rara entre 100,000. ¿Qué tan probable es que sea obra de extraterrestres?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que decían los datos</h3>
+      <ol class="pistas">
+        <li>Las caídas son irregulares y duran de días a semanas: no son un planeta.</li>
+        <li>No hay brillo extra en infrarrojo, que es la huella típica del polvo caliente alrededor de una estrella. Parecía descartar el polvo.</li>
+        <li>La estrella es de tipo F, madura, sin señales de un disco de polvo de estrella joven.</li>
+      </ol>
+      <p class="body">Pista 4: en un catálogo de estrellas normales, alguna será la más rara solo por azar. Elige cuántas revisas y mira hasta dónde llega la más rara, en desviaciones estándar.</p>
+      <div class="viz">
+        <label class="slider">Estrellas revisadas: <output id="r-nout">1,000</output><input type="range" id="r-n" min="2" max="5" step="1" value="3"></label>
+        <canvas class="fig8" id="r-hist" aria-label="Histograma de la rareza de estrellas simuladas y la más rara por azar"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Rara por azar</small><span class="big" id="r-max">—</span></div>
+          <div class="stat"><small>Caída de 22 %</small><span class="big" id="r-tab">—</span></div>
+        </div>
+        <p class="fine">Rareza en puntajes z con un ruido simulado de 0.1 % en el brillo.</p>
+        <span class="simu">Estrellas simuladas: solo ruido, sin planetas ni polvo.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Rarísima, y sin explicación</h3>
+      <div class="body">
+        <p>El azar explica una estrella de z = 4 en 100,000. No explica una caída de 22 %: esa estrella de verdad es rara. Pero «rara» solo dice que no se parece al resto. No dice por qué.</p>
+        <p>Y el tiempo del radiotelescopio es limitado: lo que se apunta a esta estrella no se apunta a otra.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rareza</h3>
+      <div class="body">
+        <p>Una observación es <b>rara</b> cuando cae lejos de lo que hacen las demás de su <b>grupo de referencia</b>. Se mide con el puntaje z (cuántas desviaciones estándar se aleja del promedio) o con el percentil. La trampa: la rareza depende del grupo con el que comparas. Lo raro en uno es común en otro.</p>
+        <p>Pruébalo con distribuciones inventadas de «la caída más profunda de cada estrella» en tres grupos. La caída es la misma: 22 %.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Grupo de referencia">
+          <button type="button" data-rg="0" aria-pressed="true">Maduras tipo Sol</button>
+          <button type="button" data-rg="1" aria-pressed="false">Con planetas</button>
+          <button type="button" data-rg="2" aria-pressed="false">Jóvenes con disco</button>
+        </div>
+        <canvas class="fig8" id="r-ref" aria-label="Distribución de la caída más profunda en el grupo elegido y la marca del 22 por ciento"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Percentil</small><span class="big" id="r-pct">—</span></div>
+          <div class="stat"><small>Con caída mayor</small><span class="big" id="r-may">—</span></div>
+        </div>
+        <span class="simu">Distribuciones inventadas para enseñar; las estrellas jóvenes con disco sí pueden tener caídas profundas e irregulares.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú decides contra qué grupo se compara.</span>
+import numpy as np
+ref = caidas[grupo == "madura"]                     <span class="c"># el grupo de referencia es una decisión</span>
+z = (x - ref.mean()) / ref.std()
+percentil = (ref &lt; x).mean() * 100</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Rareza</dt><dd>Qué tan lejos cae una observación de lo que hacen las demás de su grupo.</dd>
+        <dt>Puntaje z</dt><dd>(valor − promedio) / desviación estándar. Un z de 3 es raro en datos normales; en millones de datos, aparece varias veces.</dd>
+        <dt>Percentil</dt><dd>Porcentaje del grupo que queda por debajo del valor.</dd>
+        <dt>Grupo de referencia</dt><dd>Contra quién comparas. Cambiarlo cambia qué es raro.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rareza" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges el radiotelescopio del SETI Institute en octubre de 2015. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Apuntar y anunciarlo</button>
+        <button type="button" data-dec aria-pressed="false">Apuntar sin prometer nada</button>
+        <button type="button" data-dec aria-pressed="false">No apuntar</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Raro quiere decir…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rareza">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Polvo, no extraterrestres</h3>
+      <div class="escena" data-escena="observatorio" data-modo="despues" data-alt="El mismo observatorio: frente a la estrella pasa una nube de polvo que tapa más la luz azul que la roja"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="rareza">—</b>. El SETI Institute escuchó la estrella con el Allen Telescope Array durante más de dos semanas y el 5 de noviembre de 2015 informó que no encontró evidencia clara de señales artificiales.</p>
+        <p>Boyajian reunió más de 100,000 dólares en Kickstarter para vigilar la estrella desde tierra. Hubo nuevas caídas en 2017, y en enero de 2018 ella y decenas de coautores mostraron que la estrella se apaga más en unos colores que en otros: eso hace el <b>polvo</b>, no un objeto sólido.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Caída máxima</small><span class="big" data-hud="22 %">—</span></div>
+        <div class="stat"><small>Señales de radio</small><span class="big" data-hud="0">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La falta de brillo infrarrojo parecía descartar el polvo, pero solo descartaba polvo <i>caliente</i> en grandes cantidades. Polvo fino, en poca cantidad o lejos de la estrella, no brilla así y sí tapa la luz de forma distinta según el color.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rareza"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Madoff, unos rendimientos demasiado parejos eran raros, y esa rareza era la razón para investigar. Aquí también la rareza pidió investigar; la explicación salió de otra medición.</span></div>
+      <p class="frase">Raro quiere decir «distinto de su grupo», no «explicado».</p>
+      <p class="src">Fuentes: Boyajian y otros, <a href="https://arxiv.org/abs/1509.03622">«Planet Hunters IX. KIC 8462852 — Where's the flux?»</a>, arXiv 1509.03622; <a href="https://www.space.com/31054-no-alien-megastructure-signal-strange-star.html">Space.com, «No sign of aliens around strange, dimming star»</a> (2015); Universidad de Washington, <a href="https://www.washington.edu/news/2018/01/03/space-dust-not-aliens-two-uw-astronomers-assist-in-new-research-on-mysterious-star/">«Space dust, not aliens»</a> (2018); <a href="https://en.wikipedia.org/wiki/Tabby%27s_Star">Wikipedia, «Tabby's Star»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rareza">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Hackearon la caja?</h3>
+      <p class="body">Un martes, Tacos Don Juan vendió 340 tacos de suadero. El promedio es 120 y casi nunca pasa de 160. Paco jura que alguien hackeó la caja. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rareza" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · UMBRAL DE ANOMALÍA ============ -->
+  <article class="concepto" id="umbral" aria-labelledby="t-umb">
+    <div class="escena" data-escena="uci" data-modo="antes" data-alt="Terapia intensiva de noche: monitores con ondas de pixeles pitan y una enfermera va de cama en cama"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 17</p>
+      <h2 id="t-umb">Un mes de pitidos</h2>
+      <p class="caso">San Francisco, marzo de 2013</p>
+      <div class="chips"><span class="chip lime">Umbral de anomalía</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga cada falsa alarma?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En marzo de 2013, la enfermera e investigadora <b>Barbara Drew</b> y su equipo de la Universidad de California en San Francisco (UCSF) graban <b>todas</b> las alarmas de los monitores en cinco terapias intensivas de adultos: 77 camas y 461 pacientes durante 31 días.</p>
+        <p>Cada monitor decide solo cuándo un ritmo del corazón, una presión o un nivel de oxígeno es una anomalía, con umbrales que se pueden ajustar. Ese mismo abril, la Joint Commission, que acredita hospitales en Estados Unidos, emite una alerta: entre 2009 y 2012 le reportaron 80 muertes relacionadas con alarmas.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Para no perder ninguna emergencia, ¿conviene un umbral muy sensible?</h3>
+      <div class="mc" data-mc="u1"></div>
+    </div>
+
+    <div class="paso locked" data-after="u1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se veía en el piso</h3>
+      <ol class="pistas">
+        <li>Revisar una alarma falsa toma unos segundos: echar un ojo al monitor y al paciente.</li>
+        <li>Muchas alarmas de arritmia salían de cables mal colocados o de derivaciones con señal muy baja.</li>
+        <li>Las arritmias graves de verdad son raras: la mayoría de los latidos raros no necesitan tratamiento.</li>
+      </ol>
+      <p class="body">Pista 4: turno simulado de 12 horas con 8 pacientes. Hay ruido, movimientos y dos emergencias reales. Mueve el umbral de frecuencia cardiaca alta.</p>
+      <div class="viz">
+        <label class="slider">Umbral: <output id="u-uout">120 lpm</output><input type="range" id="u-u" min="100" max="180" step="5" value="120"></label>
+        <canvas class="fig8 pix" id="u-turno" aria-label="Frecuencia cardiaca simulada de 8 pacientes durante 12 horas, con la línea del umbral y las alarmas"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Alarmas del turno</small><span class="big" id="u-al">—</span></div>
+          <div class="stat"><small>Emergencias</small><span class="big" id="u-em">—</span></div>
+        </div>
+        <span class="simu">Turno simulado: los latidos, el ruido y las dos emergencias son inventados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="u1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Unos segundos, cientos de veces</h3>
+      <div class="body">
+        <p>Con el umbral bajo, ves las dos emergencias, pero también decenas de alarmas por nada. Con el umbral alto, el piso se calma y una emergencia pasa de largo.</p>
+        <p>Y quien atiende no es una computadora: es una enfermera con varios pacientes, que aprende rápido qué pitido suele ser «nada».</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="u1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Umbral de anomalía</h3>
+      <div class="body">
+        <p>Un detector da un <b>puntaje</b> a cada lectura y la marca como anomalía si pasa el <b>umbral</b>. Bajar el umbral sube la <b>sensibilidad</b> (atrapas más eventos reales) y también las <b>falsas alarmas</b>. Cuando los eventos reales son muy raros, hasta un detector bueno da muchas falsas por cada verdadera.</p>
+        <p>Pruébalo con puntajes inventados: mueve el umbral y qué tan raros son los eventos.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Umbral del puntaje: <output id="u-tout">2.0</output><input type="range" id="u-t" min="0" max="50" step="1" value="20"></label>
+        <label class="slider">Eventos reales: <output id="u-bout">1 de cada 100</output><input type="range" id="u-b" min="0" max="3" step="1" value="1"></label>
+        <canvas class="fig8" id="u-dist" aria-label="Distribuciones de puntajes de lecturas normales y de eventos reales, con el umbral"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Sensibilidad</small><span class="big" id="u-sen">—</span></div>
+          <div class="stat"><small>Falsas por real</small><span class="big" id="u-fpr">—</span></div>
+        </div>
+        <span class="simu">Puntajes inventados: normales alrededor de 0 y reales alrededor de 3, con desviación 1.</span>
+      </div>
+<pre><span class="c"># Delegas el barrido de umbrales; tú decides cuántas falsas aguanta quien las atiende.</span>
+import numpy as np
+for u in np.arange(1, 4, 0.5):
+    alerta = puntaje &gt; u
+    sens = alerta[real].mean()
+    falsas_por_real = alerta[~real].sum() / max(alerta[real].sum(), 1)
+    print(u, round(sens, 2), round(falsas_por_real, 1))</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Umbral</dt><dd>El valor del puntaje a partir del cual algo se marca como anomalía.</dd>
+        <dt>Sensibilidad</dt><dd>De los eventos reales, cuántos se marcan.</dd>
+        <dt>Falsa alarma</dt><dd>Una marca sobre algo normal. Cuando abundan, la gente deja de hacerles caso.</dd>
+        <dt>Fatiga de alarmas</dt><dd>Cuando tantas alarmas falsas hacen que el personal ignore, silencie o tarde en atender las verdaderas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="u1" data-firma-paso="umbral" data-apuesta="u1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges las terapias intensivas. ¿Qué haces con los umbrales de los monitores?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejar los de fábrica</button>
+        <button type="button" data-dec aria-pressed="false">Ajustar por paciente y medir</button>
+        <button type="button" data-dec aria-pressed="false">Hacerlos más sensibles</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un umbral se pone para…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-umbral">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>2.5 millones en un mes</h3>
+      <div class="escena" data-escena="uci" data-modo="despues" data-alt="La misma terapia intensiva: el contador de alarmas se dispara a millones y la enfermera ya no voltea"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="umbral">—</b>. En 31 días, los monitores dieron <b>2,558,760 alarmas</b>. Las audibles fueron 381,560: unas <b>187 por cama al día</b>. De 12,671 alarmas de arritmia revisadas una por una, el <b>88.8 %</b> eran falsas.</p>
+        <p>Y de las alarmas de taquicardia ventricular verdaderas, el 93 % no duraron lo suficiente para necesitar tratamiento. El estudio se publicó en octubre de 2014. Entre sus recomendaciones: que los monitores pidan ajustar los umbrales a cada paciente, que usen todas las derivaciones disponibles y que la fibrilación auricular solo avise al empezar y al terminar.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Por cama al día</small><span class="big" data-hud="187">—</span></div>
+        <div class="stat"><small>Arritmia falsa</small><span class="big" data-hud="88.8 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Unos segundos por alarma suena barato. Pero 187 al día por cama, casi todas falsas, enseñan a no voltear. El costo de una falsa alarma no son sus segundos: es la verdadera que llega después y nadie atiende.</p>
+      <p class="veredicto" data-veredicto="u1"></p>
+      <p class="veredicto" data-eco-frase="umbral"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Madoff hubo avisos que llegaron a la autoridad y no se atendieron a tiempo. Detectar no basta: alguien tiene que poder escuchar cada aviso.</span></div>
+      <p class="frase">Un umbral no se pone para no perder nada; se pone para que alguien siga escuchando.</p>
+      <p class="src">Fuentes: Drew y otros, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4206416">«Insights into the problem of alarm fatigue with physiologic monitor devices»</a>, PLOS ONE (2014); UCSF, <a href="https://www.ucsf.edu/news/2014/10/119601/hospital-logs-staggering-25-million-alarms-just-month">«Hospital logs staggering 2.5 million alarms in just one month»</a>; UPI, <a href="https://www.upi.com/Science_News/Technology/2013/04/10/Joint-Commission-warns-of-alarm-fatigue/UPI-43841365567671/">«Joint Commission warns of alarm fatigue»</a> (2013).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-umbral">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El refri que no se calla</h3>
+      <p class="body">La alarma del refrigerador de Tacos Don Juan suena cuando pasa de 4 °C. Abren la puerta 200 veces al día y suena 150. Ya nadie le hace caso. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="u2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="umbral" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · AISLAMIENTO ============ -->
+  <article class="concepto" id="aislamiento" aria-labelledby="t-ais">
+    <div class="escena" data-escena="fed" data-modo="antes" data-alt="Oficina de pagos en Nueva York: llegan mensajes uno tras otro a una terminal, mientras en Dhaka el banco está cerrado por fin de semana"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 17</p>
+      <h2 id="t-ais">35 órdenes en jueves</h2>
+      <p class="caso">Nueva York y Dhaka, febrero de 2016</p>
+      <div class="chips"><span class="chip lime">Aislamiento</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿con cuántas preguntas se separa?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El banco central de Bangladesh guarda parte de sus reservas en el <b>Banco de la Reserva Federal de Nueva York</b>. El <b>jueves 4 de febrero de 2016</b>, poco antes de las 10 de la mañana en Nueva York, llega por la red SWIFT una orden de pago a nombre del banco de Bangladesh. En cuatro horas llegan 34 más: en total, unos <b>951 millones de dólares</b>.</p>
+        <p>Las órdenes traen las claves correctas del banco. En Dhaka empieza el fin de semana. El personal de pagos de la Fed tiene que decidir qué hace con ellas.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué tan fácil era ver que estas órdenes no se parecían a las de siempre?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el historial</h3>
+      <ol class="pistas">
+        <li>Las órdenes venían autenticadas por SWIFT, con los códigos del banco de Bangladesh.</li>
+        <li>En los ocho meses anteriores, ninguna de sus 285 órdenes había ido a una persona; casi todas estas iban a cuentas personales.</li>
+        <li>Antes llegaban menos de dos órdenes por día hábil. Las nuevas no traían el nombre del banco corresponsal, el siguiente paso de la cadena de pago.</li>
+      </ol>
+      <p class="body">Pista 4: un historial simulado de 285 órdenes normales y una nueva. Haz preguntas de sí o no y mira cuántas hacen falta para dejarla sola.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Orden a aislar">
+          <button type="button" data-ao="0" aria-pressed="true">La orden nueva</button>
+          <button type="button" data-ao="1" aria-pressed="false">Una orden normal</button>
+        </div>
+        <div class="preguntas" id="a-preg"></div>
+        <div class="stats">
+          <div class="stat"><small>Siguen con ella</small><span class="big" id="a-quedan">—</span></div>
+          <div class="stat"><small>Preguntas usadas</small><span class="big" id="a-usadas">—</span></div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="a-reini">Empezar de nuevo</button></div>
+        <span class="simu">Historial simulado con los rasgos que reportó Reuters; los montos son inventados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Las revisiones miraban otra cosa</h3>
+      <div class="body">
+        <p>Con una o dos preguntas, la orden nueva queda sola; una normal se esconde entre cientos. Pero las revisiones automáticas de la Fed miraban el formato, la autenticación y las listas de sanciones, no si la orden se parecía a las de siempre de ese cliente.</p>
+        <p>Y lo que pasa los filtros se paga solo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Aislamiento</h3>
+      <div class="body">
+        <p>El <b>bosque de aislamiento</b> (<i>Isolation Forest</i>) no describe lo normal: corta los datos al azar, una columna y un valor a la vez, hasta que cada punto queda solo. Las anomalías son <b>pocas y distintas</b>, así que quedan solas con pocos cortes. Repite con muchos árboles y promedia: menos cortes, más anómalo.</p>
+        <p>Pruébalo con pagos inventados según monto y hora. Aísla uno normal y uno raro, y luego corre el bosque.</p>
+      </div>
+      <div class="viz">
+        <div class="row" style="justify-content:center;margin-top:0">
+          <button class="btn ghost" type="button" id="a-norm">Aislar uno normal</button>
+          <button class="btn ghost" type="button" id="a-raro">Aislar uno raro</button>
+          <button class="btn" type="button" id="a-bosque">Bosque de 100 árboles</button>
+        </div>
+        <canvas class="fig8" id="a-cortes" aria-label="Pagos inventados por monto y hora con los cortes al azar que aíslan un punto"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Cortes</small><span class="big" id="a-cor">—</span></div>
+          <div class="stat"><small>Normal / raro</small><span class="big" id="a-prom">—</span></div>
+        </div>
+        <span class="simu">Pagos inventados: 200 normales y 4 raros.</span>
+      </div>
+<pre><span class="c"># Delegas el modelo; tú revisas qué órdenes marca y por qué se separan.</span>
+from sklearn.ensemble import IsolationForest
+bosque = IsolationForest(n_estimators=200, contamination=0.01).fit(X)
+puntaje = bosque.score_samples(X)          <span class="c"># más bajo = se aísla con menos cortes</span>
+sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Aislamiento</dt><dd>Separar un punto de todos los demás con cortes. Lo raro se aísla rápido.</dd>
+        <dt>Isolation Forest</dt><dd>Algoritmo de Liu, Ting y Zhou (2008): muchos árboles de cortes al azar; el puntaje es el promedio de cortes para aislar cada punto.</dd>
+        <dt>Profundidad</dt><dd>Cuántos cortes hicieron falta. Poca profundidad, más sospecha.</dd>
+        <dt>Contaminación</dt><dd>La fracción de datos que esperas que sean anomalías; fija el umbral del puntaje.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="aislamiento" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Trabajas en pagos de la Fed el jueves 4 de febrero. ¿Qué haces con las órdenes que pasan el formato?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Pagarlas: están autenticadas</button>
+        <button type="button" data-dec aria-pressed="false">Retenerlas y llamar a Dhaka</button>
+        <button type="button" data-dec aria-pressed="false">Pagar solo las chicas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Lo que se aísla con pocas preguntas…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-aislamiento">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Salieron 101 millones</h3>
+      <div class="escena" data-escena="fed" data-modo="despues" data-alt="La misma oficina: cinco monedas salen hacia Manila y Colombo; la de Colombo regresa y las demás órdenes quedan detenidas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="aislamiento">—</b>. La Fed rechazó primero las 35 órdenes por errores de formato. Llegaron corregidas y <b>cinco se pagaron de forma automática: 101 millones de dólares</b>. Las otras 30 quedaron retenidas; al revisarlas a mano, el personal notó la palabra «Jupiter», igual al nombre de un buque y una naviera con sanciones de Estados Unidos. Era la calle de una sucursal bancaria en Makati, en Manila.</p>
+        <p>Los 20 millones que iban a Sri Lanka se recuperaron: Deutsche Bank pidió aclaración porque el beneficiario decía «Fandation» en lugar de «Foundation». Los 81 millones que fueron a Filipinas pasaron por cuentas personales y casinos. El gobernador del banco de Bangladesh renunció en marzo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Pedidos</small><span class="big" data-hud="951 mdd">—</span></div>
+        <div class="stat"><small>Pagados</small><span class="big" data-hud="101 mdd">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> La autenticación SWIFT probaba que se usaron las claves del banco, no que el banco quisiera pagar: los atacantes las tenían. La anomalía no estaba en la firma, sino en el patrón: personas en vez de bancos, 35 órdenes en un día, sin banco corresponsal.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="aislamiento"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Madoff, los papeles estaban en orden y lo extraño era el patrón. Aquí, las claves eran correctas y lo extraño era a quién y cuánto se pagaba.</span></div>
+      <p class="frase">Lo raro se aísla con pocas preguntas; si nadie las hace, pasa.</p>
+      <p class="src">Fuentes: Krishna N. Das y Jonathan Spicer, Reuters, <a href="https://www.businessinsurance.com/new-york-fed-bangladesh-bank-cyber-security-heist-fireeye-jupiter/">«How the New York Fed fumbled over the Bangladesh Bank heist»</a> (2016, reproducido en Business Insurance); <a href="https://en.wikipedia.org/wiki/Bangladesh_Bank_robbery">Wikipedia, «Bangladesh Bank robbery»</a>; Liu, Ting y Zhou, «Isolation Forest», IEEE ICDM (2008).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-aislamiento">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>3,000 tickets y un posible robo</h3>
+      <p class="body">En la caja de Tacos Don Juan hay 3,000 tickets del mes. Paco quiere revisarlos uno por uno para buscar robos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="aislamiento" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 8 · Detección de anomalías</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    r1: { a: 1, opts: [
+      "Muy probable: ninguna explicación natural encaja",
+      "Rara solo dice que no se parece al resto; falta comparar explicaciones",
+      "Nula: seguro es una falla del telescopio",
+      "Lo resolverá el comité interplanetario en su junta anual" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La junta anual se pospuso por falta de sala. " + REGISTRADA] },
+    r2: { a: 2, opts: [
+      "Hackeo seguro: es rarísimo",
+      "Turnarlo al comité de suadero con copia al de pastor",
+      "Es raro: revisar primero explicaciones comunes, como un pedido grande o un evento cerca",
+      "Borrar el dato: lo raro arruina el promedio" ],
+      fb: ["Raro no es lo mismo que hackeo. Falta descartar lo común.", "El comité de pastor contestó que no le corresponde.", "Eso. La rareza pide investigar; la explicación sale de revisar qué pasó ese martes.", "Si borras lo raro, nunca sabrás si era un pedido para una fiesta o un error de la caja."] },
+    u1: { a: 2, opts: [
+      "Sí: más alarmas, más seguridad",
+      "No: hay que apagar las alarmas de arritmia",
+      "Depende de cuántas falsas genere: si casi todas son falsas, las verdaderas se ignoran",
+      "Que lo decida el comité de pitidos, por mayoría de pitidos" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La votación terminó empatada en pitidos. " + REGISTRADA] },
+    u2: { a: 0, opts: [
+      "Agregar un tiempo: que suene si pasa de 4 °C por más de 10 minutos seguidos",
+      "Desconectarla",
+      "Bajarla a 2 °C, para más seguridad",
+      "Pegarle un letrero de «favor de no pitar» firmado por la gerencia" ],
+      fb: ["Eso. Una puerta abierta sube la temperatura unos minutos; una falla, por horas. Pedir que dure separa lo normal de lo grave.", "Sin alarma, la falla real pasará sin que nadie lo sepa.", "Así sonará todavía más, y nadie le hará caso.", "El refri no sabe leer. Siguió pitando."] },
+    a1: { a: 0, opts: [
+      "Muy fácil: bastaban pocas preguntas para separarlas del resto",
+      "Imposible: traían las claves correctas del banco",
+      "Solo con un modelo de inteligencia artificial muy complejo",
+      "Había que esperar al informe trimestral del comité de pagos" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El informe trimestral llegó en mayo. " + REGISTRADA] },
+    a2: { a: 3, opts: [
+      "Revisar los 3,000 en orden, del primero al último",
+      "Pedir al comité de tickets que elija cuáles revisar por sorteo de cumpleaños",
+      "Revisar solo los de más de 1,000 pesos",
+      "Buscar los que se separan con pocas preguntas (hora rara, descuento enorme, cajero que nunca cobra) y revisar esos primero" ],
+      fb: ["Se puede, pero tarda y cansa: al ticket 2,000 ya nadie ve nada.", "El sorteo cayó en el cumpleaños de Paco: revisaron sus propios tickets.", "Un robo puede ser de tickets chicos. Una sola regla deja pasar lo que no se parece en otras columnas.", "Eso. Lo raro se aísla rápido en varias columnas a la vez; empiezas por ahí y revisas a mano."] },
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hud = window.hud || ((el, v) => { el.textContent = v; }), golpe = window.golpe || (async () => {}), mosaico = window.mosaico || (() => {}), sellar = window.sellar || (() => {});
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const LETRA = "ABCDE";
+  const limpiar = (el) => { el.textContent = "—"; delete el.dataset.v; };
+  // Paleta para grupos (tokens de la capa arcade)
+  const GRUPO = ["--tq-comal", "--tq-anil", "--tq-salsa", "--teal", "--tq-rosa", "--tq-oro", "--tq-vidrio"];
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  const alDesbloquear = {};
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+    if (alDesbloquear[clave]) alDesbloquear[clave].forEach((f) => f());
+  }
+  // Dibuja una figura cuando su paso se destapa (los pasos tapados miden 0 de ancho en algunos navegadores).
+  const cuando = (clave, f) => { (alDesbloquear[clave] = alDesbloquear[clave] || []).push(f); };
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+  // ---------- utilidades de figuras ----------
+  // Lienzo nítido al tamaño real; devuelve el contexto con unidades CSS.
+  function lienzo(cv, alto) {
+    const w = Math.max(240, cv.clientWidth || cv.parentElement.clientWidth || 320), h = alto || Math.round(w * 0.62), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px";
+    const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    return { x, w, h };
+  }
+  const color = (k) => css(GRUPO[k % GRUPO.length]);
+  // k-means sencillo (Lloyd) sobre puntos [x, y]
+  function kmeans(P, k, iters = 30, ini) {
+    let C = ini ? ini.map((c) => c.slice()) : [];
+    if (!ini) { // k-means++ simplificado
+      C.push(P[Math.floor(Math.random() * P.length)].slice());
+      while (C.length < k) {
+        const d = P.map((p) => Math.min(...C.map((c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2)));
+        let r = Math.random() * d.reduce((a, b) => a + b, 0), j = 0; while (r > d[j] && j < P.length - 1) { r -= d[j]; j++; }
+        C.push(P[j].slice());
+      }
+    }
+    let A = new Array(P.length).fill(0);
+    for (let it = 0; it < iters; it++) {
+      A = P.map((p) => { let b = 0, bd = Infinity; C.forEach((c, j) => { const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2; if (d < bd) { bd = d; b = j; } }); return b; });
+      const S = C.map(() => [0, 0, 0]); P.forEach((p, i) => { S[A[i]][0] += p[0]; S[A[i]][1] += p[1]; S[A[i]][2]++; });
+      C = C.map((c, j) => (S[j][2] ? [S[j][0] / S[j][2], S[j][1] / S[j][2]] : c));
+    }
+    const inercia = P.reduce((s, p, i) => s + (p[0] - C[A[i]][0]) ** 2 + (p[1] - C[A[i]][1]) ** 2, 0);
+    return { C, A, inercia };
+  }
+  function silueta(P, A, k) {
+    let s = 0;
+    for (let i = 0; i < P.length; i++) {
+      const sum = new Array(k).fill(0), n = new Array(k).fill(0);
+      for (let j = 0; j < P.length; j++) { if (i === j) continue; sum[A[j]] += Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); n[A[j]]++; }
+      const a = n[A[i]] ? sum[A[i]] / n[A[i]] : 0; let b = Infinity;
+      for (let c = 0; c < k; c++) if (c !== A[i] && n[c]) b = Math.min(b, sum[c] / n[c]);
+      s += b === Infinity ? 0 : (b - a) / Math.max(a, b);
+    }
+    return s / P.length;
+  }
+
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+
+  // =============== 1 · RAREZA ===============
+  // Pista 4: estrellas de puro ruido; la más rara crece con el tamaño del catálogo.
+  function catalogo() {
+    const n = 10 ** +$("#r-n").value; $("#r-nout").textContent = fmt(n);
+    const bins = new Array(40).fill(0); let mx = -Infinity;
+    for (let i = 0; i < n; i++) { const z = gauss(); if (z > mx) mx = z; const b = Math.floor((z + 5) * 4); if (b >= 0 && b < 40) bins[b]++; }
+    hud($("#r-max"), "z = " + num(mx, 1)); hud($("#r-tab"), "z = 220");
+    const cv = $("#r-hist"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, B = 22, bw = (w - L - 70) / 40, top = Math.max(...bins);
+    bins.forEach((v, i) => { const hh = (h - B - 14) * Math.sqrt(v / top); x.fillStyle = css("--teal"); x.fillRect(L + i * bw, h - B - hh, bw - 1, hh); });
+    const X = (z) => L + (z + 5) * 4 * bw;
+    x.fillStyle = css("--muted"); x.font = "11px Inter"; [-4, -2, 0, 2, 4].forEach((z) => x.fillText(String(z), X(z) - 4, h - 6));
+    x.strokeStyle = css("--coral"); x.lineWidth = 2; x.beginPath(); x.moveTo(X(Math.min(5, mx)), 10); x.lineTo(X(Math.min(5, mx)), h - B); x.stroke();
+    x.fillStyle = css("--coral"); x.fillText("la más rara", X(Math.min(5, mx)) - 30, 10);
+    x.fillStyle = css("--amber"); x.fillText("22 % → z = 220 ⟶", w - 112, h / 2);
+  }
+  $("#r-n").addEventListener("input", catalogo); cuando("r1", catalogo);
+
+  // Herramienta: la misma caída contra tres grupos de referencia (lognormales inventadas)
+  const GRUPOS_R = [[0.05, 0.8], [0.8, 0.7], [8, 0.9]];
+  const muestraR = GRUPOS_R.map(([med, s]) => Array.from({ length: 2000 }, () => med * Math.exp(s * gauss())));
+  let rg = 0;
+  function referencia() {
+    const m = muestraR[rg], may = m.filter((v) => v > 22).length, pc = (1 - may / m.length) * 100;
+    hud($("#r-pct"), num(pc, pc > 99 ? 2 : 0)); hud($("#r-may"), `${fmt(may)} de 2,000`);
+    const cv = $("#r-ref"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, R = 10, B = 22;
+    const X = (v) => L + (Math.log10(v) + 2) / 4 * (w - L - R), bins = new Array(48).fill(0);
+    m.forEach((v) => { const b = Math.floor((Math.log10(v) + 2) / 4 * 48); if (b >= 0 && b < 48) bins[b]++; });
+    const top = Math.max(...bins), bw = (w - L - R) / 48;
+    bins.forEach((v, i) => { const hh = (h - B - 14) * v / top; x.fillStyle = css("--teal"); x.fillRect(L + i * bw, h - B - hh, bw - 1, hh); });
+    x.fillStyle = css("--muted"); x.font = "11px Inter"; [0.01, 0.1, 1, 10, 100].forEach((v) => x.fillText(num(v, v < 1 ? 2 : 0) + " %", X(v) - 12, h - 6));
+    x.strokeStyle = css("--coral"); x.lineWidth = 3; x.beginPath(); x.moveTo(X(22), 8); x.lineTo(X(22), h - B); x.stroke(); x.fillStyle = css("--coral"); x.fillText("22 %", X(22) - 36, 14);
+  }
+  $$("[data-rg]").forEach((b) => (b.onclick = () => { rg = +b.dataset.rg; $$("[data-rg]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); referencia(); }));
+  cuando("r1", referencia);
+
+  // =============== 2 · UMBRAL ===============
+  // Pista 4: 8 pacientes, 12 horas, una lectura cada 2 minutos (360 por paciente).
+  const PACS = Array.from({ length: 8 }, (_, p) => {
+    const base = 72 + Math.random() * 25, s = [];
+    for (let i = 0; i < 360; i++) s.push(base + 5 * gauss() + 8 * Math.sin(i / 40 + p));
+    for (let k = 0; k < 7; k++) { const i = Math.floor(Math.random() * 355), alto = 25 + Math.random() * 60; for (let j = 0; j < 1 + Math.floor(Math.random() * 2); j++) s[i + j] += alto; } // movimiento y cables
+    return s;
+  });
+  const EMERG = [[2, 120, 186], [5, 250, 152]]; // paciente, inicio, pico
+  EMERG.forEach(([p, i0, pico]) => { for (let j = 0; j < 12; j++) PACS[p][i0 + j] = pico - 4 + 4 * gauss(); });
+  function turno() {
+    const u = +$("#u-u").value; $("#u-uout").textContent = u + " lpm";
+    let al = 0; PACS.forEach((s) => s.forEach((v, i) => { if (v > u && (i === 0 || s[i - 1] <= u)) al++; }));
+    const vistas = EMERG.filter(([p, i0]) => PACS[p].slice(i0, i0 + 12).some((v) => v > u)).length;
+    hud($("#u-al"), String(al)); hud($("#u-em"), `${vistas} de 2`);
+    const cv = $("#u-turno"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.7)), fila = h / 8, X = (i) => 6 + i / 359 * (w - 12), Y = (p, v) => p * fila + fila - 4 - (Math.min(200, v) - 50) / 150 * (fila - 8);
+    x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, w, h);
+    PACS.forEach((s, p) => {
+      x.strokeStyle = css("--tq-pared"); x.beginPath(); x.moveTo(0, p * fila); x.lineTo(w, p * fila); x.stroke();
+      x.strokeStyle = css("--tq-vidrio"); x.lineWidth = 1; x.beginPath(); s.forEach((v, i) => (i ? x.lineTo(X(i), Y(p, v)) : x.moveTo(X(i), Y(p, v)))); x.stroke();
+      x.strokeStyle = css("--tq-comal"); x.setLineDash([3, 3]); x.beginPath(); x.moveTo(0, Y(p, u)); x.lineTo(w, Y(p, u)); x.stroke(); x.setLineDash([]);
+      s.forEach((v, i) => { if (v > u && (i === 0 || s[i - 1] <= u)) { x.fillStyle = css("--tq-salsa"); x.fillRect(X(i) - 2, p * fila + 2, 4, 4); } });
+    });
+    EMERG.forEach(([p, i0]) => { x.strokeStyle = css("--tq-crema"); x.strokeRect(X(i0) - 3, p * fila + 1, X(i0 + 12) - X(i0) + 6, fila - 2); });
+    x.fillStyle = css("--tq-crema"); x.font = "8px 'Press Start 2P', monospace"; x.fillText("EMERGENCIA", Math.min(w - 90, X(EMERG[0][1]) + 12), EMERG[0][0] * fila + 12);
+  }
+  $("#u-u").addEventListener("input", turno); cuando("u1", turno);
+
+  // Herramienta: dos distribuciones de puntaje y el umbral
+  const BASES = [10, 100, 1000, 10000];
+  function umbral() {
+    const t = +$("#u-t").value / 10, b = 1 / BASES[+$("#u-b").value];
+    $("#u-tout").textContent = num(t, 1); $("#u-bout").textContent = "1 de cada " + fmt(1 / b);
+    const sens = 1 - Phi(t - 3), fpr = 1 - Phi(t), fpr_real = sens > 0 ? (fpr * (1 - b)) / (sens * b) : Infinity;
+    hud($("#u-sen"), Math.round(sens * 100) + " %"); hud($("#u-fpr"), isFinite(fpr_real) ? (fpr_real >= 10 ? fmt(fpr_real) : num(fpr_real, 1)) : "—");
+    const cv = $("#u-dist"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, B = 22, X = (z) => L + (z + 3) / 9 * (w - 2 * L), Y = (d) => h - B - d / 0.4 * (h - B - 16);
+    const curva = (mu, col, alfa) => { x.beginPath(); x.moveTo(X(-3), Y(0)); for (let z = -3; z <= 6; z += 0.05) x.lineTo(X(z), Y(Math.exp(-((z - mu) ** 2) / 2) / 2.5066)); x.lineTo(X(6), Y(0)); x.globalAlpha = alfa; x.fillStyle = col; x.fill(); x.globalAlpha = 1; x.strokeStyle = col; x.stroke(); };
+    curva(0, css("--teal"), 0.18); curva(3, css("--coral"), 0.18);
+    x.fillStyle = "rgba(0,0,0,.06)"; x.fillRect(X(t), 10, X(6) - X(t), h - B - 10);
+    x.strokeStyle = css("--ink"); x.lineWidth = 2; x.beginPath(); x.moveTo(X(t), 8); x.lineTo(X(t), h - B); x.stroke(); x.lineWidth = 1;
+    x.font = "11px Inter"; x.fillStyle = css("--teal"); x.fillText("normales", X(0) - 24, Y(0.42)); x.fillStyle = css("--coral"); x.fillText("eventos reales", X(3) - 34, Y(0.42));
+    x.fillStyle = css("--muted"); [-2, 0, 2, 4, 6].forEach((z) => x.fillText(String(z), X(z) - 3, h - 6)); x.fillStyle = css("--ink"); x.fillText("alarma →", Math.min(X(t) + 4, w - 60), 20);
+  }
+  $("#u-t").addEventListener("input", umbral); $("#u-b").addEventListener("input", umbral); cuando("u1", umbral);
+
+  // =============== 3 · AISLAMIENTO ===============
+  // Pista 4: 285 órdenes normales simuladas y la nueva.
+  const ORD = Array.from({ length: 285 }, () => ({ persona: 0, monto: Math.exp(0.6 + 1.3 * gauss()), dia: 1 + Math.floor(Math.random() * 2), corr: 1, manana: Math.random() < 0.5 ? 1 : 0 }));
+  const NUEVA = { persona: 1, monto: 20, dia: 35, corr: 0, manana: 1 };
+  const PREG = [["¿Va a una persona?", (o) => o.persona === 1], ["¿Más de 15 millones?", (o) => o.monto > 15], ["¿Día con más de 5 órdenes?", (o) => o.dia > 5], ["¿Sin banco corresponsal?", (o) => o.corr === 0], ["¿Llegó en la mañana?", (o) => o.manana === 1]];
+  let aObj = NUEVA, aSet = null, aUsadas = 0;
+  function aReini() {
+    aSet = ORD.concat([NUEVA]).filter((o) => o !== aObj); aUsadas = 0;
+    $("#a-preg").innerHTML = PREG.map(([t], i) => `<button type="button" data-pq="${i}">${t}</button>`).join("");
+    $$("[data-pq]").forEach((b) => (b.onclick = () => { const f = PREG[+b.dataset.pq][1], r = f(aObj); aSet = aSet.filter((o) => f(o) === r); aUsadas++; b.disabled = true; b.classList.add("usada"); b.textContent += r ? " Sí" : " No"; aPintar(); }));
+    aPintar();
+  }
+  function aPintar() { hud($("#a-quedan"), aSet.length ? fmt(aSet.length) : "0: sola"); hud($("#a-usadas"), String(aUsadas)); }
+  $$("[data-ao]").forEach((b) => (b.onclick = () => { aObj = +b.dataset.ao ? ORD[Math.floor(Math.random() * ORD.length)] : NUEVA; $$("[data-ao]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); aReini(); }));
+  $("#a-reini").onclick = aReini; aReini();
+
+  // Herramienta: cortes al azar en 2 columnas (monto en escala log y hora)
+  const PAG = Array.from({ length: 200 }, () => [gauss() * 0.8, gauss() * 0.9]).concat([[3.4, -2.6], [-3.1, 2.8], [3.6, 2.4], [2.9, 3.1]]);
+  const RAROS = [200, 201, 202, 203];
+  function arbol(idx) { // devuelve los cortes hasta aislar el punto idx
+    let S = PAG.map((_, i) => i), cortes = [], caja = [-4.5, 4.5, -4.5, 4.5];
+    while (S.length > 1 && cortes.length < 40) {
+      const d = Math.random() < 0.5 ? 0 : 1, vals = S.map((i) => PAG[i][d]), lo = Math.min(...vals), hi = Math.max(...vals);
+      if (hi - lo < 1e-9) break;
+      const c = lo + Math.random() * (hi - lo), lado = PAG[idx][d] < c;
+      cortes.push({ d, c, caja: caja.slice() });
+      S = S.filter((i) => (PAG[i][d] < c) === lado);
+      if (d === 0) { if (lado) caja[1] = c; else caja[0] = c; } else { if (lado) caja[3] = c; else caja[2] = c; }
+    }
+    return cortes;
+  }
+  let aTimer = 0, PROM = null;
+  function aDibujar(cortes = [], k = 0, idx = -1) {
+    const cv = $("#a-cortes"); if (!cv.clientWidth) return;
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.62)), X = (v) => 10 + (v + 4.5) / 9 * (w - 20), Y = (v) => 10 + (v + 4.5) / 9 * (h - 30);
+    x.fillStyle = css("--muted"); x.font = "11px Inter"; x.fillText("monto (escala log) →", w - 130, h - 4); x.fillText("hora ↓", 12, h - 4);
+    PAG.forEach((p, i) => { let c = css("--teal"); if (PROM) { const t = Math.max(0, Math.min(1, (PROM[i] - 3) / 6)); c = `hsl(${Math.round(t * 170)},60%,45%)`; } x.fillStyle = c; x.fillRect(X(p[0]) - 2.5, Y(p[1]) - 2.5, 5, 5); });
+    x.strokeStyle = css("--coral"); x.lineWidth = 1.5;
+    cortes.slice(0, k).forEach((ct) => { x.beginPath(); if (ct.d === 0) { x.moveTo(X(ct.c), Y(ct.caja[2])); x.lineTo(X(ct.c), Y(ct.caja[3])); } else { x.moveTo(X(ct.caja[0]), Y(ct.c)); x.lineTo(X(ct.caja[1]), Y(ct.c)); } x.stroke(); });
+    if (idx >= 0) { x.strokeStyle = css("--ink"); x.lineWidth = 2.5; x.beginPath(); x.arc(X(PAG[idx][0]), Y(PAG[idx][1]), 8, 0, 7); x.stroke(); }
+  }
+  function aislar(idx) {
+    clearInterval(aTimer); const cortes = arbol(idx); let k = 0;
+    if (REDUCIR) { aDibujar(cortes, cortes.length, idx); hud($("#a-cor"), String(cortes.length)); return; }
+    aDibujar([], 0, idx); aTimer = setInterval(() => { k++; aDibujar(cortes, k, idx); hud($("#a-cor"), String(k)); if (k >= cortes.length) clearInterval(aTimer); }, 220);
+  }
+  $("#a-norm").onclick = () => aislar(Math.floor(Math.random() * 200));
+  $("#a-raro").onclick = () => aislar(RAROS[Math.floor(Math.random() * 4)]);
+  $("#a-bosque").onclick = () => {
+    clearInterval(aTimer);
+    PROM = PAG.map((_, i) => { let s = 0; for (let t = 0; t < 100; t++) s += arbol(i).length; return s / 100; });
+    const n = PROM.slice(0, 200).reduce((a, b) => a + b, 0) / 200, r = RAROS.reduce((a, i) => a + PROM[i], 0) / 4;
+    aDibujar(); hud($("#a-prom"), `${num(n, 1)} / ${num(r, 1)}`); hud($("#a-cor"), "—");
+  };
+  cuando("a1", () => aDibujar());
+
+  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (desbloqueados.has("r1")) { catalogo(); referencia(); } if (desbloqueados.has("u1")) { turno(); umbral(); } if (desbloqueados.has("a1")) aDibujar(); }, 200); });
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

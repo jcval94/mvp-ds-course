@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 11 · Mini-proyecto</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre las fases de un proyecto de datos: pregunta, datos, análisis, evaluación y comunicación. Cinco proyectos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 11 · Mini-proyecto: estilo v2 con las reglas de la auditoría de la ola 3. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 7) ===== */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px;margin:10px auto 0}
+.tile{position:relative;aspect-ratio:1;border-radius:4px;background:var(--tq-noche);border:2px solid var(--tq-sombra);overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tile b{position:absolute;right:2px;bottom:2px;font-family:var(--pixel);font-size:9px;padding:2px 3px;border-radius:2px;background:var(--tq-crema);color:var(--tq-tinta)}
+.tile b.ok{background:var(--lime);color:var(--navy)}
+.tile b.no{background:var(--tq-salsa);color:#fff}
+.tile i{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--tq-comal);color:var(--tq-comal-texto);padding:1px 3px;border-radius:2px}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.genes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.genes i{display:block;aspect-ratio:1;background:var(--tq-vacio);border-radius:1px;transition:background .2s}
+.genes i.on{background:var(--tq-comal-claro)}
+.genes i.v1{background:var(--tq-rosa-oscuro)}.genes i.v2{background:var(--tq-rosa)}.genes i.v3{background:var(--tq-naranja)}
+.genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
+.split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:12px;font-size:13px;align-items:stretch}
+.matriz .h{font-size:11px;color:var(--muted);font-weight:700;text-align:center;align-self:end}
+.matriz .v{font-size:11px;color:var(--muted);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.celda{border:0;border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;min-height:64px;display:grid;align-content:center;gap:2px;font:inherit;color:var(--tq-crema);background:var(--tq-panel);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.celda b{font-family:var(--pixel);font-size:clamp(13px,4vw,18px);line-height:1.2}
+.celda small{font-size:11px;font-weight:600;opacity:.9}
+.celda.tp{box-shadow:inset 0 0 0 3px var(--lime)}.celda.fn{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.celda.fp{box-shadow:inset 0 0 0 3px var(--tq-comal)}.celda.tn{box-shadow:inset 0 0 0 3px var(--tq-anil)}
+.celda[aria-pressed="true"]{background:var(--tq-tinta);outline:3px solid var(--tq-crema);outline-offset:-6px}
+canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
+.maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
+.maleta.amenaza.visto{background:var(--tq-salsa)}
+.maleta.alarma{outline:2px solid var(--tq-comal-claro);outline-offset:1px}
+.maleta.visto::after{content:attr(data-c);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-crema)}
+
+
+/* ===== agregados del Nivel 11 ===== */
+.fila{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 64px}
+.fila b{font-family:var(--font);font-weight:600;font-size:13px}
+.pista-b{display:block;height:18px;background:var(--tq-vacio);border-radius:4px;overflow:hidden}
+.pista-b i{display:block;height:100%;transition:width .35s}
+.casitas.cien{grid-template-columns:repeat(20,minmax(0,1fr));max-width:420px;margin:10px auto 0}
+.casitas i.mal{background:var(--tq-salsa)}
+.casitas i.ok{background:var(--lime)}
+.casitas i.anil{background:var(--tq-anil)}
+.lector{margin-top:12px;background:var(--paper);border:1.5px dashed var(--teal);border-radius:12px;padding:10px 12px;font-size:15px}
+.lector b{font-family:var(--mono);font-size:12px;color:var(--teal-dark);display:block}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk button::before{content:"☐ ";}
+.chk button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.chk button[aria-pressed="true"]::before{content:"☑ ";}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.reg{font-family:var(--mono);font-size:11px;line-height:1.35;border-radius:6px;padding:6px;background:var(--tq-panel);color:var(--tq-crema);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.reg.unico{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.reg.k2{box-shadow:inset 0 0 0 3px var(--tq-comal)}
+.reg.k3{box-shadow:inset 0 0 0 3px var(--lime)}
+.franjas{display:flex;height:70px;border-radius:6px;overflow:hidden;margin-top:10px}
+.franjas i{flex:1}
+.cuadras{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:360px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.cuadras i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-pared);position:relative}
+.cuadras i b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-tinta)}
+.pregunta{margin-top:12px;font-size:17px;font-weight:700;background:var(--paper);border-radius:12px;padding:12px;border:1.5px solid var(--line)}
+.fotos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.fotos i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--tq-naranja) 0 30%,var(--tq-ladrillo) 31% 60%,var(--tq-sombra) 61%);position:relative}
+.fotos i.oscura{filter:brightness(.35)}
+.fotos i.borrosa{filter:blur(1.5px)}
+.fotos i.no::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--tq-salsa);font:700 18px/1 var(--font)}
+.circulos{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:150px;margin-top:10px}
+.circulos span{display:grid;place-items:center;border-radius:50%;background:var(--tq-anil);color:#fff;font-family:var(--mono);font-size:12px;font-weight:600}
+.cinco{min-height:180px;display:grid;place-items:center;background:var(--paper);border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.cinco svg{max-width:300px}
+[hidden]{display:none!important}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 11 · Mini-proyecto<br><span id="avance">0 de 5</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 11 · Mini-proyecto</p>
+    <h1>Nivel 11 · Mini-proyecto</h1>
+    <p class="lede">Cinco proyectos de datos reales, uno por fase de tu mini-proyecto, con el final tapado. En cada uno, esa fase decidió el resultado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 1, viernes 19 de febrero de 2027"><span class="when clase">CLASE 1</span><span class="what"><b>Clase 1</b><span>Vie 19 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#pregunta"><span class="when despues">DESPUÉS</span><span class="what"><b>Pregunta del proyecto</b><span>Cuadras de Nueva York · 2003</span></span><span class="min" data-min="pregunta">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 2, sábado 20 de febrero de 2027"><span class="when clase">CLASE 2</span><span class="what"><b>Clase 2</b><span>Sáb 20 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#datos"><span class="when despues">DESPUÉS</span><span class="what"><b>Datos del proyecto</b><span>Contar uno por uno · 2015</span></span><span class="min" data-min="datos">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril de 2027"><span class="when clase">CLASE 11</span><span class="what"><b>Clase 11</b><span>Vie 2 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#analisis"><span class="when despues">DESPUÉS</span><span class="what"><b>Análisis del proyecto</b><span>Veintinueve equipos, una pregunta · 2018</span></span><span class="min" data-min="analisis">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#evaluacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Evaluación del proyecto</b><span>Fotos del ojo en Tailandia · 2020</span></span><span class="min" data-min="evaluacion">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min">3 h</span></a>
+        <a href="#comunicacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Comunicación del proyecto</b><span>La gráfica más leída · 2020</span></span><span class="min" data-min="comunicacion">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Haz cada concepto después de su clase: la pregunta tras la clase 1, los datos tras la 2, el análisis tras la 11, la evaluación tras la 15 y la comunicación tras la 22. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · PREGUNTA DEL PROYECTO ============ -->
+  <article class="concepto" id="pregunta" aria-labelledby="t-pregunta">
+    <div class="escena" data-escena="cuadras" data-modo="antes" data-alt="Un mapa de cuadras de Nueva York visto desde arriba, 2003: una investigadora lo recorre con signos de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 5 · Después de la clase 1</p>
+      <h2 id="t-pregunta">Cuadras de Nueva York</h2>
+      <p class="caso">Nueva York, Estados Unidos, 2003 a 2006</p>
+      <div class="chips"><span class="chip lime">Pregunta del proyecto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué decisión cambia?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Nueva York, principios de los 2000. Las discusiones sobre crimen se hacen con mapas de <b>dónde ocurren los delitos</b>: puntos rojos que dicen dónde patrullar.</p>
+        <p><b>Eric Cadora</b>, especialista en datos de justicia penal, y la arquitecta <b>Laura Kurgan</b>, del Laboratorio de Diseño de Información Espacial de la <b>Universidad de Columbia</b>, toman los mismos registros y se hacen otra pregunta: ¿dónde vivían las personas que entraron a prisión y cuánto cuesta encarcelarlas, cuadra por cuadra?</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Los mismos registros, otra pregunta: dónde viven quienes entran a prisión y cuánto cuesta. ¿Qué cambia?</h3>
+      <div class="mc" data-mc="q1"></div>
+    </div>
+
+    <div class="paso locked" data-after="q1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en los registros</h3>
+      <ol class="pistas">
+        <li>Los registros de prisiones guardan la dirección de casa de cada persona que entra.</li>
+        <li>La policía de Nueva York ya tenía mapas de delitos muy detallados, que usaba cada semana para decidir dónde patrullar.</li>
+        <li>Las personas que entran a prisión no se reparten parejo en la ciudad: se concentran en unos cuantos barrios de bajos ingresos.</li>
+      </ol>
+      <p class="body">Pista 4: otro proyecto. Una cadena simulada de taquerías tiene sus pedidos a domicilio. Haz dos preguntas a los mismos pedidos y compara los mapas.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Pregunta">
+          <button type="button" data-qv="venta" aria-pressed="true">¿Dónde se vende más?</button>
+          <button type="button" data-qv="cliente" aria-pressed="false">¿Dónde viven los clientes?</button>
+        </div>
+        <div class="cuadras" id="q-mapa" aria-label="Mapa de 100 colonias"></div>
+        <p class="lector" id="q-lee"></p>
+        <span class="simu">Simulación: pedidos inventados en una ciudad de 100 colonias.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="q1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La pregunta elige el mapa</h3>
+      <div class="body">
+        <p>Con «¿dónde se vende más?», el mapa se ilumina donde ya están las taquerías. Con «¿dónde viven los clientes?», aparece una colonia lejana que pide mucho a domicilio. Mismos datos, otra decisión posible.</p>
+        <p>Y cambiar la pregunta en un sistema que lleva años trabajando con la de siempre es incómodo: parece que criticas a quien la hacía.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="q1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Pregunta del proyecto</h3>
+      <div class="body">
+        <p>La <b>pregunta del proyecto</b> es la primera decisión, y la más cara de corregir. Una buena pregunta tiene cuatro piezas: la <b>decisión</b> que va a informar, la <b>unidad</b> (persona, colonia, día), la <b>medida</b> y el <b>periodo</b>.</p>
+        <p>Pruébalo con un proyecto simulado sobre el agua en una alcaldía. Parte de «¿Cómo está el agua?» y escoge cada pieza.</p>
+      </div>
+      <div class="viz">
+        <p class="mini" style="text-align:left">Decisión</p>
+        <div class="seg" role="group" aria-label="Decisión"><button type="button" data-qd="" aria-pressed="true">Sin decisión</button><button type="button" data-qd="dónde mandar pipas primero" aria-pressed="false">Dónde mandar pipas</button></div>
+        <p class="mini" style="text-align:left">Unidad</p>
+        <div class="seg" role="group" aria-label="Unidad"><button type="button" data-qu="" aria-pressed="true">La alcaldía entera</button><button type="button" data-qu="por colonia" aria-pressed="false">Cada colonia</button></div>
+        <p class="mini" style="text-align:left">Medida</p>
+        <div class="seg" role="group" aria-label="Medida"><button type="button" data-qm="" aria-pressed="true">«Cómo está»</button><button type="button" data-qm="días sin agua al mes" aria-pressed="false">Días sin agua al mes</button></div>
+        <p class="mini" style="text-align:left">Periodo</p>
+        <div class="seg" role="group" aria-label="Periodo"><button type="button" data-qp="" aria-pressed="true">Siempre</button><button type="button" data-qp="en los últimos 12 meses" aria-pressed="false">Últimos 12 meses</button></div>
+        <p class="pregunta" id="q-preg"></p>
+        <div class="stats"><div class="stat"><small>Piezas</small><span class="big" id="q-score">—</span></div></div>
+        <span class="simu">Proyecto simulado: una alcaldía inventada.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú escribes la pregunta con decisión, unidad, medida y periodo.</span>
+<span class="c"># Pregunta: ¿qué colonias tuvieron más días sin agua al mes en los últimos 12 meses?</span>
+ult = df[df["fecha"] >= hoy - pd.DateOffset(months=12)]
+print(ult.groupby("colonia")["dias_sin_agua"].mean().sort_values(ascending=False).head(10))</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Pregunta del proyecto</dt><dd>La pregunta que tu análisis va a responder, escrita antes de tocar los datos.</dd>
+        <dt>Unidad de análisis</dt><dd>De qué es cada fila de tu resultado: una persona, una cuadra, un día.</dd>
+        <dt>Medida</dt><dd>El número que vas a calcular para responder.</dd>
+        <dt>Decisión</dt><dd>Lo que alguien hará distinto según tu respuesta.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="q1" data-firma-paso="pregunta" data-apuesta="q1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Cadora con el mapa del gasto cuadra por cuadra. ¿A quién se lo llevas primero?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">A la policía, para patrullar esas cuadras</button>
+        <button type="button" data-dec aria-pressed="false">A legisladores y a planeación urbana</button>
+        <button type="button" data-dec aria-pressed="false">A nadie hasta que el mapa sea perfecto</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-pregunta" maxlength="160" placeholder="Mi pregunta tiene que decir…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-pregunta">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Cuadras de un millón</h3>
+      <div class="escena" data-escena="cuadras" data-modo="despues" data-alt="El mismo mapa: algunas cuadras se iluminan de dorado con signos de pesos y el letrero dice un millón por cuadra"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="pregunta">—</b>. Con datos de 2003, el proyecto mostró que Nueva York gastó 1,100 millones de dólares en encarcelar a más de 13,200 de sus habitantes, y que había cuadras de Brooklyn donde el estado gastaba más de un millón de dólares al año en encarcelar a sus vecinos: las <b>«cuadras del millón de dólares»</b>. El Bronx tenía 16.5 % de la población de la ciudad y 28 % de los ingresos a prisión.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Millones US$</small><span class="big" data-hud="1,100">—</span></div>
+        <div class="stat"><small>Personas</small><span class="big" data-hud="13,200">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Los mapas cambiaron la conversación: según Cadora, legisladores empezaron a hablar de barrios en lugar de «mano dura». En Connecticut cuestionaron gastar 6 millones de dólares al año en sacar y regresar personas del barrio Hill de New Haven por faltas técnicas. Kansas se propuso reducir a la mitad los regresos a prisión por violar la libertad condicional y evitar construir una prisión de 500 millones. En Nueva York, los departamentos de prisiones y de servicios para personas sin hogar juntaron recursos en once barrios. El Museo de Arte Moderno de Nueva York guarda los mapas en su colección.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que la policía ya tuviera mapas muy detallados no ayudaba: respondían otra pregunta. Más detalle en la pregunta de siempre solo da la respuesta de siempre, más precisa.</p>
+      <p class="veredicto" data-veredicto="q1"></p>
+      <p class="veredicto" data-eco-frase="pregunta"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto (clase 1).</b> Antes de tocar datos, escribe tu pregunta con cuatro piezas: qué decisión, sobre qué unidad, con qué medida y en qué periodo.</span></div>
+      <p class="frase">La pregunta decide el mapa, y el mapa decide la conversación.</p>
+      <p class="src">Fuentes: NPR, <a href="https://www.npr.org/2012/10/02/162149431/million-dollar-blocks-mapincarcerations-costs">«Million-Dollar Blocks Map Incarceration's Costs»</a> (2 oct 2012); Spatial Information Design Lab, <a href="https://c4sr.columbia.edu/sites/c4sr/files/publication/pdf/ThePattern.pdf">«The Pattern»</a>, Universidad de Columbia; MoMA, <a href="https://www.moma.org/collection/works/110423">«Architecture and Justice from the Million Dollar Blocks project»</a> (2006).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-pregunta">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cómo va el negocio?</h3>
+      <p class="body">Don Juan le pide a Paco: «Analiza cómo va el negocio». Paco no sabe por dónde empezar. Don Juan, de paso, está pensando si abre también los domingos. ¿Qué pregunta le propones a Paco?</p>
+      <div class="mc" data-mc="q2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pregunta" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · DATOS DEL PROYECTO ============ -->
+  <article class="concepto" id="datos" aria-labelledby="t-datos">
+    <div class="escena" data-escena="conteo" data-modo="antes" data-alt="Una redacción en Washington, 2015: una periodista frente a un corcho vacío con una hoja de cifra oficial"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 5 · Después de la clase 2</p>
+      <h2 id="t-datos">Contar uno por uno</h2>
+      <p class="caso">The Washington Post, Estados Unidos, 2015</p>
+      <div class="chips"><span class="chip lime">Datos del proyecto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Agosto de 2014: un policía mata a Michael Brown en Ferguson, Misuri, y el país pregunta cuántas personas mata la policía cada año. Las cifras que circulan son las del <b>FBI</b>.</p>
+        <p>El periódico <b>The Washington Post</b> decide no esperar: para 2015 armará su propio conteo de cada persona muerta a tiros por policías en Estados Unidos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El FBI publica cada año una cifra oficial de muertes por disparos de policías. ¿Qué tan completa es?</h3>
+      <div class="mc" data-mc="w1"></div>
+    </div>
+
+    <div class="paso locked" data-after="w1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de la cifra</h3>
+      <ol class="pistas">
+        <li>El FBI junta los datos que le mandan las policías locales; el país tiene miles de corporaciones policiacas.</li>
+        <li>El FBI es la fuente oficial y lleva décadas publicando estas cifras.</li>
+        <li>Casi cada caso aparece por separado en noticias locales, pero nadie las había juntado en una sola base.</li>
+      </ol>
+      <p class="body">Pista 4: otro conteo. ¿Cuántos puestos de tacos hay en una colonia simulada? Compara el padrón oficial con un recorrido a pie.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Fuente">
+          <button type="button" data-wv="padron" aria-pressed="true">Padrón oficial</button>
+          <button type="button" data-wv="recorrido" aria-pressed="false">Recorrido a pie</button>
+        </div>
+        <div class="casitas" id="w-colonia" style="grid-template-columns:repeat(12,minmax(0,1fr));max-width:360px;margin:12px auto 0" aria-label="60 esquinas de la colonia"></div>
+        <p class="mini">60 esquinas; naranja: puesto contado.</p>
+        <div class="stats"><div class="stat"><small>Puestos contados</small><span class="big" id="w-n">—</span></div></div>
+        <span class="simu">Simulación: una colonia inventada.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="w1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que falta no se ve</h3>
+      <div class="body">
+        <p>El padrón simulado se ve completo porque nadie ve lo que no está: los puestos que nunca se registraron no dejan hueco en la tabla.</p>
+        <p>Y armar tu propia base es caro: meses, decenas de personas y el riesgo de que digan que tu conteo es el que está mal.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="w1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Datos del proyecto</h3>
+      <div class="body">
+        <p>Los <b>datos del proyecto</b> deciden qué puedes ver. Antes de analizar, pregunta cómo se generó cada fuente y quién podría faltar (<b>subregistro</b>). Juntar fuentes ayuda, pero hay que <b>quitar duplicados</b>: el mismo caso puede venir en dos.</p>
+        <p>Pruébalo con 60 casos simulados. Prende fuentes y mira cuántos encuentras.</p>
+      </div>
+      <div class="viz">
+        <div class="chk">
+          <button type="button" data-ws="0" aria-pressed="true">Registro oficial</button>
+          <button type="button" data-ws="1" aria-pressed="false">Noticias locales</button>
+          <button type="button" data-ws="2" aria-pressed="false">Documentos públicos</button>
+        </div>
+        <div class="casitas" id="w-casos" style="grid-template-columns:repeat(12,minmax(0,1fr));max-width:360px;margin:12px auto 0" aria-label="60 casos reales simulados"></div>
+        <p class="mini">Verde: encontrado; gris: falta.</p>
+        <div class="stats">
+          <div class="stat"><small>Encontrados</small><span class="big" id="w-enc">—</span></div>
+          <div class="stat"><small>Duplicados</small><span class="big" id="w-dup">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: 60 casos; cada fuente ve una parte distinta.</span>
+      </div>
+<pre><span class="c"># Delegas la limpieza; tú verificas cobertura y duplicados.</span>
+todo = pd.concat([oficial, noticias, documentos])
+casos = todo.drop_duplicates(subset=["fecha", "ciudad", "nombre"])
+print(len(todo), len(casos))                       <span class="c"># cuántos duplicados había</span>
+print(casos["fuente"].value_counts())              <span class="c"># ¿qué fuente aporta qué?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Fuente de datos</dt><dd>De dónde viene cada registro y cómo se generó.</dd>
+        <dt>Subregistro</dt><dd>Casos que existen pero no aparecen en la fuente.</dd>
+        <dt>Cobertura</dt><dd>Qué parte del total real contiene una fuente.</dd>
+        <dt>Deduplicar</dt><dd>Quitar registros repetidos que llegan por varias fuentes.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="w1" data-firma-paso="datos" data-apuesta="w1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Editas el proyecto del Post a inicios de 2015. ¿Con qué datos cuentas la historia?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Con la cifra del FBI, bien citada</button>
+        <button type="button" data-dec aria-pressed="false">Con una base propia, caso por caso</button>
+        <button type="button" data-dec aria-pressed="false">Esperamos a que el gobierno la corrija</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-datos" maxlength="160" placeholder="Antes de usar una cifra oficial…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-datos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>El doble</h3>
+      <div class="escena" data-escena="conteo" data-modo="despues" data-alt="La misma redacción: el corcho se llena de tarjetas una por una y el letrero dice 990 en 2015"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="datos">—</b>. Para el 31 de mayo de 2015, el Post contaba al menos 385 personas muertas a tiros por policías, unas dos al día: el doble del ritmo que registraban las cifras federales. Al cierre del año fueron 990. Cada caso tenía más de una docena de datos, como raza, edad y si la persona estaba armada, reunidos de noticias locales, reportes policiacos y entrevistas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Muertes en 2015</small><span class="big" data-hud="990">—</span></div>
+        <div class="stat"><small>Al día, aprox.</small><span class="big" data-hud="2">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En octubre de 2015, el director del FBI, James Comey, dijo que era «ridículo; es vergonzoso y ridículo» que no se pudiera discutir el tema con datos oficiales y que los periódicos fueran la fuente principal. El FBI anunció un proyecto de recopilación parecido al del Post. En 2016, el equipo, de más de 60 personas, con Julie Tate y Jen Jenkins al frente de la recolección de datos, ganó el premio Pulitzer de periodismo nacional.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Décadas de publicar una cifra no la hacen completa: dependía de que cada policía mandara sus datos. Oficial no es sinónimo de completo.</p>
+      <p class="veredicto" data-veredicto="w1"></p>
+      <p class="veredicto" data-eco-frase="datos"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto (clase 2).</b> Antes de analizar, escribe qué casos podrían faltar en tu fuente y compárala con al menos otra.</span></div>
+      <p class="frase">Antes de contar, pregunta quién no reportó.</p>
+      <p class="src">Fuentes: MPR News, <a href="https://www.mprnews.org/story/2015/05/31/police-shootings-higher-than-offical-count">«Fatal shootings by police twice as high as official number»</a> (31 may 2015); Time, <a href="https://time.com/4066558/police-shootings-data-fbi/">«FBI director on police shootings data»</a> (8 oct 2015); PBS NewsHour, <a href="https://www.pbs.org/newshour/bb/no-one-kept-track-of-police-shootings-until-this-pulitzer-winning-project">«No one kept track of police shootings until this Pulitzer-winning project»</a>; <a href="https://www.pulitzer.org/winners/washington-post-staff">Pulitzer.org</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-datos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos clientes al día?</h3>
+      <p class="body">Don Juan quiere saber cuántos clientes atiende al día. Paco propone contar los tickets de la caja, pero los pedidos de la app se cobran aparte y muchos clientes de mostrador no piden ticket. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="w2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="datos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · ANÁLISIS DEL PROYECTO ============ -->
+  <article class="concepto" id="analisis" aria-labelledby="t-analisis">
+    <div class="escena" data-escena="tarjetas" data-modo="antes" data-alt="Una cancha de futbol en pixeles: un árbitro levanta una tarjeta y 29 marcadores esperan con signos de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 5 · Después de la clase 11</p>
+      <h2 id="t-analisis">Veintinueve equipos, una pregunta</h2>
+      <p class="caso">Silberzahn, Uhlmann y 29 equipos; publicado en 2018</p>
+      <div class="chips"><span class="chip lime">Análisis del proyecto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué decidí al analizar?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Los psicólogos <b>Raphael Silberzahn</b> y <b>Eric Uhlmann</b> quieren saber cuánto depende un resultado de quién lo analiza. Arman un experimento poco común: le dan <b>la misma base de datos y la misma pregunta</b> a muchos equipos de analistas que trabajan por separado.</p>
+        <p>La pregunta: en el futbol, ¿los árbitros les sacan más tarjetas rojas a los jugadores de piel oscura que a los de piel clara?</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Equipos distintos, los mismos datos, la misma pregunta. ¿Llegan al mismo resultado?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que tenían los equipos</h3>
+      <ol class="pistas">
+        <li>Los datos juntaban a futbolistas de ligas de primera división con los árbitros que les tocaron, y cuántas tarjetas rojas recibió cada jugador de cada árbitro.</li>
+        <li>Participaron 61 analistas, organizados en 29 equipos, de distintos países y disciplinas.</li>
+        <li>Cada equipo decidía qué variables tomar en cuenta (posición, liga, edad) y qué modelo usar.</li>
+      </ol>
+      <p class="body">Pista 4: otro análisis. Dos analistas simulados miran si la salsa nueva subió las ventas de una taquería. Una cuenta los días de lluvia; el otro los quita, porque esos días casi nadie sale.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Analista">
+          <button type="button" data-mv="con" aria-pressed="true">Con días de lluvia</button>
+          <button type="button" data-mv="sin" aria-pressed="false">Sin días de lluvia</button>
+        </div>
+        <div class="filas" id="m-salsa"></div>
+        <div class="stats"><div class="stat"><small>Efecto salsa</small><span class="big" id="m-ef">—</span></div></div>
+        <span class="simu">Simulación: tacos vendidos por día, inventados; llovió más en el mes de la salsa.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Decisiones razonables, resultados distintos</h3>
+      <div class="body">
+        <p>Las dos analistas simuladas tienen buenas razones, y aun así una reporta un efecto grande y la otra uno chico. En un análisis real hay decenas de decisiones así.</p>
+        <p>Y nadie quiere publicar «depende de cómo lo mires»: las revistas y los jefes quieren un número.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Análisis del proyecto</h3>
+      <div class="body">
+        <p>El <b>análisis del proyecto</b> está lleno de decisiones: qué datos quitar, qué controlar, qué modelo usar. Un <b>análisis de multiverso</b> repite el análisis con cada combinación razonable y muestra todos los resultados, no solo uno.</p>
+        <p>Pruébalo con datos simulados de un programa de tutorías: ¿subió las calificaciones? Tres decisiones dan 8 análisis. Escoge tu camino y mira dónde cae entre los 8.</p>
+      </div>
+      <div class="viz">
+        <div class="chk">
+          <button type="button" data-md="0" aria-pressed="false">Controlar por escuela</button>
+          <button type="button" data-md="1" aria-pressed="false">Quitar valores atípicos</button>
+          <button type="button" data-md="2" aria-pressed="false">Usar regresión en vez de diferencia simple</button>
+        </div>
+        <svg id="m-multi" viewBox="0 0 360 200" role="img" aria-label="Ocho estimaciones del efecto con sus intervalos"></svg>
+        <div class="stats">
+          <div class="stat"><small>Tu efecto</small><span class="big" id="m-tu">—</span></div>
+          <div class="stat"><small>Significativos</small><span class="big" id="m-sig">—</span></div>
+        </div>
+        <p class="fine">Cada punto es un análisis con su intervalo de 95 %. Si el intervalo no toca el cero, el efecto es significativo.</p>
+        <span class="simu">Datos simulados: un programa de tutorías inventado, puntos de calificación.</span>
+      </div>
+<pre><span class="c"># Delegas los modelos; tú verificas que el resultado no dependa de una sola decisión.</span>
+import itertools
+for escuela, atipicos, modelo in itertools.product([0, 1], [0, 1], ["dif", "reg"]):
+    print(escuela, atipicos, modelo, estimar(df, escuela, atipicos, modelo))   <span class="c"># reporta los 8</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Decisión analítica</dt><dd>Una elección razonable al analizar: qué filas quitar, qué variables controlar, qué modelo usar.</dd>
+        <dt>Jardín de senderos que se bifurcan</dt><dd>La idea de que cada decisión abre caminos distintos y el resultado depende del camino.</dd>
+        <dt>Análisis de multiverso</dt><dd>Repetir el análisis con todas las combinaciones razonables y mostrar todos los resultados.</dd>
+        <dt>Razón de momios</dt><dd>Cuántas veces más probable es algo en un grupo que en otro; 1 significa igual.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="analisis" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Silberzahn y tienes los 29 resultados. ¿Cómo los publicas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Publico solo el resultado más claro</button>
+        <button type="button" data-dec aria-pressed="false">Publico los 29 con su rango completo</button>
+        <button type="button" data-dec aria-pressed="false">Promedio todo y doy un solo número</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-analisis" maxlength="160" placeholder="Si mi resultado depende de una decisión…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-analisis">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>De 0.89 a 2.93</h3>
+      <div class="escena" data-escena="tarjetas" data-modo="despues" data-alt="La misma cancha: tarjetas rojas caen en distintas alturas y el letrero dice de 0.89 a 2.93"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="analisis">—</b>. Los 29 equipos estimaron una razón de momios: cuántas veces más probable es una tarjeta roja para un jugador de piel oscura. Las respuestas fueron de <b>0.89</b> (un poco menos) a <b>2.93</b> (casi el triple), con una mediana de 1.31. Veinte equipos (69 %) encontraron un efecto positivo significativo; nueve (31 %) no encontraron una relación significativa.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Significativos</small><span class="big" data-hud="20">—</span></div>
+        <div class="stat"><small>No signif.</small><span class="big" data-hud="9">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Lo publicaron completo en 2018, en <i>Advances in Methods and Practices in Psychological Science</i>, con el título «Muchos analistas, una base de datos». Su conclusión: decisiones razonables de análisis pueden cambiar el resultado, y mostrarlas, o repetir el análisis de varias formas, es parte del resultado.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que fueran 61 analistas preparados no garantizaba coincidir: precisamente por saber, cada equipo tomó decisiones defendibles, y distintas.</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="analisis"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto (clase 11).</b> Anota cada decisión de análisis y prueba al menos dos alternativas razonables; si el resultado cambia, repórtalo.</span></div>
+      <p class="frase">Un resultado que depende de una decisión tiene que mostrar esa decisión.</p>
+      <p class="src">Fuentes: Silberzahn y colegas, <a href="https://dare.uva.nl/id/0785a9cc-2470-4a3a-bea8-0f34828953c2">«Many analysts, one data set: Making transparent how variations in analytic choices affect results»</a>, Advances in Methods and Practices in Psychological Science (2018); <a href="https://www.psychologicalscience.org/journals/ampps/2515245917747646/">Association for Psychological Science</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-analisis">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La promoción de los martes</h3>
+      <p class="body">Paco y Beto analizan si la promoción de los martes sube las ventas. Paco quita las semanas de quincena porque «distorsionan»; Beto las deja. Paco reporta +15 % y Beto +3 %. ¿Qué les recomiendas?</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="analisis" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · EVALUACIÓN DEL PROYECTO ============ -->
+  <article class="concepto" id="evaluacion" aria-labelledby="t-evaluacion">
+    <div class="escena" data-escena="retina" data-modo="antes" data-alt="Una clínica en Tailandia: una enfermera toma una foto del ojo junto a una ventana luminosa y una pantalla dice 90 % en pruebas"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 5 · Después de la clase 15</p>
+      <h2 id="t-evaluacion">Fotos del ojo en Tailandia</h2>
+      <p class="caso">Google Health, 11 clínicas de Tailandia; publicado en 2020</p>
+      <div class="chips"><span class="chip lime">Evaluación del proyecto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿dónde se va a usar?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Tailandia tiene unos <b>4.5 millones</b> de personas con diabetes y unos <b>200</b> especialistas en retina. La retinopatía diabética, que puede causar ceguera, se detecta con una foto del fondo del ojo, pero el resultado tardaba semanas en llegar.</p>
+        <p><b>Google Health</b> tiene un modelo de aprendizaje profundo que lee esas fotos. Lo lleva a <b>11 clínicas</b> del país, y la investigadora de experiencia de usuario <b>Emma Beede</b> y su equipo observan durante meses cómo lo usan las enfermeras.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un modelo que en pruebas internas acierta más de 90 % llega a 11 clínicas reales. ¿Qué pasa?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de las clínicas</h3>
+      <ol class="pistas">
+        <li>Para tomar buenas fotos del ojo conviene un cuarto oscuro; solo 2 de las 11 clínicas tenían uno que se pudiera oscurecer.</li>
+        <li>El sistema manda cada foto por internet para analizarla.</li>
+        <li>En pruebas internas, el sistema identificaba la retinopatía con un nivel comparable al de especialistas humanos.</li>
+      </ol>
+      <p class="body">Pista 4: otro modelo. Una app simulada lee menús con la cámara del celular. Pruébala con 30 fotos en dos lugares.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Dónde">
+          <button type="button" data-ev="lab" aria-pressed="true">Menús impresos, buena luz</button>
+          <button type="button" data-ev="calle" aria-pressed="false">Pizarrones en la calle, de noche</button>
+        </div>
+        <div class="fotos" id="e-fotos" aria-label="30 fotos"></div>
+        <p class="mini">Cruz roja: foto rechazada por la app.</p>
+        <div class="stats"><div class="stat"><small>Rechazadas</small><span class="big" id="e-rech">—</span></div></div>
+        <span class="simu">Simulación: tasas de rechazo inventadas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El laboratorio no es la calle</h3>
+      <div class="body">
+        <p>La app simulada «acierta» igual en los dos lugares cuando acepta la foto; lo que cambia es cuántas fotos acepta. Una métrica de laboratorio mide al modelo con fotos buenas, no a la clínica con prisa.</p>
+        <p>Y la exactitud alta ya estaba anunciada: frenar ahora parecía dudar de un éxito.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Evaluación del proyecto</h3>
+      <div class="body">
+        <p>La <b>evaluación del proyecto</b> mide si tu resultado sirve para la decisión real, en las condiciones reales. Además de la exactitud en datos limpios, mide lo que importa al usar el modelo: cuántos casos procesa, cuánto tarda, a cuántas personas llega.</p>
+        <p>Pruébalo con una clínica simulada. Mueve la luz del cuarto y la calidad del internet, y compara las dos métricas.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Luz en el cuarto: <output id="e-lo">media</output><input type="range" id="e-luz" min="0" max="10" step="1" value="5"></label>
+        <label class="slider">Calidad del internet: <output id="e-io">media</output><input type="range" id="e-net" min="0" max="10" step="1" value="5"></label>
+        <div class="filas" id="e-barras"></div>
+        <div class="stats">
+          <div class="stat"><small>Exactitud</small><span class="big" id="e-ex">—</span></div>
+          <div class="stat"><small>Con resultado</small><span class="big" id="e-pac">—</span></div>
+        </div>
+        <p class="fine">Pacientes con resultado: de 100 que llegan en una mañana, cuántos salen con su resultado ese día.</p>
+        <span class="simu">Datos simulados: una clínica inventada.</span>
+      </div>
+<pre><span class="c"># Delegas la métrica; tú verificas que mida el uso real.</span>
+aceptadas = piloto[piloto["foto_ok"]]
+print((aceptadas["pred"] == aceptadas["real"]).mean())     <span class="c"># exactitud de laboratorio</span>
+print(piloto["resultado_mismo_dia"].mean())                 <span class="c"># lo que importa en la clínica</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Evaluación en contexto</dt><dd>Medir el desempeño donde y como se va a usar el modelo.</dd>
+        <dt>Métrica de uso</dt><dd>Un número que refleja el objetivo real, como pacientes atendidos o tiempo de respuesta.</dd>
+        <dt>Caso no evaluable</dt><dd>Una entrada que el modelo rechaza o no puede procesar, como una foto borrosa.</dd>
+        <dt>Prueba piloto</dt><dd>Probar en pocas sedes reales antes de extender un sistema.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="evaluacion" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de Google Health tras observar las 11 clínicas. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Publico solo la exactitud interna</button>
+        <button type="button" data-dec aria-pressed="false">Publico lo que falló y cambio el flujo</button>
+        <button type="button" data-dec aria-pressed="false">Retiro el sistema sin explicar nada</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-evaluacion" maxlength="160" placeholder="Antes de decir que un modelo funciona…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-evaluacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una de cada cinco, fuera</h3>
+      <div class="escena" data-escena="retina" data-modo="despues" data-alt="La misma clínica: varias fotos del ojo reciben una cruz roja y el letrero dice más de una de cada cinco fuera"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="evaluacion">—</b>. Más de una de cada cinco fotos fue rechazada por el sistema por borrosa u oscura: las enfermeras tomaban fotos con luz mientras atendían decenas de pacientes por hora. Con internet lento, subir cada foto tardaba de 60 a 90 segundos; en una clínica, en las primeras dos horas de un día solo se pudo revisar a 10 pacientes. Algunos pacientes prefirieron no participar para no tener que ir al hospital si salían positivos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Clínicas</small><span class="big" data-hud="11">—</span></div>
+        <div class="stat"><small>Fotos rechazadas</small><span class="big" data-hud="> 1/5">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Google publicó estos resultados poco halagadores en abril de 2020, en la conferencia CHI, con el título «Una evaluación centrada en las personas de un sistema de aprendizaje profundo desplegado en clínicas». El equipo dijo que trabajaría con el personal local en nuevos flujos, como dejar que las enfermeras usen su criterio en casos dudosos y ajustar el modelo para fotos imperfectas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (3).</b> La exactitud interna era real, pero medía otra cosa: qué tan bien lee el modelo fotos buenas. No decía cuántos pacientes recibirían un resultado en una clínica con luz y con internet lento.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="evaluacion"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto (clase 15).</b> Evalúa con una métrica del uso real y en condiciones reales, aunque sea con una prueba pequeña.</span></div>
+      <p class="frase">Evalúa el modelo donde se va a usar, no donde se entrenó.</p>
+      <p class="src">Fuentes: Beede y colegas, <a href="https://research.google/pubs/a-human-centered-evaluation-of-a-deep-learning-system-deployed-in-clinics-for-the-detection-of-diabetic-retinopathy/">«A Human-Centered Evaluation of a Deep Learning System Deployed in Clinics for the Detection of Diabetic Retinopathy»</a>, CHI 2020; MIT Technology Review, <a href="https://www.technologyreview.com/2020/04/27/1000658/google-medical-ai-accurate-lab-real-life-clinic-covid-diabetes-retina-disease/">«Google's medical AI was super accurate in a lab. Real life was a different story»</a> (27 abr 2020); <a href="https://techcrunch.com/2020/04/27/google-medical-researchers-humbled-when-ai-screening-tool-falls-short-in-real-life-testing/">TechCrunch</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-evaluacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Comandas por voz</h3>
+      <p class="body">Paco probó un lector de comandas por voz en la cocina vacía, de noche, y acertó 97 %. Quiere instalarlo el sábado, el día de más ruido, con el comal y la música a todo volumen. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="evaluacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 5 · COMUNICACIÓN DEL PROYECTO ============ -->
+  <article class="concepto" id="comunicacion" aria-labelledby="t-comunicacion">
+    <div class="escena" data-escena="log" data-modo="antes" data-alt="Una redacción en Londres, marzo de 2020: un periodista frente a una pantalla con curvas de países que salen del mismo punto"></div>
+    <div class="c-head">
+      <p class="eyebrow">5 de 5 · Después de la clase 22</p>
+      <h2 id="t-comunicacion">La gráfica más leída</h2>
+      <p class="caso">Financial Times, Londres, marzo a mayo de 2020</p>
+      <div class="chips"><span class="chip lime">Comunicación del proyecto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué entendió quien lo vio?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Marzo de 2020. En el <b>Financial Times</b>, en Londres, el periodista de datos <b>John Burn-Murdoch</b> publica una gráfica de casos de COVID-19 por país, que actualiza cada día.</p>
+        <p>Toma dos decisiones de diseño: alinea a los países desde el día en que llegaron a <b>100 casos</b> y usa <b>escala logarítmica</b>, donde cada paso del eje multiplica por 10. Así, una línea recta significa que los casos crecen al mismo ritmo exponencial.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una gráfica en escala logarítmica para el público general. ¿La entiende?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de la gráfica</h3>
+      <ol class="pistas">
+        <li>Con escala lineal, casi todos los países quedaban amontonados en una esquina: solo se distinguían los de más casos.</li>
+        <li>La página de las gráficas se volvió la más leída en la historia del sitio del FT.</li>
+        <li>Burn-Murdoch recibía cientos de correos y mensajes al día con preguntas y sugerencias de lectores.</li>
+      </ol>
+      <p class="body">Pista 4: otra codificación. Tres círculos simulados representan ventas de 10, 20 y 40. Antes de ver la respuesta, calcula: ¿cuántas veces es el grande respecto al chico?</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Tamaño">
+          <button type="button" data-cv="area" aria-pressed="true">Tamaño por área</button>
+          <button type="button" data-cv="radio" aria-pressed="false">Tamaño por radio</button>
+        </div>
+        <div class="circulos" id="c-circ"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="c-ver">Ver la respuesta</button></div>
+        <p class="lector" id="c-lee"><b>Lo que suele pasar</b>Elige una forma y calcula a ojo.</p>
+        <span class="simu">Simulación: ventas inventadas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que lee el experto no es lo que lee todos</h3>
+      <div class="body">
+        <p>Con círculos por área, el grande es 4 veces el chico, y casi todos lo leen como 2. Una codificación correcta y útil para quien la domina puede engañar a quien no.</p>
+        <p>Y una gráfica que comparten millones presiona para no tocarla: si a tantos les sirve, ¿para qué cambiar?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Comunicación del proyecto</h3>
+      <div class="body">
+        <p>La <b>comunicación del proyecto</b> termina cuando alguien entiende lo correcto, no cuando publicas. La forma más barata de comprobarlo es una <b>prueba con lectores</b>: enseñas tu gráfica unos segundos y preguntas qué vieron.</p>
+        <p>Pruébalo contigo: escoge una forma, mira la gráfica 5 segundos y responde. Los datos cambian en cada intento.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Forma"><button type="button" data-cf="barras" aria-pressed="true">Barras</button><button type="button" data-cf="pastel" aria-pressed="false">Pastel</button></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="c-go">Mostrar 5 segundos</button></div>
+        <div class="cinco" id="c-cinco"><p class="mini">Aquí aparece la gráfica.</p></div>
+        <p class="pregunta" id="c-preg" hidden>¿Qué sucursal vendió más?</p>
+        <div class="seg" role="group" aria-label="Respuesta" id="c-resp" hidden></div>
+        <div class="stats">
+          <div class="stat"><small>Con barras</small><span class="big" id="c-ab">—</span></div>
+          <div class="stat"><small>Con pastel</small><span class="big" id="c-ap">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: ventas de 5 sucursales con valores parecidos.</span>
+      </div>
+<pre><span class="c"># Delegas las gráficas; tú registras la prueba con lectores antes de publicar.</span>
+prueba = pd.DataFrame(respuestas)            <span class="c"># lector, versión, respuesta, correcta</span>
+print(prueba.groupby("version")["correcta"].mean())   <span class="c"># ¿qué versión se entiende mejor?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Codificación visual</dt><dd>Cómo traduces un número a algo que se ve: largo, área, color, posición.</dd>
+        <dt>Escala logarítmica</dt><dd>Un eje donde cada paso multiplica (por ejemplo, por 10) en lugar de sumar.</dd>
+        <dt>Prueba con lectores</dt><dd>Mostrar tu resultado a personas de la audiencia y comprobar qué entienden.</dd>
+        <dt>Registro de cambios</dt><dd>Una nota visible que explica qué cambió en una gráfica que se actualiza.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="comunicacion" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Burn-Murdoch y muchos lectores dicen que no entienden la escala. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Paso todo a escala lineal</button>
+        <button type="button" data-dec aria-pressed="false">La mantengo y ajusto con lo que me dicen</button>
+        <button type="button" data-dec aria-pressed="false">Ignoro los mensajes: ya es un éxito</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-comunicacion" maxlength="160" placeholder="Sé que comuniqué bien cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-comunicacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>41 contra 84</h3>
+      <div class="escena" data-escena="log" data-modo="despues" data-alt="La misma redacción: aparecen globos con signos de interrogación sobre lectores y el letrero dice 41 contra 84 por ciento"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="comunicacion">—</b>. Burn-Murdoch mantuvo la escala logarítmica y fue ajustando con lo que le escribían: pasó de casos acumulados a casos y muertes diarias, usó promedios de 7 días y agregó un recuadro que explicaba cada cambio en las gráficas. En mayo de 2020, un estudio con 2,000 residentes de Estados Unidos midió el problema: con una gráfica logarítmica de muertes, <b>40.66 %</b> respondió bien una pregunta básica; con la lineal, <b>83.79 %</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Aciertos con log</small><span class="big" data-hud="41 %">—</span></div>
+        <div class="stat"><small>Con lineal</small><span class="big" data-hud="84 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El estudio, de Alessandro Romano, Chiara Sotis, Goran Dominioni y Sebastián Guidi, encontró algo más: quienes vieron la escala logarítmica pronosticaron más muertes para la semana siguiente (71,250 en promedio, contra 63,429; el dato real fue 54,256), reportaron menos preocupación y apoyaron distinto las medidas de cierre. Cómo se comunica un resultado cambia lo que la gente cree y apoya.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que millones la vieran no significa que millones la entendieran. Las visitas miden alcance; solo una prueba con lectores mide comprensión.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="comunicacion"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto (clase 22).</b> Antes de presentar, enséñale tu gráfica principal cinco segundos a alguien de fuera del equipo y pregúntale qué entendió.</span></div>
+      <p class="frase">Una gráfica comunica lo que el lector entiende, no lo que tú quisiste decir.</p>
+      <p class="src">Fuentes: Nightingale, <a href="https://medium.com/nightingale/how-john-burn-murdochs-influential-dataviz-helped-the-world-understand-coronavirus-6cb4a09795ae">«How John Burn-Murdoch's Influential Dataviz Helped The World Understand Coronavirus»</a> (2020); LSE COVID-19 Blog, <a href="https://blogs.lse.ac.uk/covid19/2020/05/19/the-public-doesnt-understand-logarithmic-graphs-often-used-to-portray-covid-19">«The public doesn't understand logarithmic graphs often used to portray COVID-19»</a> (19 may 2020); Romano y colegas, <a href="https://researchonline.lse.ac.uk/id/eprint/104582">LSE Research Online</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-comunicacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La gráfica de radar</h3>
+      <p class="body">Paco presentará los resultados del año a todo el equipo de la taquería con una gráfica de radar de 9 ejes. Nadie del equipo ha visto nunca una gráfica así. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="comunicacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 11 · Mini-proyecto</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    q1: { a: 1, opts: ["Nada: sale casi el mismo mapa que el de delitos","La discusión: el gasto se ve cuadra por cuadra","Solo el color del mapa; la decisión es la misma","Que hay que apartar otra sala para el proyector"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La sala ya está apartada hasta 2031. " + REGISTRADA] },
+    q2: { a: 3, opts: ["¿Cómo va el negocio en general durante este año?","¿Qué nos dicen todos los datos que tenemos hoy?","¿Qué opina el gato del local sobre las ventas?","¿Abrir domingos? Ventas por hora, sábados 2026"],
+      fb: ["Sin decisión, unidad ni periodo claros: Paco va a hacer gráficas de todo y ninguna responde lo de los domingos.","Los datos no dicen nada si no les preguntas algo concreto.","El gato opina que más suadero. La pregunta sigue sin decisión.","Eso. Decisión (abrir domingo), unidad (hora), medida (ventas) y periodo (los sábados de 2026 como referencia)."] },
+    w1: { a: 3, opts: ["Completa: es la fuente oficial de todo el país","Inflada: cuenta casos que no fueron disparos","La del último Excel que nadie abre en la oficina","Incompleta: muchas policías no la reportan"],
+      fb: [REGISTRADA, REGISTRADA, "El archivo se llama final_final_v3. " + REGISTRADA, REGISTRADA] },
+    w2: { a: 0, opts: ["Que junte caja, app y un conteo a mano unos días","Que use solo los tickets: es el registro oficial","Que cuente solo la app: ahí todo queda digital","Que le pregunte al trompo, que todo lo ve"],
+      fb: ["Eso. Cada fuente ve una parte; el conteo a mano de unos días te dice cuánto se le escapa a la caja.","Los tickets dejan fuera la app y a quien no pide ticket: subregistro.","La app deja fuera todo el mostrador.","El trompo gira y no dice nada. El conteo sigue incompleto."] },
+    m1: { a: 0, opts: ["No: cada equipo llega a una estimación distinta","Sí: los mismos datos dan el mismo resultado","Sí, salvo pequeños errores de dedo en el código","Llegan a lo que diga el correo «según lo platicado»"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El correo ya va en «RE: RE: RE: según lo platicado». " + REGISTRADA] },
+    m2: { a: 2, opts: ["Que gane quien tenga la cifra más alta de los dos","Que promedien y reporten un +9 % final","Que reporten los dos y qué decisión cambia","Que lo decidan con un volado en la cocina"],
+      fb: ["Escoger la cifra más alta es escoger el análisis que te gusta, no el que responde.","El promedio esconde que el resultado depende de las quincenas, que es justo lo interesante.","Eso. Los dos análisis y la decisión que los separa: así Don Juan sabe que la promoción funciona sobre todo en quincena.","Cayó águila. La promoción sigue sin entenderse."] },
+    e1: { a: 2, opts: ["Funciona igual: el modelo no cambia de lugar","Mejora: en clínica hay más pacientes y casos","Rechaza muchas fotos y frena el trabajo diario","Lo que diga el manual de 200 páginas sin abrir"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El manual sigue en su plástico original. " + REGISTRADA] },
+    e2: { a: 1, opts: ["Que lo instale ya: 97 % es casi perfecto","Que lo pruebe un sábado con ruido antes","Que lo pruebe otra vez en la cocina vacía","Que le ponga un gorro de chef al aparato"],
+      fb: ["Ese 97 % se midió sin ruido; el sábado es otra cocina.","Eso. Una prueba corta en condiciones reales dice cuántas comandas entiende, y si el flujo aguanta.","Repetir la prueba en silencio vuelve a medir el laboratorio.","El gorro le queda bien. Sigue sin probarse con ruido."] },
+    c1: { a: 1, opts: ["Sí: es la forma estándar de mostrar epidemias","Muchos no: la leen como si fuera lineal","Sí, siempre que la gráfica sea interactiva","Solo si se explica en un webinar de dos horas"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El webinar va en la diapositiva 3 de 90. " + REGISTRADA] },
+    c2: { a: 0, opts: ["Que la pruebe con dos meseros y ajuste","Que la presente así: lo raro llama la atención","Que agregue más ejes para que no falte nada","Que la explique con mímica a la hora de comida"],
+      fb: ["Eso. Cinco segundos con dos meseros le dicen si el equipo va a entender lo que él quiere decir.","Llama la atención, pero nadie sabe qué está mirando.","Más ejes, menos lectores.","La mímica fue un éxito. Nadie entendió la gráfica."] },
+  };
+
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- utilidades de las herramientas ----------
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // Botones segmentados: marca el elegido y llama cb(valor).
+  const seg = (sel, attr, cb) => { const bs = $$(sel); bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); cb(b.dataset[attr], b); })); };
+  // Interruptores: cada botón alterna su aria-pressed y llama cb().
+  const tog = (sel, cb) => $$(sel).forEach((b) => (b.onclick = () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); cb(); }));
+  const on = (b) => b.getAttribute("aria-pressed") === "true";
+  // Barras en HTML: filas [etiqueta, valor, texto, color].
+  const barras = (el, filas, max) => { el.innerHTML = filas.map(([l, v, t, c]) => `<div class="fila"><b>${l}</b><span class="pista-b"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${c || "var(--teal)"}"></i></span><span class="n">${t}</span></div>`).join(""); };
+  // Íconos: n celdas, las primeras k con la clase cls.
+  const iconos = (el, n, marcadas, cls = "si") => { el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${marcadas(i) ? cls : ""}"></i>`).join(""); };
+
+  // ---------- Pregunta del proyecto ----------
+  try {
+    const ZONA = Array.from({ length: 100 }, (_, i) => { const r = Math.floor(i / 10), c = i % 10; const centro = Math.exp(-((r - 4.5) ** 2 + (c - 4.5) ** 2) / 6); const lejos = Math.exp(-((r - 8) ** 2 + (c - 1) ** 2) / 2.5); return { venta: centro, cliente: centro * 0.5 + lejos }; });
+    const mapa = (m) => { const mx = Math.max(...ZONA.map((z) => z[m]));
+      $("#q-mapa").innerHTML = ZONA.map((z, i) => { const t = z[m] / mx; const tienda = [44, 45, 54, 55].includes(i); return `<i style="background:${t > 0.6 ? "var(--tq-comal-claro)" : t > 0.3 ? "var(--tq-naranja)" : t > 0.12 ? "var(--tq-ladrillo)" : "var(--tq-pared)"}">${tienda ? "<b>T</b>" : ""}</i>`; }).join("");
+      $("#q-lee").innerHTML = m === "venta" ? "<b>Lo que responde</b>Se vende más alrededor de las cuatro taquerías (T). Decisión que sugiere: nada nuevo." : "<b>Lo que responde</b>Una colonia lejana, abajo a la izquierda, pide casi tanto como el centro. Decisión que sugiere: abrir ahí.";
+    };
+    seg("[data-qv]", "qv", mapa); mapa("venta");
+    const pz = { qd: "", qu: "", qm: "", qp: "" };
+    const preg = () => { const n = Object.values(pz).filter(Boolean).length;
+      $("#q-preg").textContent = n === 0 ? "¿Cómo está el agua?" : `¿${pz.qm ? "Cuántos " + pz.qm : "Cómo está el agua"}${pz.qu ? " " + pz.qu : " en la alcaldía"}${pz.qp ? " " + pz.qp : ""}${pz.qd ? ", para decidir " + pz.qd : ""}?`;
+      hud($("#q-score"), n + " de 4"); };
+    ["qd", "qu", "qm", "qp"].forEach((k) => seg(`[data-${k}]`, k, (v) => { pz[k] = v; preg(); })); preg();
+  } catch (e) { console.error("pregunta", e); }
+
+  // ---------- Datos del proyecto ----------
+  try {
+    const PUESTOS = new Set(barajar([...Array(60).keys()]).slice(0, 31)), REG = new Set([...PUESTOS].slice(0, 14));
+    const colonia = (m) => { const S = m === "padron" ? REG : PUESTOS; $("#w-colonia").innerHTML = Array.from({ length: 60 }, (_, i) => `<i class="${S.has(i) ? "si" : ""}"></i>`).join(""); hud($("#w-n"), String(S.size)); };
+    seg("[data-wv]", "wv", colonia); colonia("padron");
+    const FU = [0.45, 0.8, 0.5].map((p) => new Set([...Array(60).keys()].filter(() => Math.random() < p)));
+    const casos = () => { const act = $$("[data-ws]").filter(on).map((b) => +b.dataset.ws);
+      const u = new Set(); let tot = 0; act.forEach((k) => FU[k].forEach((c) => { u.add(c); tot++; }));
+      $("#w-casos").innerHTML = Array.from({ length: 60 }, (_, i) => `<i class="${u.has(i) ? "ok" : ""}"></i>`).join("");
+      hud($("#w-enc"), u.size + " de 60"); hud($("#w-dup"), String(tot - u.size)); };
+    tog("[data-ws]", casos); casos();
+  } catch (e) { console.error("datos", e); }
+
+  // ---------- Análisis del proyecto ----------
+  try {
+    const salsa = (m) => { const a = m === "con" ? [["Antes", 400], ["Con salsa", 448]] : [["Antes", 430], ["Con salsa", 439]];
+      barras($("#m-salsa"), a.map(([l, v]) => [l, v, String(v), l === "Antes" ? "var(--tq-anil-gris)" : "var(--tq-comal)"]), 500);
+      hud($("#m-ef"), m === "con" ? "+12 %" : "+2 %"); };
+    seg("[data-mv]", "mv", salsa); salsa("con");
+    const EST = [[2.6, 1.1], [1.4, 1.0], [2.1, 1.0], [0.6, 0.9], [3.1, 1.2], [1.9, 1.0], [2.4, 0.9], [1.0, 0.8]];
+    const multi = () => { const d = $$("[data-md]").map(on), k = (d[0] ? 4 : 0) + (d[1] ? 2 : 0) + (d[2] ? 1 : 0);
+      const s = $("#m-multi"); s.innerHTML = ""; const X = (v) => 40 + (v + 1) / 6 * 300;
+      sv("line", { x1: X(0), y1: 10, x2: X(0), y2: 175, stroke: css("--muted"), "stroke-dasharray": "3 3" }, s); txt(s, X(0), 192, "0", { "font-size": 10 });
+      [-1, 1, 2, 3, 4, 5].forEach((v) => txt(s, X(v), 192, v, { "font-size": 10 }));
+      EST.forEach(([e, w], i) => { const y = 20 + i * 20, yo = i === k; const c = yo ? css("--coral") : css("--teal");
+        sv("line", { x1: X(e - w), y1: y, x2: X(e + w), y2: y, stroke: c, "stroke-width": yo ? 3 : 1.5 }, s);
+        sv("circle", { cx: X(e), cy: y, r: yo ? 5 : 3.5, fill: c }, s); });
+      hud($("#m-tu"), "+" + num(EST[k][0])); hud($("#m-sig"), EST.filter(([e, w]) => e - w > 0).length + " de 8"); };
+    tog("[data-md]", multi); multi();
+  } catch (e) { console.error("analisis", e); }
+
+  // ---------- Evaluación del proyecto ----------
+  try {
+    const fotos = (m) => { const p = m === "lab" ? 0.07 : 0.37; let n = 0;
+      $("#e-fotos").innerHTML = Array.from({ length: 30 }, () => { const r = Math.random() < p; if (r) n++; return `<i class="${m === "calle" ? (Math.random() < 0.5 ? "oscura" : "borrosa") : ""} ${r ? "no" : ""}"></i>`; }).join("");
+      hud($("#e-rech"), n + " de 30"); };
+    seg("[data-ev]", "ev", fotos); fotos("lab");
+    const NIV = ["muy mala", "mala", "mala", "regular", "regular", "media", "media", "buena", "buena", "muy buena", "excelente"];
+    const LUZ = ["muy oscuro", "oscuro", "oscuro", "penumbra", "penumbra", "media", "media", "clara", "clara", "muy clara", "pleno sol"];
+    const clin = () => { const l = +$("#e-luz").value, i = +$("#e-net").value; $("#e-lo").textContent = LUZ[l]; $("#e-io").textContent = NIV[i];
+      const rech = 0.05 + 0.035 * l, sub = 15 + (10 - i) * 9, cap = Math.min(100, 3600 * 3 / (sub + 60));
+      const pac = Math.round(cap * (1 - rech));
+      barras($("#e-barras"), [["Rechazo", rech * 100, pct(rech, 0), "var(--tq-salsa)"], ["Subida", sub, sub + " s", "var(--tq-anil)"]], 100);
+      hud($("#e-ex"), "91 %"); hud($("#e-pac"), pac + " de 100"); };
+    $("#e-luz").oninput = clin; $("#e-net").oninput = clin; clin();
+  } catch (e) { console.error("evaluacion", e); }
+
+  // ---------- Comunicación del proyecto ----------
+  try {
+    const circ = (m) => { const v = [10, 20, 40]; $("#c-circ").innerHTML = v.map((x) => { const d = m === "area" ? 30 * Math.sqrt(x / 10) : 30 * x / 10; return `<span style="width:${d}px;height:${d}px"></span>`; }).join(""); $("#c-lee").innerHTML = "<b>Lo que suele pasar</b>Calcula a ojo y luego pulsa «Ver la respuesta»."; };
+    let cm = "area"; seg("[data-cv]", "cv", (m) => { cm = m; circ(m); }); circ("area");
+    $("#c-ver").onclick = () => { $("#c-lee").innerHTML = cm === "area" ? "<b>Respuesta</b>El grande vale 4 veces el chico. Con área, la mayoría de la gente calcula menos, cerca de 2 o 3: el ojo compara anchos, no áreas." : "<b>Respuesta</b>El grande vale 4 veces el chico, pero con radio su área es 16 veces: ahora la gente lo lee como mucho más de 4."; };
+    let forma = "barras"; const ac = { barras: [0, 0], pastel: [0, 0] }; let corr = -1;
+    seg("[data-cf]", "cf", (f) => (forma = f));
+    const SUC = ["Centro", "Norte", "Sur", "Oriente", "Poniente"], COL = ["var(--teal)", "var(--tq-comal)", "var(--tq-anil)", "var(--tq-salsa)", "var(--tq-madera-clara)"];
+    $("#c-go").onclick = () => {
+      const v = barajar([24, 22, 20, 18, 16]); corr = v.indexOf(24); const caja = $("#c-cinco");
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 300 170");
+      if (forma === "barras") v.forEach((x, i) => { sv("rect", { x: 20 + i * 56, y: 150 - x * 5.5, width: 40, height: x * 5.5, fill: COL[i] }, s); txt(s, 40 + i * 56, 165, SUC[i], { "font-size": 10 }); });
+      else { let a0 = -Math.PI / 2; v.forEach((x, i) => { const a1 = a0 + x / 100 * 2 * Math.PI, P = (a) => [150 + 70 * Math.cos(a), 85 + 70 * Math.sin(a)]; const [x0, y0] = P(a0), [x1, y1] = P(a1); sv("path", { d: `M150 85 L${x0} ${y0} A70 70 0 0 1 ${x1} ${y1} Z`, fill: COL[i] }, s); const [mx, my] = P((a0 + a1) / 2); txt(s, 150 + (mx - 150) * 0.62, 88 + (my - 85) * 0.62, SUC[i], { "font-size": 9, fill: "#fff" }); a0 = a1; }); }
+      caja.innerHTML = ""; caja.appendChild(s); $("#c-go").disabled = true; $("#c-preg").hidden = true; $("#c-resp").hidden = true;
+      setTimeout(() => { caja.innerHTML = '<p class="mini">Se acabaron los 5 segundos.</p>'; $("#c-preg").hidden = false; const r = $("#c-resp"); r.hidden = false;
+        r.innerHTML = SUC.map((n, i) => `<button type="button" data-r="${i}" aria-pressed="false">${n}</button>`).join("");
+        $$("button", r).forEach((b) => (b.onclick = () => { const ok = +b.dataset.r === corr; ac[forma][1]++; if (ok) ac[forma][0]++;
+          r.hidden = true; $("#c-preg").hidden = true; $("#c-go").disabled = false;
+          caja.innerHTML = `<p class="mini">${ok ? "Correcto." : "No: era " + SUC[corr] + "."} ${forma === "pastel" ? "Con rebanadas parecidas, el ojo duda entre ángulos." : "Con barras, el ojo compara largos desde una misma base."}</p>`;
+          hud($("#c-ab"), ac.barras[0] + " de " + ac.barras[1]); hud($("#c-ap"), ac.pastel[0] + " de " + ac.pastel[1]); })); }, 5000);
+    };
+    hud($("#c-ab"), "0 de 0"); hud($("#c-ap"), "0 de 0");
+  } catch (e) { console.error("comunicacion", e); }
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

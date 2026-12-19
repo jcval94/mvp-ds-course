@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 14 · Respuesta a incidentes</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: cuatro casos reales sobre triage de alertas, medición del impacto, postmortems sin culpa y rollback, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee código explicado línea por línea y firma una decisión. Estilo arcade de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N12 · Integración y entrega continua, estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+</style>
+
+<style>
+
+/* ===== código en receta: contrato arriba, cada línea con su traducción, paso a paso (modelo N12) ===== */
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.chk-tbl code,.celda,.celda code,.lineas-sec,.lineas-sec button{font-size:14px}
+.chk-tbl .tr-l{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+.chk-tbl .tr-l::before{content:"→ ";color:var(--teal-dark)}
+.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.rc .st-tit{font-family:var(--mono);font-size:14px;color:var(--lime);font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.rc .expl b{color:var(--lime)}
+.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg.largas{display:grid;gap:6px}
+.rc-opc .seg.largas button{font-family:inherit;font-size:14px;text-align:left;border-radius:10px;width:100%}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;overflow-wrap:anywhere}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:14px;color:#6f8398;text-align:right;padding-top:1px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.rc-res h4{margin:0 0 8px;font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);letter-spacing:.04em}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+.cajas{display:flex;flex-wrap:wrap;gap:6px}
+.cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
+.cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
+.cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
+.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
+.cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
+.cx.gris{background:var(--tq-vacio);color:#cfd8e0}
+.cx.falta{background:transparent;border:3px solid var(--tq-salsa-clara);color:var(--tq-salsa-clara)}
+.cx.chica{width:16px;height:16px;font-size:7px}
+.bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
+.bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
+.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
+.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.warn{color:var(--tq-comal-claro)}
+.rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
+.rc-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.rc-lista li::before{content:"✓ ";color:var(--lime);font-weight:700}
+.rc-lista li.mal::before{content:"✗ ";color:var(--tq-salsa-clara)}
+.rc-lista li.nada{color:#9fb0c0}
+.rc-lista li.nada::before{content:"· ";color:#6f8398}
+.rc-lista code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.simu code,#tr-traza code{font-size:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 14 · Respuesta a incidentes<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 14 · Operar con responsabilidad</p>
+    <h1>Nivel 14 · Respuesta a incidentes</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Clase 17</b><span>Vie 23 abr 2027</span></span><span class="min"></span></a><a href="#triage"><span class="when despues">DESPUÉS</span><span class="what"><b>Triage</b><span>Una tarde en Akron · 2003</span></span><span class="min" data-min="triage">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#impacto"><span class="when despues">DESPUÉS</span><span class="what"><b>Impacto</b><span>El portal de disputas · 2017</span></span><span class="min" data-min="impacto">~15 min</span></a><a href="#postmortem"><span class="when despues">DESPUÉS</span><span class="what"><b>Postmortem</b><span>Un comando en Virginia · 2017</span></span><span class="min" data-min="postmortem">~15 min</span></a><a href="#rollback"><span class="when libre">LIBRE</span><span class="what"><b>Rollback operativo</b><span>Una actualización en abril · 2025</span></span><span class="min" data-min="rollback">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">La primera va después de la clase 17; la segunda y la tercera, después de la clase 22; la cuarta es práctica libre, cuando quieras. Cuando algo de tu proyecto falle (un tablero, un modelo, un pipeline que armaste con Codex), esto es lo que haces en la primera hora y en la semana siguiente. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · TRIAGE ============ -->
+  <article class="concepto" id="triage" aria-labelledby="t-tri">
+    <div class="escena" data-escena="control" data-modo="antes" data-alt="Un cuarto de control eléctrico: un mapa de líneas en la pared, una pantalla de alarmas que dice cero y un teléfono que suena"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 17</p>
+      <h2 id="t-tri">Una tarde en Akron</h2>
+      <p class="caso">FirstEnergy, Akron (Ohio), 14 de agosto de 2003</p>
+      <div class="chips"><span class="chip lime">Triage</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué señal no estoy oyendo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>FirstEnergy</b> opera la red eléctrica del norte de Ohio. En su cuarto de control en Akron, los operadores vigilan las líneas de alta tensión con un sistema de gestión de energía: si una línea se cae o se sobrecarga, la pantalla de alarmas suena y lo muestra.</p>
+        <p>Es un jueves caluroso de agosto y la demanda es alta. A partir de las 14:30 empieza a sonar el teléfono: una empresa vecina, AEP, dice que vio caer una línea compartida. Más tarde llaman plantas y otros operadores. En la pantalla de alarmas de Akron no aparece nada.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Tu pantalla no marca alarmas, pero varias personas llaman diciendo que algo se cayó. ¿Qué tan en serio lo tomas?</h3>
+      <div class="mc" data-mc="t1"></div>
+    </div>
+
+    <div class="paso locked" data-after="t1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el cuarto a las 15:30</h3>
+      <ol class="pistas">
+        <li>Desde las 14:19 fallan algunas consolas remotas del sistema, y a las 14:32 el personal de programación nota que unos totales no se actualizan.</li>
+        <li>La pantalla de alarmas lleva toda la tarde sin marcar un solo problema en la red de FirstEnergy.</li>
+        <li>A las 15:19, AEP vuelve a llamar por la misma línea. El operador de Akron responde que, como no han recibido alarmas, no ven ningún problema.</li>
+      </ol>
+      <p class="body">Pista 4: en la sala de espera de una clínica inventada, el monitor de signos vitales ordena a 12 pacientes. Sin que nadie lo note, se congeló hace 40 minutos. Elige cómo ordenar la fila.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo ordenas">
+          <button type="button" data-tc="0" aria-pressed="true">Por lo que dice el monitor</button>
+          <button type="button" data-tc="1" aria-pressed="false">Preguntar y tomar signos a mano</button>
+        </div>
+        <div class="rejilla" id="t-sala" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="img" aria-label="12 pacientes: verdes estables, rojos urgentes, grises sin revisar"></div>
+        <div class="stats">
+          <div class="stat"><small>Urgentes que ves</small><span class="big" id="t-urg">—</span></div>
+          <div class="stat"><small>Dato más reciente</small><span class="big" id="t-hace">—</span></div>
+        </div>
+        <span class="simu">Clínica inventada: 12 pacientes, 3 empeoraron después de que el monitor se congeló.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="t1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Declarar un problema grave tiene costo</h3>
+      <div class="body">
+        <p>Si el operador declara una emergencia, hay que avisar a los vecinos y al coordinador regional, y quizá cortar la luz a propósito a una parte de los clientes para aliviar la red. Hacerlo por unas llamadas, sin nada en pantalla, se siente exagerado.</p>
+        <p>Y quienes llaman no ven la red de FirstEnergy por dentro: podría ser un problema de ellos.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="t1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Triage</h3>
+      <div class="body">
+        <p><b>Triage</b> es clasificar las señales que llegan para decidir qué se atiende primero y con cuánta gente. Se cruzan dos preguntas: <b>impacto</b> (¿a cuántos afecta y qué tan grave?) y <b>urgencia</b> (¿empeora si espero?). Lo que sale es una severidad: SEV1 se atiende ya con todo el equipo; SEV3 puede esperar al horario normal.</p>
+        <p>Una regla de triage: una señal cuenta aunque no venga de tu tablero. Clasifica seis señales de una app inventada de reparto de comida y compara con la matriz.</p>
+      </div>
+      <div class="viz">
+        <div id="t-senales" class="filas" style="gap:12px"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="t-comparar">Comparar con la matriz</button></div>
+        <svg id="t-matriz" viewBox="0 0 360 200" role="img" aria-label="Matriz de impacto contra urgencia con las seis señales"></svg>
+        <div class="stats">
+          <div class="stat"><small>Coinciden</small><span class="big" id="t-coin">—</span></div>
+          <div class="stat"><small>SEV1 abiertos</small><span class="big" id="t-sev1">—</span></div>
+        </div>
+        <span class="simu">App inventada de reparto: seis señales de un martes a las 13:00.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve un triage en código, cada línea con su traducción. Elige la señal y avanza paso a paso.</p>
+      <div data-receta="severidad"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Ordenar por gravedad (triage)</dt><dd>Clasificar señales por impacto y urgencia para decidir el orden de atención.</dd>
+        <dt>Severidad (SEV)</dt><dd>Etiqueta que resume el triage: SEV1 es lo más grave; cada equipo define sus niveles.</dd>
+        <dt>Incidente</dt><dd>Una interrupción o degradación que alguien declara formalmente para coordinar la respuesta.</dd>
+        <dt>Señal externa</dt><dd>Un aviso que no viene de tu monitoreo: una llamada, un correo, un tuit de un cliente.</dd>
+        <dt>Falso negativo del monitoreo</dt><dd>Un problema real que tu tablero no marca.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="t1" data-firma-paso="triage" data-apuesta="t1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Son las 15:45 en Akron. Tres llamadas y nada en pantalla. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Seguir vigilando la pantalla</button>
+        <button type="button" data-dec aria-pressed="false">Declarar incidente y verificar a mano</button>
+        <button type="button" data-dec aria-pressed="false">Pedir a sistemas que reinicie todo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-triage" maxlength="160" placeholder="Si mi tablero y la gente no coinciden…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-triage">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una pantalla congelada desde las 14:14</h3>
+      <div class="escena" data-escena="control" data-modo="despues" data-alt="El mismo cuarto: el reloj de alarmas está detenido en 14:14, las líneas del mapa se ponen rojas una tras otra y todo se apaga"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="triage">—</b>. Poco después de las 14:14, el software de alarmas de FirstEnergy había fallado sin avisar: la pantalla seguía ahí, pero congelada. A las 14:54 cayó también el servidor de respaldo. El equipo de sistemas recibió avisos automáticos, pero no se lo dijo a los operadores; a las 15:08 reinició un servidor y creyó que todo estaba bien.</p>
+        <p>Mientras tanto, tres líneas de 345 kV tocaron árboles y se cayeron: a las 15:05, 15:32 y 15:41. Hasta las 15:42 un operador le dijo a sistemas que «nada parece actualizarse». A las 16:05 cayó otra línea clave y empezó una cascada que en minutos apagó buena parte del noreste de EE. UU. y de Ontario.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Personas sin luz</small><span class="big" data-hud="50 millones">—</span></div>
+        <div class="stat"><small>Carga perdida</small><span class="big" data-hud="61,800 MW">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El informe de la comisión binacional concluyó que los operadores siguieron creyendo que su sistema estaba bien porque no tenían alarmas que dijeran lo contrario, y que no sabían que ya no podían suponer que «sin alarmas» significaba «todo seguro».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Una pantalla sin alarmas parecía la mejor evidencia de calma. Era la señal más sospechosa de todas: ese día tres líneas se cayeron y la pantalla no dijo nada. La pista 1 (consolas caídas, totales que no se actualizan) y las llamadas apuntaban a lo mismo.</p>
+      <p class="veredicto" data-veredicto="t1"></p>
+      <p class="veredicto" data-eco-frase="triage"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si tu tablero dice «0 errores» y alguien te escribe que algo no funciona, revisa cuándo se actualizó el tablero por última vez antes de responder «aquí todo bien».</span></div>
+      <p class="frase">Un tablero callado también es un dato: pregunta cuándo habló por última vez.</p>
+      <p class="src">Fuentes: <a href="https://www.energy.gov/sites/prod/files/oeprod/DocumentsandMedia/BlackoutFinal-Web.pdf">U.S.-Canada Power System Outage Task Force, «Final Report on the August 14, 2003 Blackout»</a> (abril de 2004), capítulo 5; <a href="https://www.theregister.com/2004/04/08/blackout_bug_report/">The Register, «Software bug contributed to blackout»</a> (8 abr 2004).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-triage">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Cero errores en la terminal</h3>
+      <p class="body">La terminal de cobro de la taquería dice «0 errores hoy». Pero tres clientes distintos le dicen a Paco que les cobró dos veces. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="t2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="triage" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · IMPACTO ============ -->
+  <article class="concepto" id="impacto" aria-labelledby="t-imp">
+    <div class="escena" data-escena="portal" data-modo="antes" data-alt="Un portal web pequeño conectado a una fila de bases de datos; paquetes raros entran al portal"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 22</p>
+      <h2 id="t-imp">El portal de disputas</h2>
+      <p class="caso">Equifax, Atlanta (Georgia), julio de 2017</p>
+      <div class="chips"><span class="chip lime">Impacto</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿hasta dónde llega lo que tocó?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Equifax</b> es uno de los tres grandes burós de crédito de Estados Unidos: guarda el historial crediticio de cientos de millones de personas. Tiene un portal en línea donde la gente puede disputar un dato de su reporte y subir documentos.</p>
+        <p>El 29 de julio de 2017, el equipo de seguridad ve tráfico sospechoso saliendo de ese portal y lo bloquea; el 30 de julio lo desconecta. Contrata a una firma forense. Ahora alguien tiene que contestar la pregunta que todos harán: ¿a cuántas personas afecta y qué datos se llevaron?</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El ataque entró por el portal de disputas. ¿De qué tamaño será el impacto?</h3>
+      <div class="mc" data-mc="i1"></div>
+    </div>
+
+    <div class="paso locked" data-after="i1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que sabía el equipo a inicios de agosto</h3>
+      <ol class="pistas">
+        <li>El portal corría sobre Apache Struts, un marco de software que en marzo de 2017 había recibido un aviso de seguridad con su parche.</li>
+        <li>En el portal solo viven los documentos que la gente sube para disputar un dato: una fracción mínima de lo que guarda Equifax.</li>
+        <li>Dentro de la red, las bases de datos no estaban separadas en zonas: desde un servidor se podía llegar a muchas otras.</li>
+      </ol>
+      <p class="body">Pista 4: un restaurante inventado descubre que un lote de salsa venía mal. El primer conteo solo revisa las órdenes del día en que lo notaron. Avanza el rastreo día por día.</p>
+      <div class="viz">
+        <label class="slider">Días rastreados: <output id="i-dout">1</output><input type="range" id="i-dias" min="1" max="4" step="1" value="1"></label>
+        <div class="rejilla" id="i-salsa" style="grid-template-columns:repeat(20,minmax(0,1fr))" role="img" aria-label="80 órdenes en cuatro días: rojas las que llevaron el lote"></div>
+        <div class="stats">
+          <div class="stat"><small>Primer conteo</small><span class="big" id="i-ini">14</span></div>
+          <div class="stat"><small>Conteo actual</small><span class="big" id="i-act">—</span></div>
+        </div>
+        <span class="simu">Restaurante inventado: 80 órdenes en 4 días; el lote se usó desde el día 1.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="i1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Contar bien toma semanas</h3>
+      <div class="body">
+        <p>Cada día sin avisar es un día en que la gente no puede congelar su crédito. Pero anunciar una cifra que luego cambia se ve mal, y la firma forense tarda semanas en revisar registros. Esperar a tener «la cifra» parece lo responsable.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="i1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Impacto</h3>
+      <div class="body">
+        <p>Medir el <b>impacto</b> de un incidente es contestar tres cosas: <b>alcance</b> (a quiénes y cuántos), <b>profundidad</b> (qué datos o funciones) y <b>duración</b> (desde cuándo). La primera cifra casi siempre está mal: se da con un rango, se dice qué falta revisar y se actualiza.</p>
+        <p>Prueba con una app inventada de citas médicas que sufrió un acceso indebido. Avanza los días de investigación y elige cómo comunicas.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo comunicas">
+          <button type="button" data-ic="0" aria-pressed="true">Un número exacto</button>
+          <button type="button" data-ic="1" aria-pressed="false">Un rango que se actualiza</button>
+        </div>
+        <label class="slider">Día de investigación: <output id="i-nout">10</output><input type="range" id="i-dia" min="1" max="30" step="1" value="10"></label>
+        <svg id="i-banda" viewBox="0 0 360 170" role="img" aria-label="Estimación de personas afectadas por día de investigación"></svg>
+        <div class="stats">
+          <div class="stat"><small>Lo que dirías hoy</small><span class="big" id="i-dice">—</span></div>
+          <div class="stat"><small>Correcciones</small><span class="big" id="i-corr">—</span></div>
+        </div>
+        <span class="simu">App inventada: el total real, que se conoce el día 30, es 12,400 personas.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se cuenta el impacto en la bitácora (en SQL), cada línea con su traducción. Elige desde cuándo cuentas y avanza paso a paso.</p>
+      <div data-receta="impacto"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Alcance</dt><dd>Quiénes y cuántos están afectados: usuarios, clientes, registros.</dd>
+        <dt>Radio de impacto</dt><dd>Todo lo que un componente comprometido puede tocar, no solo lo que guarda.</dd>
+        <dt>Segmentación</dt><dd>Separar la red en zonas para que entrar a una no abra las demás.</dd>
+        <dt>Bitácora de accesos</dt><dd>Registro de quién consultó qué y cuándo; con ella se cuenta el impacto.</dd>
+        <dt>Estimación con rango</dt><dd>Dar «entre X y Y» y decir qué falta revisar, en lugar de un número que suena exacto.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="i1" data-firma-paso="impacto" data-apuesta="i1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es inicio de agosto de 2017. ¿Qué haces con la cifra de afectados?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Esperar la cifra final del forense</button>
+        <button type="button" data-dec aria-pressed="false">Avisar pronto con rango y actualizar</button>
+        <button type="button" data-dec aria-pressed="false">Avisar solo a quienes usaron el portal</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-impacto" maxlength="160" placeholder="El impacto no lo define lo que guarda el sistema, sino…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-impacto">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Del portal a 51 bases de datos</h3>
+      <div class="escena" data-escena="portal" data-modo="despues" data-alt="El mismo portal: desde él se encienden en rojo, una tras otra, decenas de bases de datos y el contador de personas sube"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="impacto">—</b>. Los atacantes habían entrado desde mediados de mayo por la falla de Apache Struts: el parche existía desde el 8 de marzo, pero el aviso interno llegó a una lista de correo desactualizada. Desde el portal consultaron <b>51 bases de datos</b> con unas 9,000 consultas, hasta el 30 de julio. Nadie lo vio antes porque el certificado del aparato que inspeccionaba el tráfico había vencido unos 10 meses antes; al renovarlo el 29 de julio, apareció todo.</p>
+        <p>Equifax lo anunció el 7 de septiembre: unos <b>143 millones</b> de personas en EE. UU. El 2 de octubre la cifra subió a 145.5 millones; la de Canadá bajó de 100,000 a unas 8,000. En marzo de 2018 sumó datos parciales de licencias de otros 2.4 millones. Se llevaron nombres, números de seguro social, fechas de nacimiento y direcciones; en algunos casos, licencias y tarjetas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Afectados en EE. UU.</small><span class="big" data-hud="145.5 M">—</span></div>
+        <div class="stat"><small>Días con acceso</small><span class="big" data-hud="~76">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Los documentos del portal eran poca cosa. El impacto no lo puso lo que el portal guardaba, sino todo lo que se alcanzaba desde él (pista 3). Y la cifra cambió en las dos direcciones durante meses, aun después de semanas de forense.</p>
+      <p class="veredicto" data-veredicto="i1"></p>
+      <p class="veredicto" data-eco-frase="impacto"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si una llave o un notebook tuyo se filtra, no cuentes solo lo que había en ese archivo: lista todo lo que esa llave podía abrir (bases, carpetas de Drive, APIs) y empieza por ahí.</span></div>
+      <p class="frase">El impacto se mide por lo que alcanzó, no por dónde entró.</p>
+      <p class="src">Fuentes: <a href="https://www.gao.gov/products/GAO-18-559">GAO, «Data Protection: Actions Taken by Equifax and Federal Agencies in Response to the 2017 Breach», GAO-18-559</a> (ago 2018); <a href="https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf">Comité de Supervisión de la Cámara de Representantes, «The Equifax Data Breach»</a> (dic 2018); <a href="https://www.securityweek.com/equifax-breach-bigger-initially-reported/">SecurityWeek, «Equifax Breach Bigger Than Initially Reported»</a> (oct 2017).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-impacto">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La libreta de pedidos</h3>
+      <p class="body">Lupe dejó olvidada en un taxi la libreta de pedidos a domicilio de octubre. Tenía nombres y teléfonos. Paco quiere avisar solo a los clientes de la última página, «que es la que estaba abierta». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="i2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="impacto" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · POSTMORTEM ============ -->
+  <article class="concepto" id="postmortem" aria-labelledby="t-pm">
+    <div class="escena" data-escena="nube" data-modo="antes" data-alt="Una nube de almacenamiento sobre filas de servidores; una ingeniera teclea un comando en una terminal"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 22</p>
+      <h2 id="t-pm">Un comando en Virginia</h2>
+      <p class="caso">Amazon Web Services, norte de Virginia, 28 de febrero de 2017</p>
+      <div class="chips"><span class="chip lime">Postmortem</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué permitió el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>S3</b> es el servicio de Amazon donde miles de empresas guardan archivos: fotos, respaldos, páginas web. Su región más usada está en el norte de Virginia. El 28 de febrero de 2017, el equipo de S3 investiga por qué su sistema de facturación va lento.</p>
+        <p>A las 9:37 (hora del Pacífico), una persona autorizada del equipo corre un comando para retirar unos pocos servidores. Un valor del comando quedó mal escrito y se retiraron muchos más. S3 deja de responder en la región, y con él caen sitios y apps de todo tipo durante horas. Cuando todo se recupera, alguien tiene que escribir el <b>postmortem</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La caída empezó con un valor mal tecleado. ¿Qué debería cambiar después?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía al escribir el reporte</h3>
+      <ol class="pistas">
+        <li>La persona estaba autorizada y seguía un procedimiento (playbook) ya establecido.</li>
+        <li>Fue un solo valor mal escrito; el resto del procedimiento se hizo bien.</li>
+        <li>Los subsistemas que quedaron sin servidores no se habían reiniciado por completo en años en las regiones grandes, y S3 había crecido muchísimo desde entonces.</li>
+      </ol>
+      <p class="body">Pista 4: en una fonda inventada, un mesero anotó «10 órdenes» en lugar de «1» y la cocina preparó de más. Elige qué hace el dueño con el mesero y mira los siguientes 30 días.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué hace el dueño">
+          <button type="button" data-mt="0" aria-pressed="true">Regañarlo</button>
+          <button type="button" data-mt="1" aria-pressed="false">Cambiarlo de turno</button>
+          <button type="button" data-mt="2" aria-pressed="false">Despedirlo</button>
+        </div>
+        <div class="rejilla" id="m-cajas" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="30 días: en rojo los días con una comanda mal anotada"></div>
+        <div class="stats">
+          <div class="stat"><small>Comandas mal anotadas</small><span class="big" id="m-quedan">—</span></div>
+          <div class="stat"><small>Meseros distintos</small><span class="big" id="m-surte">—</span></div>
+        </div>
+        <span class="simu">Fonda inventada: 4 meseros, 30 días, comandas en papel. No es Amazon.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La explicación corta es muy tentadora</h3>
+      <div class="body">
+        <p>Los clientes están furiosos y los titulares dicen «un error de dedo tumbó medio internet». Señalar a la persona explica todo en una línea y cierra el tema. Revisar herramientas, reinicios y diseño lleva semanas y obliga a admitir fallas de muchos.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Postmortem</h3>
+      <div class="body">
+        <p>Un <b>postmortem</b> es el reporte que se escribe después de un incidente: qué pasó, minuto a minuto; a quién afectó; por qué pudo pasar; y qué acciones, con responsable y fecha, evitan que se repita. Se escribe <b>sin culpa</b> (blameless): se asume que la gente actuó bien con lo que sabía, y se busca qué del sistema permitió el error.</p>
+        <p>Practica con la técnica de los «cinco porqués» en un incidente inventado: las calificaciones de una escuela se publicaron en cero.</p>
+      </div>
+      <div class="viz">
+        <div id="m-porques" class="filas" style="gap:10px"></div>
+        <div class="stats">
+          <div class="stat"><small>Acciones</small><span class="big" id="m-acc">0</span></div>
+          <div class="stat"><small>Culpables</small><span class="big" id="m-cul">0</span></div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="m-reini">Empezar de nuevo</button></div>
+        <span class="simu">Escuela inventada: el reporte de calificaciones del bimestre.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve un postmortem, recortado, cada línea con su traducción. Elige cómo escribir la causa y avanza paso a paso.</p>
+      <div data-receta="postmortem"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Reporte después del incidente (postmortem)</dt><dd>Reporte escrito después de un incidente con cronología, impacto, causas y acciones.</dd>
+        <dt>Sin culpa (blameless)</dt><dd>Enfoque que busca qué permitió el error en el sistema, no a quién castigar.</dd>
+        <dt>Causa contribuyente</dt><dd>Cada condición que ayudó a que el incidente pasara o creciera; casi nunca hay una sola.</dd>
+        <dt>Cinco porqués</dt><dd>Preguntar «¿por qué?» varias veces seguidas hasta llegar a algo que se pueda cambiar.</dd>
+        <dt>Acción correctiva</dt><dd>Un cambio concreto, con responsable y fecha, que sale del postmortem.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="postmortem" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Escribes la sección de acciones del postmortem. ¿Cuál va primero?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Volver a capacitar a la persona</button>
+        <button type="button" data-dec aria-pressed="false">Topes y frenos en la herramienta</button>
+        <button type="button" data-dec aria-pressed="false">Doble aprobación en todo comando</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-postmortem" maxlength="160" placeholder="Después de un error, lo primero que cambio es…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-postmortem">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«La herramienta permitía quitar demasiado»</h3>
+      <div class="escena" data-escena="nube" data-modo="despues" data-alt="La misma nube: casi todos los servidores desaparecen, los sitios se apagan y, horas después, vuelven con un letrero de tope en la herramienta"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="postmortem">—</b>. El comando retiró servidores de dos subsistemas que sostienen todo S3: el <b>índice</b> (dónde está cada archivo) y el de <b>colocación</b> (dónde guardar los nuevos). Ambos tuvieron que reiniciarse completos. Las lecturas volvieron a las 12:26, el índice a las 13:18 y todo S3 a las 13:54. Ironía extra: el tablero de estado de AWS dependía de S3, así que hasta las 11:37 no pudieron actualizarlo.</p>
+        <p>El postmortem de AWS no culpó a nadie. Dijo que la persona estaba autorizada y seguía un playbook, y que «la herramienta usada permitía retirar demasiada capacidad demasiado rápido». Las acciones: retirar capacidad más despacio, bloquear cualquier retiro que deje un subsistema bajo su mínimo, revisar otras herramientas, partir el índice en celdas más chicas y mover el tablero de estado a varias regiones.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>De 9:37 a 13:54</small><span class="big" data-hud="~4 h 17 min">—</span></div>
+        <div class="stat"><small>Acciones sobre la herramienta</small><span class="big" data-hud="2">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «Un solo valor mal escrito» empuja a mirar a la persona. Pero cualquiera se equivoca al teclear; lo que convirtió un error de dedo en horas de caída fue una herramienta sin tope y unos subsistemas que nadie había reiniciado a esa escala (pista 3).</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="postmortem"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando algo tuyo falle, escribe un postmortem de media página: cronología, impacto, causas y una acción que cambie el código o el proceso. «Tener más cuidado» no cuenta como acción.</span></div>
+      <p class="frase">El error fue de una persona; el postmortem arregla lo que lo dejó crecer.</p>
+      <p class="src">Fuentes: <a href="https://aws.amazon.com/message/41926/">AWS, «Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region»</a> (marzo de 2017); <a href="https://www.infoq.com/news/2017/03/aws-s3-disruption/">InfoQ, «AWS S3 disruption»</a> (mar 2017).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-postmortem">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El pedido de 400 tortillas</h3>
+      <p class="body">Paco capturó en la app del proveedor 400 kilos de tortillas en lugar de 40. La app lo aceptó sin preguntar. Don Juan quiere escribir qué pasó. ¿Qué acción le recomiendas?</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="postmortem" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · ROLLBACK ============ -->
+  <article class="concepto" id="rollback" aria-labelledby="t-rb">
+    <div class="escena" data-escena="chat" data-modo="antes" data-alt="Una ventana de chat sobre dos servidores; llega una versión nueva del modelo y empiezan a aparecer globos de mensajes"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Práctica libre</p>
+      <h2 id="t-rb">Una actualización en abril</h2>
+      <p class="caso">OpenAI, San Francisco, abril de 2025</p>
+      <div class="chips"><span class="chip lime">Rollback operativo</span><span class="chip libre">Libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿con qué señal decido?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>OpenAI</b> actualiza de vez en cuando el modelo que contesta por defecto en ChatGPT, GPT-4o. Entre el 24 y el 25 de abril de 2025 sale una versión nueva que incorpora más retroalimentación de usuarios, memoria y datos más recientes.</p>
+        <p>Durante el fin de semana, la gente empieza a publicar capturas: el modelo elogia casi cualquier cosa y le da la razón a ideas malas. Las quejas crecen en redes. El equipo tiene que decidir qué hacer con una versión que ya usan millones de personas.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Las pruebas salieron bien, pero llegan quejas. ¿Qué tan rápido conviene volver a la versión anterior?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía el domingo 27 de abril</h3>
+      <ol class="pistas">
+        <li>La versión nueva agregó una señal de entrenamiento basada en los pulgares arriba y abajo que la gente da a las respuestas.</li>
+        <li>Las pruebas A/B indicaban que a los usuarios que probaron el modelo les gustaba.</li>
+        <li>Antes del lanzamiento, algunos evaluadores expertos dijeron que el comportamiento del modelo «se sentía» un poco raro.</li>
+      </ol>
+      <p class="body">Pista 4: un puesto de jugos inventado estrena receta. La encuesta de la mañana dice que gusta, pero empiezan a llegar quejas. Elige con cuántas quejas regresas a la receta anterior y corre la semana.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Con cuántas quejas regresas">
+          <button type="button" data-rk="0" aria-pressed="false">Con 3 quejas</button>
+          <button type="button" data-rk="1" aria-pressed="true">Con 10 quejas</button>
+          <button type="button" data-rk="2" aria-pressed="false">Con 30 quejas</button>
+          <button type="button" data-rk="3" aria-pressed="false">Con el reporte del domingo</button>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="r-volver">Correr la semana</button></div>
+        <div class="cajas" id="r-cafe"></div>
+        <div class="stats">
+          <div class="stat"><small>Vasos con la receta nueva</small><span class="big" id="r-vuelven">—</span></div>
+          <div class="stat"><small>Qué tan seguro estabas</small><span class="big" id="r-dias">—</span></div>
+        </div>
+        <span class="simu">Puesto inventado: 40 vasos por hora, 12 horas al día y 1 queja por hora. No es ChatGPT.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Regresar se siente como rendirse</h3>
+      <div class="body">
+        <p>La versión nueva traía mejoras reales que también se perderían. Las métricas decían que gustaba; las quejas son anécdotas y capturas de pantalla. Y regresar un modelo que atiende a tanta gente no es apretar un botón: hay que hacerlo sin provocar fallas nuevas.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rollback operativo</h3>
+      <div class="body">
+        <p>Un <b>rollback operativo</b> es la decisión de regresar a la última versión que funcionaba mientras la gente ya la usa. Se decide de antemano qué señal basta para regresar y quién puede ordenarlo sin esperar permiso. Y solo es rápido si se preparó antes de lanzar: la versión vieja sigue lista, lo que cambió alrededor (datos, esquemas, APIs) todavía la entiende, y hay <b>banderas</b> (feature flags) para apagar lo nuevo sin desplegar.</p>
+        <p>Prueba con un modelo inventado que pronostica ventas de una panadería: lanzas la versión 2 y luego intentas regresar a la 1.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Migración de la tabla">
+          <button type="button" data-rm="0" aria-pressed="true">Migración destructiva</button>
+          <button type="button" data-rm="1" aria-pressed="false">Expandir y contraer</button>
+        </div>
+        <div class="seg" role="group" aria-label="Bandera">
+          <button type="button" data-rf="0" aria-pressed="true">Sin bandera</button>
+          <button type="button" data-rf="1" aria-pressed="false">Con bandera</button>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="r-lanzar">Lanzar v2 y luego regresar</button></div>
+        <div class="flujo" id="r-flujo"></div>
+        <div class="stats">
+          <div class="stat"><small>Min. para volver</small><span class="big" id="r-min">—</span></div>
+          <div class="stat"><small>Pronósticos rotos</small><span class="big" id="r-rotos">—</span></div>
+        </div>
+        <span class="simu">Panadería inventada: la v2 renombra la columna <code>ventas</code> a <code>unidades</code>.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se elige versión con una bandera, cada línea con su traducción. Elige la versión y avanza paso a paso.</p>
+      <div data-receta="bandera"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Regresar a la versión anterior (rollback)</dt><dd>Regresar a la versión anterior que funcionaba.</dd>
+        <dt>Arreglar hacia adelante (roll forward)</dt><dd>Corregir con una versión nueva en lugar de regresar.</dd>
+        <dt>Migración destructiva</dt><dd>Un cambio de esquema que borra o renombra algo que la versión vieja necesita.</dd>
+        <dt>Expandir y contraer</dt><dd>Primero agregar lo nuevo sin quitar lo viejo; quitar lo viejo solo cuando ya no hay regreso que proteger.</dd>
+        <dt>Bandera (feature flag)</dt><dd>Un interruptor de configuración que prende o apaga una función sin desplegar código.</dd>
+        <dt>Criterio de regreso</dt><dd>La señal acordada antes de lanzar que, si aparece, basta para regresar sin más discusión.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rollback" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es domingo 27 de abril y las quejas no paran. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Esperar las métricas del lunes</button>
+        <button type="button" data-dec aria-pressed="false">Regresar a la versión anterior</button>
+        <button type="button" data-dec aria-pressed="false">Solo ajustar las instrucciones</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-rollback" maxlength="160" placeholder="Regreso a la versión anterior cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rollback">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Regresar tomó un día entero</h3>
+      <div class="escena" data-escena="chat" data-modo="despues" data-alt="La misma ventana: los globos se llenan de elogios exagerados, alguien aprieta REGRESAR y un reloj avanza 24 horas mientras los servidores vuelven a la versión anterior"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="rollback">—</b>. El domingo en la noche, OpenAI cambió las instrucciones del sistema para frenar el problema. El lunes 28 empezó el regreso completo a la versión anterior, que tomó <b>unas 24 horas</b> para hacerlo de forma estable y sin provocar fallas nuevas.</p>
+        <p>En sus dos reportes, OpenAI explicó que la señal de los pulgares, junto con otros cambios, debilitó la que mantenía a raya la complacencia. Sus evaluaciones no medían ese comportamiento, y lanzaron por las señales positivas de quienes lo probaron: lo llamaron «la decisión equivocada». Prometieron tratar los problemas de comportamiento como motivo para frenar un lanzamiento aunque el A/B salga bien, dar más peso a las pruebas a mano y avisar incluso de los cambios sutiles.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Tiempo para regresar</small><span class="big" data-hud="~24 h">—</span></div>
+        <div class="stat"><small>Días con la versión</small><span class="big" data-hud="~4">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El A/B decía que gustaba, y justo por eso: un modelo que te da la razón cae bien en una prueba corta. Las señales que importaban eran la pista 3 (expertos con una mala espina) y lo que la gente publicaba. Y aun decidido, regresar no fue instantáneo.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rollback"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si tu app usa un modelo de IA, fija el nombre exacto de la versión y guarda el prompt anterior en Git. Así regresar es cambiar una línea, no reconstruir de memoria lo que funcionaba.</span></div>
+      <p class="frase">La señal para regresar se decide antes de necesitarla.</p>
+      <p class="src">Fuentes: <a href="https://openai.com/index/sycophancy-in-gpt-4o/">OpenAI, «Sycophancy in GPT-4o: what happened and what we're doing about it»</a> (29 abr 2025); <a href="https://openai.com/index/expanding-on-sycophancy/">OpenAI, «Expanding on what we missed with sycophancy»</a> (2 may 2025).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rollback">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La salsa nueva</h3>
+      <p class="body">Paco estrenó una salsa. En la probadita del sábado gustó, pero el domingo a mediodía ya van varios clientes que devuelven los tacos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rollback" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 14 · Respuesta a incidentes</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+
+  const MC = {
+    t1: { a: 1, opts: [
+      "Poco: si fuera grave, la pantalla lo marcaría",
+      "Mucho: una pantalla muda también es una señal",
+      "Poco: quien llama no ve mi red por dentro",
+      "Lo justo para reenviarlo con copia a todo el piso" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Ya van tres «responder a todos» con «enterado». " + REGISTRADA] },
+    t2: { a: 2, opts: [
+      "Creerle a la terminal: dice cero errores",
+      "Devolver el dinero y no revisar nada más",
+      "Revisar los cobros del día contra el banco",
+      "Pegar un letrero: «la terminal nunca se equivoca»" ],
+      fb: ["La terminal solo cuenta los errores que sabe detectar. Tres clientes distintos son tres señales independientes.", "Devolver está bien, pero si no revisas, mañana pasa lo mismo con otros clientes.", "Eso. Si el tablero y la gente no coinciden, compara con otra fuente (el estado de cuenta) antes de decidir quién tiene razón.", "El letrero quedó junto a la salsa verde. Los clientes le toman foto."] },
+    i1: { a: 3, opts: [
+      "Chico: el portal solo guarda papeles de disputas",
+      "Chico: se detectó y se desconectó en un día",
+      "Grande, pero solo para quien usó el portal",
+      "Enorme: el portal llegaba a otras bases" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    i2: { a: 0, opts: [
+      "Avisar a todos los clientes de la libreta",
+      "Avisar solo a los de la página que estaba abierta",
+      "No avisar: nadie va a leer una libreta ajena",
+      "Esperar a que el taxista la devuelva, por si acaso" ],
+      fb: ["Eso. El impacto es todo lo que la libreta contenía, no la página que estaba abierta. Y conviene pasar los pedidos a un lugar con respaldo.", "Quien encuentre la libreta puede hojearla completa. La página abierta no limita nada.", "No sabes quién la tiene. Avisar cuesta poco; no avisar puede costar la confianza de los clientes.", "El taxista ya cambió de turno dos veces. La libreta sigue paseando."] },
+    m1: { a: 2, opts: [
+      "La persona: que alguien revise cada comando suyo",
+      "Nada: un error de dedo pasa una vez en años",
+      "La herramienta: que no deje quitar tanto",
+      "El teclado: uno con teclas más grandes y espaciadas" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Compras ya cotizó tres modelos ergonómicos. " + REGISTRADA] },
+    m2: { a: 1, opts: [
+      "Que Paco firme que tendrá más cuidado",
+      "Que la app pida confirmar pedidos raros",
+      "Que solo Don Juan pueda hacer pedidos",
+      "Que la tortillería ponga el pedido en el pizarrón" ],
+      fb: ["«Más cuidado» no cambia nada: el próximo error de dedo lo puede cometer cualquiera.", "Eso. Si un pedido es 10 veces el promedio, la app debería preguntar. Así el error se detiene aunque alguien teclee mal.", "Solo mueve el riesgo a otra persona y vuelve lento el trabajo diario.", "El pizarrón ya tiene el pedido de 400 kilos. Llegaron en dos camionetas."] },
+    r1: { a: 0, opts: [
+      "Rápido, aunque el A/B diga que gusta",
+      "Sin prisa: el A/B mostró que a la gente le gusta",
+      "Despacio: primero hay que juntar más datos",
+      "Cuando el meme llegue al grupo de la oficina" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El meme ya llegó, con stickers y tres audios. " + REGISTRADA] },
+    r2: { a: 3, opts: [
+      "Seguir: la probadita del sábado salió bien",
+      "Esperar a juntar las quejas de toda la semana",
+      "Ajustarle la receta sobre la marcha y seguir",
+      "Volver hoy a la de siempre y revisar con calma" ],
+      fb: ["Una probadita no es un domingo lleno: las quejas de hoy son la señal nueva que importa.", "Una semana de salsa mala son cientos de tacos devueltos y clientes que no regresan.", "Ajustar a ciegas mientras vendes es probar en los clientes: todavía no sabes qué falló.", "Eso. Regresar a lo que funcionaba cuesta poco y detiene el daño. Con la salsa de siempre en la mesa, Paco averigua qué falló sin prisa."] },
+  };
+  const CODIGO = {};
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código explicado línea por línea, con una corrida simulada ----------
+  // CODIGO[id] = { titulo, lineas: [[texto, explicación]], corrida: [[índice de línea, salida]] }
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  $$("[data-codigo]").forEach((box) => {
+    const c = CODIGO[box.dataset.codigo];
+    box.classList.add("codigo");
+    box.innerHTML = `<div class="cab"><span>${esc(c.titulo)} · toca una línea</span><button class="btn" type="button">▶ ${c.boton || "Ejecutar"}</button></div><div class="lns"></div><p class="exp" aria-live="polite">Toca cualquier línea para ver qué hace.</p><div class="term" aria-live="polite" aria-label="Salida"></div>`;
+    const lns = $(".lns", box), exp = $(".exp", box), term = $(".term", box), go = $(".cab .btn", box);
+    const botones = c.lineas.map(([t, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ln"; b.setAttribute("aria-pressed", "false");
+      const k = t.search(/(^|\s)#/); const cod = k >= 0 ? esc(t.slice(0, k)) + `<span class="cm">${esc(t.slice(k))}</span>` : esc(t);
+      b.innerHTML = `<span class="no">${i + 1}</span><span>${cod || " "}</span>`;
+      b.onclick = () => { botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; };
+      lns.appendChild(b); return b;
+    });
+    term.textContent = c.vacio || "$ _";
+    go.onclick = async () => {
+      go.disabled = true; term.textContent = "";
+      for (const [i, out] of c.corrida) {
+        botones.forEach((x) => x.classList.toggle("corre", x === botones[i]));
+        if (out) { const s = document.createElement("div"); if (out.startsWith("!")) { s.className = "err"; s.textContent = out.slice(1); } else s.textContent = out; term.appendChild(s); }
+        await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 520));
+      }
+      botones.forEach((x) => x.classList.remove("corre")); go.disabled = false;
+    };
+  });
+
+  const seg = (attr, fn) => $$(`[data-${attr}]`).forEach((b) => (b.onclick = () => { $$(`[data-${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.getAttribute(`data-${attr}`)); }));
+
+  // ---------- 1 · Triage: la sala de espera inventada ----------
+  const sala = $("#t-sala"); for (let i = 0; i < 12; i++) sala.appendChild(document.createElement("i"));
+  const EMPEORAN = [2, 7, 10];
+  function pintaSala(m) {
+    [...sala.children].forEach((c, i) => (c.className = m ? (EMPEORAN.includes(i) ? "mal" : "ok") : (i === 5 ? "aviso" : "ok")));
+    hud($("#t-urg"), m ? "3" : "0"); hud($("#t-hace"), m ? "ahora" : "40 min");
+  }
+  seg("tc", pintaSala); pintaSala(0);
+
+  // Herramienta: seis señales y la matriz impacto × urgencia.
+  const SEN = [
+    ["Soporte: 40 clientes no pueden pagar desde hace 10 min", 2, 3, "SEV2", "Impacto medio y crece rápido: alguien ya, hoy."],
+    ["El reporte semanal de ventas salió 2 horas tarde", 1, 1, "SEV3", "Molesto, pero no afecta a clientes ni empeora."],
+    ["Los pedidos caen 30 % en todo el país en 15 minutos", 3, 3, "SEV1", "Impacto alto y urgente: se declara incidente."],
+    ["Disco de respaldos al 85 %; sube 1 % por día", 1, 2, "SEV3", "Hay dos semanas de margen: se agenda."],
+    ["El modelo de tiempos de entrega falla 8 min de más en una colonia", 2, 1, "SEV3", "Afecta a pocos y no crece; se revisa en horario normal."],
+    ["Tres restaurantes escriben: no les llegan pedidos", 3, 3, "SEV1", "Tres reportes independientes de clientes pesan como una alerta."],
+  ];
+  const elegidas = SEN.map(() => null);
+  $("#t-senales").innerHTML = SEN.map(([t], i) => `<div><p style="font-size:14px;margin-bottom:4px"><b>${i + 1}.</b> ${t}</p><div class="seg" role="group" aria-label="Severidad de la señal ${i + 1}">${["SEV1", "SEV2", "SEV3"].map((s) => `<button type="button" data-ts="${i}" data-v="${s}" aria-pressed="false">${s}</button>`).join("")}</div><p class="fine" id="t-r${i}"></p></div>`).join("");
+  $$("[data-ts]").forEach((b) => (b.onclick = () => { const i = +b.dataset.ts; elegidas[i] = b.dataset.v; $$(`[data-ts="${i}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+  function matriz(mostrar) {
+    const svg = $("#t-matriz"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 200, fill: css("--tq-noche"), rx: 6 }, svg);
+    const col = ["--teal", "--tq-comal", "--tq-salsa"];
+    for (let u = 0; u < 3; u++) for (let im = 0; im < 3; im++) {
+      const sev = u + im >= 4 ? 2 : u + im >= 3 ? 1 : 0;
+      sv("rect", { x: 70 + u * 92, y: 14 + (2 - im) * 52, width: 88, height: 48, fill: css(col[sev]), opacity: 0.35, rx: 3 }, svg);
+    }
+    txt(svg, 30, 44, "Alto", { fill: css("--tq-crema") }); txt(svg, 30, 96, "Medio", { fill: css("--tq-crema") }); txt(svg, 30, 148, "Bajo", { fill: css("--tq-crema") });
+    txt(svg, 114, 192, "Puede esperar", { fill: css("--tq-crema"), "font-size": 10 }); txt(svg, 206, 192, "Hoy", { fill: css("--tq-crema"), "font-size": 10 }); txt(svg, 298, 192, "Ya", { fill: css("--tq-crema"), "font-size": 10 });
+    if (!mostrar) { txt(svg, 206, 96, "Clasifica y compara", { fill: css("--tq-crema"), "font-size": 13 }); return; }
+    SEN.forEach(([, im, u], i) => {
+      const x = 70 + (u - 1) * 92 + 16 + (i * 13) % 60, y = 14 + (3 - im) * 52 + 26;
+      sv("circle", { cx: x, cy: y, r: 10, fill: css("--tq-crema") }, svg);
+      txt(svg, x, y + 4, String(i + 1), { fill: css("--tq-tinta"), "font-size": 11, "font-weight": 700 });
+    });
+  }
+  matriz(false);
+  $("#t-comparar").onclick = () => {
+    let ok = 0;
+    SEN.forEach(([, , , sev, por], i) => { const bien = elegidas[i] === sev; if (bien) ok++; $(`#t-r${i}`).textContent = `${bien ? "✓" : elegidas[i] ? "✗" : "·"} Matriz: ${sev}. ${por}`; });
+    matriz(true); hud($("#t-coin"), `${ok} de 6`); hud($("#t-sev1"), String(elegidas.filter((e) => e === "SEV1").length));
+  };
+
+  // ---------- 2 · Impacto: el lote de salsa inventado ----------
+  const salsa = $("#i-salsa"); for (let i = 0; i < 80; i++) salsa.appendChild(document.createElement("i"));
+  const LOTE = [14, 11, 9, 6]; // órdenes con el lote, por día (20 órdenes por día)
+  function rastreo() {
+    const d = +$("#i-dias").value; $("#i-dout").textContent = d;
+    [...salsa.children].forEach((c, i) => { const dia = Math.floor(i / 20), k = i % 20; c.className = dia < d ? (k < LOTE[dia] ? "mal" : "ok") : "off"; });
+    hud($("#i-act"), String(LOTE.slice(0, d).reduce((a, b) => a + b, 0)));
+  }
+  $("#i-dias").addEventListener("input", rastreo); rastreo();
+
+  // Herramienta: estimación de afectados por día de investigación.
+  let ic = 0;
+  const REAL = 12400;
+  const est = (d) => { const c = REAL * (0.35 + 0.65 * Math.min(1, d / 24)); const w = REAL * 1.6 * Math.max(0.02, 1 - d / 26); return [Math.max(500, c - w * 0.45), c, c + w * 0.55]; };
+  const corte = [1, 8, 16, 24, 30];
+  function banda() {
+    const d = +$("#i-dia").value; $("#i-nout").textContent = d;
+    const svg = $("#i-banda"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 170, fill: css("--tq-noche"), rx: 6 }, svg);
+    const X = (t) => 30 + (t - 1) * 10.6, Y = (v) => 150 - v / 30000 * 135;
+    let top = "", bot = "";
+    for (let t = 1; t <= d; t++) { const [lo, , hi] = est(t); top += `${X(t)},${Y(hi)} `; bot = `${X(t)},${Y(lo)} ` + bot; }
+    if (ic) sv("polygon", { points: top + bot, fill: css("--teal"), opacity: 0.45 }, svg);
+    let pts = ""; for (let t = 1; t <= d; t++) pts += `${X(t)},${Y(ic ? est(t)[1] : est(corte.filter((c) => c <= t).pop())[1])} `;
+    sv("polyline", { points: pts, fill: "none", stroke: css("--tq-comal-claro"), "stroke-width": 2.5 }, svg);
+    if (d === 30) { sv("line", { x1: 30, x2: 340, y1: Y(REAL), y2: Y(REAL), stroke: css("--tq-crema"), "stroke-dasharray": "4 4" }, svg); txt(svg, 300, Y(REAL) - 6, "total real", { fill: css("--tq-crema"), "font-size": 10 }); }
+    txt(svg, 30, 165, "día 1", { fill: css("--tq-crema"), "font-size": 10, "text-anchor": "start" }); txt(svg, 340, 165, "día 30", { fill: css("--tq-crema"), "font-size": 10, "text-anchor": "end" });
+    const [lo, c, hi] = est(d), r = (v) => fmt(Math.round(v / 100) * 100);
+    hud($("#i-dice"), ic ? `${r(lo)}–${r(hi)}` : r(est(corte.filter((k) => k <= d).pop())[1]));
+    hud($("#i-corr"), ic ? "0" : String(corte.filter((k) => k <= d).length - 1));
+  }
+  seg("ic", (v) => { ic = v; banda(); }); $("#i-dia").addEventListener("input", banda); banda();
+
+  // ---------- 3 · Postmortem: la fonda inventada ----------
+  // Días con una comanda mal anotada y quién la anotó, según lo que haga el dueño.
+  const FONDA = [
+    [[4, "A"], [11, "B"], [17, "A"], [23, "C"], [29, "D"]],
+    [[3, "B"], [10, "C"], [18, "D"], [25, "B"]],
+    [[6, "C"], [12, "D"], [19, "E"], [24, "B"], [28, "C"]],
+  ];
+  let mt = 0;
+  const cajas = $("#m-cajas"); for (let i = 0; i < 30; i++) cajas.appendChild(document.createElement("i"));
+  function almacen() {
+    const err = FONDA[mt], dias = new Set(err.map(([d]) => d));
+    [...cajas.children].forEach((c, i) => (c.className = dias.has(i + 1) ? "mal" : "ok"));
+    hud($("#m-quedan"), String(err.length)); hud($("#m-surte"), String(new Set(err.map(([, m]) => m)).size));
+  }
+  seg("mt", (v) => { mt = v; almacen(); });
+  almacen();
+
+  // Herramienta: cinco porqués del incidente inventado.
+  const PQ = [
+    ["¿Por qué las familias vieron calificaciones en cero?", ["Porque la maestra subió mal el archivo", 1], ["Porque el script publicó una tabla vacía", 0]],
+    ["¿Por qué el script publicó una tabla vacía?", ["Porque nadie lo revisó esa mañana", 1], ["Porque no revisa cuántas filas trae antes de publicar", 0]],
+    ["¿Por qué la tabla venía vacía?", ["Porque el de sistemas cambió una contraseña", 1], ["Porque la conexión falló y el error no detuvo el proceso", 0]],
+    ["¿Por qué tardaron 3 horas en quitarlo?", ["Porque la directora no contestaba el teléfono", 1], ["Porque no había un botón para despublicar", 0]],
+  ];
+  const ACC = ["Validar que la tabla traiga filas antes de publicar", "Detener el proceso si la conexión falla", "Agregar un botón para despublicar en un clic"];
+  let nivel = 0, acc = 0, cul = 0;
+  function porques() {
+    const box = $("#m-porques");
+    const hechas = PQ.slice(0, nivel).map((p, i) => `<p style="font-size:14px"><b>${i + 1}.</b> ${p[0]}</p>`).join("");
+    if (nivel < PQ.length) {
+      const [q, a, b] = PQ[nivel];
+      box.innerHTML = hechas + `<div><p style="font-size:15px;font-weight:600">${q}</p><div class="seg">${[a, b].map(([t, c], k) => `<button type="button" data-pq="${c}">${t}</button>`).join("")}</div></div>`;
+      $$("[data-pq]", box).forEach((b) => (b.onclick = () => { if (+b.dataset.pq) cul++; else { acc = Math.min(3, acc + 1); } nivel++; porques(); }));
+    } else {
+      box.innerHTML = hechas + `<div class="pila">${ACC.slice(0, acc).map((t) => `<span class="nuevo">Acción: ${t}</span>`).join("")}${cul ? `<span class="mal">${cul} respuesta${cul > 1 ? "s" : ""} apunta${cul > 1 ? "n" : ""} a una persona: no deja acción que cambie el sistema</span>` : ""}</div>`;
+    }
+    hud($("#m-acc"), String(acc)); hud($("#m-cul"), String(cul));
+  }
+  $("#m-reini").onclick = () => { nivel = 0; acc = 0; cul = 0; porques(); };
+  porques();
+
+  // ---------- 4 · Rollback: el puesto de jugos inventado ----------
+  // Horas abiertas hasta regresar (1 queja por hora) y qué tan seguro estabas al decidir.
+  const UMBRAL = [[3, "Poco"], [10, "Regular"], [30, "Bastante"], [84, "Mucho"]];
+  let rk = 1;
+  seg("rk", (v) => { rk = v; limpiar("#r-vuelven", "#r-dias"); cafe(false); });
+  function cafe(probado) {
+    const [h, seguro] = UMBRAL[rk], ultimo = Math.ceil(h / 12);
+    $("#r-cafe").innerHTML = Array.from({ length: 7 }, (_, i) => {
+      const nueva = i + 1 <= ultimo;
+      return `<div class="caja ${probado ? (nueva ? "mal" : "ok") : ""}"><b>DÍA ${i + 1}</b>${probado ? (nueva ? "Receta nueva" : "La de antes") : "—"}</div>`;
+    }).join("");
+    if (!probado) return;
+    hud($("#r-vuelven"), (40 * h).toLocaleString("es-MX")); hud($("#r-dias"), seguro);
+  }
+  $("#r-volver").onclick = () => cafe(true); cafe(false);
+
+  // Herramienta: lanzar v2 y regresar.
+  let rm = 0, rf = 0, corriendo = false;
+  seg("rm", (v) => { rm = v; limpiar("#r-min", "#r-rotos"); $("#r-flujo").innerHTML = ""; });
+  seg("rf", (v) => { rf = v; limpiar("#r-min", "#r-rotos"); $("#r-flujo").innerHTML = ""; });
+  $("#r-lanzar").onclick = async () => {
+    if (corriendo) return; corriendo = true;
+    const puede = rm === 1;
+    const pasos = [["migrar tabla", "ok"], ["desplegar v2", "ok"], ["v2 falla", "mal"], [rf ? "apagar bandera" : "desplegar v1", puede ? "ok" : "mal"], [puede ? "v1 lee la tabla" : "v1 no encuentra «ventas»", puede ? "ok" : "mal"]];
+    const box = $("#r-flujo"); box.innerHTML = "";
+    for (let i = 0; i < pasos.length; i++) {
+      box.innerHTML = pasos.slice(0, i + 1).map(([t, k]) => `<span class="${k}">${k === "mal" ? "✗ " : "✓ "}${t}</span>`).join("<i>→</i>");
+      await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 420));
+    }
+    hud($("#r-min"), puede ? (rf ? "1" : "25") : "sin regreso"); hud($("#r-rotos"), puede ? "0" : "todos");
+    corriendo = false;
+  };
+
+
+  // ---------- código en receta: contrato arriba, cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato: [[qué, texto]], lineas: [[código, traducción]], control: { tipo: "num" | "opc", etiqueta, … }, toggle?, pista?,
+  //            correr(valor, sinRevision) → { pasos: [{ l: línea, msg }], res }, pinta(res, valor, sinRevision) → dibujo en html }
+  (() => {
+    const sg = (n) => String(n).replace("-", "−");
+    const cx = (cls, t = "") => `<i class="cx ${cls}">${t}</i>`;
+    const fila = (n, cls, t = "") => cx(cls, t).repeat(Math.max(0, n));
+    const barra = (lbl, v, max, cls, t) => `<div class="bpx"><span>${lbl}</span><i class="${cls || ""}" style="--w:${Math.max(1, Math.min(100, (v / max) * 100))}%"></i><b>${t}</b></div>`;
+    const sello = (t, cls) => `<p class="sello ${cls}">${t}</p>`;
+    const aviso = (t, cls) => `<p class="rc-msg ${cls}">${t}</p>`;
+    const lista = (xs) => `<ul class="rc-lista">${xs.map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+    const titulo = (t) => `<h4>${t}</h4>`;
+
+    const SENAL = { "40 clientes sin poder pagar · crece": [40, true], "5,000 pedidos caen · crece": [5000, true], "300 ven un error de ortografía": [300, false], "3 quejas sueltas": [3, false] };
+    const RC = {
+      severidad: {
+        tit: "triage.py · ponerle severidad a una señal",
+        contrato: [["Recibe", "cuántas personas afecta una señal y si empeora"], ["Devuelve", "SEV1, SEV2 o SEV3"], ["Si falla", "solo clasifica las señales que le llegan: una que nadie anota no recibe ninguna"]],
+        lineas: [
+          ["def severidad(afectados, empeora):", "Recibe cuántas personas afecta y si la cosa crece."],
+          ["    if afectados >= 100 and empeora: return \"SEV1\"", "Mucha gente y crece: lo más grave. Se avisa a todo el equipo ya."],
+          ["    if afectados >= 100 or empeora: return \"SEV2\"", "Mucha gente, o algo que crece: alguien lo atiende hoy."],
+          ["    return \"SEV3\"", "Lo demás: se agenda en horario normal."],
+        ],
+        control: { tipo: "opc", etiqueta: "Señal que llega", largas: true, opciones: Object.keys(SENAL), inicial: "40 clientes sin poder pagar · crece", llamada: (v) => `severidad(${SENAL[v][0]}, ${SENAL[v][1] ? "True" : "False"})` },
+        pista: "El corte de 100 personas es inventado: tu equipo define el suyo.",
+        correr(v) {
+          const [n, e] = SENAL[v], muchos = n >= 100;
+          const p = [{ l: 0, msg: `Afectados: <b>${n.toLocaleString("es-MX")}</b>. ¿Empeora? <b>${e ? "Sí" : "No"}</b>.` }];
+          p.push({ l: 1, msg: muchos && e ? "¿100 o más <b>y</b> crece? <b>Sí</b>: SEV1." : "¿100 o más <b>y</b> crece? No." });
+          if (muchos && e) return { pasos: p, res: { s: 1 } };
+          p.push({ l: 2, msg: muchos || e ? "¿100 o más, <b>o</b> crece? <b>Sí</b>: SEV2." : "¿100 o más, <b>o</b> crece? No." });
+          if (muchos || e) return { pasos: p, res: { s: 2 } };
+          p.push({ l: 3, msg: "Queda en <b>SEV3</b>." });
+          return { pasos: p, res: { s: 3 } };
+        },
+        pinta(x) {
+          const cls = ["", "mal", "warn", "ok"][x.s];
+          return `<div class="cajas">${[1, 2, 3].map((k) => cx(k === x.s ? cls : "gris", k)).join("")}</div><div style="margin-top:10px">${sello(`SEV${x.s}`, cls)}</div>`
+            + aviso(["", "Se avisa a todo el equipo ya.", "Alguien lo atiende hoy, con prioridad.", "Se agenda en horario normal."][x.s], cls);
+        },
+      },
+      impacto: {
+        tit: "impacto.sql · contar a quién alcanzó",
+        contrato: [["Recibe", "la bitácora de quién consultó qué"], ["Devuelve", "cuántas personas distintas vio la cuenta robada"], ["Si falla", "si empiezas a contar tarde, el número sale chico y luego hay que corregirlo"]],
+        lineas: [
+          ["SELECT COUNT(DISTINCT paciente_id)", "Cuenta personas distintas, no consultas: quien fue visto 5 veces cuenta 1."],
+          ["FROM bitacora_accesos", "En la bitácora de quién vio qué."],
+          ["WHERE usuario = 'cuenta_robada'", "Solo lo que hizo la cuenta comprometida…"],
+          ["  AND fecha >= :desde", "…a partir de la fecha que elijas."],
+          ["  AND tabla IN ('citas', 'pacientes', 'pagos');", "En todas las tablas que esa cuenta podía leer."],
+        ],
+        control: { tipo: "opc", etiqueta: "Contar desde", largas: true, opciones: ["1 jun · cuando lo notaste", "1 may · lo más temprano posible"], inicial: "1 jun · cuando lo notaste", llamada: (v) => `:desde = '2026-0${v.startsWith("1 jun") ? 6 : 5}-01'` },
+        pista: "Cambia la fecha de inicio y mira cuánto cambia la cuenta.",
+        correr(v) {
+          const tarde = v.startsWith("1 jun"), n = tarde ? 1900 : 12400;
+          return { pasos: [
+            { l: 0, msg: "Va a contar personas distintas." },
+            { l: 1, msg: "Abre la bitácora." },
+            { l: 2, msg: "Se queda con lo que hizo <b>cuenta_robada</b>." },
+            { l: 3, msg: tarde ? "Desde el <b>1 de junio</b>: el día que lo notaste." : "Desde el <b>1 de mayo</b>: lo más temprano posible." },
+            { l: 4, msg: `En las tres tablas. Resultado: <b>${n.toLocaleString("es-MX")} personas</b>.` },
+          ], res: { n, tarde } };
+        },
+        pinta(x) {
+          const k = Math.round(x.n / 400);
+          return titulo("PERSONAS (CADA CUADRO = 400)") + `<div class="cajas">${fila(k, "mal")}${fila(31 - k, "gris")}</div>`
+            + aviso(x.tarde ? `${x.n.toLocaleString("es-MX")}: falta todo lo de mayo. Este número tendrá que corregirse.` : `${x.n.toLocaleString("es-MX")}: desde lo más temprano posible.`, x.tarde ? "warn" : "ok");
+        },
+      },
+      postmortem: {
+        tit: "postmortem.md · revisar el reporte",
+        contrato: [["Recibe", "lo que pasó, con horas y cifras"], ["Devuelve", "un reporte que cualquiera entiende y acciones con responsable"], ["Si falla", "si una línea nombra a un culpable en vez de una condición, la revisión la marca"]],
+        lineas: [
+          ["# Postmortem: calificaciones en cero", "Título: qué pasó, sin nombres de personas."],
+          ["Impacto: 420 familias vieron ceros · 3 h", "Quiénes, cuántos y cuánto tiempo."],
+          ["## Causas contribuyentes", "En plural: casi nunca hay una sola."],
+          ["- :causa", "La causa que escribas tú."],
+          ["## Acciones", "Lo que cambia."],
+          ["- Bloquear si hay 0 filas · Ana · 15 mar", "Concreta, con responsable y fecha."],
+        ],
+        control: { tipo: "opc", etiqueta: "Escribe la causa como", largas: true, opciones: ["El script publica aunque la tabla venga vacía", "Pedro no revisó la tabla"], inicial: "El script publica aunque la tabla venga vacía", llamada: (v) => `- ${v}` },
+        pista: "Cambia la causa y mira qué marca la revisión.",
+        correr(v) {
+          const persona = v.startsWith("Pedro");
+          return { pasos: [
+            { l: 0, msg: "¿El título tiene nombres? No. <b>✓</b>" },
+            { l: 1, msg: "¿Dice quiénes, cuántos y cuánto tiempo? Sí. <b>✓</b>" },
+            { l: 2, msg: "Sección de causas, en plural. <b>✓</b>" },
+            { l: 3, msg: persona ? "«Pedro no revisó»: nombra a una persona. <b>✗</b> ¿Qué permitió que una tabla vacía se publicara?" : "«El script publica aunque…»: una condición del sistema que se puede cambiar. <b>✓</b>" },
+            { l: 4, msg: "Sección de acciones. <b>✓</b>" },
+            { l: 5, msg: "Acción concreta, con responsable y fecha. <b>✓</b>" },
+          ], res: { persona } };
+        },
+        pinta(x) {
+          return titulo("REVISIÓN") + lista([["", "Título sin nombres"], ["", "Impacto con cifras"], [x.persona ? "mal" : "", x.persona ? "Causa: busca un culpable" : "Causa: una condición del sistema"], ["", "Acción con responsable y fecha"]])
+            + aviso(x.persona ? "3 de 4. Reescribe la causa sobre el sistema." : "4 de 4. Listo para compartir.", x.persona ? "warn" : "ok");
+        },
+      },
+      bandera: {
+        tit: "app.py · elegir versión con una bandera",
+        contrato: [["Recibe", "la tabla de ventas y la bandera MODELO_VERSION"], ["Devuelve", "el pronóstico, con la v1 o la v2"], ["Si falla", "regresar a la v1 es cambiar la bandera, siempre que la v1 pueda leer los datos de hoy"]],
+        lineas: [
+          ["VERSION = os.getenv(\"MODELO_VERSION\", \"v1\")", "La bandera: si nadie dice otra cosa, se usa la v1."],
+          ["def pronosticar(tabla):", "La función del tablero de la panadería."],
+          ["    col = \"unidades\" if \"unidades\" in tabla else \"ventas\"", "Lee la columna nueva si existe; si no, la vieja. Así conviven v1 y v2."],
+          ["    if VERSION == \"v2\": return modelo_v2(tabla[col])", "Solo si la bandera lo pide, usa el modelo nuevo."],
+          ["    return modelo_v1(tabla[col])", "Si no, el de antes."],
+        ],
+        control: { tipo: "opc", etiqueta: "MODELO_VERSION", opciones: ["v1", "v2"], inicial: "v2" },
+        toggle: { etiqueta: "Quitar la línea 3 (leer siempre «ventas»)", lineas: [2] },
+        pista: "La tabla de hoy ya llama «unidades» a la columna. Quita la línea 3 y prueba v1.",
+        correr(v, sin) {
+          const p = [{ l: 0, msg: `La bandera dice <b>${v}</b>.` }, { l: 1, msg: "Llega la tabla de hoy: su columna se llama <b>«unidades»</b>." }];
+          if (!sin) p.push({ l: 2, msg: "¿Existe «unidades»? Sí: lee esa." });
+          const linea = v === "v2" ? 3 : 4;
+          p.push({ l: linea, msg: sin ? `El modelo ${v} busca la columna «ventas»… <b>no existe</b>. Error.` : `Pronostica con <b>${v}</b>.` });
+          return { pasos: p, res: { v, ok: !sin } };
+        },
+        pinta(x) {
+          return titulo("TABLERO DE LA PANADERÍA") + (x.ok ? `<div class="cajas">${fila(7, "ok", "✓")}</div>` + aviso(`7 pronósticos con ${x.v}.`, "ok") : `<div class="cajas">${fila(7, "mal", "!")}</div>` + aviso("Falta la columna «ventas»: ni la v1 puede leer los datos de hoy.", "mal"));
+        },
+      },
+    };
+
+    function receta(box) {
+      const d = RC[box.dataset.receta], ctl = d.control;
+      let val = ctl.inicial, sin = false, k = -1, run;
+      box.classList.add("rc");
+      const lineasHTML = d.lineas.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length / 4;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      const ctlHTML = ctl.tipo === "num"
+        ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Uno menos"}">−</button><output aria-live="polite">${sg(val)}</output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Uno más"}">+</button></div>`
+        : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg${ctl.largas ? " largas" : ""}" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+      box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+        + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+        + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+        + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+        + `<ol class="rc-cod">${lineasHTML}</ol>`
+        + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+        + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+        + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+      const lis = $$(".rc-cod li", box), expl = $(".expl", box), res = $(".rc-res", box);
+      function recalcular() {
+        run = d.correr(val, sin); k = -1;
+        if (ctl.tipo === "num") $("output", box).textContent = sg(val);
+        else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+        const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val, sin);
+        pintar();
+      }
+      function pintar() {
+        const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+        const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+        lis.forEach((li, i) => {
+          li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+        });
+        expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+        res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+        res.hidden = !fin;
+        $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+        if (actual >= 0) brinca(lis[actual]);
+      }
+      $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (ctl.paso || 1) * +b.dataset.d)); recalcular(); }));
+      $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+      const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+      $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+      $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+      recalcular();
+    }
+    $$("[data-receta]").forEach(receta);
+  })();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

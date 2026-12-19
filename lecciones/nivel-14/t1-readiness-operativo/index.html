@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 14 · Readiness operativo</title>
+<meta name="claude:search" content="Lección del curso The Agentic Data Scientist sobre baseline, rollback, aprobación humana y readiness operativo antes de poner un modelo en producción. Cuatro casos reales con el final tapado: apuestas, reúnes pistas, pruebas herramientas interactivas y firmas tu decisión antes de ver qué pasó. Estilo arcade de 8 bits con escenas animadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N14 · Readiness operativo, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+
+/* ===== código en receta: contrato arriba, cada línea con su traducción, paso a paso (modelo N12) ===== */
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.chk-tbl code,.celda,.celda code,.lineas-sec,.lineas-sec button{font-size:14px}
+.chk-tbl .tr-l{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+.chk-tbl .tr-l::before{content:"→ ";color:var(--teal-dark)}
+.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.rc .st-tit{font-family:var(--mono);font-size:14px;color:var(--lime);font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.rc .expl b{color:var(--lime)}
+.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg.largas{display:grid;gap:6px}
+.rc-opc .seg.largas button{font-family:inherit;font-size:14px;text-align:left;border-radius:10px;width:100%}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;overflow-wrap:anywhere}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:14px;color:#6f8398;text-align:right;padding-top:1px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.rc-res h4{margin:0 0 8px;font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);letter-spacing:.04em}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+.cajas{display:flex;flex-wrap:wrap;gap:6px}
+.cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
+.cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
+.cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
+.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
+.cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
+.cx.gris{background:var(--tq-vacio);color:#cfd8e0}
+.cx.falta{background:transparent;border:3px solid var(--tq-salsa-clara);color:var(--tq-salsa-clara)}
+.cx.chica{width:16px;height:16px;font-size:7px}
+.bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
+.bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
+.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
+.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.warn{color:var(--tq-comal-claro)}
+.rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
+.rc-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.rc-lista li::before{content:"✓ ";color:var(--lime);font-weight:700}
+.rc-lista li.mal::before{content:"✗ ";color:var(--tq-salsa-clara)}
+.rc-lista li.nada{color:#9fb0c0}
+.rc-lista li.nada::before{content:"· ";color:#6f8398}
+.rc-lista code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.simu code,#tr-traza code{font-size:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 14 · Readiness operativo<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 14 · Antes de encender</p>
+    <h1>Nivel 14 · Readiness operativo</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, reúnes pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril de 2027"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min"></span></a><a href="#baseline"><span class="when despues">DESPUÉS</span><span class="what"><b>Baseline</b><span>Un reto en Princeton · 2017</span></span><span class="min" data-min="baseline">~15 min</span></a><a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min"></span></a><a href="#rollback"><span class="when despues">DESPUÉS</span><span class="what"><b>Rollback</b><span>La app nueva de Sonos · 2024</span></span><span class="min" data-min="rollback">~15 min</span></a><a href="#aprobacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Aprobación humana</b><span>Medianoche en Serpukhov-15 · 1983</span></span><span class="min" data-min="aprobacion">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#readiness"><span class="when despues">DESPUÉS</span><span class="what"><b>Readiness operativo</b><span>La mudanza de TSB · 2018</span></span><span class="min" data-min="readiness">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">La primera va después de la clase 14; la segunda y la tercera, después de la clase 20; la cuarta, después de la clase 22. Tu modelo ya funciona en Colab; aquí ves qué hay que tener listo antes de que otros dependan de él. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · BASELINE ============ -->
+  <article class="concepto" id="baseline" aria-labelledby="t-base">
+    <div class="escena" data-escena="reto" data-modo="antes" data-alt="Un salón con un pizarrón de clasificación: muchos equipos con sus computadoras y, en una esquina, un modelo pequeño con solo cuatro casillas"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 14</p>
+      <h2 id="t-base">Un reto en Princeton</h2>
+      <p class="caso">Princeton, Nueva Jersey, marzo de 2017</p>
+      <div class="chips"><span class="chip lime">Baseline</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Los sociólogos <b>Matthew Salganik</b> y <b>Sara McLanahan</b>, de la Universidad de Princeton, lanzan el <b>Fragile Families Challenge</b>. Tienen datos de <b>4,242 familias</b> seguidas desde el nacimiento de un hijo hasta que cumplió 9 años: <b>12,942 variables</b> por familia.</p>
+        <p>El reto: predecir seis resultados a los 15 años, como el promedio escolar del joven, si la familia pasa apuros materiales o si la desalojan. Se inscriben equipos de ciencia de datos, aprendizaje automático y ciencias sociales. Cualquier agencia que quisiera usar un modelo así para decidir a quién ayudar querría saber qué tan bien funciona.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué tan bien predecirá el mejor equipo el promedio escolar a los 15 años?</h3>
+      <div class="mc" data-mc="l1"></div>
+    </div>
+
+    <div class="paso locked" data-after="l1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Las reglas del reto</h3>
+      <ol class="pistas">
+        <li>Los organizadores guardan una parte de las familias aparte; nadie ve sus respuestas hasta el final.</li>
+        <li>Hay 160 equipos con entregas válidas, y muchos usan los métodos de aprendizaje automático más avanzados.</li>
+        <li>Los organizadores también preparan un modelo sencillo: una regresión con 4 variables elegidas por una experta.</li>
+      </ol>
+      <p class="body">Pista 4: en una ciudad inventada, una app de clima con un modelo complejo predice si lloverá mañana. Compárala con la regla más tonta posible: «mañana, igual que hoy».</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué ves">
+          <button type="button" data-lp="0" aria-pressed="true">Solo la app</button>
+          <button type="button" data-lp="1" aria-pressed="false">La app y «igual que hoy»</button>
+        </div>
+        <div class="rejilla" id="l-dias" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="30 días: aciertos y fallas de cada predicción"></div>
+        <div class="stats">
+          <div class="stat"><small>Aciertos app</small><span class="big" id="l-app">—</span></div>
+          <div class="stat"><small>«Igual que hoy»</small><span class="big" id="l-hoy">?</span></div>
+        </div>
+        <span class="simu">Ciudad inventada: 30 días de una temporada de lluvias.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="l1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Nadie aplaude un modelo de cuatro variables</h3>
+      <div class="body">
+        <p>Preparar un modelo sencillo parece tiempo perdido cuando tienes casi 13 mil variables y métodos potentes. Y un número como «R² de 0.2» no le dice nada a quien decide si ese número es bueno o malo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="l1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Baseline</h3>
+      <div class="body">
+        <p>Un <b>baseline</b> (línea base) es el modelo más simple que alguien podría usar sin ti: el promedio, «lo mismo que la semana pasada» o una regla de dos variables. Un modelo solo vale lo que <b>mejora</b> sobre esa línea, y siempre se mide con datos que no vio al entrenar.</p>
+        <p>Prueba con una taquería inventada que quiere predecir cuántos tacos al pastor vende cada día. Agrega variables al modelo y compáralo con dos líneas base.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Variables del modelo: <output id="l-vout">2</output><input type="range" id="l-var" min="1" max="40" step="1" value="2"></label>
+        <div class="seg" role="group" aria-label="Contra qué comparas">
+          <button type="button" data-lb="0" aria-pressed="true">Contra el promedio</button>
+          <button type="button" data-lb="1" aria-pressed="false">Contra «el mismo día de la semana pasada»</button>
+        </div>
+        <svg id="l-barras" viewBox="0 0 360 150" role="img" aria-label="Error en días nuevos de cada línea base y del modelo"></svg>
+        <div class="stats">
+          <div class="stat"><small>Error del modelo</small><span class="big" id="l-err">—</span></div>
+          <div class="stat"><small>Mejora vs. base</small><span class="big" id="l-mej">—</span></div>
+        </div>
+        <span class="simu">Taquería inventada: error medio en tacos por día, medido en 8 semanas que el modelo no vio.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve la comparación en código, cada línea con su traducción. Elige con qué semanas se mide y avanza paso a paso.</p>
+      <div data-receta="base"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Línea base (baseline)</dt><dd>El modelo más simple razonable, contra el que se compara cualquier modelo nuevo.</dd>
+        <dt>Datos de prueba (holdout)</dt><dd>Datos que se guardan aparte y el modelo nunca ve al entrenar; ahí se mide qué tan bien predice.</dd>
+        <dt>Qué tanto explica el modelo (R²)</dt><dd>Qué parte de la variación del resultado explica el modelo: 0 es nada, 1 es todo.</dd>
+        <dt>Modelo que siempre dice el promedio (DummyRegressor)</dt><dd>Herramienta de scikit-learn que siempre predice el promedio: el baseline más básico.</dd>
+        <dt>Mejora relativa</dt><dd>Cuánto baja el error del modelo frente al de la línea base, en porcentaje.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="l1" data-firma-paso="baseline" data-apuesta="l1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Trabajas en una agencia social que quiere usar el modelo ganador para decidir a qué familias visitar. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Usar el modelo ganador del reto</button>
+        <button type="button" data-dec aria-pressed="false">Compararlo contra el de 4 variables</button>
+        <button type="button" data-dec aria-pressed="false">Esperar a tener más variables</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un modelo vale lo que…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-baseline">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Apenas mejor que cuatro variables</h3>
+      <div class="escena" data-escena="reto" data-modo="despues" data-alt="El mismo salón: las barras de los equipos suben poco y quedan casi a la altura de la barra del modelo pequeño"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="baseline">—</b>. Las mejores predicciones del promedio escolar y de los apuros materiales llegaron a un R² de <b>cerca de 0.2</b> en las familias guardadas aparte. Para los otros cuatro resultados, cerca de 0.05. La regresión de 4 variables quedó <b>solo un poco abajo</b> del mejor equipo y le ganó a muchos de los 160.</p>
+        <p>Salganik y decenas de coautores publicaron el resultado en 2020 en <i>PNAS</i>. Su conclusión: con estos datos, los resultados de vida de una familia son difíciles de predecir, y quien piense usar modelos así para decidir sobre personas debe compararlos primero con algo simple.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Mejor R²</small><span class="big" data-hud="≈ 0.2">—</span></div>
+        <div class="stat"><small>Variables base</small><span class="big" data-hud="4">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> 160 equipos con métodos avanzados sonaban a mucha precisión. Pero el número de equipos y lo moderno de sus métodos no dicen nada; lo único que dice algo es la distancia contra la línea base.</p>
+      <p class="veredicto" data-veredicto="l1"></p>
+      <p class="veredicto" data-eco-frase="baseline"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Antes de pedirle un modelo con 40 variables, pídele un <code>DummyRegressor</code> y una regresión con 2 o 3. Reporta siempre las tres cifras, una al lado de la otra.</span></div>
+      <p class="frase">Un modelo vale lo que mejora sobre lo más simple, no lo que tiene adentro.</p>
+      <p class="src">Fuentes: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7165437/">Salganik et al., «Measuring the predictability of life outcomes with a scientific mass collaboration», <i>PNAS</i> (2020)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/32229555/">resumen en PubMed</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-baseline">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El software de pronósticos</h3>
+      <p class="body">A don Juan le ofrecen un software que «predice las ventas con 94 % de precisión» por 3,000 pesos al mes. Hoy Paco calcula el pedido con lo que se vendió el mismo día de la semana pasada. ¿Qué le recomiendas a don Juan?</p>
+      <div class="mc" data-mc="l2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="baseline" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · ROLLBACK ============ -->
+  <article class="concepto" id="rollback" aria-labelledby="t-roll">
+    <div class="escena" data-escena="bocinas" data-modo="antes" data-alt="Una sala con bocinas inalámbricas y un celular; en el celular aparece una app nueva mientras una nube con servidores se actualiza"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 20</p>
+      <h2 id="t-roll">La app nueva de Sonos</h2>
+      <p class="caso">Santa Bárbara, California, mayo de 2024</p>
+      <div class="chips"><span class="chip lime">Rollback</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué más cambia junto con esto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Sonos</b> vende bocinas inalámbricas que se controlan desde una app. En mayo de 2024 lanza una app <b>reescrita desde cero</b>, más moderna y pensada para sus productos nuevos. Su director general es <b>Patrick Spence</b>.</p>
+        <p>Junto con la app se actualizan los servidores de Sonos y el software de millones de bocinas en casas de todo el mundo. La app anterior, llamada S2, deja de estar disponible.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si la app nueva sale mal, ¿qué tan fácil es regresar a la anterior?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en las primeras semanas</h3>
+      <ol class="pistas">
+        <li>La app nueva salió sin algunas funciones de siempre; Sonos prometió devolverlas en los meses siguientes.</li>
+        <li>La app vieja existe, funcionaba bien y Sonos tiene su código completo.</li>
+        <li>Los servidores y el software dentro de las bocinas ya se actualizaron para hablar con la app nueva.</li>
+      </ol>
+      <p class="body">Pista 4: una fonda inventada estrena menú y, el mismo día, cambia de proveedor y reacomoda la cocina. El menú nuevo no gusta. Elige qué cambió y mira si mañana puede volver al menú anterior.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué cambió">
+          <button type="button" data-rp="0" aria-pressed="true">Solo el menú</button>
+          <button type="button" data-rp="1" aria-pressed="false">Menú, proveedor y cocina</button>
+        </div>
+        <div class="cajas" id="r-fonda"></div>
+        <div class="stats">
+          <div class="stat"><small>Por deshacer</small><span class="big" id="r-cosas">—</span></div>
+          <div class="stat"><small>¿Vuelve mañana?</small><span class="big" id="r-vuelve">—</span></div>
+        </div>
+        <span class="simu">Fonda inventada.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Mantener dos versiones cuesta el doble</h3>
+      <div class="body">
+        <p>Que la app vieja y la nueva convivan obliga a que servidores y bocinas hablen dos idiomas a la vez, con pruebas para ambos. La fecha ya está anunciada y los productos nuevos dependen de la app nueva.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rollback</h3>
+      <div class="body">
+        <p>Un <b>rollback</b> es regresar a la versión anterior que sí funcionaba. Solo es fácil si se diseñó desde antes: si el cambio se puede <b>apagar con un interruptor</b> (feature flag) y si nada de lo que cambió alrededor (la base de datos, otros servicios) impide que la versión vieja siga funcionando.</p>
+        <p>Prueba con la app de pedidos de una cafetería inventada. El lunes sale la versión 2 y el miércoles aparece un error grave.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Interruptor">
+          <button type="button" data-rf="0" aria-pressed="true">Sin interruptor</button>
+          <button type="button" data-rf="1" aria-pressed="false">Con interruptor (feature flag)</button>
+        </div>
+        <div class="seg" role="group" aria-label="Base de datos">
+          <button type="button" data-rd="0" aria-pressed="true">Migración que borra columnas viejas</button>
+          <button type="button" data-rd="1" aria-pressed="false">Columnas nuevas junto a las viejas</button>
+        </div>
+        <div class="flujo" id="r-pasos"></div>
+        <div class="stats">
+          <div class="stat"><small>Para volver</small><span class="big" id="r-tiempo">—</span></div>
+          <div class="stat"><small>Pedidos perdidos</small><span class="big" id="r-perd">—</span></div>
+        </div>
+        <span class="simu">Cafetería inventada: unos 400 pedidos al día.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve un interruptor en código, cada línea con su traducción. Prende o apaga el interruptor y avanza paso a paso.</p>
+      <div data-receta="interruptor"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Regresar a la versión anterior (rollback)</dt><dd>Regresar a la versión anterior de un sistema después de un cambio que salió mal.</dd>
+        <dt>Interruptor de configuración (feature flag)</dt><dd>Interruptor en la configuración que prende o apaga una función sin volver a desplegar el código.</dd>
+        <dt>Migración de base de datos</dt><dd>Cambio en la estructura de las tablas. Si borra datos o columnas, la versión vieja ya no puede leerlas.</dd>
+        <dt>Compatibilidad hacia atrás</dt><dd>Que lo nuevo siga entendiendo a lo viejo, para que ambos puedan convivir un tiempo.</dd>
+        <dt>Arreglar hacia adelante (roll-forward)</dt><dd>Arreglar hacia adelante con otra versión nueva cuando volver atrás ya no es posible.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rollback" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges producto en Sonos en abril de 2024, semanas antes del lanzamiento. ¿Cómo sale la app?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Todo junto, en la fecha anunciada</button>
+        <button type="button" data-dec aria-pressed="false">App nueva opcional, junto a la vieja</button>
+        <button type="button" data-dec aria-pressed="false">Retrasar todo seis meses más</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de lanzar, necesito poder…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rollback">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>No había camino de regreso</h3>
+      <div class="escena" data-escena="bocinas" data-modo="despues" data-alt="La misma sala: las bocinas se desconectan una por una, el celular muestra errores y una flecha de regreso aparece tachada"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="rollback">—</b>. La app nueva llegó con errores, conexiones que fallaban y funciones faltantes. Las quejas llenaron foros y reseñas; en julio Sonos pidió disculpas. Muchos clientes pidieron lo obvio: «devuélvannos la app vieja».</p>
+        <p>En agosto, Spence escribió que hasta hacía poco esperaba volver a publicar S2, pero que concluyeron, a regañadientes, que hacerlo <b>empeoraría los problemas</b>: las actualizaciones de los servidores y de las bocinas habían vuelto a S2 menos estable de lo que la gente recordaba. Solo quedaba arreglar hacia adelante.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Costo del arreglo</small><span class="big" data-hud="$20–30 M">—</span></div>
+        <div class="stat"><small>Retrasados</small><span class="big" data-hud="2">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Sonos estimó que arreglar la app le costaría entre 20 y 30 millones de dólares, retrasó dos productos y en agosto despidió a unas 100 personas. El 13 de enero de 2025, Spence dejó la dirección de la empresa.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Tener el código de la app vieja parecía garantizar el regreso. Pero un rollback no es «volver a instalar lo de antes»: lo de antes tiene que seguir funcionando con todo lo que cambió alrededor.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rollback"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si tu modelo nuevo cambia también la tabla de entrada, pídele a Codex que la versión vieja siga funcionando con los datos nuevos, y prueba el regreso antes de lanzar, no después.</span></div>
+      <p class="frase">Un rollback se diseña antes del lanzamiento, no cuando ya hace falta.</p>
+      <p class="src">Fuentes: <a href="https://www.macrumors.com/2024/08/20/sonos-not-rereleasing-old-app/">MacRumors, «Sonos Can't Release Old App…»</a> (20 ago 2024); <a href="https://www.engadget.com/audio/speakers/sonos-is-delaying-two-product-launches-until-it-fixes-its-buggy-app-213743460.html">Engadget, «Sonos is delaying two product launches…»</a> (ago 2024); <a href="https://techcrunch.com/2025/01/13/sonos-ceo-patrick-spence-is-leaving-following-app-update-disaster/">TechCrunch</a> (13 ene 2025).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rollback">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Precios nuevos y caja nueva</h3>
+      <p class="body">Paco quiere estrenar el mismo lunes el programa de cobro nuevo y la lista de precios nueva, y borrar la lista vieja para que nadie se confunda. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rollback" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · APROBACIÓN HUMANA ============ -->
+  <article class="concepto" id="aprobacion" aria-labelledby="t-apr">
+    <div class="escena" data-escena="consola" data-modo="antes" data-alt="Un búnker de noche con un oficial frente a una consola; en la pantalla parpadea un aviso de lanzamiento y aparecen marcas de misiles"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 20</p>
+      <h2 id="t-apr">Medianoche en Serpukhov-15</h2>
+      <p class="caso">Cerca de Moscú, 26 de septiembre de 1983</p>
+      <div class="chips"><span class="chip lime">Aprobación humana</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué sé yo que la máquina no ve?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En el búnker <b>Serpukhov-15</b>, cerca de Moscú, la Unión Soviética vigila con <b>Oko</b>, un sistema de satélites que detecta lanzamientos de misiles desde Estados Unidos. Esa noche está de guardia el teniente coronel <b>Stanislav Petrov</b>.</p>
+        <p>Poco después de la medianoche del 26 de septiembre de 1983, la pantalla anuncia el lanzamiento de un misil intercontinental desde Estados Unidos; luego, de cuatro más. El papel de Petrov es el de una aprobación humana: decidir si pasa el aviso a sus superiores como ataque, y ellos tendrían minutos para responder.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El sistema reporta cinco misiles en camino. ¿Qué tan probable es que el ataque sea real?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que Petrov tenía en la cabeza</h3>
+      <ol class="pistas">
+        <li>Oko es un sistema relativamente nuevo, y ya antes se había dudado de qué tan confiable era.</li>
+        <li>Tres semanas antes, la URSS derribó un avión de pasajeros coreano: murieron sus 269 ocupantes y la tensión con Estados Unidos está en su punto más alto.</li>
+        <li>Los radares de tierra, que verían los misiles más tarde, todavía no confirman nada.</li>
+      </ol>
+      <p class="body">Pista 4: el correo de una oficina inventada pregunta «¿Seguro que quieres enviar?» antes de cada correo. Mueve cuántos correos manda cada quien al día y mira qué pasa con la pregunta.</p>
+      <div class="viz">
+        <label class="slider">Correos al día: <output id="p-cout">5</output><input type="range" id="p-correos" min="5" max="60" step="5" value="5"></label>
+        <svg id="p-clics" viewBox="0 0 360 140" role="img" aria-label="Cada correo con su ventana de confirmación y si la persona la leyó o solo dio clic"></svg>
+        <div class="stats">
+          <div class="stat"><small>Leídas</small><span class="big" id="p-leidas">—</span></div>
+          <div class="stat"><small>Clic automático</small><span class="big" id="p-auto">—</span></div>
+        </div>
+        <span class="simu">Oficina inventada: con cada confirmación de más al día, cae la atención con que se lee.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Callar también puede ser el error</h3>
+      <div class="body">
+        <p>Si el ataque es real y Petrov lo calla, su país pierde los pocos minutos que tiene. El protocolo y la pantalla dicen lo mismo: lanzamiento. Contradecir a la máquina es asumir él solo la responsabilidad.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Aprobación humana</h3>
+      <div class="body">
+        <p>Una <b>aprobación humana</b> vale algo si la persona puede notar el error: si tiene información que el sistema no usa, tiempo para pensar y permiso real para decir que no. Si solo repite lo que dice la pantalla, es un clic más. Por eso se pide en lo que de verdad importa, de preferencia a alguien distinto de quien lanzó la acción, y con una forma rápida de corregir.</p>
+        <p>Prueba con un agente inventado que manda promociones por SMS a los clientes de un gimnasio: unos 300 envíos al día, y de vez en cuando uno equivocado.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Quién aprueba">
+          <button type="button" data-pq="0" aria-pressed="true">La misma persona</button>
+          <button type="button" data-pq="1" aria-pressed="false">Una segunda persona</button>
+        </div>
+        <div class="seg" role="group" aria-label="Cuándo se pide">
+          <button type="button" data-pc="0" aria-pressed="true">En cada envío</button>
+          <button type="button" data-pc="1" aria-pressed="false">Solo envíos masivos</button>
+        </div>
+        <div class="seg" role="group" aria-label="Corrección">
+          <button type="button" data-pk="0" aria-pressed="true">Sin mensaje de corrección</button>
+          <button type="button" data-pk="1" aria-pressed="false">Corrección lista en 1 clic</button>
+        </div>
+        <div class="cajas" id="p-res"></div>
+        <div class="stats">
+          <div class="stat"><small>Errores al mes</small><span class="big" id="p-err">—</span></div>
+          <div class="stat"><small>Min. para corregir</small><span class="big" id="p-min">—</span></div>
+        </div>
+        <span class="simu">Gimnasio y agente inventados; cifras simuladas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Aprobación humana</dt><dd>Paso en el que una persona revisa y autoriza una acción antes de que el sistema la ejecute.</dd>
+        <dt>Regla de dos personas</dt><dd>Una acción crítica necesita que dos personas distintas la autoricen.</dd>
+        <dt>Fatiga de confirmación</dt><dd>Cuando una pregunta aparece siempre, la gente deja de leerla y solo da clic.</dd>
+        <dt>Sesgo de automatización</dt><dd>Tendencia a creerle a la máquina aunque otras señales digan lo contrario.</dd>
+        <dt>Verificación independiente</dt><dd>Confirmar un aviso con una fuente distinta del sistema que lo dio.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="aprobacion" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Estás de guardia en Serpukhov-15. ¿Qué reportas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Ataque en curso, como dice Oko</button>
+        <button type="button" data-dec aria-pressed="false">Falla del sistema, sin confirmar</button>
+        <button type="button" data-dec aria-pressed="false">Pasar todo y que decidan arriba</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de aprobar lo que dice el sistema…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-aprobacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Reflejos de sol en las nubes</h3>
+      <div class="escena" data-escena="consola" data-modo="despues" data-alt="El mismo búnker: el oficial toma el teléfono, reporta falsa alarma, en un satélite se ve el sol reflejado en nubes altas y el contador de misiles llegados queda en cero"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="aprobacion">—</b>. Petrov reportó el aviso como <b>falsa alarma</b>. Su razonamiento: un primer ataque de Estados Unidos sería de cientos de misiles a la vez, no de cinco; el sistema ya había dado motivos de duda, y los radares de tierra no veían nada. Los minutos pasaron y ningún misil llegó.</p>
+        <p>La causa: una alineación rara del sol sobre nubes a gran altura con la órbita de los satélites, que Oko leyó como lanzamientos. Después se corrigió cruzando datos con otro satélite. Petrov primero fue elogiado y luego amonestado por fallas en su papeleo; no recibió premio. La historia se supo hasta 1998.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Misiles reportados</small><span class="big" data-hud="5">—</span></div>
+        <div class="stat"><small>Misiles reales</small><span class="big" data-hud="0">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La tensión tras el derribo del avión hacía que un ataque pareciera posible, y eso empujaba a creerle a la pantalla. Pero el contexto político no decía nada de si <i>esta</i> señal era verdadera; lo que sí decía algo era que cinco misiles no se parecían a un ataque y que nada lo confirmaba.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="aprobacion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si tu agente puede mandar correos, borrar archivos o publicar algo, que te pida aprobación solo en esas acciones, mostrando qué va a hacer y a quién. Y antes de decir que sí, revisa con algo que el agente no usó.</span></div>
+      <p class="frase">Aprobar sirve cuando quien aprueba sabe algo que la máquina no ve y puede decir que no.</p>
+      <p class="src">Fuentes: <a href="https://en.wikipedia.org/wiki/1983_Soviet_nuclear_false_alarm_incident">«1983 Soviet nuclear false alarm incident», Wikipedia</a>; <a href="https://www.armscontrol.org/act/2017-10/news-briefs/man-saved-world-dies-77">Arms Control Association, «The Man Who "Saved the World" Dies at 77»</a> (oct 2017).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-aprobacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Las promociones de WhatsApp</h3>
+      <p class="body">Paco configuró un agente que manda promociones a los 900 clientes de la lista de WhatsApp. Antes de cada envío, el agente le pregunta a Paco «¿Envío?» y Paco contesta desde el celular mientras atiende. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="aprobacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · READINESS OPERATIVO ============ -->
+  <article class="concepto" id="readiness" aria-labelledby="t-ready">
+    <div class="escena" data-escena="mudanza" data-modo="antes" data-alt="Un camión de mudanza lleva cajas de datos de un edificio de banco viejo a uno nuevo con dos centros de datos; un reloj marca el fin de semana"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 22</p>
+      <h2 id="t-ready">La mudanza de TSB</h2>
+      <p class="caso">Reino Unido, abril de 2018</p>
+      <div class="chips"><span class="chip lime">Readiness operativo</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿lo probé al tamaño real?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>TSB</b> es un banco británico que se separó de Lloyds y en 2015 fue comprado por el banco español <b>Sabadell</b>. Todavía usa los sistemas de Lloyds y le paga por ellos. El plan: mudar a sus <b>5.2 millones de clientes</b> a una plataforma nueva, Proteo4UK, construida por Sabis, la empresa de tecnología de Sabadell.</p>
+        <p>La mudanza será de golpe, en un solo fin de semana: del viernes 20 al domingo 22 de abril de 2018. El lunes, todos los clientes deberían entrar a su banca en línea en el sistema nuevo. El consejo y la dirección, encabezada por <b>Paul Pester</b>, deciden seguir adelante.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un proveedor principal, decenas de empresas externas detrás y meses de trabajo prepararon la mudanza. ¿Cómo amanece el banco el lunes?</h3>
+      <div class="mc" data-mc="t1"></div>
+    </div>
+
+    <div class="paso locked" data-after="t1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en la mesa</h3>
+      <ol class="pistas">
+        <li>Mudarse de golpe evita tener dos sistemas a la vez, pero no deja una vuelta a medias: o pasan todos o no pasa nadie.</li>
+        <li>La plataforma nueva es una versión británica del sistema con el que Sabadell ya opera en España.</li>
+        <li>Hay dos centros de datos que deberían ser idénticos para repartirse la carga.</li>
+      </ol>
+      <p class="body">Pista 4: un salón de fiestas inventado probó su menú con 20 invitados y salió perfecto. La boda del sábado es de 400. Elige a qué tamaño se ensayó y mira cuánto tardan los platos.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Ensayo">
+          <button type="button" data-tp="0" aria-pressed="true">Ensayo con 20</button>
+          <button type="button" data-tp="1" aria-pressed="false">Ensayo con 400</button>
+        </div>
+        <svg id="t-boda" viewBox="0 0 360 140" role="img" aria-label="Mesas de la boda y minutos de espera por plato"></svg>
+        <div class="stats">
+          <div class="stat"><small>Espera en la boda</small><span class="big" id="t-espera">—</span></div>
+          <div class="stat"><small>Lo vieron antes</small><span class="big" id="t-antes">—</span></div>
+        </div>
+        <span class="simu">Salón inventado: la cocina saca 60 platos por cada 10 minutos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="t1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cada mes en el sistema viejo se paga</h3>
+      <div class="body">
+        <p>Mientras TSB siga en los sistemas de Lloyds, le paga a Lloyds. Retrasar la mudanza cuesta dinero y credibilidad, y los equipos llevan meses trabajando para esa fecha. Ensayar con todos los clientes reales es casi imposible antes de mudarlos.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="t1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Readiness operativo</h3>
+      <div class="body">
+        <p><b>Readiness operativo</b> es estar listo para operar, no solo para lanzar: pruebas al tamaño real, monitoreo, plan para regresar, gente de guardia, soporte para los usuarios y alguien con autoridad para decir «no salimos». Se revisa con una lista de <b>go/no-go</b>: cada punto necesita evidencia, no una promesa.</p>
+        <p>Prueba con una caja de ahorro inventada que va a encender un modelo de IA para aprobar créditos pequeños. Marca qué tiene evidencia y simula el primer lunes.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Lista go/no-go" id="t-lista">
+          <button type="button" data-tc="0" aria-pressed="false">Prueba a escala</button>
+          <button type="button" data-tc="1" aria-pressed="false">Monitoreo</button>
+          <button type="button" data-tc="2" aria-pressed="false">Plan de regreso</button>
+          <button type="button" data-tc="3" aria-pressed="false">Guardia</button>
+          <button type="button" data-tc="4" aria-pressed="false">Soporte</button>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="t-lunes">Simular el primer lunes</button></div>
+        <div class="flujo" id="t-incid"></div>
+        <div class="stats">
+          <div class="stat"><small>Semáforo</small><span class="big" id="t-sem">—</span></div>
+          <div class="stat"><small>Horas de crisis</small><span class="big" id="t-horas">—</span></div>
+        </div>
+        <span class="simu">Caja de ahorro inventada; incidentes y horas simulados.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Estar listo para operar (readiness operativo)</dt><dd>Estar listo para operar un sistema en producción: personas, procesos, monitoreo y plan B, no solo el código.</dd>
+        <dt>Decisión final de lanzar o no (go/no-go)</dt><dd>Reunión o lista final en la que se decide, con evidencia, si se lanza o no.</dd>
+        <dt>Lanzar todo de una vez (big bang)</dt><dd>Lanzar todo de una vez, para todos, sin etapas.</dd>
+        <dt>Prueba de carga</dt><dd>Ensayar el sistema con el volumen real de usuarios, o más, antes de lanzarlo.</dd>
+        <dt>Manual de qué hacer si falla (runbook)</dt><dd>Manual de qué hacer, paso a paso, cuando algo falla en producción.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="t1" data-firma-paso="readiness" data-apuesta="t1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del consejo de TSB días antes de la mudanza. ¿Qué votas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Aprobar: el equipo dice que está listo</button>
+        <button type="button" data-dec aria-pressed="false">Pedir evidencia de prueba a escala</button>
+        <button type="button" data-dec aria-pressed="false">Mudar primero a pocos clientes</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para decir «sí, salimos», necesito ver…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-readiness">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un banco «de rodillas»</h3>
+      <div class="escena" data-escena="mudanza" data-modo="despues" data-alt="El mismo edificio nuevo: los clientes hacen fila frente a una pantalla de error, uno de los dos centros de datos parpadea en rojo y el calendario avanza de abril a diciembre"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="readiness">—</b>. Desde el lunes, muchos clientes no pudieron entrar a su banca en línea ni a la app, y algunos vieron cuentas de otras personas. El 26 de abril Pester dijo que el banco estaba «de rodillas», con cerca de un millón de clientes sin acceso por falta de capacidad. Los problemas siguieron meses; TSB dio por normalizada su operación hasta diciembre.</p>
+        <p>Una revisión independiente del despacho Slaughter and May concluyó en 2019 que «la plataforma no estaba lista para todos los clientes de TSB, y Sabis no estaba lista para operarla». Las pruebas en vivo no se hicieron a una escala suficiente, los dos centros de datos estaban configurados distinto aunque debían ser idénticos, y al consejo no se le presentó todo el abanico de opciones.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Multa (2022)</small><span class="big" data-hud="£48.65 M">—</span></div>
+        <div class="stat"><small>Intentos de fraude</small><span class="big" data-hud="×70">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Los intentos de fraude llegaron a 70 veces lo normal. Pester renunció en septiembre de 2018. En diciembre de 2022, los reguladores británicos multaron a TSB con 48.65 millones de libras, y el banco ya había pagado 32.7 millones en compensaciones a clientes.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que la plataforma ya funcionara en España sonaba a sistema probado. Pero funcionar para otro banco, con otros datos y otro volumen, no prueba que esté lista para estos 5.2 millones de clientes, ni que su equipo esté listo para operarla aquí.</p>
+      <p class="veredicto" data-veredicto="t1"></p>
+      <p class="veredicto" data-eco-frase="readiness"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Antes de que alguien dependa de tu modelo, escribe tu lista go/no-go con una prueba junto a cada punto: «probé con 10 veces los datos de un día», «este es el botón para apagarlo».</span></div>
+      <p class="frase">Que el sistema funcione en otro lado no prueba que estés listo para operarlo aquí.</p>
+      <p class="src">Fuentes: <a href="https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings">FCA, «TSB fined £48.65m for operational resilience failings»</a> (20 dic 2022); <a href="https://www.computerweekly.com/news/252474170/TSB-programme-pulled-apart-in-report-on-IT-meltdown">Computer Weekly sobre el informe de Slaughter and May</a> (nov 2019); <a href="https://www.itpro.com/business-strategy/digital-transformation/354155/tsbs-it-disaster-pinned-on-big-bang-approach-to">ITPro</a> (20 nov 2019).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-readiness">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La segunda sucursal</h3>
+      <p class="body">Don Juan abre la segunda sucursal el sábado 18 de septiembre de 2027 con el sistema de pedidos nuevo. Paco lo probó en la tarde tranquila de un martes con cuatro pedidos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="t2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="readiness" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 14 · Readiness operativo</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    l1: { a: 1, opts: [
+      "Muy bien: casi 13 mil variables lo explican todo",
+      "Apenas mejor que una regresión con 4 datos",
+      "Muy bien, si usan los métodos más nuevos",
+      "Igual que el horóscopo del periódico de la sala" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El horóscopo dice que hoy no es buen día para modelos. " + REGISTRADA] },
+    l2: { a: 3, opts: [
+      "Comprarlo: 94 % de precisión es altísimo",
+      "No comprarlo: la IA siempre se equivoca",
+      "Comprarlo si el vendedor da descuento",
+      "Probarlo un mes contra la regla de Paco" ],
+      fb: ["94 % de qué y comparado con qué: la regla de Paco quizá ya acierta casi lo mismo.", "Tampoco: puede que sí mejore. Hay que medirlo contra lo que ya hacen.", "El descuento no dice si predice mejor que la regla de la semana pasada.", "Eso. Las mismas semanas, las dos predicciones, y ver cuánto mejora de verdad el software sobre la regla gratis."] },
+    r1: { a: 2, opts: [
+      "Fácil: el código de la app vieja sigue guardado",
+      "Difícil: el equipo ya pasó a otro proyecto",
+      "Difícil: lo que la rodeaba también cambió",
+      "Fácil: se lo encargamos al practicante el viernes" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El practicante tiene examen el viernes. " + REGISTRADA] },
+    r2: { a: 0, opts: [
+      "Una cosa a la vez, sin borrar la lista vieja",
+      "Las dos a la vez: así solo hay un día de caos",
+      "Las dos a la vez, pero borrar la lista vieja después",
+      "Las dos a la vez y pegar un letrero de «paciencia»" ],
+      fb: ["Eso. Si el programa nuevo falla, se regresa al viejo con la lista vieja, que sigue ahí. Luego se cambian los precios.", "Si algo falla, no sabrás si fue el programa o la lista, y no tendrás a qué regresar.", "Borrar la lista vieja, cuando sea, es quitarte el camino de regreso antes de saber si lo necesitas.", "El letrero ya está. Los clientes preguntan por qué el taco cuesta 0 pesos."] },
+    p1: { a: 1, opts: [
+      "Muy probable: los satélites lo confirman",
+      "Poco: cinco misiles no parecen un ataque",
+      "Muy probable: la tensión está al máximo",
+      "Lo que diga el jefe cuando conteste el radio" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El jefe tiene el radio en silencio desde las 10. " + REGISTRADA] },
+    p2: { a: 2, opts: [
+      "Que siga igual: ya aprueba cada envío",
+      "Que quite la pregunta: le quita tiempo",
+      "Que Lupe revise los envíos a todos",
+      "Que conteste «sí» con un sticker de pulgar" ],
+      fb: ["Aprobar desde el celular mientras atiende es dar clic sin leer.", "Sin ninguna revisión, el primer error llega a 900 personas.", "Eso. Otra persona, con calma, solo en los envíos que llegan a todos. Y un mensaje de corrección ya escrito.", "El sticker ya aprobó una promoción de 2×1 en todo el menú."] },
+    t1: { a: 3, opts: [
+      "Mal unas horas; el martes ya funciona normal",
+      "Bien: el sistema ya funciona en otro país",
+      "Bien, si nadie cambia la contraseña del wifi",
+      "Mal: no se probó del todo a escala real" ],
+      fb: [REGISTRADA, REGISTRADA, "El wifi aguantó. " + REGISTRADA, REGISTRADA] },
+    t2: { a: 1, opts: [
+      "Abrir el sábado: con cuatro pedidos funcionó",
+      "Ensayar con un sábado lleno y tener plan B",
+      "Abrir sin sistema y meterlo un mes después",
+      "Abrir el sábado y rezarle al de sistemas" ],
+      fb: ["Cuatro pedidos de un martes no se parecen a un sábado de inauguración.", "Eso. Un ensayo con el volumen de un sábado (o más), alguien de guardia y comandas de papel listas por si el sistema falla.", "Puede servir, pero el problema solo se aplaza: un mes después llega igual sin ensayar.", "El de sistemas es Paco. Paco está en la plancha."] },
+  };
+  const CODIGO = {};
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código explicado línea por línea, con una corrida simulada ----------
+  // CODIGO[id] = { titulo, lineas: [[texto, explicación]], corrida: [[índice de línea, salida]] }
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  $$("[data-codigo]").forEach((box) => {
+    const c = CODIGO[box.dataset.codigo];
+    box.classList.add("codigo");
+    box.innerHTML = `<div class="cab"><span>${esc(c.titulo)} · toca una línea</span><button class="btn" type="button">▶ ${c.boton || "Ejecutar"}</button></div><div class="lns"></div><p class="exp" aria-live="polite">Toca cualquier línea para ver qué hace.</p><div class="term" aria-live="polite" aria-label="Salida"></div>`;
+    const lns = $(".lns", box), exp = $(".exp", box), term = $(".term", box), go = $(".cab .btn", box);
+    const botones = c.lineas.map(([t, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ln"; b.setAttribute("aria-pressed", "false");
+      const k = t.search(/(^|\s)#/); const cod = k >= 0 ? esc(t.slice(0, k)) + `<span class="cm">${esc(t.slice(k))}</span>` : esc(t);
+      b.innerHTML = `<span class="no">${i + 1}</span><span>${cod || " "}</span>`;
+      b.onclick = () => { botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; };
+      lns.appendChild(b); return b;
+    });
+    term.textContent = c.vacio || "$ _";
+    go.onclick = async () => {
+      go.disabled = true; term.textContent = "";
+      for (const [i, out] of c.corrida) {
+        botones.forEach((x) => x.classList.toggle("corre", x === botones[i]));
+        if (out) { const s = document.createElement("div"); if (out.startsWith("!")) { s.className = "err"; s.textContent = out.slice(1); } else s.textContent = out; term.appendChild(s); }
+        await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 520));
+      }
+      botones.forEach((x) => x.classList.remove("corre")); go.disabled = false;
+    };
+  });
+
+  const grupo = (attr, fn) => $$(`[${attr}]`).forEach((b) => (b.onclick = () => { $$(`[${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.getAttribute(attr)); }));
+  const alterna = (attr, set, fn) => $$(`[${attr}]`).forEach((b) => (b.onclick = () => { const k = +b.getAttribute(attr); set.has(k) ? set.delete(k) : set.add(k); b.setAttribute("aria-pressed", String(set.has(k))); fn(); }));
+  const fondo = (svg, w, h) => sv("rect", { x: 0, y: 0, width: w, height: h, fill: css("--tq-noche"), rx: 6 }, svg);
+
+  // ---------- 1 · Baseline: la app de clima inventada ----------
+  // 1 = llovió. La app acierta 22 de 30; «igual que hoy» acierta 21 de 30 (simulado).
+  const LLUVIA = [1,1,0,0,1,1,1,0,1,1,1,1,0,0,0,1,1,1,1,0,1,1,0,1,1,1,0,0,1,1];
+  const APP = LLUVIA.map((v, i) => ([2, 6, 9, 13, 17, 20, 24, 27].includes(i) ? 1 - v : v));
+  let lp = 0;
+  function clima() {
+    const box = $("#l-dias"); if (!box.children.length) for (let i = 0; i < 30; i++) box.appendChild(document.createElement("i"));
+    let a = 0, h = 0;
+    LLUVIA.forEach((v, i) => { const okA = APP[i] === v, okH = i > 0 && LLUVIA[i - 1] === v; a += okA; h += i === 0 ? 1 : okH;
+      box.children[i].className = lp ? (okA && (i === 0 || okH) ? "ok" : okA || okH || i === 0 ? "aviso" : "mal") : okA ? "ok" : "mal"; });
+    hud($("#l-app"), `${a} de 30`); hud($("#l-hoy"), lp ? `${h} de 30` : "?");
+  }
+  grupo("data-lp", (v) => { lp = v; clima(); }); clima();
+
+  // Herramienta: tacos al pastor por día.
+  let lb = 0;
+  function tacos() {
+    const k = +$("#l-var").value; $("#l-vout").textContent = k;
+    const base = lb ? 26 : 42, err = k <= 8 ? 30 - k * 1.1 : Math.min(30, 21.2 + (k - 8) * 0.12);
+    const svg = $("#l-barras"); svg.replaceChildren(); fondo(svg, 360, 150);
+    [["Promedio", 42, "--tq-pared"], ["Semana pasada", 26, "--tq-anil"], [`Modelo (${k})`, err, "--teal"]].forEach(([t, v, c], i) => {
+      const y = 22 + i * 40, w = (v / 45) * 220, sel = (i === 0 && !lb) || (i === 1 && lb);
+      sv("rect", { x: 110, y, width: w, height: 24, fill: css(c), opacity: i < 2 && !sel ? 0.45 : 1 }, svg);
+      txt(svg, 56, y + 16, t, { fill: css("--tq-crema"), "font-size": 10 });
+      txt(svg, 110 + w + 22, y + 16, num(v), { fill: css("--tq-crema"), "font-size": 10 });
+    });
+    const mej = (base - err) / base;
+    hud($("#l-err"), `${num(err)} tacos`); hud($("#l-mej"), mej > 0 ? `${Math.round(mej * 100)} %` : "ninguna");
+  }
+  grupo("data-lb", (v) => { lb = v; tacos(); });
+  $("#l-var").addEventListener("input", tacos); tacos();
+
+  // ---------- 2 · Rollback: la fonda inventada ----------
+  let rp = 0;
+  function fonda() {
+    const C = [["Menú", "volver a imprimir el viejo"], ["Proveedor", rp ? "contrato nuevo firmado" : "el de siempre"], ["Cocina", rp ? "parrilla vendida" : "igual que antes"]];
+    $("#r-fonda").innerHTML = C.map(([t, d], i) => `<div class="caja ${i === 0 ? "aviso" : rp ? "mal" : "ok"}"><b>${t}</b>${d}</div>`).join("");
+    hud($("#r-cosas"), rp ? "3" : "1"); hud($("#r-vuelve"), rp ? "No" : "Sí");
+  }
+  grupo("data-rp", (v) => { rp = v; fonda(); }); fonda();
+
+  // Herramienta: la cafetería inventada.
+  let rf = 0, rd = 0;
+  function regreso() {
+    const P = [["v2 sale el lunes", "ok"], ["error el miércoles", "mal"], [rf ? "apagar interruptor" : "volver a desplegar v1", rf ? "ok" : "aviso"], [rd ? "v1 lee los datos" : "v1 no encuentra columnas", rd ? "ok" : "mal"]];
+    $("#r-pasos").innerHTML = P.map(([t, k]) => `<span class="${k}">${k === "mal" ? "✗ " : "✓ "}${t}</span>`).join("<i>→</i>");
+    const t = rd ? (rf ? "10 min" : "2 h") : "3 días", perd = rd ? (rf ? 3 : 35) : 1200;
+    hud($("#r-tiempo"), t); hud($("#r-perd"), fmt(perd));
+  }
+  grupo("data-rf", (v) => { rf = v; regreso(); }); grupo("data-rd", (v) => { rd = v; regreso(); }); regreso();
+
+  // ---------- 3 · Aprobación: la oficina inventada ----------
+  function clics() {
+    const n = +$("#p-correos").value; $("#p-cout").textContent = n;
+    const leidas = Math.max(0.1, 1 - (n - 5) * 0.016), L = Math.round(n * leidas);
+    const svg = $("#p-clics"); svg.replaceChildren(); fondo(svg, 360, 140);
+    for (let i = 0; i < n; i++) { const x = 14 + (i % 15) * 22, y = 14 + Math.floor(i / 15) * 28, lee = i < L;
+      sv("rect", { x, y, width: 18, height: 20, rx: 2, fill: css(lee ? "--teal" : "--tq-pared") }, svg); txt(svg, x + 9, y + 14, lee ? "?" : "✓", { fill: css("--tq-crema"), "font-size": 10 }); }
+    hud($("#p-leidas"), `${Math.round(leidas * 100)} %`); hud($("#p-auto"), String(n - L));
+  }
+  $("#p-correos").addEventListener("input", clics); clics();
+
+  // Herramienta: el gimnasio inventado.
+  let pq = 0, pc = 0, pk = 0;
+  function gym() {
+    const atenc = pc ? 0.9 : 0.25, filtro = pq ? atenc * 0.95 + 0.04 : atenc * 0.35;
+    const err = Math.max(0, Math.round(9 * (1 - filtro)));
+    const R = [["Aprobaciones al día", pc ? "3" : "300"], ["Atención al aprobar", pc ? "alta" : "baja"], ["Otra mirada", pq ? "sí" : "no"]];
+    $("#p-res").innerHTML = R.map(([t, v], i) => `<div class="caja ${(i === 0 && pc) || (i === 1 && pc) || (i === 2 && pq) ? "ok" : "mal"}"><b>${v}</b>${t}</div>`).join("");
+    hud($("#p-err"), String(err)); hud($("#p-min"), pk ? "1" : "40");
+  }
+  grupo("data-pq", (v) => { pq = v; gym(); }); grupo("data-pc", (v) => { pc = v; gym(); }); grupo("data-pk", (v) => { pk = v; gym(); }); gym();
+
+  // ---------- 4 · Readiness: la boda inventada ----------
+  let tp = 0;
+  function boda() {
+    const svg = $("#t-boda"); svg.replaceChildren(); fondo(svg, 360, 140);
+    for (let i = 0; i < 40; i++) { const x = 16 + (i % 20) * 17, y = 20 + Math.floor(i / 20) * 34, tarde = !tp && i >= 6;
+      sv("circle", { cx: x + 6, cy: y + 10, r: 7, fill: css(tarde ? "--tq-salsa" : "--teal") }, svg); }
+    txt(svg, 180, 110, tp ? "El ensayo grande mostró la fila: contrataron otra estufa" : "Cada círculo, 10 invitados: rojo = esperó más de 40 min", { fill: css("--tq-crema"), "font-size": 10 });
+    hud($("#t-espera"), tp ? "15 min" : "65 min"); hud($("#t-antes"), tp ? "Sí" : "No");
+  }
+  grupo("data-tp", (v) => { tp = v; boda(); }); boda();
+
+  // Herramienta: la caja de ahorro inventada.
+  const lista = new Set();
+  const INC = [["miles de solicitudes a la vez, sistema lento", 0, 6], ["nadie ve que rechaza todo desde las 10:00", 1, 5], ["no hay cómo regresar al proceso anterior", 2, 8], ["el error aparece a las 2 a. m. y nadie contesta", 3, 4], ["clientes sin respuesta llaman a la sucursal", 4, 3]];
+  function semaforo() {
+    const k = lista.size; hud($("#t-sem"), k === 5 ? "GO" : k >= 3 ? "Amarillo" : "NO-GO");
+  }
+  alterna("data-tc", lista, () => { semaforo(); $("#t-incid").innerHTML = ""; delete $("#t-horas").dataset.v; $("#t-horas").textContent = "—"; });
+  $("#t-lunes").onclick = () => {
+    let h = 0;
+    $("#t-incid").innerHTML = INC.map(([t, i, horas]) => { const ok = lista.has(i); if (!ok) h += horas; return `<span class="${ok ? "ok" : "mal"}">${ok ? "✓ contenido" : "✗"} ${t}</span>`; }).join("");
+    hud($("#t-horas"), String(h));
+  };
+  semaforo();
+
+
+  // ---------- código en receta: contrato arriba, cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato: [[qué, texto]], lineas: [[código, traducción]], control: { tipo: "num" | "opc", etiqueta, … }, toggle?, pista?,
+  //            correr(valor, sinRevision) → { pasos: [{ l: línea, msg }], res }, pinta(res, valor, sinRevision) → dibujo en html }
+  (() => {
+    const sg = (n) => String(n).replace("-", "−");
+    const cx = (cls, t = "") => `<i class="cx ${cls}">${t}</i>`;
+    const fila = (n, cls, t = "") => cx(cls, t).repeat(Math.max(0, n));
+    const barra = (lbl, v, max, cls, t) => `<div class="bpx"><span>${lbl}</span><i class="${cls || ""}" style="--w:${Math.max(1, Math.min(100, (v / max) * 100))}%"></i><b>${t}</b></div>`;
+    const sello = (t, cls) => `<p class="sello ${cls}">${t}</p>`;
+    const aviso = (t, cls) => `<p class="rc-msg ${cls}">${t}</p>`;
+    const lista = (xs) => `<ul class="rc-lista">${xs.map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+    const titulo = (t) => `<h4>${t}</h4>`;
+
+    const RC = {
+      base: {
+        tit: "comparar.py · tu modelo contra lo más simple",
+        contrato: [["Recibe", "semanas viejas para aprender y semanas para medir"], ["Devuelve", "tres errores, en tacos por día (menos es mejor)"], ["Si falla", "si mides con las mismas semanas con que aprendió, el error sale engañosamente bajo"]],
+        lineas: [
+          ["base = DummyRegressor().fit(X_viejas, y_viejas)", "Línea base: siempre predice el promedio de tacos."],
+          ["simple = LinearRegression().fit(X_viejas[dos], y_viejas)", "Un modelo con solo 2 datos: día de la semana y quincena."],
+          ["grande = LinearRegression().fit(X_viejas, y_viejas)", "Tu modelo, con los 40 datos."],
+          ["for modelo in [base, simple, grande]:", "Para cada uno de los tres…"],
+          ["    print(error(modelo, semanas_para_medir))", "…mide cuántos tacos se equivoca, en promedio, en las semanas para medir."],
+        ],
+        control: { tipo: "opc", etiqueta: "Semanas para medir", largas: true, opciones: ["8 semanas que no vio", "las mismas con que aprendió"], inicial: "8 semanas que no vio" },
+        pista: "Cambia las semanas para medir: ¿cuál de los tres cambia más?",
+        correr(v) {
+          const nuevas = v.startsWith("8");
+          const e = nuevas ? [41.8, 23.5, 21.9] : [40.1, 22.8, 9.6];
+          return { pasos: [
+            { l: 0, msg: "Aprende la <b>línea base</b>: el promedio." },
+            { l: 1, msg: "Aprende el <b>simple</b>, con 2 datos." },
+            { l: 2, msg: "Aprende el <b>grande</b>, con 40 datos." },
+            { l: 3, msg: "Ahora mide a los tres, uno por uno." },
+            { l: 4, msg: `Base: <b>${e[0]}</b> · simple: <b>${e[1]}</b> · grande: <b>${e[2]}</b> tacos de error al día.` },
+          ], res: { e, nuevas } };
+        },
+        pinta(x) {
+          const [b, s, g] = x.e, mej = Math.round((1 - g / s) * 100);
+          return titulo("ERROR (TACOS AL DÍA)") + barra("Línea base", b, 45, "gris", b) + barra("Simple", s, 45, "", s) + barra("Grande", g, 45, x.nuevas ? "ok" : "mal", g)
+            + (x.nuevas ? aviso(`El grande mejora ${mej} % sobre el simple. Esa es la cifra que importa.`, "ok") : aviso("Midió con semanas que ya conocía: el grande parece genial, pero es un espejismo.", "mal"));
+        },
+      },
+      interruptor: {
+        tit: "recomendar.py · un interruptor para la versión nueva",
+        contrato: [["Recibe", "un pedido de la app"], ["Devuelve", "una recomendación, con la versión nueva o la vieja"], ["Si falla", "si la nueva falla, apagas el interruptor y vuelve la vieja en segundos, sin desplegar"]],
+        lineas: [
+          ["config = json.load(open(\"config.json\"))", "Lee la configuración, que vive fuera del código."],
+          ["def recomendar(pedido):", "La función que usa la app."],
+          ["    if config[\"modelo_nuevo\"]:", "El interruptor: ¿está prendido?"],
+          ["        return modelo_nuevo(pedido)", "Si está prendido, usa la versión nueva…"],
+          ["    return modelo_viejo(pedido)", "…si no, la vieja, que sigue lista y lee los mismos datos."],
+        ],
+        control: { tipo: "opc", etiqueta: "Interruptor en config.json", opciones: ["prendido", "apagado"], inicial: "prendido" },
+        pista: "Apaga el interruptor y avanza: ¿qué línea cambia?",
+        correr(v) {
+          const on = v === "prendido";
+          const p = [{ l: 0, msg: `Lee config.json: modelo_nuevo está <b>${v}</b>.` }, { l: 1, msg: "Llega un pedido." }, { l: 2, msg: on ? "¿Prendido? <b>Sí.</b>" : "¿Prendido? <b>No.</b>" }];
+          p.push(on ? { l: 3, msg: "Recomienda con la <b>versión nueva</b>." } : { l: 4, msg: "Recomienda con la <b>versión vieja</b>. Nadie volvió a desplegar nada." });
+          return { pasos: p, res: { on } };
+        },
+        pinta(x) {
+          return titulo("QUIÉN ATIENDE") + lista(x.on ? [["", "Versión nueva · atiende los pedidos"], ["nada", "Versión vieja · lista, esperando"]] : [["nada", "Versión nueva · apagada, sin borrar"], ["", "Versión vieja · atiende los pedidos"]])
+            + aviso(x.on ? "Atiende la versión nueva." : "Atiende la versión vieja: el cambio tomó lo que tarda guardar un archivo.", "ok");
+        },
+      },
+    };
+
+    function receta(box) {
+      const d = RC[box.dataset.receta], ctl = d.control;
+      let val = ctl.inicial, sin = false, k = -1, run;
+      box.classList.add("rc");
+      const lineasHTML = d.lineas.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length / 4;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      const ctlHTML = ctl.tipo === "num"
+        ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Uno menos"}">−</button><output aria-live="polite">${sg(val)}</output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Uno más"}">+</button></div>`
+        : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg${ctl.largas ? " largas" : ""}" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+      box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+        + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+        + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+        + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+        + `<ol class="rc-cod">${lineasHTML}</ol>`
+        + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+        + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+        + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+      const lis = $$(".rc-cod li", box), expl = $(".expl", box), res = $(".rc-res", box);
+      function recalcular() {
+        run = d.correr(val, sin); k = -1;
+        if (ctl.tipo === "num") $("output", box).textContent = sg(val);
+        else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+        const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val, sin);
+        pintar();
+      }
+      function pintar() {
+        const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+        const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+        lis.forEach((li, i) => {
+          li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+        });
+        expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+        res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+        res.hidden = !fin;
+        $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+        if (actual >= 0) brinca(lis[actual]);
+      }
+      $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (ctl.paso || 1) * +b.dataset.d)); recalcular(); }));
+      $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+      const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+      $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+      $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+      recalcular();
+    }
+    $$("[data-receta]").forEach(receta);
+  })();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("article.concepto").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

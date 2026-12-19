@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 4 · Tablas cruzadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N4 · Tablas cruzadas, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 (Nivel 4) ===== */
+:root{--tq-teal-pix:#3fb5a5}
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.seg .rot{font-size:13px;color:var(--muted);font-weight:600;align-self:center;margin-right:2px}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.real{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);background:var(--teal-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.tscroll{max-height:236px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tscroll .tbl{margin-top:0}
+.tscroll .tbl th{position:sticky;top:0;background:var(--paper);z-index:1}
+.tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
+.tbl tr.puesto td{color:var(--muted)}
+.tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg .pt{cursor:pointer}
+.viz svg .arr{cursor:grab;touch-action:none}
+.viz svg .arr:active{cursor:grabbing}
+.cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cuatro button{display:block;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--muted)}
+.cuatro button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.cuatro svg{display:block;width:100%;height:auto}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trio .caja{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;display:grid;gap:6px}
+.trio .caja svg{display:block;width:100%;height:auto}
+.trio .caja b{font-size:12px;color:var(--muted)}
+.trio select{border:1.5px solid var(--line);border-radius:8px;padding:6px;min-height:40px;font-size:14px;background:var(--paper);width:100%}
+.trio .caja.ok{border-color:var(--teal);background:var(--teal-soft)}
+.trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
+.hist{margin-top:10px}
+
+
+/* ===== Nivel 4 · Tema 4 ===== */
+canvas.pgrid{display:block;margin:12px auto 0;image-rendering:pixelated;border-radius:6px}
+.vs .lado .hab{font-size:12px;font-weight:600;opacity:.9}
+.cruz{display:grid;grid-template-columns:minmax(64px,.9fr) 1fr 1fr minmax(52px,.7fr);gap:6px;margin-top:14px}
+.cz{border-radius:6px;padding:8px 6px;font-size:13px;min-width:0}
+.cz.cab{font-weight:700;color:var(--muted);font-size:12px;align-self:end;text-align:center}
+.cz.cab.fila{align-self:center;text-align:left;color:var(--ink)}
+.cz.celda{position:relative;overflow:hidden;background:var(--tq-panel);color:var(--tq-crema);border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);display:grid;gap:4px;justify-items:center;padding:8px 4px 12px}
+.cz.celda .n{font-family:var(--mono);font-size:12px;opacity:.8}
+.cz.celda .p.big{font-family:var(--pixel);font-size:clamp(11px,3.6vw,16px);line-height:1;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.cz.celda .barra{position:absolute;left:0;bottom:0;height:5px;background:var(--tq-teal-pix);transition:width .5s steps(8,end)}
+.cz.celda.murio .barra{background:var(--tq-salsa)}
+.cz.tot{font-family:var(--mono);font-weight:600;text-align:center;align-self:center;background:var(--cream);border:2px dashed transparent}
+.cz.tot.den{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.pregunta{margin-top:12px;font-size:15px;background:var(--paper);border-left:4px solid var(--teal);padding:10px 12px;border-radius:0 10px 10px 0}
+.tbl.cruz2 td small{color:var(--muted);font-size:11px}
+.tbl.cruz2 td.nf{color:var(--amber);font-weight:700}
+#pr-anos button{font-family:var(--mono)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== ajuste de estilo v2 ===== */
+.revela .viz{color:var(--ink)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 4 · Tablas cruzadas<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 4 · Relaciones y contexto</p>
+    <h1>Nivel 4 · Tablas cruzadas</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tus clases y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero"><span class="when clase">CLASE 3</span><span class="what"><b>El cólera de Londres</b><span>Vie 26 feb · John Snow y Challenger</span></span><span class="min">3 h</span></a>
+        <a href="#proporciones"><span class="when despues">DESPUÉS</span><span class="what"><b>Proporciones</b><span>Dieciséis contra seis · Glasgow</span></span><span class="min" data-min="proporciones">~12 min</span></a>
+        <a href="#riesgo"><span class="when despues">DESPUÉS</span><span class="what"><b>Riesgo relativo</b><span>El doble de poco · 2004</span></span><span class="min" data-min="riesgo">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 7, viernes 12 de marzo"><span class="when clase">CLASE 7</span><span class="what"><b>Admisiones en Berkeley</b><span>Vie 12 mar · y terapia hormonal</span></span><span class="min">3 h</span></a>
+        <a href="#odds"><span class="when despues">DESPUÉS</span><span class="what"><b>Odds (momios)</b><span>649 contra 649 · Londres</span></span><span class="min" data-min="odds">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Proporciones y riesgo relativo se nombran en la clase 3 con John Snow; los momios, después de la clase 7. Aquí los practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · PROPORCIONES ============ -->
+  <article class="concepto" id="proporciones" aria-labelledby="t-pro">
+    <div class="escena" data-escena="glasgow" data-modo="antes" data-alt="Sala de hospital en Glasgow: un cirujano rocía las camas con ácido fénico mientras un pizarrón anota muertes, 16 antes y 6 después"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 3</p>
+      <h2 id="t-pro">Dieciséis contra seis</h2>
+      <p class="caso">Glasgow, 1864 a 1870</p>
+      <div class="chips"><span class="chip lime">Proporciones</span><span class="chip">~12 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En la década de 1860, sobrevivir a una amputación era una apuesta: muchas heridas se infectaban en la sala. El cirujano <b>Joseph Lister</b>, de la Real Enfermería de Glasgow, leyó en 1864 sobre los trabajos de Pasteur y empezó a desinfectar heridas, instrumentos y manos con <b>ácido fénico</b>.</p>
+        <p>En 1870 publicó en <i>The Lancet</i> sus amputaciones: antes del sistema antiséptico murieron <b>16</b> pacientes; con el sistema, <b>6</b>. Los cirujanos británicos tenían que decidir si valía la pena adoptar su método.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con 16 y 6, ¿qué puedes decir?</h3>
+      <div class="mc" data-mc="pr1"></div>
+    </div>
+
+    <div class="paso locked" data-after="pr1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae la tabla</h3>
+      <ol class="pistas">
+        <li>Es la misma sala y el mismo cirujano antes y después. Parece una comparación justa.</li>
+        <li>El periodo de antes cubre 1864 y 1866; el de después, 1867, 1868 y 1869. Lister no incluyó 1865.</li>
+        <li>Sus críticos señalaban que en esos años la higiene de los hospitales también había mejorado.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="pr1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cambiar toda la sala</h3>
+      <div class="body">
+        <p>El sistema de Lister obliga a rociar fenol en heridas, vendas, instrumentos y manos, todos los días. El fenol irrita la piel y huele fuerte. Para un cirujano de otra ciudad, adoptarlo es cambiar toda su rutina.</p>
+        <p>Un defensor de Lister dice «las muertes bajaron de 16 a 6». Un escéptico pregunta: «¿de cuántos?».</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="pr1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Proporciones</h3>
+      <div class="body">
+        <p>Una proporción es parte entre total. Una tabla de 2 × 2 permite tres totales: el de cada <b>fila</b>, el de cada <b>columna</b> o el <b>gran total</b>. Cada uno responde una pregunta distinta, y solo uno responde «¿qué tan probable es que mi paciente se enferme?».</p>
+        <p>Pruébalo con otro caso, inventado: en una clínica, 20 pacientes se atendieron sin lavado de manos y 60 con lavado. Elige el total y mira qué pregunta responde la tabla.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Dividir entre"><span class="rot">Dividir entre:</span><button type="button" data-pt="fila" aria-pressed="true">Cada fila</button><button type="button" data-pt="col" aria-pressed="false">Cada columna</button><button type="button" data-pt="tot" aria-pressed="false">Gran total</button></div>
+        <div class="cruz" id="pr-cruz" aria-live="polite"></div>
+        <p class="pregunta" id="pr-preg">—</p>
+        <span class="simu">Datos simulados: clínica inventada de 80 pacientes.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Tabla cruzada (de contingencia)</dt><dd>Cuenta cuántos casos caen en cada combinación de dos variables: por ejemplo, con o sin lavado, y se infectó o no.</dd>
+        <dt>Proporción</dt><dd>Parte entre total. Se puede escribir como fracción (8/20), decimal (0.4) o porcentaje (40&nbsp;%).</dd>
+        <dt>Porcentaje por fila o por columna</dt><dd>Por fila: dentro de cada grupo, ¿qué parte se infectó? Por columna: de todas las infecciones, ¿qué parte fue de cada grupo?</dd>
+        <dt>Denominador</dt><dd>El total entre el que divides. Cambiarlo cambia la pregunta.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="pr1" data-firma-paso="proporciones" data-apuesta="pr1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es 1870 y eres cirujano en otra ciudad. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Adopto el fenol</button>
+        <button type="button" data-dec aria-pressed="false">Lo pruebo y cuento</button>
+        <button type="button" data-dec aria-pressed="false">Sigo igual</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de comparar conteos…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-proporciones">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>16 de 35 contra 6 de 40</h3>
+      <div class="escena" data-escena="glasgow" data-modo="despues" data-alt="La misma sala: el pizarrón cambia de 16 de 35 amputados a 6 de 40"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="proporciones">—</b>. Lister reportó <b>16 muertes en 35 amputaciones</b> antes del sistema, cerca de 1 de cada 2, y <b>6 en 40</b> después, cerca de 1 de cada 7. Llena la sala año por año.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Años" id="pr-anos"></div>
+        <canvas id="pr-sala" class="pgrid" role="img" aria-label="Camas de amputados antes y después del sistema antiséptico"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Antes</small><span class="big" id="pr-a">0 de 0</span></div>
+          <div class="stat"><small>Con fenol</small><span class="big" id="pr-d">0 de 0</span></div>
+        </div>
+        <p class="fine">Muertes de amputados entre amputados del periodo. Cada cama es un paciente; la oscura con cruz, uno que murió. <span class="real">Datos reales</span> Tabla de Lister (1870).</p>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Por fila: <b>46&nbsp;%</b> contra <b>15&nbsp;%</b>. Lister mismo admitió que los números eran «demasiado pequeños» para una comparación estadística satisfactoria, y sus críticos discutieron durante años. Las proporciones eran correctas; lo que se discutía era si los dos periodos comparaban grupos parecidos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Misma sala y mismo cirujano no bastan. El periodo de antes junta 2 años y 35 amputaciones; el de después, 3 años y 40. Por eso se divide entre los amputados de cada periodo, no se comparan muertes sueltas. Y aun así, en esos años cambiaron otras cosas.</p>
+      <p class="veredicto" data-veredicto="pr1"></p>
+      <p class="veredicto" data-eco-frase="proporciones"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Snow no se quedó en contar muertes por compañía de agua: las dividió entre las casas que cada compañía abastecía. Sin el denominador correcto, el mapa no decide nada.</span></div>
+      <p class="frase">Antes de comparar conteos, pregunta: ¿de cuántos?</p>
+      <p class="src">Fuentes: Lister, «Effects of the antiseptic system of treatment upon the salubrity of a surgical hospital», The Lancet 1:4–6 y 40–42 (1870), en la <a href="https://www.jameslindlibrary.org/lister-j-1870/">James Lind Library</a>; Tröhler, <a href="https://www.jameslindlibrary.org/articles/statistics-and-the-british-controversy-about-the-effects-of-joseph-listers-system-of-antisepsis-for-surgery-1867-1890/">«Statistics and the British controversy about the effects of Joseph Lister's system of antisepsis» (2014)</a>; Universidad de Oxford, material didáctico sobre el sistema antiséptico (tabla por año).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-proporciones">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cerrar el domicilio?</h3>
+      <p class="body">De 50 quejas del mes, 30 fueron de pedidos a domicilio. Don Juan quiere cerrar ese servicio porque «genera la mayoría de las quejas». ¿Qué le preguntas primero?</p>
+      <div class="mc" data-mc="pr2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="proporciones" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · RIESGO RELATIVO ============ -->
+  <article class="concepto" id="riesgo" aria-labelledby="t-rr">
+    <div class="escena" data-escena="planta" data-modo="antes" data-alt="Planta farmacéutica en 2004: frascos de un analgésico avanzan por una banda mientras dos tableros cuentan eventos, 46 con el analgésico y 26 con placebo"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 3</p>
+      <h2 id="t-rr">El doble de poco</h2>
+      <p class="caso">Merck, septiembre de 2004</p>
+      <div class="chips"><span class="chip lime">Riesgo relativo</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La farmacéutica <b>Merck</b> vendía un analgésico muy popular para la artritis. Quería saber si además prevenía pólipos en el colon. En el ensayo APPROVe, con el gastroenterólogo <b>Robert Bresalier</b> entre sus investigadores, <b>1,287</b> pacientes tomaron el analgésico diario y <b>1,299</b> tomaron placebo.</p>
+        <p>Los datos de seguridad mostraban más eventos trombóticos graves (infartos, embolias y otros coágulos) con el analgésico. En las cifras que se publicaron después: <b>46</b> en su grupo y <b>26</b> en el de placebo. Merck tenía que decidir qué hacer.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué tan grave es esa diferencia?</h3>
+      <div class="mc" data-mc="rr1"></div>
+    </div>
+
+    <div class="paso locked" data-after="rr1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había sobre la mesa</h3>
+      <ol class="pistas">
+        <li>La diferencia es de menos de 2 eventos por cada 100 pacientes.</li>
+        <li>El analgésico se vendía en más de 80 países y en 2003 dejó 2,500 millones de dólares.</li>
+        <li>En los primeros 18 meses del ensayo, los dos grupos se veían parecidos.</li>
+      </ol>
+      <p class="body">Pista 4: mira las dos multitudes, un cuadro por paciente. Enciende los eventos y luego júntalos.</p>
+      <div class="viz">
+        <canvas id="rr-grid" class="pgrid" role="img" aria-label="1,287 pacientes con el analgésico y 1,299 con placebo; los eventos se encienden en rojo"></canvas>
+        <div class="row"><button class="btn" type="button" id="rr-enc">Encender eventos</button><button class="btn ghost" type="button" id="rr-junta" disabled>Juntarlos</button></div>
+        <div class="vs" aria-label="Riesgo en cada grupo">
+          <div class="lado l"><small>ANALGÉSICO</small><span class="big" id="rr-a">—</span><span class="hab">46 de 1,287</span></div>
+          <div class="lado r"><small>PLACEBO</small><span class="big" id="rr-b">—</span><span class="hab">26 de 1,299</span></div>
+          <div class="vsx" aria-hidden="true">VS</div>
+        </div>
+        <p class="fine"><span class="real">Datos reales</span> Conteos del ensayo APPROVe. La posición de cada evento en la rejilla es al azar.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="rr1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Mismo dato, dos titulares</h3>
+      <div class="body">
+        <p>Quien quiere defender el analgésico dice: «es menos de 2 de cada 100». Quien quiere retirarlo dice: «es casi el doble de riesgo». Los dos citan la misma tabla y ninguno miente.</p>
+        <p>Y la decisión no es sobre 2,586 pacientes de un ensayo, sino sobre todas las personas que lo toman en más de 80 países.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="rr1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Riesgo relativo</h3>
+      <div class="body">
+        <p><b>Riesgo relativo</b> = riesgo de los expuestos ÷ riesgo de los no expuestos. Dice <b>cuántas veces</b> más (o menos) riesgo tiene un grupo. La <b>diferencia de riesgos</b> dice cuántos casos extra hay por cada 100 personas. Necesitas las dos: el riesgo relativo dice qué tan fuerte es el efecto; la diferencia, cuánta gente afecta.</p>
+        <p>Pruébalo con un medicamento inventado que duplica el riesgo. Mueve el riesgo base y cuántas personas lo toman: el riesgo relativo se queda fijo.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Riesgo sin el medicamento (base): <output id="rr-bout">2.0&nbsp;%</output><input type="range" id="rr-base" min="1" max="200" value="20"></label>
+        <label class="slider">Personas que lo toman: <output id="rr-nout">10,000</output><input type="range" id="rr-n" min="0" max="4" value="0" step="1"></label>
+        <canvas id="rr-mil" class="pgrid" role="img" aria-label="Cien cuadros de 100 personas: eventos que ocurrirían de todos modos y eventos extra"></canvas>
+        <div class="legend"><span><i class="fig" style="background:var(--tq-anil-gris)"></i>Sin evento</span><span><i class="fig" style="background:var(--tq-salsa-clara)"></i>Habría pasado igual</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Evento extra</span></div>
+        <div class="stats">
+          <div class="stat"><small>Riesgo relativo</small><span class="big" id="rr-rr">2</span></div>
+          <div class="stat"><small>Diferencia</small><span class="big" id="rr-dif">—</span></div>
+          <div class="stat"><small>Eventos extra</small><span class="big" id="rr-ext">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: medicamento inventado con riesgo relativo 2 para cualquier riesgo base.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Riesgo (incidencia)</dt><dd>Proporción de un grupo que tiene el evento en un periodo: 4 de 200 = 2&nbsp;%.</dd>
+        <dt>Riesgo relativo (RR)</dt><dd>Riesgo de un grupo dividido entre el de otro. RR = 1: igual; RR = 2: el doble; RR = 0.5: la mitad.</dd>
+        <dt>Diferencia de riesgos</dt><dd>Riesgo de un grupo menos el del otro, en puntos porcentuales. También se llama riesgo atribuible.</dd>
+        <dt>Pacientes-año</dt><dd>Suma del tiempo que cada paciente estuvo en el estudio. Sirve cuando no todos se siguieron el mismo tiempo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="rr1" data-firma-paso="riesgo" data-apuesta="rr1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es septiembre de 2004 y decides en Merck. ¿Qué haces con el analgésico?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Seguir vendiéndolo</button>
+        <button type="button" data-dec aria-pressed="false">Advertir en la etiqueta</button>
+        <button type="button" data-dec aria-pressed="false">Retirarlo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando alguien dice «el doble de riesgo»…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-riesgo">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Merck retira Vioxx</h3>
+      <div class="escena" data-escena="planta" data-modo="despues" data-alt="La misma planta: los tableros terminan de contar y cae el sello de RETIRADO, 30 de septiembre de 2004"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="riesgo">—</b>. El analgésico era <b>Vioxx</b> (rofecoxib). El <b>30 de septiembre de 2004</b>, Merck lo retiró del mercado en todo el mundo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Vioxx</small><span class="big" data-hud="1.50">—</span></div>
+        <div class="stat"><small>Placebo</small><span class="big" data-hud="0.78">—</span></div>
+        <div class="stat"><small>Riesgo relativo</small><span class="big" data-hud="1.92">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El artículo de APPROVe, publicado en 2005 en el <i>New England Journal of Medicine</i> con Bresalier como primer autor, contó eventos por cada 100 pacientes-año (1.50 contra 0.78) y reportó un riesgo relativo de 1.92. Con conteos simples sale parecido: 3.6&nbsp;% contra 2.0&nbsp;%, unas 1.8 veces. El aumento se notó después de 18 meses de tratamiento.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> «Menos de 2 de cada 100» era cierto y engañoso. La diferencia de riesgos se multiplica por todas las personas que toman el medicamento: en un millón de pacientes, 1.6 puntos serían unos 16,000 eventos extra (cálculo propio).</p>
+      <p class="veredicto" data-veredicto="rr1"></p>
+      <p class="veredicto" data-eco-frase="riesgo"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Snow comparó muertes por cada 10,000 casas de dos compañías de agua. Esa comparación de dos riesgos es un riesgo relativo, aunque entonces nadie lo llamara así.</span></div>
+      <p class="frase">«El doble de riesgo» no dice nada sin el riesgo base: reporta las dos cifras.</p>
+      <p class="src">Fuentes: Bresalier et al., «Cardiovascular events associated with rofecoxib in a colorectal adenoma chemoprevention trial», NEJM 352:1092–1102 (2005), <a href="https://pure.psu.edu/en/publications/cardiovascular-events-associated-with-rofecoxib-in-a-colorectal-a/">resumen</a>; <a href="https://www.cmaj.ca/content/171/9/1027">CMAJ 171(9):1027 (2004)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-riesgo">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La salsa de habanero</h3>
+      <p class="body">De 200 clientes que probaron la salsa nueva, 6 se quejaron de dolor de estómago; de 200 que no la probaron, 3. Paco dice «¡el doble de quejas!». Lupe dice «solo 1.5 de cada 100 más». ¿Qué le reportas a Don Juan?</p>
+      <div class="mc" data-mc="rr2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="riesgo" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · ODDS ============ -->
+  <article class="concepto" id="odds" aria-labelledby="t-od">
+    <div class="escena" data-escena="londres" data-modo="antes" data-alt="Calle de Londres en 1948 con niebla: una aplanadora de asfalto echa vapor, pasa un auto y un médico fuma junto a un pizarrón que marca 647 de 649"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 7</p>
+      <h2 id="t-od">649 contra 649</h2>
+      <p class="caso">Londres, 1948 a 1950</p>
+      <div class="chips"><span class="chip lime">Odds (momios)</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Entre 1922 y 1947, las muertes registradas por cáncer de pulmón en Inglaterra y Gales pasaron de 612 a 9,287 al año, unas quince veces más. Había dos sospechosos: la contaminación (el humo de los autos y el polvo de las calles asfaltadas) y el tabaco. El médico <b>Richard Doll</b> sospechaba del asfalto o del humo de los autos.</p>
+        <p>Con el estadístico <b>Austin Bradford Hill</b> entrevistó, de abril de 1948 a octubre de 1949, a pacientes con cáncer de pulmón de 20 hospitales de Londres. Por cada uno entrevistaron a un paciente sin cáncer del mismo sexo, edad parecida y mismo hospital. De <b>649</b> hombres con cáncer, <b>647</b> fumaban. De los <b>649</b> sin cáncer, <b>622</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuánto más riesgo tiene un fumador?</h3>
+      <div class="mc" data-mc="od1"></div>
+    </div>
+
+    <div class="paso locked" data-after="od1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae la tabla</h3>
+      <ol class="pistas">
+        <li>Fumaba el 99.7&nbsp;% de los enfermos y el 95.8&nbsp;% de los sanos. Los dos porcentajes se parecen mucho.</li>
+        <li>Doll y Hill escogieron cuántos pacientes sin cáncer entrevistar: uno por cada paciente con cáncer.</li>
+        <li>En la Inglaterra de 1948, la gran mayoría de los hombres adultos fumaba.</li>
+      </ol>
+      <p class="body">Pista 4: la tabla completa. Cambia entre hombres y mujeres y fíjate en los que <b>no</b> fumaban.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Grupo"><button type="button" data-ox="h" aria-pressed="true">Hombres</button><button type="button" data-ox="m" aria-pressed="false">Mujeres</button></div>
+        <table class="tbl cruz2" id="od-tabla"><thead><tr><th></th><th style="text-align:right">Fuman</th><th style="text-align:right">No fuman</th><th style="text-align:right">Total</th></tr></thead><tbody></tbody></table>
+        <canvas id="od-gente" class="pgrid" role="img" aria-label="Fumadores y no fumadores entre pacientes con cáncer y sin cáncer"></canvas>
+        <div class="legend"><span><i class="fig" style="background:var(--tq-gris)"></i>Fuma</span><span><i class="fig" style="background:var(--tq-comal-claro)"></i>No fuma</span><span>Un cuadro = un paciente</span></div>
+        <p class="fine"><span class="real">Datos reales</span> Doll y Hill, BMJ 1950, tabla IV.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="od1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿La mitad de los fumadores?</h3>
+      <div class="body">
+        <p>La cuenta fácil sería: de los 1,269 fumadores entrevistados, 647 tenían cáncer, el 51&nbsp;%. ¿La mitad de los fumadores de Londres con cáncer de pulmón? Claro que no.</p>
+        <p>Doll y Hill decidieron cuántos enfermos y cuántos sanos entrevistar. Con esa tabla no se puede sacar el riesgo de enfermar. Necesitan otra medida.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="od1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Odds (momios)</h3>
+      <div class="body">
+        <p><b>Momios</b> = casos a favor ÷ casos en contra. La <b>razón de momios</b> compara los momios de dos grupos, y no depende de cuántos sanos decidiste entrevistar. Si la enfermedad es rara, se parece al riesgo relativo.</p>
+        <p>Pruébalo con un estudio inventado: 100 personas con migraña y 100 sin migraña; ¿cuántas toman mucho café? Con migraña, 60 a 40: momios de 1.5. Sin migraña, 30 a 70: momios de 0.43. Razón ≈ <b>3.5</b>. Mueve cuántos sanos entrevistar y mira cuál número se mueve.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Personas sin migraña por cada persona con migraña: <output id="od-kout">1</output><input type="range" id="od-k" min="1" max="5" value="1" step="1"></label>
+        <svg id="od-med" viewBox="0 0 360 220" role="img" aria-label="Dos medidores: el falso riesgo cambia con los controles; la razón de momios no"></svg>
+        <p class="fine" id="od-lect">—</p>
+        <span class="simu">Datos simulados: estudio inventado de café y migraña.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que la razón no cambie si duplicas los controles.</span>
+a, b = 60, 40      <span class="c"># con migraña: café, sin café</span>
+c, d = 30, 70      <span class="c"># sin migraña: café, sin café</span>
+razon_momios = (a / b) / (c / d)
+print(round(razon_momios, 1))                        <span class="c"># 3.5</span>
+print(round((a / b) / ((2 * c) / (2 * d)), 1))       <span class="c"># 3.5 otra vez</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Momios (odds)</dt><dd>Cuántos casos a favor por cada caso en contra. Si 3 de 4 fuman, los momios son 3 a 1 (3), no 75&nbsp;%.</dd>
+        <dt>Razón de momios (odds ratio)</dt><dd>Momios de un grupo entre momios de otro. 1 significa sin asociación.</dd>
+        <dt>Estudio de casos y controles</dt><dd>Eliges a personas que ya tienen la enfermedad (casos) y a otras parecidas que no (controles), y miras hacia atrás qué hicieron. Es rápido, pero tú fijas cuántos enfermos hay.</dd>
+        <dt>Enfermedad rara</dt><dd>Cuando pocos en la población la tienen, la razón de momios se aproxima al riesgo relativo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="od1" data-firma-paso="odds" data-apuesta="od1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Doll en 1950. ¿Qué escribes en la conclusión?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Fumar es un factor importante</button>
+        <button type="button" data-dec aria-pressed="false">Falta más evidencia</button>
+        <button type="button" data-dec aria-pressed="false">Es el asfalto</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Si yo elegí cuántos enfermos y sanos estudiar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-odds">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«Un factor, y un factor importante»</h3>
+      <div class="escena" data-escena="londres" data-modo="despues" data-alt="La misma calle: el pizarrón marca 647 de 649 y el médico tira su cigarro"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="odds">—</b>. El 30 de septiembre de 1950, Doll y Hill concluyeron en el <i>British Medical Journal</i> que fumar es «un factor, y un factor importante» en el cáncer de pulmón. Razón de momios de fumar:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Hombres</small><span class="big" data-hud="14">—</span></div>
+        <div class="stat"><small>Mujeres</small><span class="big" data-hud="2.5">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Con su tabla, los momios de fumar entre los hombres enfermos son 647 a 2 (323.5) y entre los sanos, 622 a 27 (23.0): unas 14 veces (cálculo propio; en mujeres, unas 2.5). Doll, que había sospechado del asfalto, dejó de fumar durante el estudio; años después contó que lo dejó «cuando llevábamos dos terceras partes».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> 99.7&nbsp;% y 95.8&nbsp;% se parecían porque casi todos los hombres fumaban. La diferencia estaba en los que no: 2 enfermos contra 27 sanos. En momios, eso es la diferencia entre 323.5 y 23.</p>
+      <p class="veredicto" data-veredicto="od1"></p>
+      <p class="veredicto" data-eco-frase="odds"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 7.</b> En Berkeley comparaste proporciones de admitidos en grupos que tú no elegiste. Cuando el grupo lo fijas tú por el resultado, como aquí, la proporción engaña y la razón de momios no.</span></div>
+      <p class="frase">Si tú elegiste cuántos enfermos y cuántos sanos estudiar, compara momios, no porcentajes.</p>
+      <p class="src">Fuentes: Doll y Hill, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2038856/">«Smoking and carcinoma of the lung», BMJ 2(4682):739–748 (1950)</a>; <a href="https://www.cbsnews.com/news/lung-cancer-researcher-dead-at-92">CBS News, obituario de Doll (2005)</a>; <a href="https://en.wikipedia.org/wiki/Richard_Doll">«Richard Doll»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-odds">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿La culpa es de la moto?</h3>
+      <p class="body">Paco junta 40 pedidos con queja por llegar fríos y 40 sin queja, y revisa cuáles salieron en la moto vieja: 30 de los 40 con queja y 10 de los 40 sin queja. ¿Qué número puede dar con esos datos?</p>
+      <div class="mc" data-mc="od2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="odds" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 4 · Tablas cruzadas</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, d = 1) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const pop = (el) => { if (REDUCIR || !el.animate) return; el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 50%"; el.animate([{ transform: "scale(0)" }, { transform: "scale(1.6)" }, { transform: "scale(.85)" }, { transform: "scale(1)" }], { duration: 320, easing: "steps(6,end)" }); };
+  const ols = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; } const b = sxy / sxx; return { b, a: my - b * mx, r: sxy / Math.sqrt(sxx * syy) }; };
+  // Ejes con cuadrícula; devuelve las escalas.
+  function ejes(svg, o) {
+    svg.replaceChildren();
+    const W = o.W || 360, H = o.H || 250, L = o.L || 44, Rr = 10, Tp = 22, B = 30;
+    const x = (v) => L + ((v - o.x0) / (o.x1 - o.x0)) * (W - L - Rr), y = (v) => Tp + (1 - (v - o.y0) / (o.y1 - o.y0)) * (H - Tp - B);
+    o.yt.forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: y(v), y2: y(v), stroke: css("--line") }, svg); txt(svg, L - 6, y(v) + 4, o.fy ? o.fy(v) : v, { "text-anchor": "end" }); });
+    o.xt.forEach((v) => { sv("line", { x1: x(v), x2: x(v), y1: H - B, y2: H - B + 4, stroke: css("--muted") }, svg); txt(svg, x(v), H - B + 16, o.fx ? o.fx(v) : v); });
+    sv("line", { x1: L, x2: W - Rr, y1: H - B, y2: H - B, stroke: css("--muted") }, svg);
+    if (o.cero !== undefined) sv("line", { x1: L, x2: W - Rr, y1: y(o.cero), y2: y(o.cero), stroke: css("--muted"), "stroke-dasharray": "4 3" }, svg);
+    txt(svg, 4, 13, o.yl, { "text-anchor": "start", "font-weight": 600 });
+    txt(svg, W - Rr, H - 2, o.xl, { "text-anchor": "end", "font-weight": 600 });
+    return { x, y, L, R: W - Rr, T: Tp, B: H - B };
+  }
+
+
+  // ---------- opción múltiple ----------
+  const MC = {
+    pr1: { a: 1, opts: [
+      "Que el riesgo bajó 62 %: de 16 muertes a solo 6",
+      "Nada todavía: falta saber cuántas amputaciones hubo en cada periodo",
+      "Que bajó 10 puntos porcentuales, de 16 a 6",
+      "Que el comité de limpieza ya puede atribuirse el mérito en su informe anual" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El informe tiene 80 páginas y ninguna dice cuántas amputaciones hubo. " + REGISTRADA] },
+    pr2: { a: 2, opts: [
+      "¿Cuántas quejas fueron por la salsa y cuántas por el tiempo?",
+      "¿Ya probó a contestar las quejas con un meme de la casa?",
+      "¿Cuántos pedidos hubo a domicilio y cuántos en el local?",
+      "¿Qué porcentaje de las quejas fue a domicilio? Ya da 60 %" ],
+      fb: ["Útil para otra pregunta, pero no dice si el domicilio es peor.", "El meme tuvo tres reacciones y una queja nueva.", "Si 80 % de los pedidos son a domicilio, 60 % de las quejas es menos de lo esperado. Divide quejas entre pedidos de cada tipo.", "Ese 60 % divide entre las quejas, no entre los pedidos. Responde otra pregunta."] },
+    rr1: { a: 3, opts: [
+      "Poca cosa: la diferencia es de menos de 2 de cada 100",
+      "Depende de cuántas diapositivas lleve la presentación al consejo",
+      "Gravísima: casi el doble de riesgo, hay que retirarlo hoy",
+      "Las dos lecturas son ciertas; pesa cuántas personas lo toman" ],
+      fb: [REGISTRADA, "La presentación ya va en 112 diapositivas y todavía no llega a la tabla. " + REGISTRADA, REGISTRADA, REGISTRADA] },
+    rr2: { a: 3, opts: [
+      "Solo «el doble»: es lo que más llama la atención",
+      "Una presentación de 40 diapositivas con transiciones de fuego",
+      "Solo «1.5 de cada 100»: suena más tranquilo",
+      "Las dos: el doble de quejas, sobre un riesgo base de 1.5 %; 3 quejas más por cada 200" ],
+      fb: ["«El doble» sin el riesgo base asusta de más: 3 de 200 a 6 de 200 sigue siendo poco por cliente.", "Don Juan se durmió en la diapositiva 6. Sigue sin saber qué tan grave es.", "La diferencia sola esconde que el riesgo se duplicó. Si mañana la prueban 2,000 clientes, son 30 quejas más.", "Riesgo relativo 2 y diferencia de 1.5 puntos: con las dos, Don Juan ve qué tan fuerte es y a cuántos clientes toca."] },
+    od1: { a: 2, opts: [
+      "Lo que decida la mesa directiva después de su pausa para fumar",
+      "Poco: 99.7 % contra 95.8 % de fumadores es casi lo mismo",
+      "Muchas veces más: los no fumadores casi no aparecen entre los enfermos",
+      "Se ve directo: 647 de los 1,269 fumadores tenían cáncer, 51 %" ],
+      fb: ["La mesa directiva regresó a los 40 minutos y pidió otra pausa. " + REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    od2: { a: 0, opts: [
+      "La razón de momios: (30 a 10) ÷ (10 a 30) = 9",
+      "El riesgo de queja con la moto vieja: 30 de 40, 75 %",
+      "Una encuesta de satisfacción a la moto, del 1 al 10",
+      "Ninguno: sin todos los pedidos del año no hay qué calcular" ],
+      fb: ["Paco eligió 40 y 40, como Doll y Hill. Los momios de la moto vieja son 3 entre las quejas y 1/3 sin queja: razón 9.", "Paco eligió cuántos pedidos con queja revisar, así que ese 75 % depende de su elección, no de la moto.", "La moto no contestó. Paco sigue sin número.", "Sí hay algo: con casos y controles se puede calcular la razón de momios."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+    document.dispatchEvent(new CustomEvent("desbloqueo", { detail: clave }));
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const seg = (sel, fn) => $$(sel).forEach((b) => b.addEventListener("click", () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+
+  const pct = (x, d = 0) => num(x * 100, d) + " %";
+  const semilla = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const barajar = (n, s) => { const r = semilla(s), a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const C = {}; ["noche", "pared", "crema", "crema-suave", "salsa", "salsa-clara", "anil-gris", "comal", "comal-claro", "gris", "madera", "madera-clara", "papel", "papel-sombra", "teal-pix", "tinta", "oro", "vacio", "sombra"].forEach((k) => (C[k] = css("--tq-" + k)));
+  function lienzo(cv, alto) {
+    const w = Math.floor(cv.parentElement.getBoundingClientRect().width - 30), dpr = Math.min(2, devicePixelRatio || 1);
+    const h = Math.round(alto(w));
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+    const cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false;
+    return { cx, w, h };
+  }
+  const suave = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+  // ======================= 1 · PROPORCIONES =======================
+  const ANOS = [{ y: 1864, n: 17, d: 7, p: 0 }, { y: 1866, n: 18, d: 9, p: 0 }, { y: 1867, n: 7, d: 0, p: 1 }, { y: 1868, n: 17, d: 3, p: 1 }, { y: 1869, n: 16, d: 3, p: 1 }];
+  const PR = { on: new Set(), camas: [], raf: 0, cv: $("#pr-sala") };
+  ANOS.forEach((a, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `${a.y}${a.p ? " · fenol" : ""}`; b.onclick = () => { const on = !PR.on.has(i); on ? PR.on.add(i) : PR.on.delete(i); b.setAttribute("aria-pressed", String(on)); prSala(i, on); };
+    $("#pr-anos").appendChild(b);
+  });
+  let PRL = null;
+  function prMedir() { PRL = lienzo(PR.cv, (w) => { const cel = Math.floor((w - 20) / 2 / 5); return 22 + 8 * Math.round(cel * 0.62) + 10; }); }
+  function prDestinos() {
+    const { w } = PRL, pw = (w - 20) / 2, cel = Math.floor(pw / 5), ch = Math.round(cel * 0.62);
+    PR.cel = cel; PR.ch = ch; PR.pw = pw;
+    [0, 1].forEach((p) => {
+      const lista = PR.camas.filter((c) => c.p === p && c.dentro);
+      lista.forEach((c, k) => { c.tx = p * (pw + 20) + (k % 5) * cel; c.ty = 22 + Math.floor(k / 5) * ch; });
+    });
+  }
+  function prCama(cx, c) {
+    const { cel, ch } = PR, x = Math.round(c.x) + 2, y = Math.round(c.y) + 2, w = cel - 4, h = ch - 4;
+    cx.fillStyle = C.madera; cx.fillRect(x, y + h - 2, w, 2); cx.fillRect(x, y, 2, h); cx.fillRect(x + w - 2, y + 2, 2, h - 2);
+    cx.fillStyle = C.papel; cx.fillRect(x + 3, y + 2, Math.max(3, Math.round(w * 0.22)), Math.round(h * 0.4));
+    cx.fillStyle = c.m ? C.vacio : C.crema; cx.fillRect(x + 3 + Math.round(w * 0.24), y + 3, w - 6 - Math.round(w * 0.24), h - 6);
+    if (c.m) { cx.fillStyle = C.salsa; const mx = x + Math.round(w * 0.62), my = y + Math.round(h * 0.25), s = Math.max(1, Math.round(h / 8)); cx.fillRect(mx - s, my + s, 3 * s, s); cx.fillRect(mx, my, s, 3 * s); }
+    else { cx.fillStyle = C["crema-suave"]; cx.fillRect(x + 3 + Math.round(w * 0.24), y + h - 4, w - 6 - Math.round(w * 0.24), 1); }
+  }
+  function prCuadro(t) {
+    const { cx, w, h } = PRL; cx.fillStyle = C.noche; cx.fillRect(0, 0, w, h);
+    cx.font = "8px 'Press Start 2P', monospace"; cx.textBaseline = "top";
+    cx.fillStyle = C["comal-claro"]; cx.fillText("ANTES", 2, 6); cx.fillText("CON FENOL", PR.pw + 22, 6);
+    cx.fillStyle = C.pared; cx.fillRect(PR.pw + 9, 4, 2, h - 8);
+    let vivo = false;
+    PR.camas.forEach((c) => {
+      if (!c.dentro && c.sale <= 0) return;
+      let k = Math.min(1, Math.max(0, (t - c.t0) / 480)); if (k < 1) vivo = true;
+      if (c.dentro) { const e = k < 0.7 ? Math.pow(k / 0.7, 2) : 1 - Math.sin(((k - 0.7) / 0.3) * Math.PI) * 0.06; c.x = c.x0 + (c.tx - c.x0) * Math.min(1, e); c.y = c.y0 + (c.ty - c.y0) * e; }
+      else { c.y = c.y0 + k * 80; c.sale = 1 - k; if (k >= 1) c.sale = 0; }
+      prCama(cx, c);
+    });
+    if (vivo) PR.raf = requestAnimationFrame(prCuadro);
+  }
+  function prSala(i, on) {
+    const a = ANOS[i], ahora = performance.now();
+    if (on) for (let k = 0; k < a.n; k++) PR.camas.push({ ano: i, p: a.p, m: k < a.d, dentro: true, x: 0, y: -30, x0: 0, y0: -30, tx: 0, ty: 0, t0: ahora + k * 35, sale: 1 });
+    else PR.camas.forEach((c) => { if (c.ano === i && c.dentro) { c.dentro = false; c.x0 = c.x; c.y0 = c.y; c.t0 = ahora; c.sale = 1; } });
+    PR.camas = PR.camas.filter((c) => c.dentro || c.sale > 0);
+    // Orden: año, y muertos primero dentro de cada año
+    PR.camas.sort((u, v) => u.ano - v.ano || v.m - u.m);
+    prDestinos();
+    PR.camas.forEach((c) => { if (c.dentro && c.t0 < ahora) { c.x0 = c.x; c.y0 = c.y; c.t0 = ahora; } else if (c.dentro) { c.x0 = c.tx; c.y0 = -30; } });
+    if (REDUCIR) PR.camas.forEach((c) => { c.t0 = 0; });
+    cancelAnimationFrame(PR.raf); PR.raf = requestAnimationFrame(prCuadro);
+    const tot = (p) => ANOS.reduce((s, a, k) => (PR.on.has(k) && a.p === p ? [s[0] + a.d, s[1] + a.n] : s), [0, 0]);
+    const [ad, an] = tot(0), [dd, dn] = tot(1);
+    hud($("#pr-a"), `${ad} de ${an}`); hud($("#pr-d"), `${dd} de ${dn}`);
+  }
+  prMedir(); prDestinos(); prCuadro(performance.now());
+  hud($("#pr-a"), "0 de 0"); hud($("#pr-d"), "0 de 0");
+  addEventListener("resize", () => { prMedir(); prDestinos(); PR.camas.forEach((c) => { c.x = c.tx; c.y = c.ty; c.x0 = c.tx; c.y0 = c.ty; c.t0 = 0; }); prCuadro(performance.now()); });
+
+  // Tabla cruzada con total elegible
+  const TB = { r: ["Sin lavado", "Con lavado"], c: ["Se infectó", "No"], v: [[8, 12], [12, 48]] }; // clínica inventada
+  const PREG = {
+    fila: "<b>Dentro de cada grupo</b>, ¿qué parte se infectó? Sin lavado, 40 %; con lavado, 20 %. Es la pregunta de quien decide.",
+    col: "<b>De todas las infecciones</b>, ¿qué parte fue de cada grupo? 60 % con lavado: parecería que lavarse empeora. Ese número crece solo porque con lavado se atendió a más gente.",
+    tot: "<b>De los 80 pacientes</b>, ¿qué parte cae en cada casilla? Sirve para describir la tabla, no para comparar grupos.",
+  };
+  function prCruz(modo) {
+    const caja = $("#pr-cruz"), v = TB.v, fil = v.map((r) => r[0] + r[1]), col = [v[0][0] + v[1][0], v[0][1] + v[1][1]], T_ = fil[0] + fil[1];
+    if (!caja.children.length) {
+      let h = `<div class="cz cab"></div>${TB.c.map((c) => `<div class="cz cab">${c}</div>`).join("")}<div class="cz cab">Total</div>`;
+      TB.r.forEach((r, i) => { h += `<div class="cz cab fila">${r}</div>`; [0, 1].forEach((j) => (h += `<div class="cz celda" data-i="${i}" data-j="${j}"><span class="n">${v[i][j]}</span><span class="p big"></span><i class="barra"></i></div>`)); h += `<div class="cz tot" data-tf="${i}">${fil[i]}</div>`; });
+      h += `<div class="cz cab fila">Total</div>${col.map((c, j) => `<div class="cz tot" data-tc="${j}">${c}</div>`).join("")}<div class="cz tot" data-tt>${T_}</div>`;
+      caja.innerHTML = h;
+    }
+    $$(".celda", caja).forEach((el, k) => {
+      const i = +el.dataset.i, j = +el.dataset.j, den = modo === "fila" ? fil[i] : modo === "col" ? col[j] : T_, p = v[i][j] / den;
+      hud($(".p", el), pct(p)); const b = $(".barra", el); b.style.width = (p * 100).toFixed(1) + "%";
+      el.classList.toggle("murio", j === 0);
+      if (!REDUCIR && el.animate) el.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 300, delay: k * 70, easing: "steps(4,end)" });
+    });
+    $$(".tot", caja).forEach((el) => el.classList.toggle("den", (modo === "fila" && "tf" in el.dataset) || (modo === "col" && "tc" in el.dataset) || (modo === "tot" && "tt" in el.dataset)));
+    caja.dataset.modo = modo;
+    $("#pr-preg").innerHTML = PREG[modo];
+  }
+  seg("[data-pt]", (b) => prCruz(b.dataset.pt));
+  prCruz("fila");
+
+  // ======================= 2 · RIESGO RELATIVO =======================
+  const RR = { n: [1287, 1299], e: [46, 26], cv: $("#rr-grid"), enc: 0, junto: false, raf: 0, t0: 0 };
+  const RRV = 2; // medicamento inventado de la herramienta
+  RR.pos = [barajar(1287, 11), barajar(1299, 23)].map((perm, g) => { const ev = new Set(perm.slice(0, RR.e[g])); return ev; });
+  let RRL = null;
+  function rrMedir() { RRL = lienzo(RR.cv, (w) => { const cel = Math.max(3, Math.floor(((w - 14) / 2) / 36)); return 22 + 37 * cel + 4; }); }
+  function rrCuadro(t) {
+    const { cx, w, h } = RRL, pw = (w - 14) / 2, cel = Math.max(3, Math.floor(pw / 36)), s = Math.max(1, cel - 1);
+    cx.fillStyle = C.noche; cx.fillRect(0, 0, w, h);
+    cx.font = "8px 'Press Start 2P', monospace"; cx.textBaseline = "top";
+    cx.fillStyle = C["comal-claro"]; cx.fillText("ANALGESICO", 2, 6); cx.fillText("PLACEBO", pw + 16, 6);
+    let vivo = false;
+    [0, 1].forEach((g) => {
+      const ox = g * (pw + 14), ev = RR.pos[g]; let ke = 0, kn = 0;
+      for (let i = 0; i < RR.n[g]; i++) {
+        const es = ev.has(i);
+        // posición inicial (al azar) y posición final (eventos arriba, al juntar)
+        const px = ox + (i % 36) * cel, py = 22 + Math.floor(i / 36) * cel;
+        let qx = px, qy = py;
+        if (es) { const k = ke++; qx = ox + (k % 36) * cel; qy = 22 + Math.floor(k / 36) * cel; } else { const k = RR.e[g] + kn++; qx = ox + (k % 36) * cel; qy = 22 + Math.floor(k / 36) * cel; }
+        let kk = RR.junto ? 1 : 0;
+        if (RR.t0 && RR.modo === "junta") { kk = Math.min(1, Math.max(0, (t - RR.t0 - (i % 36) * 8) / 600)); if (kk < 1) vivo = true; kk = suave(kk); if (!RR.junto) kk = 1 - kk; }
+        const x = Math.round(px + (qx - px) * kk), y = Math.round(py + (qy - py) * kk);
+        let col = C["anil-gris"];
+        if (es && RR.enc) {
+          const orden = [...ev].indexOf(i), tl = RR.modo === "enc" && RR.t0 ? (t - RR.t0 - orden * 45) : 1e9;
+          if (tl > 0) { col = tl < 160 ? C.crema : C.salsa; if (tl < 160) vivo = true; } else { vivo = true; }
+        }
+        cx.fillStyle = col; cx.fillRect(x, y, s, s);
+      }
+    });
+    if (vivo) RR.raf = requestAnimationFrame(rrCuadro); else RR.t0 = 0;
+  }
+  rrMedir(); rrCuadro(0);
+  $("#rr-enc").onclick = () => {
+    RR.enc = 1; RR.modo = "enc"; RR.t0 = performance.now(); cancelAnimationFrame(RR.raf); RR.raf = requestAnimationFrame(rrCuadro);
+    $("#rr-enc").disabled = true; $("#rr-junta").disabled = false;
+    setTimeout(() => { hud($("#rr-a"), "3.6 %"); hud($("#rr-b"), "2.0 %"); }, REDUCIR ? 0 : 2300);
+  };
+  $("#rr-junta").onclick = () => {
+    RR.junto = !RR.junto; RR.modo = "junta"; RR.t0 = REDUCIR ? 0 : performance.now(); cancelAnimationFrame(RR.raf); RR.raf = requestAnimationFrame(rrCuadro);
+    $("#rr-junta").textContent = RR.junto ? "Revolver otra vez" : "Juntar los eventos";
+  };
+  addEventListener("resize", () => { rrMedir(); RR.t0 = 0; rrCuadro(0); });
+
+  // 10,000 personas con un medicamento inventado de riesgo relativo 2 (simulado)
+  const NS = [10000, 100000, 1000000, 5000000, 10000000];
+  const MIL = { orden: barajar(10000, 5), prev: [0, 0], raf: 0, cv: $("#rr-mil") };
+  let MILL = null;
+  function milMedir() { MILL = lienzo(MIL.cv, (w) => Math.floor(Math.min(w, 400) / 100) * 100 + 4); }
+  function milDibuja(base, extra, de) {
+    const { cx, w, h } = MILL, c = Math.floor(Math.min(w, 400) / 100), ox = Math.floor((w - c * 100) / 2), t0 = performance.now();
+    cancelAnimationFrame(MIL.raf);
+    const cuadro = (t) => {
+      const k = REDUCIR ? 1 : Math.min(1, (t - t0) / 500);
+      const b = Math.round(de[0] + (base - de[0]) * k), x = Math.round(de[1] + (extra - de[1]) * k);
+      cx.fillStyle = C.noche; cx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 10000; i++) {
+        const q = MIL.orden[i], col = i < b ? C["salsa-clara"] : i < b + x ? C.salsa : C["anil-gris"];
+        cx.fillStyle = col; cx.fillRect(ox + (q % 100) * c, 2 + Math.floor(q / 100) * c, Math.max(1, c - (c > 2 ? 1 : 0)), Math.max(1, c - (c > 2 ? 1 : 0)));
+      }
+      if (k < 1) MIL.raf = requestAnimationFrame(cuadro);
+    };
+    MIL.raf = requestAnimationFrame(cuadro);
+  }
+  function rrCalc() {
+    const base = +$("#rr-base").value / 1000, N = NS[+$("#rr-n").value];
+    $("#rr-bout").textContent = pct(base, 1); $("#rr-nout").textContent = fmt(N);
+    const dif = base * (RRV - 1), ext = N * dif;
+    hud($("#rr-dif"), "+" + num(dif * 100, 1) + " pts");
+    hud($("#rr-ext"), ext >= 1e6 ? num(ext / 1e6, 1) + " mill." : fmt(ext));
+    const b = Math.round(base * 10000), x = Math.round(dif * 10000);
+    milDibuja(b, x, MIL.prev); MIL.prev = [b, x];
+  }
+  milMedir(); hud($("#rr-rr"), String(RRV));
+  $("#rr-base").addEventListener("input", rrCalc); $("#rr-n").addEventListener("input", rrCalc); rrCalc();
+  addEventListener("resize", () => { milMedir(); MIL.prev = [0, 0]; rrCalc(); });
+
+  // ======================= 3 · ODDS =======================
+  const DH = { h: { a: 647, b: 2, c: 622, d: 27 }, m: { a: 41, b: 19, c: 28, d: 32 } };
+  const OD = { g: "h", raf: 0, cv: $("#od-gente") };
+  let ODL = null;
+  function odTabla() {
+    const d = DH[OD.g], tb = $("#od-tabla tbody"); tb.replaceChildren();
+    [["Con cáncer", d.a, d.b], ["Sin cáncer", d.c, d.d]].forEach(([r, f, n], k) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${r}</td><td class="n">${f} <small>(${pct(f / (f + n), 1)})</small></td><td class="n nf">${n} <small>(${pct(n / (f + n), 1)})</small></td><td class="n">${f + n}</td>`;
+      tb.appendChild(tr); if (!REDUCIR && tr.animate) tr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: k * 150, easing: "steps(4,end)", fill: "backwards" });
+    });
+  }
+  function odMedir() { const d = DH[OD.g], n = d.a + d.b; ODL = lienzo(OD.cv, (w) => { const cols = n > 100 ? 25 : 10, cel = Math.floor(((w - 14) / 2) / cols); return 22 + Math.ceil(n / cols) * cel + 6; }); }
+  function odDibuja() {
+    odMedir();
+    const d = DH[OD.g], n = d.a + d.b, cols = n > 100 ? 25 : 10, { cx, w, h } = ODL, pw = (w - 14) / 2, cel = Math.floor(pw / cols), t0 = performance.now();
+    cancelAnimationFrame(OD.raf);
+    const cuadro = (t) => {
+      cx.fillStyle = C.noche; cx.fillRect(0, 0, w, h);
+      cx.font = "8px 'Press Start 2P', monospace"; cx.textBaseline = "top"; cx.fillStyle = C["comal-claro"];
+      cx.fillText("CON CANCER", 2, 6); cx.fillText("SIN CANCER", pw + 16, 6);
+      let vivo = false;
+      [[d.a, d.b], [d.c, d.d]].forEach(([f, nf], g) => {
+        const ox = g * (pw + 14);
+        for (let i = 0; i < f + nf; i++) {
+          const k = REDUCIR ? 1 : Math.min(1, Math.max(0, (t - t0 - (Math.floor(i / cols)) * 30) / 300)); if (k < 1) vivo = true;
+          const x = ox + (i % cols) * cel, y = 22 + Math.floor(i / cols) * cel - (1 - k) * 20;
+          const noFuma = i >= f; // los no fumadores al final, para que se vean
+          let col = noFuma ? C["comal-claro"] : C.gris;
+          if (noFuma && Math.floor(t / 400) % 2 && !vivo) col = C.oro;
+          if (k > 0) { cx.fillStyle = col; cx.fillRect(x, Math.round(y), cel - 1, cel - 1); }
+        }
+      });
+      if (vivo) OD.raf = requestAnimationFrame(cuadro);
+    };
+    OD.pintar = cuadro;
+    OD.raf = requestAnimationFrame(cuadro);
+  }
+  // Los no fumadores parpadean mientras la rejilla está a la vista.
+  let odVisible = false;
+  new IntersectionObserver((e) => (odVisible = e[0].isIntersecting)).observe(OD.cv);
+  if (!REDUCIR) setInterval(() => { if (odVisible && OD.pintar) OD.pintar(performance.now() + 1e6); }, 400);
+  seg("[data-ox]", (b) => { OD.g = b.dataset.ox; odTabla(); odDibuja(); });
+  odTabla(); odDibuja();
+  addEventListener("resize", odDibuja);
+
+  // Medidores: el «riesgo» falso cambia con los controles; la razón de momios no
+  const SIM = { a: 60, b: 40, c: 30, d: 70 }; // estudio inventado: café y migraña
+  const MED = { fr: null, ag: 0, raf: 0 };
+  function odMedidores() {
+    const k = +$("#od-k").value, d = SIM; $("#od-kout").textContent = k;
+    const c = d.c * k, dd = d.d * k, falso = d.a / (d.a + c), or = (d.a / d.b) / (c / dd);
+    const svg = $("#od-med");
+    const LOG = (v) => Math.log(v) / Math.log(30); // aguja de 1 a 30 en escala log
+    const meta = { fr: falso, ag: -Math.PI + Math.PI * Math.min(1, LOG(or)) };
+    const dibuja = (fr, ag) => {
+      svg.replaceChildren();
+      // tabla mini
+      txt(svg, 90, 16, `Con migraña: ${fmt(d.a)} café · ${fmt(d.b)} sin`, { "font-size": 11, fill: css("--ink"), "font-weight": 600 });
+      txt(svg, 90, 32, `Sin migraña: ${fmt(c)} café · ${fmt(dd)} sin`, { "font-size": 11, fill: css("--ink"), "font-weight": 600 });
+      // barra del falso riesgo
+      const bx = 40, by = 52, bh = 130;
+      sv("rect", { x: bx, y: by, width: 50, height: bh, fill: css("--tq-tinta"), stroke: css("--ink"), "stroke-width": 2 }, svg);
+      const bloques = Math.round(fr * 16);
+      for (let i = 0; i < bloques; i++) sv("rect", { x: bx + 4, y: by + bh - 4 - (i + 1) * 7.6 + 1, width: 42, height: 6, fill: css("--tq-salsa") }, svg);
+      txt(svg, bx + 25, by + bh + 16, pct(fr), { "font-size": 15, "font-weight": 800, fill: css("--coral") });
+      txt(svg, bx + 25, by + bh + 31, "«riesgo» falso", { "font-size": 10 });
+      // dial de la razón de momios
+      const cx0 = 250, cy0 = 150, R0 = 70;
+      sv("path", { d: `M ${cx0 - R0} ${cy0} A ${R0} ${R0} 0 0 1 ${cx0 + R0} ${cy0}`, fill: "none", stroke: css("--tq-tinta"), "stroke-width": 14 }, svg);
+      [1, 3, 10, 30].forEach((v) => { const a = -Math.PI + Math.PI * LOG(v); sv("line", { x1: cx0 + Math.cos(a) * (R0 - 9), y1: cy0 + Math.sin(a) * (R0 - 9), x2: cx0 + Math.cos(a) * (R0 + 9), y2: cy0 + Math.sin(a) * (R0 + 9), stroke: css("--tq-crema") , "stroke-width": 2 }, svg); txt(svg, cx0 + Math.cos(a) * (R0 + 20), cy0 + Math.sin(a) * (R0 + 20) + 4, v, { "font-size": 10 }); });
+      sv("line", { x1: cx0, y1: cy0, x2: cx0 + Math.cos(ag) * (R0 - 6), y2: cy0 + Math.sin(ag) * (R0 - 6), stroke: css("--teal"), "stroke-width": 4, "stroke-linecap": "square" }, svg);
+      sv("rect", { x: cx0 - 6, y: cy0 - 6, width: 12, height: 12, fill: css("--tq-oro"), stroke: css("--ink") }, svg);
+      txt(svg, cx0, cy0 + 24, "razón de momios " + num(or, 1), { "font-size": 14, "font-weight": 800, fill: css("--teal-dark") });
+    };
+    cancelAnimationFrame(MED.raf);
+    if (MED.fr === null || REDUCIR) { MED.fr = meta.fr; MED.ag = meta.ag; dibuja(meta.fr, meta.ag); }
+    else {
+      const de = { fr: MED.fr, ag: MED.ag }, t0 = performance.now();
+      const paso = (t) => {
+        const q = Math.min(1, (t - t0) / 700), e = suave(q);
+        MED.fr = de.fr + (meta.fr - de.fr) * e;
+        // la aguja «intenta» moverse y regresa: tiembla y se asienta en el mismo valor
+        MED.ag = de.ag + (meta.ag - de.ag) * e + (de.ag === meta.ag ? Math.sin(q * Math.PI * 6) * 0.08 * (1 - q) : 0);
+        dibuja(MED.fr, MED.ag);
+        if (q < 1) MED.raf = requestAnimationFrame(paso); else { MED.fr = meta.fr; MED.ag = meta.ag; dibuja(meta.fr, meta.ag); }
+      };
+      MED.raf = requestAnimationFrame(paso);
+    }
+    $("#od-lect").innerHTML = `Con ${k} ${k === 1 ? "persona sana" : "personas sanas"} por cada persona con migraña, el «riesgo» de migraña de quienes toman café saldría <b>${pct(falso)}</b>: lo decides tú al elegir cuántos entrevistar. La razón de momios se queda en <b>${num(or, 1)}</b>.`;
+  }
+  $("#od-k").addEventListener("input", odMedidores);
+  odMedidores();
+
+  // ---------- avance ----------
+  const TOTAL = $$("[data-terminar]").length;
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

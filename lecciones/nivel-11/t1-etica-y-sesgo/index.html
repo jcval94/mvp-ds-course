@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 11 · Ética y sesgo</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre ética y sesgo: representación, equidad (fairness), daño y privacidad. Cuatro casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 11 · Ética y sesgo: estilo v2 con las reglas de la auditoría de la ola 3. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 7) ===== */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px;margin:10px auto 0}
+.tile{position:relative;aspect-ratio:1;border-radius:4px;background:var(--tq-noche);border:2px solid var(--tq-sombra);overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tile b{position:absolute;right:2px;bottom:2px;font-family:var(--pixel);font-size:9px;padding:2px 3px;border-radius:2px;background:var(--tq-crema);color:var(--tq-tinta)}
+.tile b.ok{background:var(--lime);color:var(--navy)}
+.tile b.no{background:var(--tq-salsa);color:#fff}
+.tile i{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--tq-comal);color:var(--tq-comal-texto);padding:1px 3px;border-radius:2px}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.genes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.genes i{display:block;aspect-ratio:1;background:var(--tq-vacio);border-radius:1px;transition:background .2s}
+.genes i.on{background:var(--tq-comal-claro)}
+.genes i.v1{background:var(--tq-rosa-oscuro)}.genes i.v2{background:var(--tq-rosa)}.genes i.v3{background:var(--tq-naranja)}
+.genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
+.split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:12px;font-size:13px;align-items:stretch}
+.matriz .h{font-size:11px;color:var(--muted);font-weight:700;text-align:center;align-self:end}
+.matriz .v{font-size:11px;color:var(--muted);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.celda{border:0;border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;min-height:64px;display:grid;align-content:center;gap:2px;font:inherit;color:var(--tq-crema);background:var(--tq-panel);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.celda b{font-family:var(--pixel);font-size:clamp(13px,4vw,18px);line-height:1.2}
+.celda small{font-size:11px;font-weight:600;opacity:.9}
+.celda.tp{box-shadow:inset 0 0 0 3px var(--lime)}.celda.fn{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.celda.fp{box-shadow:inset 0 0 0 3px var(--tq-comal)}.celda.tn{box-shadow:inset 0 0 0 3px var(--tq-anil)}
+.celda[aria-pressed="true"]{background:var(--tq-tinta);outline:3px solid var(--tq-crema);outline-offset:-6px}
+canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
+.maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
+.maleta.amenaza.visto{background:var(--tq-salsa)}
+.maleta.alarma{outline:2px solid var(--tq-comal-claro);outline-offset:1px}
+.maleta.visto::after{content:attr(data-c);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-crema)}
+
+
+/* ===== agregados del Nivel 11 ===== */
+.fila{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 64px}
+.fila b{font-family:var(--font);font-weight:600;font-size:13px}
+.pista-b{display:block;height:18px;background:var(--tq-vacio);border-radius:4px;overflow:hidden}
+.pista-b i{display:block;height:100%;transition:width .35s}
+.casitas.cien{grid-template-columns:repeat(20,minmax(0,1fr));max-width:420px;margin:10px auto 0}
+.casitas i.mal{background:var(--tq-salsa)}
+.casitas i.ok{background:var(--lime)}
+.casitas i.anil{background:var(--tq-anil)}
+.lector{margin-top:12px;background:var(--paper);border:1.5px dashed var(--teal);border-radius:12px;padding:10px 12px;font-size:15px}
+.lector b{font-family:var(--mono);font-size:12px;color:var(--teal-dark);display:block}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk button::before{content:"☐ ";}
+.chk button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.chk button[aria-pressed="true"]::before{content:"☑ ";}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.reg{font-family:var(--mono);font-size:11px;line-height:1.35;border-radius:6px;padding:6px;background:var(--tq-panel);color:var(--tq-crema);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.reg.unico{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.reg.k2{box-shadow:inset 0 0 0 3px var(--tq-comal)}
+.reg.k3{box-shadow:inset 0 0 0 3px var(--lime)}
+.franjas{display:flex;height:70px;border-radius:6px;overflow:hidden;margin-top:10px}
+.franjas i{flex:1}
+.cuadras{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:360px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.cuadras i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-pared);position:relative}
+.cuadras i b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-tinta)}
+.pregunta{margin-top:12px;font-size:17px;font-weight:700;background:var(--paper);border-radius:12px;padding:12px;border:1.5px solid var(--line)}
+.fotos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.fotos i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--tq-naranja) 0 30%,var(--tq-ladrillo) 31% 60%,var(--tq-sombra) 61%);position:relative}
+.fotos i.oscura{filter:brightness(.35)}
+.fotos i.borrosa{filter:blur(1.5px)}
+.fotos i.no::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--tq-salsa);font:700 18px/1 var(--font)}
+.circulos{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:150px;margin-top:10px}
+.circulos span{display:grid;place-items:center;border-radius:50%;background:var(--tq-anil);color:#fff;font-family:var(--mono);font-size:12px;font-weight:600}
+.cinco{min-height:180px;display:grid;place-items:center;background:var(--paper);border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.cinco svg{max-width:300px}
+[hidden]{display:none!important}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 11 · Ética y sesgo<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 11 · Ética y sesgo</p>
+    <h1>Nivel 11 · Ética y sesgo</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril de 2027"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#representacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Representación</b><span>El dedo y la luz roja · 2020</span></span><span class="min" data-min="representacion">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo de 2027"><span class="when clase">CLASE 21</span><span class="what"><b>Clase 21</b><span>Vie 7 may 2027</span></span><span class="min">3 h</span></a>
+        <a href="#fairness"><span class="when despues">DESPUÉS</span><span class="what"><b>Fairness</b><span>Cinco estrellas en Edimburgo · 2014</span></span><span class="min" data-min="fairness">~15 min</span></a>
+        <a href="#dano"><span class="when despues">DESPUÉS</span><span class="what"><b>Daño</b><span>Cartas de deuda en Australia · 2016</span></span><span class="min" data-min="dano">~15 min</span></a>
+        <a href="#privacidad"><span class="when despues">DESPUÉS</span><span class="what"><b>Privacidad</b><span>Un mapa que brilla · 2018</span></span><span class="min" data-min="privacidad">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Haz cada concepto cuando dice su etiqueta: representación después de la clase 14 y los otros tres después de la clase 21. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · REPRESENTACIÓN ============ -->
+  <article class="concepto" id="representacion" aria-labelledby="t-representacion">
+    <div class="escena" data-escena="oximetro" data-modo="antes" data-alt="Un cuarto de hospital en Michigan, 2020: un médico mira un oxímetro de dedo que marca 94 y un monitor con signos de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 14</p>
+      <h2 id="t-representacion">El dedo y la luz roja</h2>
+      <p class="caso">Ann Arbor, Michigan, 2020</p>
+      <div class="chips"><span class="chip lime">Representación</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿a quién deja fuera?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>2020, primer año de la pandemia. En los hospitales, un aparatito que se pone en el dedo decide mucho: el <b>oxímetro de pulso</b>. Si marca 92 % o más de oxígeno en la sangre, el paciente suele estar bien; si marca menos, recibe oxígeno o se queda internado.</p>
+        <p>En la <b>Universidad de Michigan</b>, el neumólogo <b>Michael Sjoding</b> y su equipo tienen miles de pares de mediciones: lo que marcó el oxímetro y lo que dio la <b>gasometría arterial</b>, el análisis de sangre que mide el oxígeno de verdad. Deciden compararlos paciente por paciente.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El oxímetro dice «bien» (92 a 96 %). ¿Falla igual con todos los pacientes?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del aparato</h3>
+      <ol class="pistas">
+        <li>El oxímetro manda luz roja e infrarroja a través del dedo y calcula el oxígeno según cuánta luz absorbe la sangre.</li>
+        <li>Está aprobado por la FDA, la agencia de medicamentos de Estados Unidos, y se usa en hospitales de todo el mundo desde hace décadas.</li>
+        <li>La base de Michigan junta pacientes adultos con oxígeno suplementario de enero a julio de 2020: 1,333 blancos y 276 negros.</li>
+      </ol>
+      <p class="body">Pista 4: otro aparato. Este dictado por voz simulado aprendió con grabaciones de una sola región. Escoge quién le habla y dicta 40 palabras.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Quién habla">
+          <button type="button" data-rv="a" aria-pressed="true">Voz de la región con que aprendió</button>
+          <button type="button" data-rv="b" aria-pressed="false">Voz de otra región</button>
+        </div>
+        <div class="casitas" id="r-pal" style="max-width:300px;margin:12px auto 0" aria-label="40 palabras dictadas"></div>
+        <p class="mini">Cada cuadro es una palabra. Verde: bien escrita; rojo: mal escrita.</p>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="r-dictar">Dictar otra vez</button></div>
+        <div class="stats">
+          <div class="stat"><small>Palabras mal</small><span class="big" id="r-mal">—</span></div>
+          <div class="stat"><small>Tasa de error</small><span class="big" id="r-tasa">—</span></div>
+        </div>
+        <span class="simu">Simulación: tasas de error inventadas de 5 % y 25 %.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El promedio se ve bien</h3>
+      <div class="body">
+        <p>Si 9 de cada 10 personas que usan el dictado hablan como en la región con que aprendió, el error promedio sale bajo. El problema solo aparece cuando lo partes por grupo.</p>
+        <p>Y en plena pandemia nadie tiene tiempo de dudar de un aparato tan común: es barato, rápido y está en cada cama.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Representación</h3>
+      <div class="body">
+        <p>Un modelo o un aparato aprende de las personas que estaban en sus datos. Si un grupo casi no aparece en la muestra con que se calibró, el error para ese grupo puede ser mayor, y el <b>promedio general lo esconde</b>. Revisar la <b>representación</b> es contar quién está en los datos y medir el error <b>por grupo</b>.</p>
+        <p>Pruébalo con un sensor simulado calibrado con 100 voluntarios de dos grupos, A y B. Mueve cuántos del grupo B entran a la calibración. En el uso real, 20 % de las personas son del grupo B.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Voluntarios del grupo B en la calibración: <output id="r-out">5</output><input type="range" id="r-share" min="0" max="50" step="1" value="5"></label>
+        <div class="casitas" id="r-muestra" style="max-width:260px;margin:10px auto 0" aria-label="100 voluntarios de la calibración"></div>
+        <p class="mini">Cuadros azules: voluntarios del grupo B.</p>
+        <div class="filas" id="r-barras"></div>
+        <div class="stats">
+          <div class="stat"><small>Error general</small><span class="big" id="r-gen">—</span></div>
+          <div class="stat"><small>Error en B</small><span class="big" id="r-b">—</span></div>
+        </div>
+        <p class="fine">Error: lecturas engañosas por cada 100 mediciones. Con pocos voluntarios B, el error general casi no se mueve, pero el del grupo B sí.</p>
+        <span class="simu">Datos simulados: un sensor inventado con dos grupos.</span>
+      </div>
+<pre><span class="c"># Delegas la evaluación al asistente; tú verificas el error por grupo, no solo el total.</span>
+df["error"] = (df["lectura"] - df["referencia"]).abs()
+print(df["error"].mean())                          <span class="c"># total: puede verse bien</span>
+print(df.groupby("grupo")["error"].mean())         <span class="c"># por grupo: aquí aparece la brecha</span>
+print(df["grupo"].value_counts(normalize=True))    <span class="c"># ¿quién estaba en la muestra?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Representación</dt><dd>Qué tanto aparece cada grupo en los datos con que se construye o calibra un modelo.</dd>
+        <dt>Desagregar</dt><dd>Partir una métrica por grupo (edad, sexo, región) en lugar de ver solo el total.</dd>
+        <dt>Sesgo de medición</dt><dd>Cuando el instrumento mide distinto a unos grupos que a otros.</dd>
+        <dt>Calibración</dt><dd>Ajustar un aparato o modelo para que sus lecturas coincidan con una referencia.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="representacion" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de Michigan y ves una brecha entre grupos. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo publico ya y pido revisar el aparato</button>
+        <button type="button" data-dec aria-pressed="false">Espero cinco años más de datos</button>
+        <button type="button" data-dec aria-pressed="false">Lo comento solo con mi equipo de guardia</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-representacion" maxlength="160" placeholder="Antes de confiar en un promedio…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-representacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Casi el triple</h3>
+      <div class="escena" data-escena="oximetro" data-modo="despues" data-alt="El mismo cuarto: aparecen marcas rojas sobre las lecturas del oxímetro y el letrero dice casi tres veces más fallas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="representacion">—</b>. El 17 de diciembre de 2020, Sjoding, Dickson, Iwashyna, Gay y Valley publicaron una carta en <i>The New England Journal of Medicine</i>. Compararon 10,789 pares de mediciones de 1,609 pacientes. Cuando el oxímetro marcaba entre 92 y 96 %, la gasometría daba menos de 88 % en <b>11.7 %</b> de las mediciones de pacientes negros y en <b>3.6 %</b> de las de pacientes blancos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>P. negros</small><span class="big" data-hud="11.7 %">—</span></div>
+        <div class="stat"><small>P. blancos</small><span class="big" data-hud="3.6 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En una segunda base, de unidades de terapia intensiva de 178 hospitales (2014 y 2015), la brecha se repitió: 17.0 % contra 6.2 %. Lo llamaron <b>hipoxemia oculta</b>: el aparato dice «bien» y la sangre dice «falta oxígeno». El 19 de febrero de 2021, la FDA emitió un aviso de seguridad sobre la exactitud de los oxímetros que incluye la pigmentación de la piel entre los factores que la afectan.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Estar aprobado y usarse en todos lados no dice con quién se probó. Un error que solo aparece en un grupo pequeño de pacientes no se nota en el promedio, por muchos años que pasen.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="representacion"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto.</b> Cada vez que reportes un error o una exactitud, pártelo por grupos y revisa quién estaba en los datos con que se calibró.</span></div>
+      <p class="frase">Un promedio que se ve bien puede esconder a un grupo al que le va mal.</p>
+      <p class="src">Fuentes: Sjoding y colegas, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7808260">«Racial Bias in Pulse Oximetry Measurement»</a>, The New England Journal of Medicine 383 (2020); FDA, <a href="https://www.fda.gov/news-events/fda-brief/fda-brief-fda-warns-about-limitations-and-accuracy-pulse-oximeters">«FDA warns about limitations and accuracy of pulse oximeters»</a> (19 feb 2021); AHRQ PSNet, <a href="https://psnet.ahrq.gov/issue/racial-bias-pulse-oximetry-measurement">reseña del estudio</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-representacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La encuesta de la app</h3>
+      <p class="body">Paco hizo una encuesta de satisfacción solo dentro de la app de pedidos a domicilio y salió 9.4 de 10. La mitad de la clientela come en el local y nunca ha usado la app. Don Juan quiere poner el 9.4 en la entrada. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="representacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · FAIRNESS ============ -->
+  <article class="concepto" id="fairness" aria-labelledby="t-fairness">
+    <div class="escena" data-escena="estrellas" data-modo="antes" data-alt="Una oficina en Edimburgo, 2014: una ingeniera revisa una pila de currículums mientras una pantalla les pone de una a cinco estrellas"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 21</p>
+      <h2 id="t-fairness">Cinco estrellas en Edimburgo</h2>
+      <p class="caso">Amazon, Edimburgo, Escocia, 2014 a 2017</p>
+      <div class="chips"><span class="chip lime">Fairness</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿a quién trata distinto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>2014. <b>Amazon</b> recibe montañas de currículums y quiere automatizar el primer filtro. En su centro de ingeniería de <b>Edimburgo, Escocia</b>, un equipo de alrededor de una docena de personas arma un sistema que califica a cada candidato de <b>una a cinco estrellas</b>, como los productos de la tienda.</p>
+        <p>Según una de las personas del proyecto, la meta era clara: «te doy 100 currículums, me saca los cinco mejores y los contratamos».</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si al modelo le borras las palabras que delatan el género, ¿deja de tratar distinto a hombres y mujeres?</h3>
+      <div class="mc" data-mc="f1"></div>
+    </div>
+
+    <div class="paso locked" data-after="f1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del sistema</h3>
+      <ol class="pistas">
+        <li>El modelo aprendió de los currículums que Amazon recibió durante 10 años; la mayoría eran de hombres, como en casi toda la industria tecnológica.</li>
+        <li>El equipo construyó 500 modelos, cada uno para puestos y lugares específicos, y les enseñó a reconocer unos 50,000 términos.</li>
+        <li>El sistema bajaba la calificación a currículums con la palabra <i>women's</i> («de mujeres»), como en «capitana del club de ajedrez de mujeres», y a egresadas de dos universidades solo para mujeres.</li>
+      </ol>
+      <p class="body">Pista 4: otro modelo. Un banco simulado aprueba créditos. Escoge si el modelo puede ver la columna «edad» y mira la tasa de aprobación de cada grupo.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Columnas del modelo">
+          <button type="button" data-fe="con" aria-pressed="true">Con la columna edad</button>
+          <button type="button" data-fe="sin" aria-pressed="false">Sin la columna edad</button>
+        </div>
+        <div class="filas" id="f-banco"></div>
+        <p class="lector" id="f-vars"></p>
+        <span class="simu">Simulación: un banco inventado con 1,000 solicitudes.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="f1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Borrar la columna no borra el patrón</h3>
+      <div class="body">
+        <p>Sin la edad, el banco simulado casi no cambia: otras columnas, como cuántos años lleva tu correo o el modelo de tu celular, cuentan la misma historia. A eso se le llama variable sustituta.</p>
+        <p>Y el sistema prometía ahorrar semanas de trabajo a cientos de reclutadores. Después de años de desarrollo, apagarlo cuesta.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="f1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Fairness</h3>
+      <div class="body">
+        <p><b>Fairness</b> (equidad) es revisar si un modelo trata distinto a grupos de personas. Dos medidas básicas: la <b>tasa de selección</b> de cada grupo y, entre quienes sí cumplen, qué porcentaje elige el modelo en cada grupo (<b>igualdad de oportunidades</b>). En Estados Unidos, una guía laboral usa la <b>regla de cuatro quintos</b>: si un grupo es elegido a menos del 80 % de la tasa del otro, hay alerta.</p>
+        <p>Pruébalo con becas simuladas: 200 aspirantes por grupo, igual de preparados, pero el puntaje histórico castiga al grupo B. Mueve el corte y corrige el puntaje.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Puntaje mínimo para la beca: <output id="f-out">60</output><input type="range" id="f-umbral" min="30" max="90" step="1" value="60"></label>
+        <div class="chk"><button type="button" id="f-corr" aria-pressed="false">Quitar el castigo histórico del puntaje</button></div>
+        <div class="filas" id="f-barras"></div>
+        <div class="stats">
+          <div class="stat"><small>Razón B entre A</small><span class="big" id="f-razon">—</span></div>
+          <div class="stat"><small>Preparados B</small><span class="big" id="f-tpr">—</span></div>
+        </div>
+        <p class="fine">Barras: porcentaje elegido de cada grupo. Razón menor que 0.80: alerta por la regla de cuatro quintos.</p>
+        <span class="simu">Datos simulados: 400 aspirantes inventados.</span>
+      </div>
+<pre><span class="c"># Delegas el modelo; tú verificas las tasas por grupo antes de usarlo.</span>
+df["elegido"] = df["puntaje"] >= umbral
+sel = df.groupby("grupo")["elegido"].mean()
+print(sel, sel.min() / sel.max())      <span class="c"># menos de 0.8: alerta (cuatro quintos)</span>
+print(df[df.preparado == 1].groupby("grupo")["elegido"].mean())   <span class="c"># igualdad de oportunidades</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Fairness (equidad)</dt><dd>Revisar si un modelo trata distinto a grupos de personas y si esa diferencia se justifica.</dd>
+        <dt>Variable sustituta</dt><dd>Una columna que no es la sensible pero la refleja, como el código postal o la antigüedad del correo.</dd>
+        <dt>Tasa de selección</dt><dd>Porcentaje de un grupo que el modelo elige.</dd>
+        <dt>Regla de cuatro quintos</dt><dd>Guía laboral de Estados Unidos: una tasa de selección menor al 80 % de la del grupo más elegido es señal de posible discriminación.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="f1" data-firma-paso="fairness" data-apuesta="f1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges el equipo en 2016. Ya editaron el modelo para que ignore <i>women's</i>. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo lanzo: ya quitamos la palabra</button>
+        <button type="button" data-dec aria-pressed="false">Lo apago: no puedo garantizar equidad</button>
+        <button type="button" data-dec aria-pressed="false">Lo dejo y que filtre sin supervisión</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-fairness" maxlength="160" placeholder="Quitar una columna no basta si…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-fairness">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Equipo disuelto</h3>
+      <div class="escena" data-escena="estrellas" data-modo="despues" data-alt="La misma oficina: aparecen marcas rojas sobre algunos currículums y el letrero dice equipo disuelto"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="fairness">—</b>. Amazon editó los programas para que fueran neutrales a esos términos, pero eso no garantizaba que el sistema no encontrara otras formas de ordenar a los candidatos que discriminaran. Para principios de 2017, la empresa disolvió el equipo porque sus directivos perdieron la esperanza en el proyecto.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Arranque</small><span class="big" data-hud="2014">—</span></div>
+        <div class="stat"><small>Equipo disuelto</small><span class="big" data-hud="2017">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Según Reuters, que reveló el caso el 10 de octubre de 2018, los reclutadores sí miraban las recomendaciones del sistema al buscar candidatos, pero nunca se basaron solo en ellas. El modelo había aprendido la historia de quién fue contratado, no quién era bueno para el puesto.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> 500 modelos y 50,000 términos suenan a rigor, pero más modelos aprenden mejor el mismo patrón. Si los datos premiaban a los hombres, cada modelo lo encuentra por otra vía.</p>
+      <p class="veredicto" data-veredicto="f1"></p>
+      <p class="veredicto" data-eco-frase="fairness"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto.</b> Antes de usar un modelo que decide sobre personas, compara sus tasas por grupo. Borrar la columna sensible no basta.</span></div>
+      <p class="frase">Un modelo aprende quién fue elegido antes, no quién merecía serlo.</p>
+      <p class="src">Fuentes: Jeffrey Dastin, Reuters, «Amazon scraps secret AI recruiting tool that showed bias against women» (10 oct 2018), reproducido por <a href="https://www.cnbc.com/2018/10/10/amazon-scraps-a-secret-ai-recruiting-tool-that-showed-bias-against-women.html">CNBC</a> y <a href="https://www.rte.ie/news/business/2018/1010/1002144-amazon-ai-bias">RTÉ</a>; <a href="https://www.euronews.com/business/2018/10/10/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women">Euronews</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-fairness">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El empleado del mes</h3>
+      <p class="body">Don Juan quiere que un modelo escoja al «empleado del mes». Lo entrenaría con los ganadores de los últimos 5 años, que elegía él mismo. Casi todos eran del turno de la mañana, que es cuando él está en el local. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="f2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="fairness" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · DAÑO ============ -->
+  <article class="concepto" id="dano" aria-labelledby="t-dano">
+    <div class="escena" data-escena="cartas" data-modo="antes" data-alt="Una sala de correo en Canberra, 2016: una banda transporta sobres de deuda mientras un funcionario los mira pasar"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 21</p>
+      <h2 id="t-dano">Cartas de deuda en Australia</h2>
+      <p class="caso">Centrelink, Australia, 2016 a 2019</p>
+      <div class="chips"><span class="chip lime">Daño</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Australia, 2016. <b>Centrelink</b>, el sistema federal de apoyos sociales, sospecha que miles de personas recibieron apoyos de más mientras trabajaban. El gobierno lanza un programa automático: cruza lo que cada persona declaró cada dos semanas con el ingreso que reportó la <b>oficina de impuestos</b> para el año completo. Si no cuadran, el sistema manda una carta de deuda.</p>
+        <p>En julio de 2016 reemplaza a la revisión manual. Para la Navidad de ese año manda más de 20,000 cartas por semana. La prensa lo apoda <b>Robodebt</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El sistema manda cartas cuando dos fuentes de ingreso no cuadran. ¿Qué le pasa a quien recibe una sin deber nada?</h3>
+      <div class="mc" data-mc="d1"></div>
+    </div>
+
+    <div class="paso locked" data-after="d1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del cálculo</h3>
+      <ol class="pistas">
+        <li>Las dos fuentes no tenían el mismo detalle: lo declarado a Centrelink venía cada dos semanas; la oficina de impuestos tenía un solo dato por persona, el ingreso del año completo. Muchas cartas llegaron a personas con trabajos por temporada o por turnos.</li>
+        <li>Los datos venían de la oficina de impuestos: oficiales, reportados por cada empleador.</li>
+        <li>La carta pedía a cada persona demostrar, con recibos de nómina de años atrás, que no debía. Si no respondía, la deuda se cobraba.</li>
+      </ol>
+      <p class="body">Pista 4: otro caso. Una persona simulada vende pinos de Navidad: gana 24,000 pesos entre noviembre y diciembre y el resto del año no tiene ingresos, por eso recibe un apoyo. Compara su ingreso real con el promedio del año.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se cuenta su ingreso">
+          <button type="button" data-dv="real" aria-pressed="true">Ingreso real por mes</button>
+          <button type="button" data-dv="prom" aria-pressed="false">Promedio del año</button>
+        </div>
+        <svg id="d-meses" viewBox="0 0 360 150" role="img" aria-label="Ingreso de cada mes"></svg>
+        <div class="stats">
+          <div class="stat"><small>Con ingreso</small><span class="big" id="d-mc">—</span></div>
+          <div class="stat"><small>Por mes</small><span class="big" id="d-pm">—</span></div>
+        </div>
+        <span class="simu">Simulación: una persona inventada, cifras en pesos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="d1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Lo que un solo número no dice</h3>
+      <div class="body">
+        <p>Un pueblo simulado tiene una temperatura media de 20 °C en el año. Con solo ese número, ¿podrías asegurar que nadie pasó frío en enero? Muchas personas que recibieron carta decían que, en las quincenas reclamadas, no habían trabajado.</p>
+        <p>Y el programa prometía recuperar más de mil millones de dólares. Cada semana con más cartas parecía un éxito.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="d1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Daño</h3>
+      <div class="body">
+        <p>Pensar en el <b>daño</b> de un sistema automático es preguntar tres cosas antes de lanzarlo: cuántos errores comete, <b>quién los paga</b> y qué tan difícil es corregirlos. Cuando la persona afectada carga con la prueba, cada falso positivo se vuelve horas, angustia y dinero.</p>
+        <p>Pruébalo con 1,000 personas simuladas con apoyos; 30 % trabaja por temporadas. Mueve la diferencia mínima para mandar carta y decide si pides comprobantes antes de cobrar.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Diferencia mínima para mandar carta (pesos): <output id="d-out">1,000</output><input type="range" id="d-umbral" min="200" max="6000" step="200" value="1000"></label>
+        <div class="chk"><button type="button" id="d-rev" aria-pressed="false">Pedir comprobantes antes de cobrar</button></div>
+        <div class="filas" id="d-barras"></div>
+        <div class="stats">
+          <div class="stat"><small>Cobros injustos</small><span class="big" id="d-falsos">—</span></div>
+          <div class="stat"><small>Horas perdidas</small><span class="big" id="d-horas">—</span></div>
+        </div>
+        <p class="fine">Cada cobro injusto le cuesta unas 12 horas a la persona; pedir comprobantes cuesta 1 hora de personal por carta y detiene 9 de cada 10 cobros injustos.</p>
+        <span class="simu">Datos simulados: 1,000 personas inventadas; 5 % sí recibió de más.</span>
+      </div>
+<pre><span class="c"># Delegas el cruce de datos; tú verificas cuántas alertas son falsas antes de cobrar.</span>
+alertas = df[df["diferencia"] > umbral]
+muestra = alertas.sample(50, random_state=0)      <span class="c"># revisar con comprobantes reales</span>
+print((muestra["deuda_real"] == 0).mean())        <span class="c"># ¿qué fracción no debía nada?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Daño</dt><dd>El perjuicio que un sistema causa a personas: dinero, tiempo, salud, reputación o derechos.</dd>
+        <dt>Carga de la prueba</dt><dd>Quién tiene que demostrar algo. Si la tiene la persona afectada, cada error del sistema le cuesta a ella.</dd>
+        <dt>Falso positivo</dt><dd>Una alerta que se dispara para alguien que no cumple la condición; aquí, una deuda que no existe.</dd>
+        <dt>Revisión humana</dt><dd>Un paso en el que una persona verifica la evidencia antes de que la decisión tenga consecuencias.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="d1" data-firma-paso="dano" data-apuesta="d1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres jefa de área en Servicios Sociales, diciembre de 2016. ¿Qué haces con el programa?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo sigo: lo recuperado lo justifica</button>
+        <button type="button" data-dec aria-pressed="false">Pido comprobantes antes de cobrar</button>
+        <button type="button" data-dec aria-pressed="false">Lo pauso solo durante las fiestas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-dano" maxlength="160" placeholder="Antes de automatizar un cobro…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-dano">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Ni justo ni legal</h3>
+      <div class="escena" data-escena="cartas" data-modo="despues" data-alt="La misma sala: los sobres reciben sellos rojos uno por uno y el letrero dice 470,000 deudas mal calculadas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="dano">—</b>. En noviembre de 2019, en el caso Amato, el gobierno aceptó ante la Corte Federal que calcular deudas con el promedio era ilegal, y dejó de cobrar sin pedir antes pruebas como recibos de nómina. En mayo de 2020 anunció que devolvería lo cobrado por unas 470,000 deudas emitidas por error. En junio de 2021, un juez aprobó un acuerdo de 1,872 millones de dólares australianos con quienes demandaron en grupo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Deudas erróneas</small><span class="big" data-hud="470,000">—</span></div>
+        <div class="stat"><small>Millones A$</small><span class="big" data-hud="1,872">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Una Comisión Real presidida por <b>Catherine Holmes</b> entregó su informe el 7 de julio de 2023, con 57 recomendaciones: «Robodebt fue un mecanismo burdo y cruel, ni justo ni legal, que hizo sentir a muchas personas como criminales». El informe relata familias sin dinero en Navidad y la angustia extrema de personas jóvenes, incluido el suicidio de un joven.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que los datos fueran oficiales no hacía bueno el cálculo. El ingreso anual era correcto; repartirlo en partes iguales inventaba ingresos en semanas sin trabajo.</p>
+      <p class="veredicto" data-veredicto="d1"></p>
+      <p class="veredicto" data-eco-frase="dano"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto.</b> Antes de que un modelo actúe sobre personas, cuenta sus errores, pregunta quién los paga y pon una revisión antes de la consecuencia.</span></div>
+      <p class="frase">Antes de automatizar, pregunta quién carga con el error.</p>
+      <p class="src">Fuentes: Royal Commission into the Robodebt Scheme, <a href="https://apo.org.au/node/323427">informe final</a> (7 jul 2023); Law Society Journal, <a href="https://lsj.com.au/articles/crude-cruel-and-unlawful-robodebt-royal-commission-findings/">«Crude, cruel and unlawful»</a> (9 ago 2023); <a href="https://en.wikipedia.org/wiki/Robodebt">Wikipedia, «Robodebt scheme»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-dano">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El faltante de la caja</h3>
+      <p class="body">Algunas semanas falta dinero en la caja de la taquería. Paco propone dividir el faltante del mes entre todos los cajeros por partes iguales y descontarlo de su sueldo. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="d2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="dano" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · PRIVACIDAD ============ -->
+  <article class="concepto" id="privacidad" aria-labelledby="t-privacidad">
+    <div class="escena" data-escena="calor" data-modo="antes" data-alt="Un desierto de noche, 2018: un estudiante mira en su laptop un mapa de calor con líneas brillantes mientras al fondo se ven dunas oscuras"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 21</p>
+      <h2 id="t-privacidad">Un mapa que brilla</h2>
+      <p class="caso">Strava, Sídney y el mundo, 2017 y 2018</p>
+      <div class="chips"><span class="chip lime">Privacidad</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿a quién se puede reconocer?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>A fines de 2017, <b>Strava</b>, la app para registrar carreras y paseos en bici, publica un <b>mapa de calor mundial</b>: las actividades de sus usuarios entre 2015 y septiembre de 2017, dibujadas como líneas brillantes. Las ciudades se ven como telarañas de luz.</p>
+        <p>En <b>Sídney, Australia</b>, <b>Nathan Ruser</b>, estudiante universitario que estudia seguridad en Medio Oriente, se pone a recorrer el mapa en zonas donde casi nadie usa apps de ejercicio.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un mapa con rutas de ejercicio, sin nombres ni horas. ¿Puede revelar algo que alguien quería ocultar?</h3>
+      <div class="mc" data-mc="v1"></div>
+    </div>
+
+    <div class="paso locked" data-after="v1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del mapa</h3>
+      <ol class="pistas">
+        <li>El mapa junta más de mil millones de actividades: unos 3 billones de puntos GPS (3 millones de millones).</li>
+        <li>Strava solo publicó datos agregados: ninguna ruta traía nombre, fecha ni hora.</li>
+        <li>Los usuarios podían marcar sus actividades como privadas para que no aparecieran en el mapa.</li>
+      </ol>
+      <p class="body">Pista 4: otro caso. Una empresa simulada publica en su informe interno el sueldo promedio por área, sin nombres. Activa el tamaño de cada grupo.</p>
+      <div class="viz">
+        <div class="chk"><button type="button" id="v-n" aria-pressed="false">Mostrar cuántas personas hay en cada área</button></div>
+        <div class="filas" id="v-areas"></div>
+        <p class="lector" id="v-lee"></p>
+        <span class="simu">Simulación: una empresa inventada, sueldos mensuales en pesos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="v1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Sin nombres no es sin identidad</h3>
+      <div class="body">
+        <p>En el informe simulado, el «promedio» de un área con una sola persona es el sueldo de esa persona. Un grupo pequeño convierte cualquier dato agregado en un retrato.</p>
+        <p>Y el mapa era un éxito: a la gente le encantaba ver brillar su ciudad. Nadie pidió quitarlo durante semanas.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="v1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Privacidad</h3>
+      <div class="body">
+        <p>La <b>privacidad</b> no se resuelve con quitar nombres. Edad, código postal y sexo juntos pueden señalar a una sola persona: son <b>cuasi-identificadores</b>. Una regla básica es el <b>k-anonimato</b>: cada combinación de cuasi-identificadores debe compartirla al menos k personas.</p>
+        <p>Pruébalo con 24 registros simulados de una clínica. Generaliza columnas hasta que nadie quede solo.</p>
+      </div>
+      <div class="viz">
+        <div class="chk">
+          <button type="button" data-vg="edad" aria-pressed="false">Edad en rangos de 10 años</button>
+          <button type="button" data-vg="cp" aria-pressed="false">Código postal a 3 dígitos</button>
+          <button type="button" data-vg="sexo" aria-pressed="false">Quitar la columna sexo</button>
+        </div>
+        <div class="regs" id="v-regs"></div>
+        <div class="legend"><span><i style="background:var(--tq-salsa)"></i>Único (k = 1)</span><span><i style="background:var(--tq-comal)"></i>k = 2</span><span><i style="background:var(--lime)"></i>k ≥ 3</span></div>
+        <div class="stats">
+          <div class="stat"><small>Únicos</small><span class="big" id="v-unicos">—</span></div>
+          <div class="stat"><small>k mínimo</small><span class="big" id="v-k">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: 24 pacientes inventados.</span>
+      </div>
+<pre><span class="c"># Delegas la publicación; tú verificas que ningún grupo sea demasiado pequeño.</span>
+cuasi = ["edad_rango", "cp3", "sexo"]
+k = df.groupby(cuasi).size()
+print(k.min(), (k &lt; 5).sum())      <span class="c"># k mínimo y cuántos grupos tienen menos de 5</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Privacidad</dt><dd>El control de las personas sobre qué se sabe de ellas y quién puede saberlo.</dd>
+        <dt>Cuasi-identificador</dt><dd>Un dato que solo no identifica, pero combinado con otros sí (edad, código postal, sexo).</dd>
+        <dt>k-anonimato</dt><dd>Cada combinación de cuasi-identificadores aparece al menos k veces.</dd>
+        <dt>Supresión de celdas pequeñas</dt><dd>No publicar conteos o promedios de grupos con muy pocas personas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="v1" data-firma-paso="privacidad" data-apuesta="v1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Asesoras al Departamento de Defensa de Estados Unidos en enero de 2018 y ves lo que encontró Ruser. ¿Qué recomiendas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Pedir a Strava que borre el mapa y ya</button>
+        <button type="button" data-dec aria-pressed="false">Prohibir la geolocalización en zonas de operación</button>
+        <button type="button" data-dec aria-pressed="false">Nada: son datos que la gente compartió</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-privacidad" maxlength="160" placeholder="Anónimo no basta cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-privacidad">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Bases a la vista</h3>
+      <div class="escena" data-escena="calor" data-modo="despues" data-alt="El mismo desierto: líneas brillantes dibujan el contorno de una base y el letrero dice base a la vista"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="privacidad">—</b>. El 27 de enero de 2018, Ruser publicó en Twitter que el mapa mostraba bases militares conocidas en Afganistán y Siria: en zonas oscuras, las únicas líneas brillantes eran rutas de personal militar que corría con relojes y pulseras de ejercicio. El Pentágono anunció una revisión. El 6 de agosto de 2018, el Pentágono difundió un memorando del subsecretario de Defensa Patrick Shanahan, fechado el 3 de agosto, que prohíbe las funciones de geolocalización en zonas de operación, salvo que un comandante autorice una excepción.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Rutas (millones)</small><span class="big" data-hud="1,000">—</span></div>
+        <div class="stat"><small>Meses después</small><span class="big" data-hud="6">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Los reportes también señalaron un centro de mando de misiles en Taiwán y lo que parecía un sistema Patriot en Adén, Yemen. Ninguna ruta traía nombre: lo que delató a las bases fue que en esos lugares casi nadie más corría.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Agregar no protege si el grupo es pequeño. En el desierto, el «agregado» eran unas cuantas personas corriendo en círculos alrededor de una base.</p>
+      <p class="veredicto" data-veredicto="v1"></p>
+      <p class="veredicto" data-eco-frase="privacidad"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Llévalo a tu proyecto.</b> Antes de publicar datos «anónimos», busca los grupos pequeños: ahí cualquier agregado se vuelve un retrato.</span></div>
+      <p class="frase">Anónimo no es lo mismo que imposible de reconocer.</p>
+      <p class="src">Fuentes: NPR, <a href="https://www.npr.org/sections/thetwo-way/2018/01/29/581597949/pentagon-reviews-gps-data-after-soldiers-strava-tracks-are-seemingly-exposed">«Pentagon Reviews GPS Policies After Soldiers' Strava Tracks Are Seemingly Exposed»</a> (29 ene 2018); NPR, <a href="https://www.npr.org/2018/08/07/636274330/pentagon-restricts-fitness-and-gps-trackers-for-deployed-personnel">«Pentagon Restricts Fitness And GPS Trackers For Deployed Personnel»</a> (7 ago 2018); <a href="https://techcrunch.com/2018/01/29/us-military-reviewing-tech-use-after-strava-privacy-snafu">TechCrunch</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-privacidad">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El mapa de antojos</h3>
+      <p class="body">Don Juan quiere publicar en redes un «mapa de antojos»: cuántos pedidos a domicilio hubo por calle y por hora. Hay calles con un solo pedido a las 3 de la mañana. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="v2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="privacidad" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 11 · Ética y sesgo</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    r1: { a: 1, opts: ["Sí: mide luz que atraviesa el dedo, igual en todos","No: falla más con piel oscura, poco probada antes","No: falla más en mujeres, por dedos más delgados","Depende de cuántos pósits traiga pegados encima"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El aparato ya tiene tres pósits pegados. " + REGISTRADA] },
+    r2: { a: 2, opts: ["Que lo ponga: 9.4 es una calificación muy alta","Que repita la encuesta en la app con más preguntas","Que pregunte también en el local y compare grupos","Que lo mande al chat familiar con tres stickers"],
+      fb: ["Esa calificación solo representa a quien usa la app. La mitad que come en el local no está en los datos.","Más preguntas a los mismos no agregan a quien falta: siguen sin estar los del local.","Eso. Con los dos grupos puedes ver si el 9.4 se sostiene o si en el local la historia es otra.","Los stickers fueron un éxito. La encuesta sigue sin la mitad de los clientes."] },
+    f1: { a: 2, opts: ["Sí: sin esas palabras no sabe quién es mujer","Sí, siempre que lo reentrenen con los datos limpios","No: otras partes del currículum delatan lo mismo","Solo si el modelo aprueba el curso de inducción"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El modelo ya completó su curso de inducción. " + REGISTRADA] },
+    f2: { a: 0, opts: ["Que compare tasas por turno y revise cómo eligió","Que lo use: así decide sin favoritismos de nadie","Que le quite la columna «turno» y lo use así","Que el modelo elija y él solo entregue el gafete"],
+      fb: ["Eso. Los ganadores de antes reflejan cuándo estaba Don Juan, no quién trabajaba mejor. Primero hay que ver las tasas por turno.","El modelo copiaría su favoritismo: aprendió de sus elecciones.","El turno se cuela por otras columnas, como la hora de entrada o los días trabajados.","El gafete quedó precioso. El modelo sigue premiando al turno de la mañana."] },
+    d1: { a: 1, opts: ["Lo aclara pronto: el sistema corrige con sus datos","Carga con el error: debe probar que no debe","Recibe además una encuesta de 30 preguntas","Nada: el sistema solo escribe cuando está seguro"],
+      fb: [REGISTRADA, REGISTRADA, "Ya le llegó también un recordatorio con el logo nuevo. " + REGISTRADA, REGISTRADA] },
+    d2: { a: 3, opts: ["Que lo haga así: queda parejo para todos los cajeros","Que lo divida según las horas de cada cajero","Que mande un memorándum con copia a los primos","Que primero revise por turno cuánto faltó y quién"],
+      fb: ["Parejo no es justo: cobra a quien no tuvo faltantes, y esa persona tendría que probar que no fue.","Repartir por horas sigue cobrando a quien no tuvo faltantes. Es otro promedio.","El memorándum llegó a 14 primos. El dinero sigue sin aparecer.","Eso. Antes de cobrar, busca la evidencia por turno: así el error no lo paga quien no lo cometió."] },
+    v1: { a: 3, opts: ["No: sin nombres, los datos ya son anónimos","No: al juntar millones de rutas, nadie se distingue","Solo si alguien lo proyecta en la posada","Sí: donde casi nadie corre, unas rutas destacan"],
+      fb: [REGISTRADA, REGISTRADA, "La posada ya tiene proyector y piñata. " + REGISTRADA, REGISTRADA] },
+    v2: { a: 1, opts: ["Que lo publique así: el mapa no trae nombres","Que agrupe por colonia y quite grupos de menos de 5","Que solo quite la hora y deje la calle de cada pedido","Que lo imprima atrás del menú con un código QR"],
+      fb: ["Sin nombres, un pedido solitario a las 3 a. m. en una calle señala a una casa.","Eso. Grupos más grandes y sin celdas pequeñas: el antojo se ve, la casa no.","La calle sola sigue señalando a quien vive ahí si es el único pedido.","El QR quedó chueco. Las calles con un solo pedido siguen a la vista."] },
+  };
+
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- utilidades de las herramientas ----------
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // Botones segmentados: marca el elegido y llama cb(valor).
+  const seg = (sel, attr, cb) => { const bs = $$(sel); bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); cb(b.dataset[attr], b); })); };
+  // Interruptores: cada botón alterna su aria-pressed y llama cb().
+  const tog = (sel, cb) => $$(sel).forEach((b) => (b.onclick = () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); cb(); }));
+  const on = (b) => b.getAttribute("aria-pressed") === "true";
+  // Barras en HTML: filas [etiqueta, valor, texto, color].
+  const barras = (el, filas, max) => { el.innerHTML = filas.map(([l, v, t, c]) => `<div class="fila"><b>${l}</b><span class="pista-b"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${c || "var(--teal)"}"></i></span><span class="n">${t}</span></div>`).join(""); };
+  // Íconos: n celdas, las primeras k con la clase cls.
+  const iconos = (el, n, marcadas, cls = "si") => { el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${marcadas(i) ? cls : ""}"></i>`).join(""); };
+
+  // ---------- Representación ----------
+  try {
+    let rv = "a";
+    const dictar = () => { const p = rv === "a" ? 0.05 : 0.25; let m = 0; const arr = Array.from({ length: 40 }, () => { const x = Math.random() < p; if (x) m++; return x; }); $("#r-pal").innerHTML = arr.map((x) => `<i class="${x ? "mal" : "ok"}"></i>`).join(""); hud($("#r-mal"), `${m} de 40`); hud($("#r-tasa"), pct(m / 40, 0)); };
+    seg("[data-rv]", "rv", (v) => { rv = v; dictar(); }); $("#r-dictar").onclick = dictar; dictar();
+    const sensor = () => {
+      const s = +$("#r-share").value; $("#r-out").textContent = s;
+      iconos($("#r-muestra"), 100, (i) => i < s, "anil");
+      const eA = 3, eB = 3 + 15 * Math.exp(-s / 7), gen = 0.8 * eA + 0.2 * eB;
+      barras($("#r-barras"), [["Grupo A", eA, num(eA), "var(--teal)"], ["Grupo B", eB, num(eB), "var(--tq-anil)"]], 20);
+      hud($("#r-gen"), num(gen)); hud($("#r-b"), num(eB));
+    };
+    $("#r-share").oninput = sensor; sensor();
+  } catch (e) { console.error("representacion", e); }
+
+  // ---------- Fairness ----------
+  try {
+    const banco = (m) => {
+      const d = m === "con" ? [["18 a 29 años", 31], ["30 años o más", 66]] : [["18 a 29 años", 35], ["30 años o más", 63]];
+      barras($("#f-banco"), d.map(([l, v]) => [l, v, v + " %", l[0] === "1" ? "var(--tq-salsa)" : "var(--teal)"]), 100);
+      $("#f-vars").innerHTML = m === "con" ? "<b>Variables que más pesan</b>edad · ingreso · años con el mismo correo" : "<b>Variables que más pesan</b>años con el mismo correo · modelo de celular · ingreso";
+    };
+    seg("[data-fe]", "fe", banco); banco("con");
+    const NB = 200, asp = [];
+    for (const g of ["A", "B"]) for (let i = 0; i < NB; i++) { const prep = Math.random() < 0.5 ? 1 : 0; asp.push({ g, prep, base: 45 + prep * 25 + gauss() * 10 }); }
+    const becas = () => {
+      const u = +$("#f-umbral").value, corr = on($("#f-corr")); $("#f-out").textContent = u;
+      const p = (a) => a.base - (a.g === "B" && !corr ? 12 : 0);
+      const sel = (g) => { const x = asp.filter((a) => a.g === g); return x.filter((a) => p(a) >= u).length / x.length; };
+      const tpr = (g) => { const x = asp.filter((a) => a.g === g && a.prep); return x.filter((a) => p(a) >= u).length / x.length; };
+      const sA = sel("A"), sB = sel("B");
+      barras($("#f-barras"), [["Grupo A", sA * 100, pct(sA, 0), "var(--teal)"], ["Grupo B", sB * 100, pct(sB, 0), "var(--tq-anil)"]], 100);
+      hud($("#f-razon"), sA ? num(sB / sA, 2) : "—"); hud($("#f-tpr"), pct(tpr("B"), 0));
+    };
+    $("#f-umbral").oninput = becas; tog("#f-corr", becas); becas();
+  } catch (e) { console.error("fairness", e); }
+
+  // ---------- Daño ----------
+  try {
+    const MES = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+    const meses = (m) => {
+      const s = $("#d-meses"); s.innerHTML = ""; const W = 360, H = 150, bw = W / 12;
+      const v = MES.map((_, i) => (m === "real" ? (i >= 10 ? 12000 : 0) : 2000));
+      v.forEach((x, i) => { const h = x / 12000 * 110; sv("rect", { x: i * bw + 4, y: 120 - h, width: bw - 8, height: Math.max(h, 1), fill: x ? css("--tq-comal") : css("--line") }, s); txt(s, i * bw + bw / 2, 138, MES[i]); });
+      txt(s, 8, 12, m === "real" ? "Ingreso real" : "Ingreso promedio asignado", { "text-anchor": "start" });
+      hud($("#d-mc"), m === "real" ? "2" : "12"); hud($("#d-pm"), m === "real" ? "0 a 12,000" : "2,000");
+    };
+    seg("[data-dv]", "dv", meses); meses("real");
+    const gente = Array.from({ length: 1000 }, (_, i) => { const deve = Math.random() < 0.05, temp = Math.random() < 0.3; const dif = deve ? 1500 + Math.random() * 5000 : temp ? Math.random() * 6000 : Math.abs(gauss()) * 300; return { deve, dif }; });
+    const dano = () => {
+      const u = +$("#d-umbral").value, rev = on($("#d-rev")); $("#d-out").textContent = fmt(u);
+      const c = gente.filter((g) => g.dif > u), malas = c.filter((g) => !g.deve).length, buenas = c.length - malas;
+      const cobrosMal = rev ? Math.round(malas * 0.1) : malas, horas = cobrosMal * 12;
+      barras($("#d-barras"), [["Cartas", c.length, fmt(c.length), "var(--tq-comal)"], ["Sí debían", buenas, fmt(buenas), "var(--teal)"], ["Personal", rev ? c.length : 0, rev ? fmt(c.length) + " h" : "0 h", "var(--tq-anil)"]], 700);
+      hud($("#d-falsos"), fmt(cobrosMal)); hud($("#d-horas"), fmt(horas));
+    };
+    $("#d-umbral").oninput = dano; tog("#d-rev", dano); dano();
+  } catch (e) { console.error("dano", e); }
+
+  // ---------- Privacidad ----------
+  try {
+    const AREAS = [["Ventas", 12, 18400], ["Sistemas", 8, 24100], ["Jurídico", 1, 41000]];
+    const areas = () => { const n = on($("#v-n"));
+      barras($("#v-areas"), AREAS.map(([a, k, s]) => [a, s, (n ? k + " p · " : "") + "$" + fmt(s / 1000) + "k", n && k === 1 ? "var(--tq-salsa)" : "var(--teal)"]), 45000);
+      $("#v-lee").innerHTML = n ? "<b>Lo que cualquiera deduce</b>Jurídico tiene una sola persona: ese «promedio» es su sueldo exacto." : "<b>Lo que se lee</b>Tres promedios por área, sin nombres de nadie.";
+    };
+    tog("#v-n", areas); areas();
+    const REG = []; for (let g = 0; g < 6; g++) for (let j = 0; j < 4; j++) REG.push({ o: (j * 7 + g * 5) % 24, edad: [20, 30, 40][g % 3] + [2, 4, 6, 8][j] + (g > 2 ? 1 : 0), cp: (g < 3 ? "067" : "031") + ["00", "20", "60"][(j + g) % 3], sexo: j % 2 ? "M" : "H" }); REG.sort((x, y) => x.o - y.o);
+    const anon = () => {
+      const g = {}; $$("[data-vg]").forEach((b) => (g[b.dataset.vg] = on(b)));
+      const vis = REG.map((r) => ({ e: g.edad ? Math.floor(r.edad / 10) * 10 + "–" + (Math.floor(r.edad / 10) * 10 + 9) : String(r.edad), c: g.cp ? r.cp.slice(0, 3) + "**" : r.cp, s: g.sexo ? "*" : r.sexo }));
+      const cuenta = {}; vis.forEach((v) => { const k = v.e + v.c + v.s; cuenta[k] = (cuenta[k] || 0) + 1; });
+      $("#v-regs").innerHTML = vis.map((v) => { const k = cuenta[v.e + v.c + v.s]; return `<div class="reg ${k === 1 ? "unico" : k === 2 ? "k2" : "k3"}">${v.e} años<br>CP ${v.c}<br>${v.s === "*" ? "sexo *" : v.s === "M" ? "mujer" : "hombre"}</div>`; }).join("");
+      const ks = vis.map((v) => cuenta[v.e + v.c + v.s]);
+      hud($("#v-unicos"), String(ks.filter((k) => k === 1).length)); hud($("#v-k"), String(Math.min(...ks)));
+    };
+    tog("[data-vg]", anon); anon();
+  } catch (e) { console.error("privacidad", e); }
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 5 · SQL para preguntar</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes, en español: dos casos reales con el final tapado sobre escribir consultas SQL que contesten la pregunta correcta y sobre agrupar y contar con GROUP BY. El alumno apuesta, revisa pistas, arma consultas comentadas línea por línea y firma su decisión antes de ver qué pasó. Escenas animadas en pixel art de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 5 · SQL para preguntar, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (SQL) ===== */
+.tw{overflow-x:auto;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);-webkit-overflow-scrolling:touch}
+.dtab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;line-height:1.3}
+.dtab th{position:sticky;top:0;background:var(--navy);color:var(--lime);font-weight:600;text-align:left;padding:7px 8px;white-space:nowrap;font-size:11.5px}
+.dtab td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.dtab td.n{text-align:right}
+.dtab tr.hit td{background:var(--teal-soft)}
+.dtab tr.miss td{color:#9aa6b2;text-decoration:line-through;text-decoration-color:#c9d2da}
+.dtab tr.warn td{background:var(--coral-soft)}
+.dtab tr.frame td{background:var(--amber-soft)}
+.dtab tr.cur td{background:var(--lime);color:var(--navy);font-weight:600}
+.dtab tr.g0 td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
+.dtab tr.g1 td:first-child{box-shadow:inset 4px 0 0 var(--coral)}
+.dtab tr.g2 td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+.dtab tr.g3 td:first-child{box-shadow:inset 4px 0 0 var(--navy)}
+.dtab td.nul{color:var(--coral);font-style:italic}
+.dtab caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);padding:6px 8px;background:var(--cream)}
+.sqlx{margin-top:12px;background:var(--navy);border-radius:12px;padding:8px;font-family:var(--mono);font-size:13px}
+.sqlx button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:#e6edf3;padding:5px 8px;cursor:pointer;white-space:pre-wrap;word-break:break-word;line-height:1.45;font-family:var(--mono);font-size:13px;min-height:30px}
+.sqlx button:hover{background:#ffffff12}
+.sqlx button[aria-pressed="true"]{background:#c8f36a26;box-shadow:inset 3px 0 0 var(--lime)}
+.sqlx .k{color:var(--lime);font-weight:600}
+.sqlx .s{color:#f6c177}
+.sqlx .exp{margin:6px 4px 2px;padding:10px 12px;border-radius:8px;background:#ffffff14;color:#dfe7ee;font-family:var(--font);font-size:14px;line-height:1.45}
+.sqlx .exp b{color:var(--lime)}
+.sqlx .hint{color:#8aa0b4;font-size:11px;padding:2px 8px 4px;font-family:var(--font)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pipe button{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;min-height:44px;font-family:var(--mono);font-size:12.5px;font-weight:600;cursor:pointer}
+.pipe button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.pipe button.mal{border-color:var(--coral);background:var(--coral-soft);color:var(--coral)}
+.pipe i{font-style:normal;color:var(--muted);font-size:12px}
+.nota-sql{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.nota-sql b{color:var(--teal-dark)}
+.nota-sql.bad{background:var(--coral-soft);border-color:#f0c4b8}
+.nota-sql.bad b{color:var(--coral)}
+canvas.pix{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.dos{display:grid;gap:10px}
+@media (min-width:700px){.dos{grid-template-columns:1fr 1fr}}
+.mini{font-size:12px;color:var(--muted);margin-top:6px}
+@media (max-width:420px){.dtab{font-size:11.5px}.dtab td,.dtab th{padding:5px 6px}}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 5 · SQL para preguntar<br><span id="avance">0 de 2</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 5 · Bases de datos y SQL</p>
+    <h1>Nivel 5 · SQL para preguntar</h1>
+    <p class="lede">Dos casos reales con el final tapado. Una consulta siempre contesta algo; la pregunta es si contesta lo que preguntaste. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Sesión en vivo</b><span>Sáb 3 abr 2027 · 8:00 a 11:00</span></span><span class="min">3 h</span></a>
+        <a href="#pregunta"><span class="when despues">DESPUÉS</span><span class="what"><b>Consulta orientada a pregunta</b><span>Inglaterra · julio de 2020</span></span><span class="min" data-min="pregunta">~15 min</span></a>
+        <a href="#agregacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Agregación y grupos</b><span>Leeds · marzo de 2013</span></span><span class="min" data-min="agregacion">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">En la clase 12 escribes tus primeras consultas con <code>SELECT</code>, <code>WHERE</code> y <code>GROUP BY</code>. Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CONSULTA ORIENTADA A PREGUNTA ============ -->
+  <article class="concepto" id="pregunta" aria-labelledby="t-preg">
+    <div class="escena" data-escena="cifra" data-modo="antes" data-alt="Oficina de salud pública en 2020: un analista cruza la lista de pruebas positivas con el registro de defunciones y un tablero suma la cifra del día"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 2 · Después de la clase 12</p>
+      <h2 id="t-preg">La cifra diaria de Inglaterra</h2>
+      <p class="caso">Inglaterra, julio de 2020</p>
+      <div class="chips"><span class="chip lime">Consulta orientada a pregunta</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué pregunta contesta?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Desde la primavera de 2020, <b>Public Health England</b> (PHE), la agencia de salud pública de Inglaterra, publica cada día cuántas personas murieron por COVID-19. El gobierno del Reino Unido la suma a la cifra nacional y los medios la usan para compararse con otros países.</p>
+        <p>A mediados de julio, dos profesores, <b>Yoon Loke</b> (Universidad de East Anglia) y <b>Carl Heneghan</b> (Universidad de Oxford), publican en un blog cómo se arma esa lista. El 17 de julio, el ministro de Salud, <b>Matt Hancock</b>, tiene que decidir qué hace con la cifra.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Alguien dio positivo en abril, se curó y en julio murió atropellado. ¿Entra en la cifra?</h3>
+      <div class="mc" data-mc="q1"></div>
+    </div>
+
+    <div class="paso locked" data-after="q1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Cómo se armaba la lista</h3>
+      <ol class="pistas">
+        <li>PHE cruzaba dos bases: todas las personas con una prueba positiva y el registro de defunciones del sistema de salud.</li>
+        <li>Eran datos completos y oficiales: cada nombre estaba en las dos bases, sin encuestas ni estimaciones.</li>
+        <li>Con los meses, cada vez más personas que dieron positivo en primavera llevaban mucho tiempo recuperadas.</li>
+      </ol>
+      <p class="body">Pista 4: en julio, Escocia llevaba varios días sin reportar muertes por COVID-19, mientras la cifra diaria de Inglaterra seguía en decenas. Avanza las semanas en dos regiones simuladas con epidemias parecidas y compara sus curvas.</p>
+      <div class="viz">
+        <label class="slider">Semana: <output id="g-sout">4</output><input type="range" id="g-sem" min="1" max="16" step="1" value="4"></label>
+        <svg id="g-graf" viewBox="0 0 360 200" role="img" aria-label="Muertes diarias reportadas en dos regiones simuladas, semana por semana"></svg>
+        <div class="stats">
+          <div class="stat"><small>Región norte</small><span class="big" id="g-n">—</span></div>
+          <div class="stat"><small>Región sur</small><span class="big" id="g-s">—</span></div>
+        </div>
+        <span class="simu">Regiones simuladas: muertes diarias reportadas, promedio por semana. No son las cifras del Reino Unido.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="q1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Pausar parece esconder</h3>
+      <div class="body">
+        <p>La cifra sale todos los días y medio mundo la sigue. Si el gobierno la pausa en plena pandemia, parecerá que oculta algo. Si la deja igual, publica cada tarde un número que contesta una pregunta que nadie hizo.</p>
+        <p>Y no hay acuerdo sobre cuál sería la cuenta correcta: cada nación del Reino Unido arma la suya a su manera.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="q1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Consulta orientada a pregunta</h3>
+      <div class="body">
+        <p>Antes del <code>SELECT</code>, escribe la pregunta en palabras y tradúcela en tres decisiones: <b>qué es una fila</b> (<code>FROM</code>), <b>qué filas cuentan</b> (<code>WHERE</code>) y <b>qué mides</b> (<code>COUNT</code>, <code>SUM</code>…). Si un filtro falta o sobra, la consulta corre sin errores y contesta otra cosa.</p>
+        <p>Pruébalo con otro caso: un gimnasio de barrio con 12 socios. Elige la pregunta, prende los filtros y mira si la consulta la contesta.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="La pregunta">
+          <button type="button" data-qp="paga" aria-pressed="true">¿Cuántos pagan?</button>
+          <button type="button" data-qp="usa" aria-pressed="false">¿Cuántos lo usan?</button>
+          <button type="button" data-qp="ambos" aria-pressed="false">¿Cuántos pagan y lo usan?</button>
+        </div>
+        <p class="mini">Filtros de la consulta:</p>
+        <div class="seg" role="group" aria-label="Filtros">
+          <button type="button" data-qf="pago" aria-pressed="false">Pagó este mes</button>
+          <button type="button" data-qf="visita" aria-pressed="false">Vino en 30 días</button>
+        </div>
+        <div id="q-sql"></div>
+        <div class="tw" id="q-tabla"></div>
+        <div class="stats">
+          <div class="stat"><small>La consulta cuenta</small><span class="big" id="q-cuenta">—</span></div>
+          <div class="stat"><small>La respuesta</small><span class="big" id="q-resp">—</span></div>
+        </div>
+        <p class="nota-sql" id="q-nota" aria-live="polite"></p>
+        <span class="simu">Gimnasio inventado: 12 socios inscritos.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Consulta</dt><dd>Una instrucción a la base de datos que devuelve filas. Empieza casi siempre con <code>SELECT</code>.</dd>
+        <dt>WHERE</dt><dd>El filtro: se queda solo con las filas que cumplen una condición. Es donde la pregunta se vuelve concreta.</dd>
+        <dt>Definición operativa</dt><dd>La regla exacta para decidir qué cuenta: «compró en los últimos 90 días» en lugar de «es cliente activo».</dd>
+        <dt>Corre no es contesta</dt><dd>Una consulta sin errores puede devolver un número correcto para una pregunta equivocada. Verifícala con un caso que conozcas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="q1" data-firma-paso="pregunta" data-apuesta="q1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el ministro. ¿Qué haces con la cifra?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La sigo publicando</button>
+        <button type="button" data-dec aria-pressed="false">La pauso y la redefino</button>
+        <button type="button" data-dec aria-pressed="false">Publico una nota al pie</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de publicar un conteo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-pregunta">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Nadie se recuperaba nunca</h3>
+      <div class="escena" data-escena="cifra" data-modo="despues" data-alt="La misma oficina: el tablero se detiene, se cambia la consulta a 28 días y la cifra baja"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="pregunta">—</b>. La consulta de PHE contaba a toda persona que hubiera dado positivo <b>alguna vez</b> y después muriera, de lo que fuera. Como decían Loke y Heneghan, en esa lista nadie se recuperaba nunca: el atropellado de julio contaba.</p>
+        <p>Míralo en un pueblo simulado: 200 personas dan positivo en abril y no hay contagios nuevos. Avanza los meses y compara las dos consultas.</p>
+      </div>
+      <div class="viz">
+        <canvas class="pix" id="q-pueblo" width="200" height="100" role="img" aria-label="200 personas que dieron positivo en abril; se marcan las que mueren cada mes y por qué"></canvas>
+        <div class="row" style="justify-content:center">
+          <button class="btn" type="button" id="q-mes">Avanzar un mes</button>
+          <button class="btn ghost" type="button" id="q-reini">Volver a abril</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Mes</small><span class="big" id="q-m">—</span></div>
+          <div class="stat"><small>Murió alguna vez positivo</small><span class="big" id="q-sin">—</span></div>
+          <div class="stat"><small>Murió ≤ 28 días</small><span class="big" id="q-28">—</span></div>
+        </div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-anil-gris)"></i>Vive</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Murió en el primer mes</span><span><i class="fig" style="background:var(--tq-oro)"></i>Murió después, de otra causa</span></div>
+        <span class="simu">Pueblo simulado: 8 muertes en el primer mes y 1 % de muertes al mes por otras causas. No son los datos de Inglaterra.</span>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El 17 de julio de 2020 Hancock ordenó una revisión urgente y se pausó la cifra diaria. El 12 de agosto salió la nueva definición: muertes en los <b>28 días</b> siguientes a una prueba positiva, como en el resto del Reino Unido. La cifra del país bajó así:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Antes</small><span class="big" data-hud="46,706">—</span></div>
+        <div class="stat"><small>Después</small><span class="big" data-hud="41,329">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>5,377 muertes salieron de la cuenta de Inglaterra. El gobierno publicó también una segunda medida: el 88 % de las muertes ocurría en los 28 días y el 96 % en los 60 días o con COVID en el acta de defunción. Otra oficina, la de estadística (ONS), contaba con las actas: otra pregunta, otro número.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que los datos fueran completos y oficiales no hacía que la consulta contestara la pregunta. Los nombres eran exactos; lo que fallaba era el filtro: faltaba un límite de tiempo.</p>
+      <p class="veredicto" data-veredicto="q1"></p>
+      <p class="veredicto" data-eco-frase="pregunta"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Un <code>WHERE</code> es la pregunta hecha regla. Antes de confiar en un conteo, léelo en voz alta: «cuento las filas de ___ que cumplen ___». Si la frase no es tu pregunta, la consulta tampoco.</span></div>
+      <p class="frase">Antes de confiar en un conteo, léelo como pregunta.</p>
+      <p class="src">Fuentes: <a href="https://itv.com/news/2020-07-17/matt-hancock-orders-urgent-review-into-englands-covid-19-death-figures">ITV News, «Matt Hancock orders urgent review into England's Covid-19 death figures»</a>, 17 de julio de 2020; <a href="https://ca.news.yahoo.com/coronavirus-death-toll-england-revised-191313252.html">PA / Yahoo News, «Coronavirus death toll in England revised down by more than 5,000»</a>, 12 de agosto de 2020; <a href="https://www.cebm.net/covid-19/public-health-england-death-data-revised/">CEBM, Universidad de Oxford, «Public Health England has changed its definition of deaths»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-pregunta">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos clientes nuevos?</h3>
+      <p class="body">Don Juan pregunta cuántos clientes nuevos tuvo en enero. Paco corre <code>SELECT COUNT(*) FROM tickets WHERE mes = 'enero'</code> y le dice 3,200. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="q2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pregunta" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · AGREGACIÓN Y GRUPOS ============ -->
+  <article class="concepto" id="agregacion" aria-labelledby="t-agr">
+    <div class="escena" data-escena="hospital" data-modo="antes" data-alt="Pasillo de un hospital infantil: un monitor late y un tablero compara la mortalidad de varias unidades, con una barra muy alta"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 2 · Después de la clase 12</p>
+      <h2 id="t-agr">Cirugías de corazón en Leeds</h2>
+      <p class="caso">Leeds, Inglaterra, marzo de 2013</p>
+      <div class="chips"><span class="chip lime">Agregación y grupos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué filas entraron?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El <b>Leeds General Infirmary</b> opera el corazón de niños de todo el norte de Inglaterra. Una revisión nacional quería cerrar su unidad; una campaña de familias acaba de ganar en tribunales que se repita parte del proceso.</p>
+        <p>El jueves <b>28 de marzo de 2013</b>, el director médico del sistema público de salud, <b>Sir Bruce Keogh</b>, recibe la noche anterior unas cifras de la auditoría nacional: la mortalidad de Leeds sale muy por arriba de las demás unidades. Ese día visita el hospital con el regulador.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una tabla dice que Leeds tiene el doble de mortalidad. ¿Cuánto le crees?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había sobre la mesa</h3>
+      <ol class="pistas">
+        <li>Las cifras eran de la auditoría nacional y todavía no estaban validadas: el hospital no las había revisado.</li>
+        <li>La tasa de Leeds salía en el doble del promedio nacional.</li>
+        <li>Además había quejas de familias y de personal, que el regulador estaba revisando.</li>
+      </ol>
+      <p class="body">Pista 4: la auditoría compara unidades con un gráfico de embudo. Cada punto es una unidad; cuantas más operaciones hace, más angostos son los límites de lo que puede salir por azar. Mueve el número de operaciones de la unidad X, que sale con el doble del promedio.</p>
+      <div class="viz">
+        <label class="slider">Operaciones de la unidad X: <output id="e-nout">100</output><input type="range" id="e-n" min="50" max="600" step="50" value="100"></label>
+        <svg id="e-graf" viewBox="0 0 360 210" role="img" aria-label="Gráfico de embudo: mortalidad de unidades simuladas contra su número de operaciones, con límites de alerta y alarma"></svg>
+        <div class="stats">
+          <div class="stat"><small>Límite de alarma</small><span class="big" id="e-lim">—</span></div>
+          <div class="stat"><small>¿X fuera del embudo?</small><span class="big" id="e-fuera">—</span></div>
+        </div>
+        <div class="legend" style="justify-content:center"><span><i style="background:var(--amber)"></i>Alerta (2 desviaciones)</span><span><i style="background:var(--coral)"></i>Alarma (3 desviaciones)</span></div>
+        <span class="simu">Unidades simuladas con 3 % de mortalidad promedio; X tiene 6 %. No son los datos de Leeds.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Esperar también cuesta</h3>
+      <div class="body">
+        <p>La validación de los datos estaba planeada para julio. Si Keogh espera y la cifra es real, se sigue operando a niños en una unidad peligrosa durante meses.</p>
+        <p>Si suspende y la cifra está mal, familias con niños enfermos tendrán que trasladarse a otros hospitales, lejos de casa, y la unidad quedará marcada justo cuando se discute cerrarla.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Agregación y grupos</h3>
+      <div class="body">
+        <p><code>GROUP BY</code> junta las filas que comparten un valor y les aplica un resumen: <code>COUNT(*)</code> cuenta filas, <code>SUM</code> suma, <code>AVG</code> promedia. Una tasa por grupo es un cociente: <b>casos / filas del grupo</b>. Si entran filas que no debían, por ejemplo repetidas, la tasa cambia sin ningún error en pantalla.</p>
+        <p>Pruébalo con otro caso: una paquetería mide las entregas tardías de cuatro repartidores. Agrupa y haz que el sistema registre dos veces la entrega tardía de Omar.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Agrupar">
+          <button type="button" data-ag="no" aria-pressed="false">Sin agrupar</button>
+          <button type="button" data-ag="si" aria-pressed="true">GROUP BY repartidor</button>
+        </div>
+        <label class="slider">Copias repetidas de la entrega tardía de Omar: <output id="p-out">0</output><input type="range" id="p-perd" min="0" max="4" step="1" value="0"></label>
+        <div id="p-sql"></div>
+        <div class="tw" id="p-tabla"></div>
+        <div class="stats">
+          <div class="stat"><small>Filas en la tabla</small><span class="big" id="p-n">—</span></div>
+          <div class="stat"><small>Tasa de Omar</small><span class="big" id="p-omar">—</span></div>
+        </div>
+        <p class="nota-sql" id="p-nota" aria-live="polite"></p>
+        <span class="simu">Paquetería inventada: 24 entregas reales, 6 por repartidor.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Agregación</dt><dd>Resumir muchas filas en un número: contar, sumar, promediar.</dd>
+        <dt>GROUP BY</dt><dd>Hace un resumen por cada valor de una columna: una fila de resultado por repartidor, por hospital, por mes.</dd>
+        <dt>Denominador</dt><dd>El número de abajo de una tasa. En <code>SUM(tarde) / COUNT(*)</code>, el denominador son las filas que hay en la base, sean o no las correctas.</dd>
+        <dt>COUNT(DISTINCT …)</dt><dd>Cuenta valores distintos. Si <code>COUNT(DISTINCT entrega_id)</code> da menos que <code>COUNT(*)</code>, hay filas repetidas.</dd>
+        <dt>HAVING</dt><dd>Un filtro que se aplica después de agrupar, por ejemplo para mostrar solo grupos con al menos 30 filas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="agregacion" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Keogh. ¿Qué haces hoy?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Suspendo las cirugías</button>
+        <button type="button" data-dec aria-pressed="false">Sigo operando y valido</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de comparar tasas…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-agregacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Trece días sin operar</h3>
+      <div class="escena" data-escena="hospital" data-modo="despues" data-alt="El mismo pasillo: llegan las carpetas que faltaban y la barra de Leeds baja al rango de las demás"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="agregacion">—</b>. Esa misma noche, Keogh suspendió la cirugía infantil de corazón en Leeds. Niños que esperaban operación fueron trasladados a otros hospitales.</p>
+        <p>A los datos les faltaban pacientes: la base no sabía que algunos no estaban contados, y el programa que revisa si los datos están completos se instaló en el hospital hasta el 4 de abril. Con los datos completos, la mortalidad de Leeds quedó dentro del rango aceptado, cerca del umbral de alerta, como otras dos unidades. La cirugía volvió el <b>10 de abril</b>.</p>
+        <p>Míralo en seis hospitales simulados con 200 operaciones cada uno y la misma calidad. Haz que al hospital D se le pierdan registros de pacientes y mira su tasa.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Registros de D que no llegaron a la base: <output id="h-pout">0 %</output><input type="range" id="h-perd" min="0" max="60" step="10" value="0"></label>
+        <svg id="h-graf" viewBox="0 0 360 200" role="img" aria-label="Mortalidad de seis hospitales simulados con la línea del promedio"></svg>
+        <div class="stats">
+          <div class="stat"><small>Tasa de D</small><span class="big" id="h-d">—</span></div>
+          <div class="stat"><small>Promedio de los otros</small><span class="big" id="h-prom">—</span></div>
+        </div>
+        <span class="simu">Hospitales simulados, todos con 3 % de mortalidad real. Se pierden registros de pacientes que salieron bien. No son los datos de Leeds.</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Primera lectura</small><span class="big" data-hud="2 veces">—</span></div>
+        <div class="stat"><small>Muertes 2009–2012</small><span class="big" data-hud="24 vs 17">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Con los datos completos: 24 muertes contra 17 esperadas en cuatro años, una diferencia que no basta para decir que la unidad era peligrosa. Keogh reconoció que actuó con datos de mala calidad, aunque defendió la pausa por las otras alertas. Una revisión de un año concluyó en 2014 que la unidad no tenía una mortalidad excesiva.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «El doble» era un cociente, y el de abajo estaba incompleto. Antes de comparar tasas entre grupos, había que contar si estaban todas las filas de cada grupo.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="agregacion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> <code>GROUP BY</code> resume lo que hay en la tabla, no lo que pasó en el mundo. Antes del cociente, corre un <code>COUNT(*)</code> por grupo y compáralo con lo que esperas.</span></div>
+      <p class="frase">Antes de comparar tasas, cuenta las filas de cada grupo.</p>
+      <p class="src">Fuentes: <a href="https://fullfact.org/health/does-leeds-general-infirmary-have-death-rate-twice-national-average">Full Fact, «Does Leeds General Infirmary have a death rate "twice the national average"?»</a>, abril de 2013; <a href="https://www.yorkshirepost.co.uk/news/statistical-blunders-blamed-death-rate-scare-leeds-heart-unit-1867622">Yorkshire Post, «Statistical blunders blamed for death rate scare at Leeds heart unit»</a>; <a href="https://www.irwinmitchell.com/news-and-insights/newsandmedia/2014/march/leeds-general-infirmary-heart-unit-safe-from-closure-jq-359067">Irwin Mitchell, revisión de NHS England de marzo de 2014</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-agregacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Quién tiene más quejas?</h3>
+      <p class="body">Don Juan calcula quejas por pedido de cada taquero. Lupe sale con el doble que los demás, pero una semana los pedidos del turno de noche, que es el suyo, no se guardaron en la tabla. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="agregacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 5 · SQL para preguntar</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- SQL línea por línea y tablas de filas ----------
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const PAL = /\b(WITH|AS|SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|JOIN|LEFT JOIN|ON|AND|OR|NOT|COUNT|SUM|AVG|MAX|MIN|OVER|PARTITION BY|ROWS BETWEEN|PRECEDING|CURRENT ROW|LAG|LEAD|RANK|CASE|WHEN|THEN|ELSE|END|IS NULL|IS NOT NULL|DISTINCT|LIMIT|DESC|ASC|BETWEEN|INTERVAL|NULL)\b/g;
+  const pinta = (s) => esc(s).replace(/('[^']*')/g, "<span class='s'>$1</span>").replace(PAL, "<span class='k'>$1</span>").replace(/(--.*)$/, "<span style='color:#8aa0b4'>$1</span>");
+  // lineas: [[código, explicación], ...]. Toca una línea y aparece qué hace.
+  function sqlx(el, lineas) {
+    el.classList.add("sqlx"); el.replaceChildren();
+    const h = document.createElement("p"); h.className = "hint"; h.textContent = "Toca cada línea para ver qué hace."; el.appendChild(h);
+    const exp = document.createElement("p"); exp.className = "exp"; exp.hidden = true; exp.setAttribute("aria-live", "polite");
+    const bs = lineas.map(([c, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = pinta(c); b.setAttribute("aria-pressed", "false");
+      b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.hidden = false; exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; b.after(exp); };
+      el.appendChild(b); return b;
+    });
+    return bs;
+  }
+  // Tabla de filas: cols = nombres, rows = [{v:[...], c:"clase"}]. Las filas nuevas caen con pasos.
+  function tabla(el, cols, rows, cap) {
+    const t = document.createElement("table"); t.className = "dtab";
+    if (cap) { const c = document.createElement("caption"); c.textContent = cap; t.appendChild(c); }
+    const th = document.createElement("tr"); cols.forEach((c) => { const x = document.createElement("th"); x.textContent = c; th.appendChild(x); }); t.appendChild(th);
+    rows.forEach((r, i) => {
+      const tr = document.createElement("tr"); if (r.c) tr.className = r.c;
+      r.v.forEach((v) => { const td = document.createElement("td"); if (v === null) { td.textContent = "NULL"; td.className = "nul"; } else { td.textContent = typeof v === "number" ? v.toLocaleString("es-MX") : v; if (typeof v === "number") td.classList.add("n"); } tr.appendChild(td); });
+      t.appendChild(tr);
+      if (!REDUCIR && tr.animate && r.anim) tr.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 30, easing: "steps(4,end)", fill: "backwards" });
+    });
+    el.replaceChildren(t);
+    return t;
+  }
+  const segm = (sel, fn) => { const bs = $$(sel); bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); })); };
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    q1: { a: 3, opts: [
+      "No: murió por otra causa, nadie lo contaría",
+      "Solo si el médico anota COVID en el acta",
+      "Sí, siempre: dio positivo antes de morir",
+      "Lo decide la consulta, no la causa de muerte" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    q2: { a: 0, opts: [
+      "Que cuente clientes distintos con primera compra en enero",
+      "Que cuente los tickets con propina: son los clientes contentos",
+      "Que lo deje así: 3,200 se ve bien en el reporte",
+      "Que cada cliente llene en caja un formulario de «soy nuevo»" ],
+      fb: ["Eso. La pregunta es por cliente y por «primera vez»: la fila es el cliente, el filtro es su primera compra. Contar tickets cuenta visitas, y un cliente fiel cuenta diez veces.", "Eso mide otra cosa. Además, sigue contando tickets, no clientes.", "Que sea un buen número no lo hace la respuesta. Cuenta tickets de enero, de clientes nuevos y viejos.", "Se acabó el papel a las 9:15. Y la paciencia de la fila, a las 9:16."] },
+    a1: { a: 1, opts: [
+      "Mucho: el doble no sale por casualidad",
+      "Le creo si la tabla trae todas sus filas",
+      "Poco: las unidades chicas siempre salen mal",
+      "Le creo cuando llegue impresa y engargolada" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Ya está en la imprenta, junto con el reporte de la impresora. " + REGISTRADA] },
+    a2: { a: 3, opts: [
+      "Avisarle a Lupe: los números no mienten nunca",
+      "Sacar a Lupe de la comparación hasta que mejore",
+      "Darle a cada quien el promedio de quejas de todos",
+      "Completar los pedidos que faltan antes de comparar" ],
+      fb: ["Este número sí miente un poco: le faltan pedidos de Lupe abajo del cociente, y su tasa sale inflada.", "Eso esconde el problema de los datos y castiga a Lupe por una semana sin registro.", "Así ya no comparas a nadie: todos salen iguales.", "Eso. Si faltan pedidos del turno de Lupe, el denominador se achica y su tasa sube. Antes de comparar, completa los grupos o compara solo semanas donde estén todos."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- 1 · Pregunta: el pueblo inventado ----------
+  // 200 personas dieron positivo en abril. 8 mueren ese mes; después, 1 % de los vivos muere cada mes de otra causa. Simulado.
+  const MESES = ["Abril", "Mayo", "Junio", "Julio", "Agosto", "Sept.", "Oct.", "Nov."];
+  let semilla = 7; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  let gente, mes;
+  function reiniciar() {
+    semilla = 7; mes = 0;
+    gente = Array.from({ length: 200 }, () => ({ m: -1 }));
+    [3, 27, 51, 78, 102, 133, 160, 187].forEach((i) => (gente[i].m = 0));
+    pueblo(true);
+  }
+  function pueblo(nuevo) {
+    const cv = $("#q-pueblo"), x = cv.getContext("2d");
+    x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 200, 100);
+    gente.forEach((p, i) => {
+      const cx = (i % 20) * 10 + 1, cy = Math.floor(i / 20) * 10 + 1;
+      const col = p.m < 0 ? css("--tq-anil-gris") : p.m === 0 ? css("--tq-salsa") : css("--tq-oro");
+      x.fillStyle = col; x.fillRect(cx + 3, cy, 2, 2); x.fillRect(cx + 2, cy + 3, 4, 4);
+      if (p.m === mes && mes > 0 && nuevo !== true) { x.fillStyle = css("--tq-blanco"); x.fillRect(cx + 1, cy + 8, 6, 1); }
+    });
+    const sin = gente.filter((p) => p.m >= 0).length, d28 = gente.filter((p) => p.m === 0).length;
+    hud($("#q-m"), MESES[mes]); hud($("#q-sin"), String(sin)); hud($("#q-28"), String(d28));
+    $("#q-mes").disabled = mes >= MESES.length - 1;
+  }
+  $("#q-mes").onclick = () => {
+    if (mes >= MESES.length - 1) return;
+    mes++;
+    gente.forEach((p) => { if (p.m < 0 && azar() < 0.01) p.m = mes; });
+    pueblo();
+  };
+  $("#q-reini").onclick = reiniciar;
+  reiniciar();
+
+  // Pista 4: dos regiones simuladas; una curva llega casi a cero y la otra se queda en un piso
+  const SEM = 16;
+  const NORTE = Array.from({ length: SEM }, (_, w) => Math.max(0, Math.round(90 * Math.exp(-((w - 2) ** 2) / 8) * (w < 2 ? 0.6 + w * 0.2 : 1) + (w > 9 ? 0 : 1))));
+  const SUR = Array.from({ length: SEM }, (_, w) => Math.round(85 * Math.exp(-((w - 2) ** 2) / 8) * (w < 2 ? 0.6 + w * 0.2 : 1) + Math.min(22, w * 1.6)));
+  function regiones() {
+    const k = +$("#g-sem").value; $("#g-sout").textContent = String(k);
+    const svg = $("#g-graf"); svg.replaceChildren();
+    const W = 360, H = 200, L = 30, Rr = 10, T = 20, B = 26, mx = 100, X = (w) => L + w / (SEM - 1) * (W - L - Rr), Y = (v) => T + (1 - v / mx) * (H - T - B);
+    [0, 50, 100].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 5, Y(v) + 4, v, { "text-anchor": "end", "font-size": 10 }); });
+    [1, 4, 8, 12, 16].forEach((w) => txt(svg, X(w - 1), H - 8, (w === 1 ? "sem " : "") + w, { "font-size": 10 }));
+    const linea = (arr, col) => sv("path", { d: arr.slice(0, k).map((v, w) => (w ? "L" : "M") + X(w).toFixed(1) + "," + Y(v).toFixed(1)).join(""), fill: "none", stroke: col, "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+    linea(NORTE, css("--teal")); linea(SUR, css("--coral"));
+    { sv("rect", { x: X(k - 1) - 3, y: Y(NORTE[k - 1]) - 3, width: 6, height: 6, fill: css("--teal") }, svg); sv("rect", { x: X(k - 1) - 3, y: Y(SUR[k - 1]) - 3, width: 6, height: 6, fill: css("--coral") }, svg); }
+    txt(svg, L, 12, "Muertes diarias reportadas: norte (verde) y sur (rojo)", { "text-anchor": "start", "font-size": 10 });
+    hud($("#g-n"), String(NORTE[k - 1])); hud($("#g-s"), String(SUR[k - 1]));
+  }
+  $("#g-sem").addEventListener("input", regiones); regiones();
+
+  // Herramienta: el gimnasio
+  const SOCIOS = [["Alma", "sí", 3], ["Bruno", "sí", 12], ["Celia", "no", 5], ["Darío", "sí", 45], ["Eva", "sí", 2], ["Fabio", "no", 80],
+    ["Gala", "sí", 9], ["Hugo", "sí", 60], ["Inés", "no", 20], ["Joel", "sí", 1], ["Karla", "no", 120], ["Luca", "sí", 33]];
+  const PREG = { paga: ["pago"], usa: ["visita"], ambos: ["pago", "visita"] };
+  let qp = "paga"; const qf = new Set();
+  const cumple = (s, fs) => [...fs].every((f) => (f === "pago" ? s[1] === "sí" : s[2] <= 30));
+  function gimnasio() {
+    const lineas = [["SELECT COUNT(*)", "Lo que mides: cuántas filas quedan después del filtro."], ["FROM socios", "La unidad: cada fila es un socio inscrito, activo o no."]];
+    const conds = [];
+    if (qf.has("pago")) conds.push(["pago_mes = 'sí'", "Se queda solo con quien pagó este mes."]);
+    if (qf.has("visita")) conds.push(["ultima_visita <= 30", "Se queda solo con quien vino en los últimos 30 días."]);
+    conds.forEach(([c, e], i) => lineas.push([(i ? "  AND " : "WHERE ") + c, e + (i ? " AND pide que se cumplan las dos condiciones." : "")]));
+    if (!conds.length) lineas.push(["-- sin WHERE", "No hay filtro: cuenta a todos los inscritos, también a quien no paga ni viene."]);
+    lineas[lineas.length - 1][0] += ";";
+    sqlx($("#q-sql"), lineas);
+    tabla($("#q-tabla"), ["socio", "pagó", "días sin venir"], SOCIOS.map((s) => ({ v: s, c: cumple(s, qf) ? "hit" : "miss" })));
+    const cuenta = SOCIOS.filter((s) => cumple(s, qf)).length, resp = SOCIOS.filter((s) => cumple(s, new Set(PREG[qp]))).length;
+    hud($("#q-cuenta"), String(cuenta)); hud($("#q-resp"), String(resp));
+    const pide = new Set(PREG[qp]), igual = pide.size === qf.size && [...pide].every((f) => qf.has(f));
+    const n = $("#q-nota");
+    if (igual) { n.className = "nota-sql"; n.innerHTML = "<b>La consulta contesta la pregunta.</b> Léela en voz alta: «cuento los socios que " + [...qf].map((f) => (f === "pago" ? "pagaron este mes" : "vinieron en 30 días")).join(" y ") + "»."; }
+    else if (cuenta === resp) { n.className = "nota-sql bad"; n.innerHTML = "<b>Mismo número, otra pregunta.</b> Hoy coincide por casualidad; el mes que entra ya no."; }
+    else { n.className = "nota-sql bad"; n.innerHTML = `<b>Corre sin errores y contesta otra cosa.</b> Cuenta ${cuenta}; la respuesta es ${resp}.` + (qf.size < pide.size ? " Le falta un filtro." : " Le sobra un filtro."); }
+  }
+  segm("[data-qp]", (b) => { qp = b.dataset.qp; gimnasio(); });
+  $$("[data-qf]").forEach((b) => (b.onclick = () => { const f = b.dataset.qf; qf.has(f) ? qf.delete(f) : qf.add(f); b.setAttribute("aria-pressed", String(qf.has(f))); gimnasio(); }));
+  gimnasio();
+
+  // ---------- 2 · Agregación: seis hospitales ----------
+  const HOSP = [["A", 6], ["B", 5], ["C", 7], ["D", 6], ["E", 6], ["F", 5]];
+  function hospitales() {
+    const p = +$("#h-perd").value / 100; $("#h-pout").textContent = Math.round(p * 100) + " %";
+    const filas = HOSP.map(([h, m]) => ({ h, m, n: h === "D" ? 200 - Math.round(p * (200 - m)) : 200 }));
+    filas.forEach((f) => (f.t = f.m / f.n));
+    const otros = filas.filter((f) => f.h !== "D"), prom = otros.reduce((a, f) => a + f.t, 0) / otros.length;
+    const svg = $("#h-graf"); svg.replaceChildren();
+    const W = 360, H = 200, L = 40, Rr = 10, T = 20, B = 28, mx = 0.08, Y = (v) => T + (1 - v / mx) * (H - T - B), bw = (W - L - Rr) / 6;
+    [0, 0.04, 0.08].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, Math.round(v * 100) + " %", { "text-anchor": "end" }); });
+    sv("line", { x1: L, x2: W - Rr, y1: Y(prom), y2: Y(prom), stroke: css("--navy"), "stroke-width": 1.5, "stroke-dasharray": "5 3" }, svg);
+    filas.forEach((f, i) => {
+      sv("rect", { x: L + i * bw + 8, y: Y(f.t), width: bw - 16, height: Y(0) - Y(f.t), fill: f.h === "D" ? css("--coral") : css("--teal") }, svg);
+      txt(svg, L + i * bw + bw / 2, H - 14, f.h, { fill: css("--ink"), "font-weight": 700 });
+      txt(svg, L + i * bw + bw / 2, H - 3, fmt(f.n) + " filas", { "font-size": 9 });
+      const lt = txt(svg, L + i * bw + bw / 2, Math.min(Y(f.t), Y(prom)) - 5, pct(f.t, 1), { "font-size": 10, fill: css("--ink") }); lt.setAttribute("paint-order", "stroke"); lt.setAttribute("stroke", css("--cream")); lt.setAttribute("stroke-width", 3);
+    });
+    txt(svg, L, 12, "Muertes / operaciones registradas", { "text-anchor": "start", "font-size": 10 });
+    const d = filas[3];
+    hud($("#h-d"), pct(d.t, 1)); hud($("#h-prom"), pct(prom, 1));
+  }
+  $("#h-perd").addEventListener("input", hospitales); hospitales();
+
+  // Pista 4: gráfico de embudo con unidades simuladas
+  const UNID = [[120, 0.025], [180, 0.039], [250, 0.028], [320, 0.034], [400, 0.024], [480, 0.031], [560, 0.029], [90, 0.044], [150, 0.02]];
+  function embudo() {
+    const n = +$("#e-n").value; $("#e-nout").textContent = String(n);
+    const p0 = 0.03, lim = (z, m) => p0 + z * Math.sqrt(p0 * (1 - p0) / m), px = 0.06;
+    const svg = $("#e-graf"); svg.replaceChildren();
+    const W = 360, H = 210, L = 40, Rr = 12, T = 20, B = 30, mx = 0.12, X = (m) => L + (m - 40) / 580 * (W - L - Rr), Y = (v) => T + (1 - v / mx) * (H - T - B);
+    [0, 0.04, 0.08, 0.12].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, Math.round(v * 100) + " %", { "text-anchor": "end", "font-size": 10 }); });
+    [100, 300, 500].forEach((m) => txt(svg, X(m), H - 14, m, { "font-size": 10 }));
+    txt(svg, (L + W - Rr) / 2, H - 2, "operaciones", { "font-size": 9 });
+    sv("line", { x1: L, x2: W - Rr, y1: Y(p0), y2: Y(p0), stroke: css("--navy"), "stroke-dasharray": "5 3" }, svg);
+    [[2, "--amber"], [3, "--coral"]].forEach(([z, c]) => { const pts = []; for (let m = 40; m <= 620; m += 10) pts.push([X(m), Y(Math.min(mx, lim(z, m)))]); sv("path", { d: pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join(""), fill: "none", stroke: css(c), "stroke-width": 2 }, svg); });
+    UNID.forEach(([m, v]) => sv("rect", { x: X(m) - 3, y: Y(v) - 3, width: 6, height: 6, fill: css("--teal") }, svg));
+    const r = sv("rect", { x: X(n) - 5, y: Y(px) - 5, width: 10, height: 10, fill: css("--ink") }, svg);
+    if (!REDUCIR && r.animate) r.animate([{ transform: "translateY(-6px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "steps(4,end)" });
+    txt(svg, X(n), Y(px) - 9, "X", { "font-size": 10, fill: css("--ink"), "font-weight": 700 });
+    txt(svg, L, 12, "Mortalidad contra operaciones (línea punteada: promedio)", { "text-anchor": "start", "font-size": 10 });
+    const l3 = lim(3, n), l2 = lim(2, n);
+    hud($("#e-lim"), pct(l3, 1)); hud($("#e-fuera"), px > l3 ? "ALARMA" : px > l2 ? "ALERTA" : "NO");
+  }
+  $("#e-n").addEventListener("input", embudo); embudo();
+
+  // Herramienta: la paquetería
+  const REP = ["Rosa", "Iker", "Nadia", "Omar"], TARDE = { Rosa: [2], Iker: [1, 4], Nadia: [5], Omar: [3] };
+  let ag = "si";
+  function paqueteria() {
+    const perd = +$("#p-perd").value; $("#p-out").textContent = perd;
+    const filas = []; let id = 1;
+    REP.forEach((r, g) => { for (let k = 0; k < 6; k++) { const t = TARDE[r].includes(k) ? 1 : 0, f = { id: id++, r, t, g }; filas.push(f); if (r === "Omar" && t) for (let c = 0; c < perd; c++) filas.push({ ...f, dup: 1 }); } });
+    const res = REP.map((r) => { const fs = filas.filter((f) => f.r === r); const s = fs.reduce((a, f) => a + f.t, 0); return { r, n: fs.length, s, tasa: s / fs.length }; });
+    if (ag === "no") {
+      sqlx($("#p-sql"), [["SELECT entrega_id, repartidor, tarde", "Pide tres columnas, sin resumir."], ["FROM entregas;", "Una fila por registro. Si el sistema guardó una entrega dos veces, aparece dos veces."]]);
+      tabla($("#p-tabla"), ["entrega", "repartidor", "tarde"], filas.map((f) => ({ v: [f.id, f.r, f.t ? "sí" : "no"], c: "g" + f.g + (f.dup ? " warn" : "") })));
+    } else {
+      sqlx($("#p-sql"), [
+        ["SELECT repartidor,", "Una fila de resultado por cada repartidor."],
+        ["  COUNT(*) AS entregas,", "Cuenta las filas de cada grupo: las entregas que sí están en la tabla."],
+        ["  SUM(tarde) AS tardes,", "Suma la columna tarde (1 = tarde, 0 = a tiempo): cuántas llegaron tarde."],
+        ["  SUM(tarde) * 1.0 / COUNT(*) AS tasa", "Divide tardes entre entregas. El 1.0 evita que la división entre enteros redondee a cero."],
+        ["FROM entregas", "La tabla de entregas registradas."],
+        ["GROUP BY repartidor;", "Junta las filas por repartidor antes de contar y sumar."],
+      ]);
+      tabla($("#p-tabla"), ["repartidor", "entregas", "tardes", "tasa"], res.map((x, i) => ({ v: [x.r, x.n, x.s, pct(x.tasa, 0)], c: "g" + i + (x.r === "Omar" && perd ? " warn" : ""), anim: 1 })));
+    }
+    const om = res[3];
+    hud($("#p-n"), String(filas.length)); hud($("#p-omar"), pct(om.tasa, 0));
+    const n = $("#p-nota");
+    if (perd) { n.className = "nota-sql bad"; n.innerHTML = `<b>Omar «empeoró» sin cambiar nada.</b> Llegó tarde una sola vez, pero esa fila aparece ${1 + perd} veces: ${om.n} filas en vez de 6. Un <code>COUNT(*)</code> por grupo, comparado con <code>COUNT(DISTINCT entrega_id)</code>, lo delata.`; }
+    else { n.className = "nota-sql"; n.innerHTML = "<b>Grupos completos:</b> 6 entregas por repartidor. Así sí puedes comparar las tasas."; }
+  }
+  segm("[data-ag]", (b) => { ag = b.dataset.ag; paqueteria(); });
+  $("#p-perd").addEventListener("input", paqueteria); paqueteria();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

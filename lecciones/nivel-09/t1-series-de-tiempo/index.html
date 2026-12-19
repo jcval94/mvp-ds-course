@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 9 · Series de tiempo</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre series de tiempo: tendencia, rezago, estacionalidad y anomalía temporal. En cada caso real el final está tapado: apuestas, revisas pistas, pruebas una gráfica interactiva con datos simulados, firmas tu decisión y luego ves qué pasó. Estilo arcade de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N9 · Series de tiempo, estilo v2 copiado del patrón N3 · Muestreo: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+<style>
+/* agregados de N9 · Series de tiempo */
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+.nota{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 9 · Series de tiempo<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 9 · Tema 1</p>
+    <h1>Nivel 9 · Series de tiempo</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Clase 8</b><span>Sáb 13 mar 2027</span></span><span class="min"></span></a>
+        <a href="#tendencia"><span class="when despues">DESPUÉS</span><span class="what"><b>Tendencia</b><span>Cinco plantas para el noroeste · 1974</span></span><span class="min" data-min="tendencia">~15 min</span></a>
+        <a href="#rezago"><span class="when antes">ANTES</span><span class="what"><b>Rezago</b><span>La niebla de diciembre · 1952</span></span><span class="min" data-min="rezago">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min"></span></a>
+        <a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Clase 18</b><span>Sáb 24 abr 2027</span></span><span class="min"></span></a>
+        <a href="#estacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Estacionalidad</b><span>Un verano en Asheville · 1948</span></span><span class="min" data-min="estacion">~15 min</span></a>
+        <a href="#anomalia"><span class="when despues">DESPUÉS</span><span class="what"><b>Anomalía temporal</b><span>Agosto en Francia · 2003</span></span><span class="min" data-min="anomalia">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Clases de 2027. Tendencia va después de la clase 8; rezago, antes de la clase 15; estacionalidad y anomalía temporal, después de la clase 18. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · TENDENCIA ============ -->
+  <article class="concepto" id="tendencia" aria-labelledby="t-ten">
+    <div class="escena" data-escena="planta" data-modo="antes" data-alt="Noroeste de Estados Unidos, 1974: dos torres de enfriamiento crecen junto a un río mientras un tablero muestra la demanda eléctrica duplicándose y termina en un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 8</p>
+      <h2 id="t-ten">Cinco plantas para el noroeste</h2>
+      <p class="caso">Estado de Washington, EE. UU., 1974 a 1983</p>
+      <div class="chips"><span class="chip lime">Tendencia</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En el noroeste de Estados Unidos, la luz sale casi toda de presas en los ríos. Los planificadores de la región esperan que la demanda de electricidad <b>se duplique cada 10 años</b>, y las presas ya no alcanzarán.</p>
+        <p>El <b>Washington Public Power Supply System</b> (WPPSS), un consorcio de empresas públicas de luz, planea <b>cinco plantas nucleares</b>. En 1974 se compromete a construir las plantas 4 y 5, con un costo calculado de unos 2,250 millones de dólares, que pagará vendiendo bonos.</p>
+        <p>Para respaldar esos bonos, cada empresa de luz de la región tiene que firmar que pagará su parte de las plantas, se usen o no.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La demanda se duplicó en el pasado. ¿Qué tan seguro es que siga así 10 años más?</h3>
+      <div class="mc" data-mc="t1"></div>
+    </div>
+
+    <div class="paso locked" data-after="t1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en 1974</h3>
+      <ol class="pistas">
+        <li>Todos los pronósticos de la región coincidían: la demanda se duplica cada década. Duplicarse en 10 años equivale a crecer unos 7 % cada año.</li>
+        <li>En octubre de 1973 empezó el embargo petrolero árabe: la energía de todo tipo se encareció de golpe.</li>
+        <li>Las plantas nucleares tardan años en construirse. Si la luz sale de ellas, su costo se cobra en el recibo de la luz.</li>
+      </ol>
+      <p class="body">Pista 4: estos son 15 años de consumo de agua de un pueblo inventado. Escoge con qué forma alargarías la tendencia otros 10 años.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Forma de la tendencia">
+          <button type="button" data-tf="recta" aria-pressed="false">Recta</button>
+          <button type="button" data-tf="duplica" aria-pressed="true">Se duplica</button>
+          <button type="button" data-tf="frena" aria-pressed="false">Se frena</button>
+        </div>
+        <svg id="t-forma" viewBox="0 0 360 190" role="img" aria-label="Quince años de consumo y tres maneras de alargar la tendencia"></svg>
+        <div class="stats">
+          <div class="stat"><small>Año 25 · tu forma</small><span class="big" id="t-f25">—</span></div>
+          <div class="stat"><small>Ajuste a los 15 años</small><span class="big" id="t-ajuste">—</span></div>
+        </div>
+        <p class="fine">Las tres formas pasan casi igual de cerca de los 15 años que sí ves. Los datos no te dicen cuál es; lo dice lo que empuja al consumo.</p>
+        <span class="simu">Pueblo inventado: consumo simulado en miles de m³ al año. No son datos del noroeste.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="t1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Firmar hoy por la luz de 1985</h3>
+      <div class="body">
+        <p>Si la demanda sí se duplica y no hay plantas, habrá apagones. Si no se duplica, las plantas sobran, y la deuda se queda.</p>
+        <p>Y lo que firmas no es un pronóstico: es una deuda que tus clientes pagarán en su recibo durante décadas.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="t1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Tendencia</h3>
+      <div class="body">
+        <p>La <b>tendencia</b> es la dirección de fondo de una serie de tiempo, sin el ruido de cada año. Medirla es fácil; alargarla hacia el futuro supone que lo que la empujaba seguirá empujando igual. Y entre más lejos la alargas, más pesa ese supuesto.</p>
+        <p>Abajo, una tortillería inventada creció rápido al abrir y luego se fue llenando el barrio. Escoge cuántos años usas para medir la tendencia y qué tan lejos pronosticas.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Años usados para medir la tendencia: <output id="t-nout">6</output><input type="range" id="t-n" min="3" max="12" step="1" value="6"></label>
+        <label class="slider">Pronosticar a: <output id="t-hout">5 años</output><input type="range" id="t-h" min="1" max="12" step="1" value="5"></label>
+        <svg id="t-tool" viewBox="0 0 360 200" role="img" aria-label="Ventas de la tortillería, tendencia medida y pronóstico"></svg>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Ventas vistas</span><span><i style="background:var(--coral)"></i>Tendencia alargada</span><span><i style="background:var(--muted)"></i>Lo que pasó</span></div>
+        <div class="stats">
+          <div class="stat"><small>Pronóstico</small><span class="big" id="t-pron">—</span></div>
+          <div class="stat"><small>Lo que pasó</small><span class="big" id="t-real">—</span></div>
+          <div class="stat"><small>Error</small><span class="big" id="t-err">—</span></div>
+        </div>
+        <p class="fine">Kilos de tortilla al día. Con pocos años recientes, la tendencia hereda el arranque rápido; a horizontes largos, el error crece mucho más que el ruido.</p>
+        <span class="simu">Tortillería inventada: ventas simuladas con crecimiento que se frena.</span>
+      </div>
+<pre><span class="c"># Delegas el pronóstico; tú verificas qué supuesto lleva dentro.</span>
+import numpy as np
+anios, ventas = serie.index.values, serie.values
+pend, base = np.polyfit(anios[-6:], np.log(ventas[-6:]), 1)   <span class="c"># tendencia exponencial, últimos 6 años</span>
+print(f"crece {np.expm1(pend):.0%} al año")
+<span class="c"># Pregunta de verificación: ¿qué empuja ese crecimiento y por qué seguiría igual?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Serie de tiempo</dt><dd>Datos medidos en orden a lo largo del tiempo: consumo por año, ventas por día.</dd>
+        <dt>Tendencia</dt><dd>La dirección de fondo de la serie a largo plazo, separada del ruido y de los ciclos.</dd>
+        <dt>Extrapolar</dt><dd>Alargar la tendencia fuera del periodo que ya observaste.</dd>
+        <dt>Horizonte</dt><dd>Qué tan lejos en el futuro está lo que pronosticas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="t1" data-firma-paso="tendencia" data-apuesta="t1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges una empresa de luz de la región. ¿Firmas tu parte de las plantas 4 y 5?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Firmo: la demanda se duplica</button>
+        <button type="button" data-dec aria-pressed="false">Firmo menos y con revisión anual</button>
+        <button type="button" data-dec aria-pressed="false">No firmo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de alargar una tendencia…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-tendencia">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«Whoops»</h3>
+      <div class="escena" data-escena="planta" data-modo="despues" data-alt="Las torres se quedan a medias, la demanda real se aplana por debajo de la promesa y cae un letrero que dice WHOOPS"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="tendencia">—</b>. En 1976, <b>88 empresas</b> de luz y cooperativas firmaron por las plantas 4 y 5. El WPPSS vendió bonos para pagarlas durante los años siguientes.</p>
+        <p>La demanda no se duplicó. El comité de empresas de la región bajó su pronóstico de consumo para 1981–82 una y otra vez, y aun así se quedó arriba de lo que pasó:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Pronóstico de 1974</small><span class="big" data-hud="19,199 MW">—</span></div>
+        <div class="stat"><small>Consumo real</small><span class="big" data-hud="15,105 MW">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Los costos salieron de 3 a 4 veces lo estimado. En enero de 1982 se detuvo la obra de las plantas 4 y 5, y en 1983 el WPPSS dejó de pagar <b>2,250 millones de dólares</b> en bonos: el mayor impago de bonos municipales en la historia de Estados Unidos hasta entonces. De las cinco plantas, solo la 2 se terminó. En la región le pusieron un apodo a la sigla: «Whoops» («¡ups!»).</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> Que todos los pronósticos coincidieran no los hacía independientes: alargaban la misma tendencia con el mismo supuesto. Cuando la luz se encareció (pista 2 y pista 3), lo que empujaba la tendencia cambió.</p>
+      <p class="veredicto" data-veredicto="t1"></p>
+      <p class="veredicto" data-eco-frase="tendencia"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 8.</b> Una tendencia describe lo que ya pasó; no explica por qué. Para alargarla necesitas una razón para creer que la causa sigue ahí.</span></div>
+      <p class="frase">Antes de alargar una tendencia, pregunta qué la empuja y si va a seguir empujando.</p>
+      <p class="src">Fuentes: <a href="https://www.historylink.org/file/5482">HistoryLink, «Washington Public Power Supply System (WPPSS)»</a>; <a href="https://fhmagazine.org/financial-history-141-spring-2022/0057643001652783691/p22">Financial History, núm. 141 (2022)</a> (pronósticos del comité regional y firma de 1976); <a href="https://content.time.com/time/magazine/article/0,9171,926017,00.html">Time, «A $2.25 billion default looms»</a>; <a href="https://www.upi.com/Archives/1983/07/31/Giant-nuclear-plant-builder-collapses-into-record-bond-default/2761428472000/">UPI, 31 de julio de 1983</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-tendencia">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Abrimos otra sucursal?</h3>
+      <p class="body">Tacos Don Juan abrió hace 6 meses y sus ventas subieron 10 % cada mes. Paco quiere rentar un segundo local con contrato de 5 años, «porque a este ritmo en un año vendemos el triple». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="t2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="tendencia" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · REZAGO ============ -->
+  <article class="concepto" id="rezago" aria-labelledby="t-rez">
+    <div class="escena" data-escena="niebla" data-modo="antes" data-alt="Londres, diciembre de 1952: las chimeneas echan humo, llega una niebla espesa y se va; un tablero cuenta muertes por semana y las semanas siguientes quedan en gris con un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Antes de la clase 15</p>
+      <h2 id="t-rez">La niebla de diciembre</h2>
+      <p class="caso">Londres, diciembre de 1952 a febrero de 1953</p>
+      <div class="chips"><span class="chip lime">Rezago</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Del <b>5 al 9 de diciembre de 1952</b>, aire frío y quieto atrapa sobre Londres el humo de un millón de chimeneas de carbón. La niebla es tan espesa que no se ve la propia mano.</p>
+        <p>Los reportes médicos de las semanas siguientes cuentan unas <b>4,000 muertes</b> por la niebla. Luego la niebla se va. Pero en enero y febrero de 1953 las muertes en Londres siguen por encima de lo normal.</p>
+        <p>El Ministerio de Salud tiene que explicar esas muertes del invierno en un informe.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La niebla se fue el 9 de diciembre. ¿Las muertes de enero pueden ser suyas?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía a principios de 1953</h3>
+      <ol class="pistas">
+        <li>En el invierno de 1953 había influenza en Inglaterra, y la influenza mata más a viejos y enfermos del pulmón.</li>
+        <li>En febrero de 1953, el diputado Marcus Lipton dijo en el Parlamento que la niebla había causado unas 6,000 muertes y que 25,000 personas más habían pedido apoyo por enfermedad.</li>
+        <li>Las muertes subieron justo los días de la niebla, sobre todo por bronquitis, neumonía y problemas del corazón.</li>
+      </ol>
+      <p class="body">Pista 4: en un pueblo inventado hubo una semana de inundaciones (la semana 3). Las consultas por diarrea suben esa semana y siguen altas un tiempo. Escoge cuántas semanas cuentas.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Semanas que cuentas">
+          <button type="button" data-rs="1" aria-pressed="true">Solo esa semana</button>
+          <button type="button" data-rs="4">4 semanas</button>
+          <button type="button" data-rs="12">12 semanas</button>
+        </div>
+        <svg id="r-semanas" viewBox="0 0 360 180" role="img" aria-label="Consultas por semana en un pueblo inventado, con la semana de la inundación y las que cuentas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Exceso que cuentas</small><span class="big" id="r-cuentas">—</span></div>
+          <div class="stat"><small>Exceso total</small><span class="big" id="r-total">—</span></div>
+        </div>
+        <span class="simu">Pueblo inventado: el agua sucia sube las consultas esa semana y las sigue subiendo, cada vez menos, por semanas.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Dos sospechosos para las mismas semanas</h3>
+      <div class="body">
+        <p>En enero ya no hay niebla, pero sí influenza. Si las muertes de enero son de la influenza, la niebla «solo» mató a 4,000 y basta con advertir. Si son de la niebla, el problema es el carbón de cada casa y cada fábrica de Londres.</p>
+        <p>El informe tiene que decir a qué se deben.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rezago</h3>
+      <div class="body">
+        <p>Hay <b>rezago</b> cuando una causa en el tiempo <i>t</i> se nota en el tiempo <i>t + k</i>: días, semanas o meses después. Si solo comparas lo que pasa el mismo día, te pierdes el efecto. La forma de buscarlo es mover una serie contra la otra y ver en qué desfase se parecen más.</p>
+        <p>Abajo, una tienda inventada: días con promoción en redes (arriba) y visitas a la tienda (abajo). Mueve el rezago y busca el que mejor alinea las dos series.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Rezago: <output id="r-kout">0 días</output><input type="range" id="r-k" min="0" max="10" step="1" value="0"></label>
+        <svg id="r-tool" viewBox="0 0 360 200" role="img" aria-label="Promociones diarias y visitas a la tienda desplazadas por el rezago elegido"></svg>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="r-todos">Probar todos los rezagos</button></div>
+        <svg id="r-barras" viewBox="0 0 360 120" role="img" aria-label="Correlación para cada rezago de 0 a 10 días"></svg>
+        <div class="stats">
+          <div class="stat"><small>Correlación</small><span class="big" id="r-corr">—</span></div>
+          <div class="stat"><small>Mejor rezago</small><span class="big" id="r-mejor">—</span></div>
+        </div>
+        <span class="simu">Tienda inventada: las visitas responden a las promociones unos días después.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que probaste más de un rezago.</span>
+import pandas as pd
+for k in range(0, 15):
+    r = df["visitas"].corr(df["promos"].shift(k))   <span class="c"># promociones de hace k días</span>
+    print(k, round(r, 2))
+<span class="c"># Pregunta de verificación: ¿hay otra causa que se mueva con ese mismo rezago?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Rezago (lag)</dt><dd>Desfase entre una causa y el momento en que se nota su efecto.</dd>
+        <dt>shift(k)</dt><dd>Mover una serie k pasos en el tiempo para compararla con otra.</dd>
+        <dt>Correlación cruzada</dt><dd>La correlación entre dos series para cada rezago posible.</dd>
+        <dt>Exceso</dt><dd>Lo observado menos lo que se esperaba para esas fechas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rezago" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el estadístico del Ministerio. ¿A qué atribuye tu informe las muertes de enero y febrero?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">A la influenza</button>
+        <button type="button" data-dec aria-pressed="false">Separo niebla e influenza semana por semana</button>
+        <button type="button" data-dec aria-pressed="false">A la niebla, con rezago</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de cerrar la cuenta…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rezago">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Se lo cargaron a la influenza</h3>
+      <div class="escena" data-escena="niebla" data-modo="despues" data-alt="La niebla se va, pero las barras de muertes por semana siguen altas en enero y febrero"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="rezago">—</b>. Un informe preliminar del gobierno, que nunca se terminó, culpó de las muertes de enero y febrero a una epidemia de influenza.</p>
+        <p>En diciembre de 1953, el comité de contaminación presidido por Hugh Beaver mostró una gráfica: el humo y el dióxido de azufre subían y bajaban junto con las muertes diarias. Medio siglo después, Michelle Bell y Devra Davis rehicieron la cuenta con más datos:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>La semana de la niebla</small><span class="big" data-hud="~4,000">—</span></div>
+        <div class="stat"><small>Dic 1952 a feb 1953</small><span class="big" data-hud="~12,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Según Bell y Davis (2001), la influenza no alcanza a explicar las muertes de más de enero y febrero: la niebla siguió matando semanas después de irse. Reino Unido aprobó en 1956 la Ley de Aire Limpio, que creó zonas sin humo y reguló el carbón en casas y fábricas.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> La influenza sí existía, pero un segundo sospechoso no borra el primero: había que separar cuánto aporta cada uno semana por semana. Contar solo los días de la niebla dejaba fuera dos tercios del daño.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rezago"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Para la clase 15.</b> Llega con esta pregunta lista: cuando comparas una causa con su efecto, ¿en qué rezago los comparaste y por qué ese?</span></div>
+      <p class="frase">Antes de cerrar la cuenta, pregunta cuánto tarda en llegar el efecto.</p>
+      <p class="src">Fuentes: Bell y Davis, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1240556">«Reassessment of the lethal London fog of 1952»</a>, Environmental Health Perspectives (2001); <a href="https://www.londonmuseum.org.uk/collections/london-stories/the-great-smog-of-1952/">London Museum, «The Great Smog of 1952»</a>; <a href="https://en.wikipedia.org/wiki/Great_Smog">Wikipedia, «Great Smog of London»</a> (informe preliminar, Lipton e informe Beaver).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rezago">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Funcionaron los volantes?</h3>
+      <p class="body">Don Juan repartió volantes el lunes en las oficinas de la colonia. El lunes las ventas no cambiaron, y Paco dice que los volantes no sirvieron. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rezago" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · ESTACIONALIDAD ============ -->
+  <article class="concepto" id="estacion" aria-labelledby="t-est">
+    <div class="escena" data-escena="verano" data-modo="antes" data-alt="Asheville, 1948: un carrito de helados bajo el sol y un tablero donde las ventas de helado y los casos de polio suben juntos mes a mes hasta agosto"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 18</p>
+      <h2 id="t-est">Un verano en Asheville</h2>
+      <p class="caso">Asheville, Carolina del Norte, agosto de 1948</p>
+      <div class="chips"><span class="chip lime">Estacionalidad</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>1948 es el peor año de polio en la historia de Carolina del Norte. La enfermedad deja a niños paralizados y no hay vacuna. En agosto, la ciudad de Asheville está prácticamente cerrada por el brote.</p>
+        <p>El <b>5 de agosto</b>, el médico <b>Benjamin Sandler</b>, del hospital de veteranos de Oteen, dice al periódico que el brote se puede controlar en unas dos semanas con una dieta baja en azúcar y en harinas: <b>nada de helado, refrescos ni dulces</b>. Las agencias de noticias llevan la idea a todo el país.</p>
+        <p>Al día siguiente, la prensa le pregunta al oficial de salud del estado, <b>Roy Norton</b>, si respalda la dieta.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si la gente deja el helado en agosto y los casos bajan en septiembre, ¿la dieta funcionó?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en agosto de 1948</h3>
+      <ol class="pistas">
+        <li>Sandler tenía un experimento: decía que, al bajarles el azúcar en la sangre, sus conejos se infectaban de polio.</li>
+        <li>Año con año, la polio sube en verano y baja en invierno. El helado y los refrescos también se venden más en verano.</li>
+        <li>El presidente de la sociedad médica del condado, James Cherry, llamó «ridícula» la teoría.</li>
+      </ol>
+      <p class="body">Pista 4: dos series inventadas de una ciudad, mes a mes durante 3 años: ventiladores vendidos y piquetes de mosquito atendidos. Ninguna causa a la otra. Quítales la estacionalidad.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué series ves">
+          <button type="button" data-es="crudo" aria-pressed="true">Tal cual</button>
+          <button type="button" data-es="ajustado" aria-pressed="false">Sin estacionalidad</button>
+        </div>
+        <svg id="e-dos" viewBox="0 0 360 180" role="img" aria-label="Ventiladores vendidos y piquetes de mosquito atendidos, mes a mes"></svg>
+        <div class="legend"><span><i style="background:var(--amber)"></i>Ventiladores vendidos</span><span><i style="background:var(--coral)"></i>Piquetes atendidos</span></div>
+        <div class="stats">
+          <div class="stat"><small>Correlación</small><span class="big" id="e-corr">—</span></div>
+        </div>
+        <span class="simu">Ciudad inventada: dos series simuladas que solo comparten el calendario.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Los padres quieren algo que hacer hoy</h3>
+      <div class="body">
+        <p>Una dieta es barata y está en manos de cada familia. Si Norton la rechaza y funcionaba, cargará con los casos. Si la respalda y no funciona, en septiembre los casos bajarán de todos modos… y parecerá que sí.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Estacionalidad</h3>
+      <div class="body">
+        <p>La <b>estacionalidad</b> es un patrón que se repite con el calendario: cada verano, cada diciembre, cada lunes. Si no la tomas en cuenta, cualquier cosa que empieces justo antes de la bajada de temporada parecerá que funcionó. La comparación justa es contra el <b>mismo mes de otros años</b>, o contra la serie ya sin su patrón estacional.</p>
+        <p>Abajo, una tienda inventada de ventiladores lanza un anuncio de radio que <b>no hace nada</b>. Escoge en qué mes arranca y mira qué dirían dos comparaciones.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Mes en que arranca el anuncio">
+          <button type="button" data-em="4" aria-pressed="false">Mayo</button>
+          <button type="button" data-em="9" aria-pressed="true">Octubre</button>
+          <button type="button" data-em="11" aria-pressed="false">Diciembre</button>
+        </div>
+        <svg id="e-tool" viewBox="0 0 360 190" role="img" aria-label="Ventiladores vendidos por mes en dos años y el mes en que arranca el anuncio"></svg>
+        <div class="stats">
+          <div class="stat"><small>Antes contra después</small><span class="big" id="e-naive">—</span></div>
+          <div class="stat"><small>Contra el año pasado</small><span class="big" id="e-yoy">—</span></div>
+        </div>
+        <p class="fine">«Antes contra después»: los 2 meses siguientes al anuncio contra los 2 anteriores. «Contra el año pasado»: los mismos 2 meses siguientes contra esos meses un año antes.</p>
+        <span class="simu">Ventas simuladas con estacionalidad, en cientos; el anuncio no cambia nada.</span>
+      </div>
+<pre><span class="c"># Delegas la descomposición; tú verificas contra qué se compara.</span>
+from statsmodels.tsa.seasonal import seasonal_decompose
+partes = seasonal_decompose(ventas_mensuales, period=12)
+sin_temporada = ventas_mensuales - partes.seasonal
+cambio = ventas_mensuales.pct_change(12)   <span class="c"># mismo mes, un año antes</span>
+<span class="c"># Pregunta de verificación: ¿el cambio aparece también en años sin anuncio?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Estacionalidad</dt><dd>Patrón que se repite con el calendario: por mes, por día de la semana, por hora.</dd>
+        <dt>Ajuste estacional</dt><dd>Quitar a la serie su patrón de calendario para ver lo que cambia de verdad.</dd>
+        <dt>Comparación anual</dt><dd>Comparar un periodo con el mismo periodo del año anterior.</dd>
+        <dt>Correlación espuria</dt><dd>Dos series que se mueven juntas porque comparten una tercera cosa, como el calendario.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="estacion" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Roy Norton. ¿Qué le dices a la prensa?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Recomiendo la dieta en todo el estado</button>
+        <button type="button" data-dec aria-pressed="false">Ni la rechazo ni la respaldo</button>
+        <button type="button" data-dec aria-pressed="false">No la recomiendo sin compararla con otros veranos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de celebrar una baja…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-estacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La dieta se llevó el crédito</h3>
+      <div class="escena" data-escena="verano" data-modo="despues" data-alt="Llega el letrero de la dieta en agosto, las dos curvas bajan en otoño y al verano siguiente la polio vuelve a subir"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="estacion">—</b>. Norton dijo que no podía rechazar la dieta, pero que tampoco la respaldaría sin más investigación. La noticia ya corría por todo el país.</p>
+        <p>En su libro <i>Diet Prevents Polio</i> (1951), Sandler contó que las ventas de helado, dulces y refrescos se desplomaron esas semanas, y se dio el crédito de la bajada de otoño:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Casos en Carolina del N. 1948</small><span class="big" data-hud="2,516">—</span></div>
+        <div class="stat"><small>«Evitados», según Sandler</small><span class="big" data-hud="~3,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Esos casos «evitados» en EE. UU. entre el 7 de agosto y el 11 de septiembre los calculó él mismo, con un brote que, como cada año, bajaba al terminar el verano. La Fundación Nacional para la Parálisis Infantil señaló que la mayoría de sus conejos no se enfermó de polio y que un intento de repetir su experimento en la Universidad de Michigan, en 1941, había fallado. La polio no se frenó con dietas: se frenó con las vacunas, desde 1955.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> El experimento con conejos sonaba a ciencia, pero no se pudo repetir. Y la «prueba» del verano era el calendario: la polio y el helado suben y bajan juntos sin que uno cause al otro.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="estacion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 18.</b> Cada vez que alguien diga «desde que empezamos, bajó», revisa en qué mes empezó y qué pasó ese mismo mes en años anteriores.</span></div>
+      <p class="frase">Antes de celebrar una baja, compárala con el mismo mes de otros años.</p>
+      <p class="src">Fuentes: Thomas Calder, <a href="https://mountainx.com/?p=764371">Mountain Xpress (2020), sobre Sandler y el brote de 1948 en Asheville</a>; <a href="https://northcarolinahistory.org/encyclopedia/polio-in-north-carolina/">NC History, «Polio in North Carolina»</a>; <a href="https://en.wikipedia.org/wiki/Benjamin_P._Sandler">Wikipedia, «Benjamin P. Sandler»</a>; B. P. Sandler, <i>Diet Prevents Polio</i> (1951), para sus propias cifras.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-estacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La salsa de diciembre</h3>
+      <p class="body">Don Juan estrenó una salsa de chile morita el 1 de diciembre y las ventas de diciembre subieron 30 % contra noviembre. Paco ya quiere ponerla en todos los tacos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="estacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · ANOMALÍA TEMPORAL ============ -->
+  <article class="concepto" id="anomalia" aria-labelledby="t-ano">
+    <div class="escena" data-escena="calor" data-modo="antes" data-alt="Francia, agosto de 2003: techos de zinc bajo un cielo naranja, un termómetro que sube y una pantalla que dibuja las muertes diarias junto a la banda de lo esperado"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 18</p>
+      <h2 id="t-ano">Agosto en Francia</h2>
+      <p class="caso">Francia, del 1 al 20 de agosto de 2003</p>
+      <div class="chips"><span class="chip lime">Anomalía temporal</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Desde el <b>3 de agosto de 2003</b>, Francia vive un calor extremo que no afloja durante días. Es pleno periodo de vacaciones: medio país y buena parte del gobierno están fuera.</p>
+        <p>En la Dirección General de Salud, <b>Lucien Abenhaïm</b> recibe señales sueltas: urgencias llenas, una residencia de ancianos que reporta muertes, funerarias con más trabajo. El instituto de vigilancia sanitaria vigila sobre todo enfermedades infecciosas; nadie cuenta las muertes día por día.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>En agosto siempre muere gente. ¿Cómo sabes si este agosto es distinto?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que llegaba entre el 8 y el 11 de agosto</h3>
+      <ol class="pistas">
+        <li>Del 8 al 13 de agosto, el instituto de vigilancia sanitaria no reportó nada anormal.</li>
+        <li>El 10 de agosto, una residencia de ancianos de Suresnes, junto a París, avisó de muertes por el calor.</li>
+        <li>Las funerarias tenían cifras parciales de muertes de inicios de agosto, mucho más altas que de costumbre.</li>
+      </ol>
+      <p class="body">Pista 4: un año inventado de ventas diarias de antigripales en una farmacia, que vende más en invierno. En julio hay una semana rara. Escoge contra qué la comparas.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Contra qué comparas">
+          <button type="button" data-ab="anual" aria-pressed="true">Promedio del año</button>
+          <button type="button" data-ab="fecha" aria-pressed="false">Lo esperado para esa fecha</button>
+        </div>
+        <svg id="a-anio" viewBox="0 0 360 190" role="img" aria-label="Ventas diarias de un año inventado con la línea de comparación y las alertas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Días en alerta</small><span class="big" id="a-dias">—</span></div>
+          <div class="stat"><small>¿Ve la semana rara?</small><span class="big" id="a-ve">—</span></div>
+        </div>
+        <span class="simu">Farmacia inventada: ventas diarias simuladas; la semana rara de julio está por debajo de un invierno normal.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El dato llega tarde y a pedazos</h3>
+      <div class="body">
+        <p>Las actas de defunción tardan días en sumarse. Si esperas la cifra oficial, la ola ya pasó. Si das la alarma con datos parciales de funerarias y hospitales, te pueden acusar de sembrar pánico en pleno agosto.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Anomalía temporal</h3>
+      <div class="body">
+        <p>Una <b>anomalía temporal</b> es un valor muy lejos de lo que <b>se esperaba para ese momento</b>, dada la tendencia y la temporada, no muy lejos del promedio general. Se detecta con una banda: lo esperado para esa fecha, más o menos cierto número de desviaciones. Una banda angosta avisa antes pero da más falsas alarmas; y si el dato llega con retraso, la alarma también.</p>
+        <p>Abajo, la misma farmacia inventada en verano, con lo esperado para cada fecha. Un brote de gripe de verano le sube las ventas. Mueve la banda y el retraso del dato.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Ancho de la banda: <output id="a-kout">2 desviaciones</output><input type="range" id="a-k" min="1" max="4" step="0.5" value="2"></label>
+        <label class="slider">Días que tarda en llegar el dato: <output id="a-rout">0</output><input type="range" id="a-r" min="0" max="10" step="1" value="0"></label>
+        <svg id="a-tool" viewBox="0 0 360 190" role="img" aria-label="Junio a agosto de la farmacia inventada, con la banda de lo esperado y las alertas"></svg>
+        <div class="stats">
+          <div class="stat"><small>Falsas alarmas</small><span class="big" id="a-falsas">—</span></div>
+          <div class="stat"><small>Te enteras el día</small><span class="big" id="a-dia">—</span></div>
+          <div class="stat"><small>Ventas de más sin ver</small><span class="big" id="a-antes">—</span></div>
+        </div>
+        <p class="fine">Del 1 de junio al 31 de agosto. El brote empieza el día 40. «Ventas de más sin ver»: exceso acumulado hasta el día en que te enteras.</p>
+        <span class="simu">Farmacia inventada: ventas diarias simuladas.</span>
+      </div>
+<pre><span class="c"># Delegas la vigilancia; tú verificas contra qué se mide "raro".</span>
+esperado = historico.groupby("dia_del_anio")["ventas"].mean()
+desv = historico.groupby("dia_del_anio")["ventas"].std()
+z = (hoy["ventas"] - esperado[hoy.dia_del_anio]) / desv[hoy.dia_del_anio]
+alerta = z > 2
+<span class="c"># Pregunta de verificación: ¿con cuántos días de retraso llega cada fuente?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Anomalía</dt><dd>Un valor que se sale mucho de lo esperado.</dd>
+        <dt>Línea base</dt><dd>Lo esperado para cada fecha según años anteriores: la tendencia más la temporada.</dd>
+        <dt>Umbral</dt><dd>Qué tan lejos de la línea base tiene que estar un valor para dar alerta.</dd>
+        <dt>Falsa alarma</dt><dd>Una alerta en un día que en realidad era normal.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="anomalia" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es lunes 11 de agosto y diriges la vigilancia de salud. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Espero el reporte del instituto de vigilancia</button>
+        <button type="button" data-dec aria-pressed="false">Doy la alarma con funerarias y hospitales</button>
+        <button type="button" data-dec aria-pressed="false">Pido contar las muertes día por día antes de decidir</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para saber si un día es raro…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-anomalia">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>15,000 muertes de más</h3>
+      <div class="escena" data-escena="calor" data-modo="despues" data-alt="La línea de muertes diarias se dispara muy por encima de la banda de lo esperado y parpadea una alerta"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="anomalia">—</b>. Según su propio testimonio ante el Senado, Abenhaïm dimensionó la crisis hasta el <b>13 de agosto</b>, con las cifras de las funerarias; ese día habló en televisión de 3,000 muertes de más. Renunció el 18 de agosto, criticando un sistema de alerta fragmentado.</p>
+        <p>El conteo del INSERM, con datos de todo el país, comparó cada día con lo esperado:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Muertes de más, 1 al 20 ago</small><span class="big" data-hud="~15,000">—</span></div>
+        <div class="stat"><small>Sobre lo esperado</small><span class="big" data-hud="+60 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El exceso empezó el 4 de agosto, tocó su pico el 12 y volvió a lo normal hacia el 19. Entre las personas de 75 años o más, fue de +70 %. Las señales existían desde la primera semana; lo que faltaba era un sistema que comparara cada día con lo esperado para esa fecha.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> «El instituto no reporta nada anormal» sonaba a buena noticia, pero ese instituto no contaba muertes por día. La ausencia de alarma venía de no medir, no de que todo estuviera bien.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="anomalia"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Después de la clase 18.</b> Una anomalía solo existe frente a una línea base. Antes de decir «todo normal», pregunta qué se está midiendo, contra qué y con cuántos días de retraso.</span></div>
+      <p class="frase">Una anomalía se mide contra lo esperado para esa fecha, no contra el promedio.</p>
+      <p class="src">Fuentes: <a href="https://www.senat.fr/commission/missions/canicule/canicule031215.html">Senado de Francia, audiencia de la misión sobre la canícula (10 dic 2003)</a>; <a href="https://www.larousse.fr/archives/journaux_annee/2004/51/un_ete_meurtrier">Larousse, «Un été meurtrier»</a>; <a href="https://www.futura-sciences.com/sante/actualites/vie-canicule-impact-vague-chaleur-mortalite-2542/">Futura-Sciences, sobre el estudio del INSERM</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-anomalia">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Martes malo?</h3>
+      <p class="body">Este martes la taquería vendió 180 tacos, 40 % menos que el promedio de la semana. Paco ya habla de cambiar al taquero. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="anomalia" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 9 · Series de tiempo</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    t1: { a: 2, opts: [
+      "Muy seguro: lleva décadas pasando así",
+      "Nada seguro: la demanda es imposible de prever",
+      "Tanto como dure lo que la empujaba",
+      "Lo que diga la hoja de cálculo con más pestañas" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La hoja tiene 47 pestañas y ninguna se llama «supuestos». " + REGISTRADA] },
+    t2: { a: 1, opts: [
+      "Rentarlo ya: 10 % al mes es la tendencia",
+      "Ver qué empuja la subida y probar escenarios",
+      "Mandar un correo con copia a toda la familia",
+      "No abrirlo: ninguna tendencia dura cinco años" ],
+      fb: ["Seis meses de un local nuevo traen el arranque de la novedad. Alargar 10 % al mes por 5 años supone que la colonia nunca se llena.", "Eso. Pregunta qué empuja la subida y si va a seguir; luego compara el contrato contra un escenario donde el crecimiento se frena.", "Contestaron 14 personas «de acuerdo» y nadie leyó el anexo.", "Tampoco: la tendencia sirve, pero con su porqué y con escenarios, no sola."] },
+    r1: { a: 1, opts: [
+      "No: sin niebla ya no hay daño",
+      "Sí: el daño al pulmón mata después",
+      "Solo si murieron en las mismas calles",
+      "Lo dirá el sello de recibido del oficio" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El sello dice «recibido», nada más. " + REGISTRADA] },
+    r2: { a: 3, opts: [
+      "Darle la razón a Paco: el lunes no cambió nada",
+      "Repartir el doble de volantes el próximo lunes",
+      "Pedir el reporte a color para que se vea mejor",
+      "Medir varios días, contra semanas sin volantes" ],
+      fb: ["Un volante se lee, se guarda y se usa días después. Medir solo el lunes deja fuera el efecto.", "Si no sabes si el primero sirvió, el doble tampoco te lo dirá.", "Quedó precioso. Sigue midiendo solo el lunes.", "Eso: el efecto puede llegar con rezago. Mira varios días después y compáralo con semanas parecidas sin volantes."] },
+    e1: { a: 3, opts: [
+      "Sí: bajó justo después de dejar el helado",
+      "Sí, siempre que la baja sea grande",
+      "Solo si lo confirma un experimento",
+      "No: la polio baja cada septiembre igual" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    e2: { a: 0, opts: [
+      "Comparar con diciembres pasados, no con noviembre",
+      "Ponerla en todos los tacos: 30 % es mucho",
+      "Quitarla: en enero seguro bajan las ventas",
+      "Esperar a que alguien conteste el chat del equipo" ],
+      fb: ["Eso. Diciembre trae posadas y aguinaldo: la comparación justa es contra diciembres pasados, o con la serie ya sin temporada.", "Diciembre siempre sube. Parte de ese 30 % es calendario, no salsa.", "Enero baja cada año; culpar a la salsa sería el mismo error al revés.", "En el chat solo hay stickers de buenos días."] },
+    a1: { a: 0, opts: [
+      "Contra lo que muere esos días otros años",
+      "Contra el promedio de todo el año",
+      "Cuando los periódicos hablen de eso",
+      "Con el informe trimestral, que sale en noviembre" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El informe trimestral se atrasó un trimestre. " + REGISTRADA] },
+    a2: { a: 2, opts: [
+      "Cambiar al taquero: 40 % menos es muchísimo",
+      "Mover la reunión del martes al miércoles",
+      "Compararlo con otros martes, no con la semana",
+      "Ignorarlo: un solo día no significa nada" ],
+      fb: ["Los martes suelen ser flojos; contra el promedio de la semana, cualquier martes parece desastre.", "Ahora el miércoles también parece flojo.", "Eso. Lo raro se mide contra lo esperado para ese día de la semana, no contra el promedio.", "A veces un día sí significa algo; lo que falta es compararlo con lo que se esperaba de ese día."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+  // generador con semilla: los datos simulados no cambian entre visitas
+  const semilla = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gaussR = (rr) => { let u = 0, v = 0; while (!u) u = rr(); while (!v) v = rr(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const corr = (a, b) => { const n = a.length, ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
+  const ejes = (svg, W, H, L, Rr, T, B, ymin, ymax, ticks, fmtY = (v) => fmt(v)) => { const Y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B); ticks.forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 5, Y(v) + 4, fmtY(v), { "text-anchor": "end", "font-size": 10 }); }); return Y; };
+  const linea = (svg, pts, color, w = 2, extra = {}) => sv("path", Object.assign({ d: pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1)).join(""), fill: "none", stroke: color, "stroke-width": w, "stroke-linejoin": "round" }, extra), svg);
+  const signo = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d);
+
+  // ---------- 1 · Tendencia ----------
+  // Pista 4: 15 años de un pueblo inventado; tres formas de alargar la tendencia.
+  const rT = semilla(7);
+  const agua = Array.from({ length: 15 }, (_, i) => 100 * Math.pow(1.06, i) * (1 + 0.03 * gaussR(rT)));
+  const ajusta = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return [my - b * mx, b]; };
+  const xs15 = agua.map((_, i) => i);
+  const [aR, bR] = ajusta(xs15, agua), [aE, bE] = ajusta(xs15, agua.map(Math.log));
+  const FORMAS = {
+    recta: (t) => aR + bR * t,
+    duplica: (t) => Math.exp(aE + bE * t),
+    frena: (t) => { const k = Math.exp(aE + bE * 14); return t <= 14 ? Math.exp(aE + bE * t) : k * (1 + 0.6 * (1 - Math.exp(-(t - 14) * 0.12 / 0.6))); },
+  };
+  let forma = "duplica";
+  function dibujaForma() {
+    const svg = $("#t-forma"); svg.replaceChildren();
+    const W = 360, H = 190, L = 38, Rr = 10, T = 14, B = 24, X = (t) => L + (t / 24) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 50, 450, [100, 200, 300, 400]);
+    sv("rect", { x: X(14.5), y: T, width: X(24) - X(14.5), height: H - T - B, fill: css("--amber-soft") }, svg);
+    txt(svg, X(19.5), T + 12, "futuro", { "font-size": 10, fill: css("--amber") });
+    Object.keys(FORMAS).forEach((f) => { const pts = []; for (let t = 0; t <= 24; t += 0.5) pts.push([X(t), Y(Math.min(450, FORMAS[f](t)))]); linea(svg, pts, f === forma ? css("--coral") : css("--muted"), f === forma ? 2.5 : 1.2, f === forma ? {} : { "stroke-dasharray": "4 3", opacity: 0.7 }); });
+    agua.forEach((v, i) => sv("rect", { x: X(i) - 3, y: Y(v) - 3, width: 6, height: 6, fill: css("--teal") }, svg));
+    [0, 5, 10, 15, 20, 24].forEach((t) => txt(svg, X(t), H - 8, "año " + (t + 1), { "font-size": 10, "text-anchor": t === 24 ? "end" : t ? "middle" : "start" }));
+    hud($("#t-f25"), fmt(FORMAS[forma](24)));
+    const err = agua.reduce((s, v, i) => s + Math.abs(FORMAS[forma](i) - v) / v, 0) / agua.length;
+    hud($("#t-ajuste"), "±" + num(err * 100, 1) + " %");
+  }
+  $$("[data-tf]").forEach((b) => (b.onclick = () => { forma = b.dataset.tf; $$("[data-tf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaForma(); }));
+  dibujaForma();
+
+  // Herramienta: tortillería inventada con crecimiento que se frena (logística) y ruido.
+  const rT2 = semilla(11);
+  const tort = Array.from({ length: 26 }, (_, i) => 400 / (1 + Math.exp(-(i - 6) / 2.2)) * (1 + 0.04 * gaussR(rT2)));
+  const HOY = 13; // años vistos: 0..13
+  function dibujaTort() {
+    const n = +$("#t-n").value, h = +$("#t-h").value;
+    $("#t-nout").textContent = n; $("#t-hout").textContent = h === 1 ? "1 año" : `${h} años`;
+    const xs = [], ys = []; for (let i = HOY - n + 1; i <= HOY; i++) { xs.push(i); ys.push(Math.log(tort[i])); }
+    const [a, b] = ajusta(xs, ys), pron = (t) => Math.exp(a + b * t);
+    const svg = $("#t-tool"); svg.replaceChildren();
+    const W = 360, H = 200, L = 40, Rr = 10, T = 14, B = 24, X = (t) => L + (t / 25) * (W - L - Rr), ymax = 1000;
+    const Y = ejes(svg, W, H, L, Rr, T, B, 0, ymax, [0, 250, 500, 750, 1000]);
+    sv("rect", { x: X(HOY - n + 0.5), y: T, width: X(HOY + 0.5) - X(HOY - n + 0.5), height: H - T - B, fill: css("--teal-soft") }, svg);
+    const fut = []; for (let t = HOY - n + 1; t <= HOY + h; t += 0.25) fut.push([X(t), Y(Math.min(ymax, pron(t)))]);
+    linea(svg, fut, css("--coral"), 2.5);
+    const real = []; for (let t = HOY; t <= Math.min(25, HOY + h); t++) real.push([X(t), Y(tort[t])]);
+    linea(svg, real, css("--muted"), 2, { "stroke-dasharray": "5 3" });
+    tort.slice(0, HOY + 1).forEach((v, i) => sv("rect", { x: X(i) - 3, y: Y(v) - 3, width: 6, height: 6, fill: css("--teal") }, svg));
+    const tf = HOY + h; sv("line", { x1: X(tf), x2: X(tf), y1: T, y2: H - B, stroke: css("--ink"), "stroke-dasharray": "2 3" }, svg);
+    [0, 5, 10, 15, 20, 25].forEach((t) => txt(svg, X(t), H - 8, "año " + t, { "font-size": 10, "text-anchor": t === 25 ? "end" : t ? "middle" : "start" }));
+    txt(svg, L, 10, "Kilos al día", { "text-anchor": "start", "font-size": 10 });
+    const p = pron(tf), r = tort[tf];
+    hud($("#t-pron"), fmt(p) + " kg"); hud($("#t-real"), fmt(r) + " kg"); hud($("#t-err"), signo((p - r) / r * 100) + " %");
+  }
+  $("#t-n").addEventListener("input", dibujaTort); $("#t-h").addEventListener("input", dibujaTort); dibujaTort();
+
+  // ---------- 2 · Rezago ----------
+  // Pista 4: 20 semanas; base 100 muertes; episodio en la semana 3 con exceso que decae.
+  const rR = semilla(3);
+  const exc = (w) => (w < 3 ? 0 : Math.round(300 * Math.pow(0.78, w - 3)));
+  const sem = Array.from({ length: 20 }, (_, w) => 100 + exc(w) + Math.round(6 * gaussR(rR)));
+  let rs = 1;
+  function dibujaSemanas() {
+    const svg = $("#r-semanas"); svg.replaceChildren();
+    const W = 360, H = 180, L = 36, Rr = 8, T = 12, B = 24, bw = (W - L - Rr) / 20;
+    const Y = ejes(svg, W, H, L, Rr, T, B, 0, 420, [0, 100, 200, 300, 400]);
+    sv("line", { x1: L, x2: W - Rr, y1: Y(100), y2: Y(100), stroke: css("--coral"), "stroke-dasharray": "4 3", "stroke-width": 1.5 }, svg);
+    sem.forEach((v, w) => { const cuenta = w >= 3 && w < 3 + rs; sv("rect", { x: L + w * bw + 2, y: Y(v), width: bw - 4, height: Y(0) - Y(v), fill: cuenta ? css("--teal") : css("--muted"), opacity: cuenta ? 1 : 0.45 }, svg); });
+    txt(svg, L + 3.5 * bw, H - 8, "episodio", { "font-size": 10 }); txt(svg, W - Rr, H - 8, "semana 20", { "text-anchor": "end", "font-size": 10 });
+    txt(svg, W - Rr, Y(100) - 5, "normal: 100", { "text-anchor": "end", fill: css("--coral"), "font-size": 10, "font-weight": 700 });
+    let c = 0, tot = 0; for (let w = 3; w < 20; w++) { tot += exc(w); if (w < 3 + rs) c += exc(w); }
+    hud($("#r-cuentas"), fmt(c)); hud($("#r-total"), fmt(tot));
+  }
+  $$("[data-rs]").forEach((b) => (b.onclick = () => { rs = +b.dataset.rs; $$("[data-rs]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaSemanas(); }));
+  dibujaSemanas();
+
+  // Herramienta: 60 días; ingresos responden a la contaminación con rezago de 3 días (repartido).
+  const rR2 = semilla(19), DIAS = 60, LAG = 3;
+  const cont = Array.from({ length: DIAS }, () => (rR2() < 0.12 ? 60 + 40 * rR2() : 15 + 10 * rR2()));
+  const ingr = cont.map((_, t) => { let s = 20; [[LAG - 1, 0.25], [LAG, 0.5], [LAG + 1, 0.25]].forEach(([k, w]) => { if (t - k >= 0) s += 0.6 * w * cont[t - k]; }); return s + 4 * gaussR(rR2); });
+  const corrK = (k) => corr(ingr.slice(k), cont.slice(0, DIAS - k));
+  function dibujaRezago() {
+    const k = +$("#r-k").value; $("#r-kout").textContent = k === 1 ? "1 día" : `${k} días`;
+    const svg = $("#r-tool"); svg.replaceChildren();
+    const W = 360, H = 200, L = 10, Rr = 10, X = (t) => L + (t / (DIAS - 1)) * (W - L - Rr);
+    const Yc = (v) => 14 + (1 - v / 100) * 70, Yi = (v) => 112 + (1 - (v - 15) / 60) * 70;
+    cont.forEach((v, t) => { const x = X(t + k); if (x <= W - Rr) sv("rect", { x: x - 2, y: Yc(v), width: 4, height: 84 - Yc(v), fill: css("--amber") }, svg); });
+    linea(svg, ingr.map((v, t) => [X(t), Yi(v)]), css("--teal"), 2);
+    txt(svg, L, 10, k ? `Promociones, movidas ${k} día${k > 1 ? "s" : ""} adelante` : "Promociones del mismo día", { "text-anchor": "start", "font-size": 10 });
+    txt(svg, L, 106, "Visitas a la tienda", { "text-anchor": "start", "font-size": 10 });
+    txt(svg, W - Rr, H - 6, "día 60", { "text-anchor": "end", "font-size": 10 });
+    hud($("#r-corr"), num(corrK(k), 2));
+  }
+  function barrasRezago() {
+    const svg = $("#r-barras"); svg.replaceChildren();
+    const W = 360, H = 120, L = 30, Rr = 8, T = 10, B = 22, bw = (W - L - Rr) / 11;
+    const cs = Array.from({ length: 11 }, (_, k) => corrK(k)), mejor = cs.indexOf(Math.max(...cs));
+    const Y = ejes(svg, W, H, L, Rr, T, B, -0.2, 1, [0, 0.5, 1], (v) => num(v, 1));
+    cs.forEach((c, k) => { const r = sv("rect", { x: L + k * bw + 3, y: Math.min(Y(c), Y(0)), width: bw - 6, height: Math.abs(Y(0) - Y(c)), fill: k === mejor ? css("--coral") : css("--teal") }, svg); txt(svg, L + k * bw + bw / 2, H - 6, k, { "font-size": 10 }); if (!REDUCIR) { r.style.transformBox = "fill-box"; r.style.transformOrigin = "50% 100%"; r.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 300, delay: k * 50, easing: "steps(5,end)", fill: "backwards" }); } });
+    hud($("#r-mejor"), `${mejor} días`);
+  }
+  $("#r-k").addEventListener("input", dibujaRezago); $("#r-todos").onclick = barrasRezago; dibujaRezago();
+
+  // ---------- 3 · Estacionalidad ----------
+  const rE = semilla(23), MESES = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  const calorM = (m) => 0.5 - 0.5 * Math.cos(((m % 12) - 1.5) / 12 * 2 * Math.PI);
+  const pal = Array.from({ length: 36 }, (_, m) => 200 + 600 * calorM(m) + 50 * gaussR(rE));
+  const cas = Array.from({ length: 36 }, (_, m) => 10 + 80 * calorM(m) ** 2 + 8 * gaussR(rE));
+  const quitaTemp = (s) => { const prom = Array.from({ length: 12 }, (_, k) => (s[k] + s[k + 12] + s[k + 24]) / 3), media = s.reduce((a, b) => a + b, 0) / s.length; return s.map((v, m) => v - prom[m % 12] + media); };
+  let es = "crudo";
+  function dibujaDos() {
+    const svg = $("#e-dos"); svg.replaceChildren();
+    const W = 360, H = 180, L = 10, Rr = 10, T = 14, B = 22, X = (m) => L + (m / 35) * (W - L - Rr);
+    const a = es === "crudo" ? pal : quitaTemp(pal), b = es === "crudo" ? cas : quitaTemp(cas);
+    const esc = (s) => { const mn = Math.min(...s), mx = Math.max(...s); return (v) => T + (1 - (v - mn) / (mx - mn || 1)) * (H - T - B); };
+    const Ya = es === "crudo" ? esc(pal) : esc(pal), Yb = es === "crudo" ? esc(cas) : esc(cas);
+    [12, 24].forEach((m) => sv("line", { x1: X(m - 0.5), x2: X(m - 0.5), y1: T, y2: H - B, stroke: css("--line") }, svg));
+    linea(svg, a.map((v, m) => [X(m), Ya(v)]), css("--amber"), 2.2); linea(svg, b.map((v, m) => [X(m), Yb(v)]), css("--coral"), 2.2);
+    ["año 1", "año 2", "año 3"].forEach((s, i) => txt(svg, X(i * 12 + 5.5), H - 6, s, { "font-size": 10 }));
+    hud($("#e-corr"), num(corr(a, b), 2));
+  }
+  $$("[data-es]").forEach((bt) => (bt.onclick = () => { es = bt.dataset.es; $$("[data-es]").forEach((x) => x.setAttribute("aria-pressed", String(x === bt))); dibujaDos(); }));
+  dibujaDos();
+
+  // Herramienta: campaña sin efecto en el año 2 (meses 12..23).
+  const rE2 = semilla(29), vent = Array.from({ length: 24 }, (_, m) => 10 + 80 * calorM(m) ** 2 + 2.5 * gaussR(rE2));
+  let em = 9;
+  function dibujaCampania() {
+    const svg = $("#e-tool"); svg.replaceChildren();
+    const W = 360, H = 190, L = 34, Rr = 8, T = 18, B = 36, bw = (W - L - Rr) / 24;
+    const Y = ejes(svg, W, H, L, Rr, T, B, 0, 110, [0, 50, 100]);
+    const ini = 12 + em;
+    vent.forEach((v, m) => { const post = m >= ini && m < ini + 2, pre = m >= ini - 2 && m < ini, anterior = m >= ini - 12 && m < ini - 10; sv("rect", { x: L + m * bw + 1.5, y: Y(v), width: bw - 3, height: Y(0) - Y(v), fill: post ? css("--coral") : pre ? css("--amber") : anterior ? css("--navy") : css("--muted"), opacity: post || pre || anterior ? 1 : 0.35 }, svg); txt(svg, L + m * bw + bw / 2, H - 22, MESES[m % 12], { "font-size": 9 }); });
+    sv("line", { x1: L + ini * bw, x2: L + ini * bw, y1: T - 8, y2: H - B, stroke: css("--ink"), "stroke-width": 2 }, svg);
+    txt(svg, L + ini * bw + 3, T - 2, "anuncio", { "text-anchor": "start", "font-size": 10, fill: css("--ink"), "font-weight": 700 });
+    txt(svg, L + 6 * bw, H - 6, "año 1", { "font-size": 10 }); txt(svg, L + 18 * bw, H - 6, "año 2", { "font-size": 10 }); sv("line", { x1: L + 12 * bw, x2: L + 12 * bw, y1: H - 30, y2: H - 2, stroke: css("--line") }, svg);
+    const s = (a, b) => vent.slice(a, b).reduce((x, y) => x + y, 0);
+    const naive = (s(ini, ini + 2) - s(ini - 2, ini)) / s(ini - 2, ini) * 100, yoy = (s(ini, ini + 2) - s(ini - 12, ini - 10)) / s(ini - 12, ini - 10) * 100;
+    hud($("#e-naive"), signo(naive) + " %"); hud($("#e-yoy"), signo(yoy) + " %");
+  }
+  $$("[data-em]").forEach((b) => (b.onclick = () => { em = +b.dataset.em; $$("[data-em]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaCampania(); }));
+  dibujaCampania();
+
+  // ---------- 4 · Anomalía temporal ----------
+  const rA = semilla(31), D = 365, RARA0 = 191; // semana rara: 11 al 17 de julio (días 191 a 197)
+  const esperadoA = (d) => 100 + 30 * Math.cos((d / 365) * 2 * Math.PI);
+  const DESV = 8;
+  const muertes = Array.from({ length: D }, (_, d) => esperadoA(d) + DESV * gaussR(rA) + (d >= RARA0 && d < RARA0 + 7 ? 38 : 0));
+  let ab = "anual";
+  function dibujaAnio() {
+    const svg = $("#a-anio"); svg.replaceChildren();
+    const W = 360, H = 190, L = 32, Rr = 8, T = 14, B = 22, X = (d) => L + (d / (D - 1)) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 35, 170, [60, 100, 140]);
+    const media = muertes.reduce((a, b) => a + b, 0) / D, sdG = Math.sqrt(muertes.reduce((a, b) => a + (b - media) ** 2, 0) / D);
+    const umbral = (d) => (ab === "anual" ? media + 2 * sdG : esperadoA(d) + 2 * 1.5 * DESV);
+    sv("rect", { x: X(RARA0) - 2, y: T, width: X(RARA0 + 7) - X(RARA0) + 4, height: H - T - B, fill: css("--amber-soft") }, svg);
+    linea(svg, muertes.map((v, d) => [X(d), Y(v)]), css("--teal"), 1.2);
+    linea(svg, Array.from({ length: D }, (_, d) => [X(d), Y(umbral(d))]), css("--coral"), 2, { "stroke-dasharray": "5 3" });
+    let dias = 0, ve = false;
+    muertes.forEach((v, d) => { if (v > umbral(d)) { dias++; if (d >= RARA0 && d < RARA0 + 7) ve = true; sv("rect", { x: X(d) - 1.5, y: H - B - 7, width: 3, height: 5, fill: css("--coral") }, svg); } });
+    ["ene", "abr", "jul", "oct"].forEach((s, i) => txt(svg, X(i * 91), H - 4, s, { "text-anchor": i ? "middle" : "start", "font-size": 10 }));
+    txt(svg, W - Rr, 10, "- - umbral de alerta", { "text-anchor": "end", fill: css("--coral"), "font-size": 10, "font-weight": 700 });
+    hud($("#a-dias"), String(dias)); hud($("#a-ve"), ve ? "SÍ" : "NO");
+  }
+  $$("[data-ab]").forEach((b) => (b.onclick = () => { ab = b.dataset.ab; $$("[data-ab]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); dibujaAnio(); }));
+  dibujaAnio();
+
+  // Herramienta: 92 días (1 jun a 31 ago); ola que empieza el día 40, sube y baja en 16 días.
+  const rA2 = semilla(41), V = 92, OLA = 40;
+  const espV = () => 100;
+  const olaV = (d) => (d < OLA ? 0 : d < OLA + 8 ? (d - OLA + 1) * 9 : d < OLA + 16 ? (OLA + 16 - d) * 9 : 0);
+  const verano = Array.from({ length: V }, (_, d) => espV(d) + DESV * gaussR(rA2) + olaV(d));
+  function dibujaVerano() {
+    const k = +$("#a-k").value, ret = +$("#a-r").value;
+    $("#a-kout").textContent = `${num(k, k % 1 ? 1 : 0)} desviaciones`; $("#a-rout").textContent = ret === 1 ? "1 día" : `${ret} días`;
+    const svg = $("#a-tool"); svg.replaceChildren();
+    const W = 360, H = 190, L = 32, Rr = 8, T = 14, B = 22, X = (d) => L + (d / (V - 1)) * (W - L - Rr);
+    const Y = ejes(svg, W, H, L, Rr, T, B, 60, 190, [80, 120, 160]);
+    sv("rect", { x: L, y: Y(100 + k * DESV), width: W - L - Rr, height: Y(100 - k * DESV) - Y(100 + k * DESV), fill: css("--teal-soft") }, svg);
+    sv("line", { x1: L, x2: W - Rr, y1: Y(100), y2: Y(100), stroke: css("--teal-dark"), "stroke-dasharray": "4 3" }, svg);
+    linea(svg, verano.map((v, d) => [X(d), Y(v)]), css("--ink"), 1.4);
+    let falsas = 0, primera = null;
+    verano.forEach((v, d) => { if (v > 100 + k * DESV) { const real = olaV(d) > 0; if (!real) falsas++; else if (primera === null) primera = d; sv("rect", { x: X(d) - 2, y: Y(v) - 2, width: 4, height: 4, fill: real ? css("--coral") : css("--amber") }, svg); } });
+    const entera = primera === null ? null : Math.min(V - 1, primera + ret);
+    if (entera !== null) { sv("line", { x1: X(entera), x2: X(entera), y1: T, y2: H - B, stroke: css("--coral"), "stroke-width": 2 }, svg); txt(svg, X(entera) + 3, T + 8, "te enteras", { "text-anchor": "start", fill: css("--coral"), "font-size": 10, "font-weight": 700 }); }
+    ["1 jun", "1 jul", "1 ago", "31 ago"].forEach((s, i) => txt(svg, X([0, 30, 61, 91][i]), H - 6, s, { "text-anchor": i === 3 ? "end" : i ? "middle" : "start", "font-size": 10 }));
+    let acum = 0; if (entera !== null) for (let d = OLA; d <= entera; d++) acum += olaV(d);
+    hud($("#a-falsas"), String(falsas)); hud($("#a-dia"), entera === null ? "nunca" : String(entera + 1)); hud($("#a-antes"), entera === null ? "todas" : fmt(acum));
+  }
+  $("#a-k").addEventListener("input", dibujaVerano); $("#a-r").addEventListener("input", dibujaVerano); dibujaVerano();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

@@ -210,6 +210,35 @@ def strip_catalog_hashes(value: object) -> None:
             strip_catalog_hashes(child)
 
 
+LESSONS = ROOT / "lecciones"
+LESSON_STAMP = "<style data-student-layout></style>"
+
+
+def publish_lessons() -> int:
+    """Lecciones del formato nuevo: lecciones/nivel-NN/tK-*/ → labs/level-N/lecciones/tK-*/.
+
+    Viven bajo labs/level-N para que la puerta de pago de Cloudflare (niveles 3+) las cubra
+    igual que al resto del nivel. celebracion.js tiene una sola copia en lecciones/comun/ y
+    se copia junto a cada lección que la carga, así la ruta relativa de la lección no cambia.
+    """
+    index = json.loads((LESSONS / "lecciones.json").read_text(encoding="utf-8"))
+    shared = LESSONS / "comun" / "celebracion.js"
+    for lesson in index["lecciones"]:
+        source = LESSONS / lesson["carpeta"]
+        destination = BUILD / "labs" / f"level-{lesson['nivel']}" / "lecciones" / source.name
+        if destination.exists():
+            raise SystemExit(f"La lección {lesson['carpeta']} chocaría con {destination}")
+        shutil.copytree(source, destination)
+        page = destination / "index.html"
+        text = page.read_text(encoding="utf-8")
+        if "</head>" not in text:
+            raise SystemExit(f"{lesson['carpeta']}: index.html sin </head>")
+        page.write_text(text.replace("</head>", f"{LESSON_STAMP}</head>", 1), encoding="utf-8")
+        if lesson["celebracion"]:
+            shutil.copy2(shared, destination / "celebracion.js")
+    return len(index["lecciones"])
+
+
 def main(*, docente: bool = False) -> None:
     global BUILD
     BUILD = (ROOT / ("_site_docente" if docente else "_site")).resolve()
@@ -249,6 +278,8 @@ def main(*, docente: bool = False) -> None:
             level.pop("validation", None)
         levels.append(level)
         validations.append(validation)
+
+    publish_lessons()
 
     # Piloto UX: experiencia narrativa alternativa, sin reemplazar el Nivel 1 clásico.
     # Se publica como una ruta independiente tanto en Cloudflare como en GitHub Pages.

@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 6 · Preparación de variables</title>
+<meta name="claude:search" content="Lección del curso The Agentic Data Scientist sobre codificación de categorías, escalado de variables y fuga de datos, con tres casos reales (la ecuación eGFR de 2021, el Índice de Desarrollo Humano 2010, la predicción de guerras civiles), escenas de 8 bits y simuladores interactivos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 6 · Preparación de variables: estilo v2 (final tapado, nombres a la vista, herramientas con otros datos). Celular primero. */
+/* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+/* ===== agregados del Nivel 5 ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:var(--coral);color:#fff}
+/* consultas explicadas línea por línea */
+.lineas{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;background:var(--navy);border-radius:12px;overflow:hidden}
+.lineas li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 12px;border-top:1px solid #ffffff14}
+.lineas li:first-child{border-top:0}
+.lineas code{font-family:var(--mono);font-size:13px;color:#e6edf3;white-space:pre-wrap;word-break:break-word}
+.lineas code b{color:var(--lime);font-weight:600}
+.lineas span{font-size:12.5px;color:#9fb0c0;line-height:1.4}
+.lineas li.on{background:#ffffff12}
+.lineas li.on code{color:#fff}
+/* tablas chiquitas estilo HUD */
+.mt{width:100%;border-collapse:separate;border-spacing:0 3px;font-family:var(--mono);font-size:12.5px}
+.mt th{font-size:10.5px;color:var(--muted);text-align:left;font-weight:600;padding:0 6px}
+.mt td{background:var(--paper);padding:5px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mt td:first-child{border-left:1px solid var(--line);border-radius:6px 0 0 6px}
+.mt td:last-child{border-right:1px solid var(--line);border-radius:0 6px 6px 0}
+.mt tr.nulo td{color:var(--muted);font-style:italic}
+.mt tr.mal td{background:var(--coral-soft);border-color:#f0c4b8}
+.mt tr.bien td{background:var(--teal-soft)}
+.mt tr.nueva td{animation:filaEntra .42s steps(6,end) both}
+@keyframes filaEntra{0%{transform:translateX(-18px);opacity:0}100%{transform:none;opacity:1}}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dos h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em}
+.resultado{margin-top:12px}
+
+
+/* ===== agregados de Calidad y Preparación ===== */
+.chk button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.medidor{position:relative;height:30px;background:var(--tq-noche);border:3px solid var(--tq-sombra);border-radius:4px;overflow:hidden;margin-top:10px}
+.medidor i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 6px,var(--tq-comal-claro) 6px 12px)}
+.medidor i.roto{background:repeating-linear-gradient(90deg,var(--tq-salsa) 0 6px,var(--tq-salsa-clara) 6px 12px)}
+.medidor b{position:absolute;top:0;bottom:0;width:3px;background:var(--tq-crema)}
+.medidor em{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:var(--pixel);font-size:8px;color:var(--tq-crema);font-style:normal}
+.regiones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.region{border:2px solid var(--tq-sombra);background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px 8px;cursor:pointer;text-align:left;min-height:84px;display:grid;gap:4px;font-size:12px}
+.region b{font-family:var(--pixel);font-size:9px;color:var(--tq-comal-claro)}
+.region span{font-family:var(--mono)}
+.region.ok{border-color:var(--teal)}
+.region.mal{border-color:var(--tq-salsa);background:#3a1820}
+.region:focus-visible{outline:3px solid var(--lime)}
+.tubo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.tubo div{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;font-size:12px;font-weight:600;position:relative}
+.tubo div small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.tubo div.cambio{border-color:var(--coral);background:var(--coral-soft)}
+.tubo div.ok{border-color:var(--teal);background:var(--teal-soft)}
+@media (max-width:420px){.regiones{grid-template-columns:repeat(2,minmax(0,1fr))}.tubo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 6 · Preparación de variables<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 6 · Modelos que deciden</p>
+    <h1>Nivel 6 · Preparación de variables</h1>
+    <p class="lede">Tres casos reales con el final tapado. Antes de entrenar un modelo hay que decidir cómo entra cada columna: cómo se vuelve número una categoría, en qué escala se miden las cosas y qué información no debería estar ahí. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#encoding"><span class="when despues">DESPUÉS</span><span class="what"><b>Codificación (encoding)</b><span>Una casilla en el laboratorio · 2021</span></span><span class="min" data-min="encoding">~15 min</span></a>
+        <a href="#scaling"><span class="when despues">DESPUÉS</span><span class="what"><b>Escalado (scaling)</b><span>Dólares contra años de vida · 2010</span></span><span class="min" data-min="scaling">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#leakage"><span class="when despues">DESPUÉS</span><span class="what"><b>Fuga de datos (leakage)</b><span>Predecir la próxima guerra · 2016</span></span><span class="min" data-min="leakage">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Codificación y escalado van después de la clase 14; fuga de datos, después de la clase 15. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · ENCODING ============ -->
+  <article class="concepto" id="encoding" aria-labelledby="t-enc">
+    <div class="escena" data-escena="clinica" data-modo="antes" data-alt="Un laboratorio clínico: una impresora saca reportes de función renal con una casilla marcada o vacía, y una fila de pacientes espera frente a una puerta que dice lista de trasplante"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 14</p>
+      <h2 id="t-enc">Una casilla en el laboratorio</h2>
+      <p class="caso">Estados Unidos, 2020 a 2021</p>
+      <div class="chips"><span class="chip lime">Codificación (encoding)</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide de verdad esta columna?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Para saber qué tan bien filtran los riñones, los laboratorios de Estados Unidos calculan la <b>tasa de filtración glomerular estimada</b> (eGFR) con una ecuación: entra la creatinina en sangre, la edad, el sexo… y una casilla: <b>¿el paciente es negro?</b></p>
+        <p>Si la casilla está marcada, la ecuación CKD-EPI de 2009 multiplica el resultado por <b>1.159</b>: le suma casi 16 % a la función renal estimada.</p>
+        <p>En 2020, la National Kidney Foundation y la American Society of Nephrology forman una fuerza de tarea, encabezada por los nefrólogos <b>Cynthia Delgado</b> y <b>Neil Powe</b>, para decidir qué hacer con esa casilla.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La casilla entra a la ecuación como un multiplicador. ¿Qué mide de verdad esa columna?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en los papeles</h3>
+      <ol class="pistas">
+        <li>El 1.159 salió de los datos: en los estudios con los que se ajustó la ecuación, a igual creatinina, los participantes negros tenían en promedio una filtración medida más alta.</li>
+        <li>La casilla la marca el paciente o el personal. Solo tiene dos opciones, y aplica el mismo multiplicador a cualquier persona marcada, con cualquier ascendencia.</li>
+        <li>En la lista de espera de trasplante de riñón, el tiempo de espera empieza a contar cuando la eGFR baja a <b>20 o menos</b>.</li>
+      </ol>
+      <p class="body">Pista 4: dos pacientes inventados con la misma creatinina. Mueve la creatinina y marca o desmarca la casilla. Mira de qué lado de la línea de 20 queda cada uno.</p>
+      <div class="viz">
+        <label class="slider">Creatinina en sangre: <output id="e-crout">3.0 mg/dL</output><input type="range" id="e-cr" min="1.5" max="5" step="0.1" value="3"></label>
+        <div class="toggle"><input type="checkbox" id="e-cas" checked><label for="e-cas">Casilla marcada para el paciente B</label></div>
+        <svg id="e-barras" viewBox="0 0 360 150" role="img" aria-label="eGFR de los pacientes A y B frente a la línea de 20"></svg>
+        <div class="stats">
+          <div class="stat"><small>Paciente A</small><span class="big" id="e-a">—</span></div>
+          <div class="stat"><small>Paciente B</small><span class="big" id="e-b">—</span></div>
+        </div>
+        <span class="simu">Fórmula simplificada e inventada (no es la ecuación clínica): eGFR = 75 ÷ creatinina, y el multiplicador de la casilla.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Miles de laboratorios, millones de reportes</h3>
+      <div class="body">
+        <p>La ecuación vive en el sistema de miles de laboratorios. Cambiarla cambia de un día para otro el diagnóstico de millones de personas, y con él las dosis de medicamentos y quién entra a qué lista.</p>
+        <p>La alternativa más precisa, medir además la cistatina C, cuesta más y no todos los laboratorios la hacen. Y quitar la casilla sin más deja una ecuación ajustada con ella.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Codificación (encoding)</h3>
+      <div class="body">
+        <p>Los modelos solo entienden números. <b>Codificar</b> es decidir cómo una categoría se vuelve número, y cada forma supone algo. Una casilla sí/no (variable dummy) mueve igual a todo el grupo. Numerar categorías 1, 2, 3, 4 inventa un orden y distancias que no existen. <b>One-hot</b> le da a cada categoría su propia columna de 0 y 1.</p>
+        <p>Pruébalo con otro caso: una app de reparto inventada predice el tiempo de entrega según la colonia. Elige cómo entra la colonia al modelo.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Codificación">
+          <button type="button" data-enc="num" aria-pressed="true">Números 1 a 4</button>
+          <button type="button" data-enc="oh" aria-pressed="false">One-hot</button>
+          <button type="button" data-enc="sin" aria-pressed="false">Sin colonia</button>
+        </div>
+        <svg id="e-col" viewBox="0 0 360 200" role="img" aria-label="Tiempos de entrega por colonia y la predicción del modelo"></svg>
+        <ol class="lineas" id="e-sql"></ol>
+        <div class="stats">
+          <div class="stat"><small>Error promedio</small><span class="big" id="e-err">—</span></div>
+          <div class="stat"><small>Columnas</small><span class="big" id="e-cols">—</span></div>
+        </div>
+        <p class="fine" id="e-nota"></p>
+        <span class="simu">Entregas inventadas: 40 pedidos en cuatro colonias.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Variable categórica</dt><dd>Una columna cuyos valores son grupos (colonia, tipo de cliente), no cantidades.</dd>
+        <dt>Codificación (encoding)</dt><dd>La regla para convertir categorías en números que el modelo pueda usar.</dd>
+        <dt>Etiquetas numéricas</dt><dd>Poner 1, 2, 3… a cada categoría. El modelo lee que 4 está «más lejos» de 1 que de 3, aunque no signifique nada.</dd>
+        <dt>One-hot</dt><dd>Una columna de 0 y 1 por categoría. Cada grupo recibe su propio ajuste, sin orden inventado.</dd>
+        <dt>Variable dummy</dt><dd>Una sola columna de 0 y 1. El modelo suma (o multiplica) lo mismo a todo el grupo marcado.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="encoding" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Estás en la fuerza de tarea. ¿Qué recomiendas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Mantener la casilla</button>
+        <button type="button" data-dec aria-pressed="false">Quitarla y reajustar la ecuación sin ella</button>
+        <button type="button" data-dec aria-pressed="false">Quitarla y ya</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de meter una categoría a un modelo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-encoding">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una ecuación sin la casilla</h3>
+      <div class="escena" data-escena="clinica" data-modo="despues" data-alt="El mismo laboratorio: la impresora saca el reporte de 2021 sin casilla y los pacientes que esperaban cruzan la puerta de la lista de trasplante con tiempo agregado"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="encoding">—</b>. El <b>23 de septiembre de 2021</b>, la fuerza de tarea recomendó usar la nueva ecuación <b>CKD-EPI 2021</b>, reajustada sin ninguna variable de raza, y usar más la cistatina C para confirmar.</p>
+        <p>La red nacional de trasplantes (OPTN) hizo obligatoria una eGFR sin raza desde el 27 de julio de 2022. Desde el 5 de enero de 2023, los programas tuvieron que revisar a sus pacientes negros y devolverles el tiempo de espera que la casilla les había retrasado. A seis meses, más de 6,100 ya tenían su tiempo corregido, con una mediana de 1.7 años agregados, y 491 ya habían recibido un riñón de donante fallecido.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Tiempos corregidos</small><span class="big" data-hud="6,103">—</span></div>
+        <div class="stat"><small>Mediana agregada</small><span class="big" data-hud="1.7 años">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (1).</b> La diferencia promedio sí estaba en los datos de los estudios. Pero la casilla codificaba una categoría social con dos opciones y le aplicaba el promedio de un grupo a cada persona. Y quitarla no bastaba: había que volver a ajustar la ecuación sin ella.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="encoding"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 14.</b> Cuando tu asistente convierta categorías en números, pregúntale qué supone esa codificación: si inventa un orden, si mueve igual a todo un grupo, y si esa columna mide lo que crees o es un atajo para otra cosa.</span></div>
+      <p class="frase">Antes de meter una categoría a un modelo, pregunta qué mide de verdad y qué supone la forma de codificarla.</p>
+      <p class="src">Fuentes: <a href="https://www.kidney.org/news/nkf-and-asn-release-new-way-to-diagnose-kidney-diseases">National Kidney Foundation, «NKF and ASN Release New Way to Diagnose Kidney Diseases»</a> (23 sep 2021); <a href="https://www.asn-online.org/about/press/releases/ASN_PR_20210923_eGFR.Task.Force.Pre.pdf">ASN, comunicado del 23 sep 2021</a>; <a href="https://www.hrsa.gov/optn/news-events/news/early-monitoring-report-shows-black-kidney-candidates-are-receiving-waiting-time-modifications-after-implementation-of-new-policies/">HRSA/OPTN, reporte de monitoreo temprano</a>; <a href="https://optn.transplant.hrsa.gov/news/optn-board-approves-waiting-time-adjustment-for-kidney-transplant-candidates-affected-by-race-based-calculation">OPTN, aprobación del ajuste de tiempo de espera</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-encoding">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Tres sucursales, tres números</h3>
+      <p class="body">Don Juan quiere predecir las ventas de cada sucursal: Centro, Norte y Sur. Paco las capturó como 1, 2 y 3 en la columna «sucursal». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="encoding" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · SCALING ============ -->
+  <article class="concepto" id="scaling" aria-labelledby="t-esc">
+    <div class="escena" data-escena="balanza" data-modo="antes" data-alt="Un salón de la ONU en Nueva York: una balanza enorme con monedas de un lado y un reloj de arena del otro se mece sin decidirse"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 14</p>
+      <h2 id="t-esc">Dólares contra años de vida</h2>
+      <p class="caso">Nueva York, 2010</p>
+      <div class="chips"><span class="chip lime">Escalado (scaling)</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿en qué unidades compito?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Desde 1990, el Programa de las Naciones Unidas para el Desarrollo publica el <b>Índice de Desarrollo Humano</b> (IDH): un solo número que junta ingreso, salud y educación, y ordena a los países del mundo.</p>
+        <p>Para su informe del 20 aniversario, en 2010, la oficina del informe, dirigida por la economista <b>Jeni Klugman</b>, rehace la fórmula. Tiene que juntar en un número dólares de ingreso, años de esperanza de vida y años de escuela.</p>
+        <p>El índice va a ordenar a <b>169 países</b>, y los gobiernos lo citan para presumir o para defenderse.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si llevas el ingreso y la esperanza de vida a una escala de 0 a 1, ¿ya pesan igual?</h3>
+      <div class="mc" data-mc="s1"></div>
+    </div>
+
+    <div class="paso locked" data-after="s1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que trae la fórmula</h3>
+      <ol class="pistas">
+        <li>Cada componente se lleva a una escala de 0 a 1: se le resta un mínimo y se divide entre la distancia del mínimo al máximo. Al ingreso antes se le saca logaritmo, porque un dólar más pesa más a quien tiene poco.</li>
+        <li>Con todo entre 0 y 1, ninguna variable puede dominar a las demás.</li>
+        <li>La fórmula nueva ya no suma los tres componentes: los multiplica (media geométrica). Cuánto «vale» uno depende de cuánto tienes de los otros.</li>
+      </ol>
+      <p class="body">Pista 4: cinco países inventados. Mueve dónde pones el máximo de ingreso (el «1») y mira cómo cambia el orden.</p>
+      <div class="viz">
+        <label class="slider">Máximo de ingreso: <output id="s-maxout">40,000 dólares</output><input type="range" id="s-max" min="0" max="4" step="1" value="1"></label>
+        <svg id="s-rank" viewBox="0 0 360 170" role="img" aria-label="Índice de cinco países inventados con el máximo elegido"></svg>
+        <div class="stats">
+          <div class="stat"><small>Primer lugar</small><span class="big" id="s-top">—</span></div>
+          <div class="stat"><small>Cambios de lugar</small><span class="big" id="s-camb">—</span></div>
+        </div>
+        <span class="simu">Cinco países inventados. Índice simple: promedio de ingreso escalado (con logaritmo) y vida escalada.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="s1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cualquier 0 y cualquier 1 son una decisión</h3>
+      <div class="body">
+        <p>No hay un máximo «natural» para el ingreso ni para la vida. Si usas el valor más alto observado, el índice cambia cada vez que un país rico crece. Si fijas un número, alguien pregunta por qué ese.</p>
+        <p>El informe sale en titulares de todo el mundo. La fórmula tiene que estar lista antes del lanzamiento.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="s1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Escalado (scaling)</h3>
+      <div class="body">
+        <p>Muchos métodos miden distancias: <b>k vecinos más cercanos</b> (k-NN), los agrupamientos, el índice que acabas de ver. Si una columna va en pesos (miles) y otra en años (decenas), la distancia la deciden los pesos. <b>Escalar</b> es llevar cada columna a una escala comparable: <b>min-max</b> (0 a 1) o <b>estandarizar</b> (restar la media y dividir entre la desviación estándar).</p>
+        <p>Pruébalo con otro caso: 24 ciudades inventadas con ingreso mensual y años de escuela. Toca una ciudad y mira quiénes son sus 3 vecinos más cercanos.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Escalado">
+          <button type="button" data-sc="no" aria-pressed="true">Sin escalar</button>
+          <button type="button" data-sc="mm" aria-pressed="false">Min-max</button>
+          <button type="button" data-sc="z" aria-pressed="false">Estandarizar</button>
+        </div>
+        <svg id="s-knn" viewBox="0 0 360 240" role="img" aria-label="Ciudades inventadas por ingreso y escolaridad, con los 3 vecinos de la ciudad elegida"></svg>
+        <ol class="lineas" id="s-sql"></ol>
+        <div class="stats">
+          <div class="stat"><small>Peso del ingreso</small><span class="big" id="s-peso">—</span></div>
+          <div class="stat"><small>Vecinos distintos</small><span class="big" id="s-dist">—</span></div>
+        </div>
+        <p class="fine" id="s-nota"></p>
+        <span class="simu">Ciudades inventadas: ingreso de 4,000 a 40,000 pesos al mes; escolaridad de 6 a 14 años.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Escala</dt><dd>Las unidades y el rango en que está una columna: pesos, años, porcentaje.</dd>
+        <dt>Min-max</dt><dd>(valor − mínimo) ÷ (máximo − mínimo). Todo queda entre 0 y 1, pero depende de qué mínimo y máximo elijas.</dd>
+        <dt>Estandarizar (z)</dt><dd>(valor − media) ÷ desviación estándar. Cada columna queda con media 0 y la misma dispersión.</dd>
+        <dt>k-NN</dt><dd>Clasifica o predice con los k casos más parecidos, medidos por distancia. Sin escalar, manda la columna de números más grandes.</dd>
+        <dt>Logaritmo</dt><dd>Convierte multiplicaciones en sumas: pasar de 1,000 a 2,000 dólares pesa lo mismo que de 20,000 a 40,000.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="s1" data-firma-paso="scaling" data-apuesta="s1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges la oficina del informe en 2010. ¿Cómo fijas el 0 y el 1 de cada componente?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Con los mínimos y máximos observados</button>
+        <button type="button" data-dec aria-pressed="false">Con límites fijos, explicados</button>
+        <button type="button" data-dec aria-pressed="false">Sin escalar: que cuenten las unidades</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de juntar columnas distintas…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-scaling">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Un año de vida por 51 centavos</h3>
+      <div class="escena" data-escena="balanza" data-modo="despues" data-alt="La misma balanza: en Zimbabue un año de vida se equilibra con 51 centavos; en los países más ricos, con 9,000 dólares"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="scaling">—</b>. El informe de noviembre de 2010 salió con la fórmula nueva: logaritmo del ingreso, componentes escalados de 0 a 1 y media geométrica. Zimbabue quedó en el último lugar.</p>
+        <p>El economista <b>Martin Ravallion</b>, del Banco Mundial, hizo la cuenta que la fórmula escondía: cuántos dólares de ingreso equivalen, dentro del índice, a un año más de esperanza de vida. En Zimbabue, un año de vida valía unos <b>51 centavos de dólar</b>, menos del 0.3 % de su ingreso promedio. En los países más ricos, unos <b>9,000 dólares</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Zimbabue</small><span class="big" data-hud="0.51 USD">—</span></div>
+        <div class="stat"><small>Países más ricos</small><span class="big" data-hud="9,000 USD">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que todo quede entre 0 y 1 no hace que pese igual. Dónde pones el 0 y el 1, el logaritmo y la forma de combinar deciden cuántos dólares vale un año de vida. El escalado nunca es neutral: es una decisión que hay que escribir y defender.</p>
+      <p class="veredicto" data-veredicto="s1"></p>
+      <p class="veredicto" data-eco-frase="scaling"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 14.</b> Antes de pedirle a tu asistente un k-NN o un agrupamiento, pregunta en qué escala está cada columna y pide que escale con reglas aprendidas solo de los datos de entrenamiento. Luego revisa quiénes salen como «parecidos».</span></div>
+      <p class="frase">Antes de juntar columnas distintas, decide en qué escala compiten y escríbelo.</p>
+      <p class="src">Fuentes: Ravallion, <a href="https://cepr.org/voxeu/columns/valuing-longevity-human-development-index">«Valuing longevity in the Human Development Index»</a>, VoxEU; Ravallion, <a href="https://econpapers.repec.org/RePEc:wbk:wbrwps:5484">«Troubling tradeoffs in the Human Development Index»</a>, Banco Mundial, documento 5484; <a href="https://econpapers.repec.org/RePEc:eee:deveco:v:99:y:2012:i:2:p:201-209">Journal of Development Economics 99(2), 2012</a>; <a href="https://blogs.worldbank.org/en/africacan/how-can-zimbabwe-avoid-having-the-world-s-worst-human-development-index">Banco Mundial, «How can Zimbabwe avoid having the world's worst HDI?»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-scaling">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Clientes parecidos</h3>
+      <p class="body">Para agrupar clientes parecidos y mandarles promociones, Paco usa «gasto al mes» (de 200 a 6,000 pesos) y «visitas al mes» (de 1 a 12). ¿Qué le recomiendas antes de medir distancias?</p>
+      <div class="mc" data-mc="s2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="scaling" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · LEAKAGE ============ -->
+  <article class="concepto" id="leakage" aria-labelledby="t-fug">
+    <div class="escena" data-escena="pronostico" data-modo="antes" data-alt="Un cuarto de pronósticos: un globo terráqueo gira y un marcador compara dos modelos, bosque aleatorio contra regresión logística, con la barra del bosque mucho más alta"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 15</p>
+      <h2 id="t-fug">Predecir la próxima guerra</h2>
+      <p class="caso">Estados Unidos, 2016 · Princeton, 2022</p>
+      <div class="chips"><span class="chip lime">Fuga de datos (leakage)</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué sabía el modelo que no debía?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Por décadas, los politólogos han tratado de anticipar dónde empezará una <b>guerra civil</b> con datos de cada país y cada año: ingreso, población, tipo de gobierno, terreno. Su herramienta de siempre: la <b>regresión logística</b>.</p>
+        <p>En 2016, <b>David Muchlinski</b> y sus colegas publican en la revista Political Analysis que un <b>bosque aleatorio</b> predice el inicio de guerras civiles mucho mejor que la regresión logística, en datos de prueba que el modelo no usó para entrenar.</p>
+        <p>Si es cierto, cambia la forma de hacer alertas tempranas de conflictos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El bosque aleatorio le gana con amplio margen a la regresión logística en los datos de prueba. ¿Qué tan seguro estás de que predice mejor?</h3>
+      <div class="mc" data-mc="f1"></div>
+    </div>
+
+    <div class="paso locked" data-after="f1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en los datos</h3>
+      <ol class="pistas">
+        <li>Los datos de país-año tenían muchos huecos. Se rellenaron (imputaron) con un método automático y, después, se separaron entrenamiento y prueba.</li>
+        <li>Que empiece una guerra civil es raro: en casi todos los país-año no empieza ninguna.</li>
+        <li>Otros artículos, de otros autores y en revistas de primer nivel, encontraron después la misma ventaja de los modelos complejos.</li>
+      </ol>
+      <p class="body">Pista 4: un conjunto inventado de 400 filas con huecos. Elige cuándo rellenas los huecos y mira cómo le va al modelo en la prueba y con datos nuevos.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cuándo rellenar">
+          <button type="button" data-imp="antes" aria-pressed="true">Rellenar con todo, luego separar</button>
+          <button type="button" data-imp="despues" aria-pressed="false">Separar, luego rellenar</button>
+        </div>
+        <div class="vs" id="f-vs" aria-label="Exactitud en la prueba contra exactitud con datos nuevos">
+          <div class="lado l" id="f-vs-l"><small>PRUEBA</small><span class="big" id="f-pr">—</span><span class="gana">SE INFLA</span></div>
+          <div class="lado r" id="f-vs-r"><small>DATOS NUEVOS</small><span class="big" id="f-nu">—</span><span class="gana">LA VERDAD</span></div>
+          <div class="vsx" aria-hidden="true">VS</div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="f-correr">Entrenar y medir</button></div>
+        <span class="simu">Datos simulados: el relleno «con todo» usa también el resultado, como hacen algunos métodos automáticos de imputación.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="f1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Rehacer todo cuesta</h3>
+      <div class="body">
+        <p>Separar primero obliga a repetir el relleno, el entrenamiento y la medición, y quizá la ventaja desaparezca. El campo quiere modernizarse y el resultado es elegante.</p>
+        <p>Y ya hay otros artículos que dicen lo mismo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="f1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Fuga de datos (leakage)</h3>
+      <div class="body">
+        <p>Hay <b>fuga de datos</b> cuando el modelo, al entrenar o al medirse, usa información que no tendría el día que de verdad tenga que predecir: datos de la prueba, el propio resultado o algo que pasa después. La prueba sale espectacular y el modelo falla en el mundo real. La regla: <b>separa primero</b>, y aprende cualquier preparación (rellenar, escalar, codificar) solo con el entrenamiento.</p>
+        <p>Pruébalo con otro caso: un modelo inventado predice qué clientes de un gimnasio se darán de baja. Activa o apaga cada fuga.</p>
+      </div>
+      <div class="viz">
+        <div class="chk" role="group" aria-label="Fugas">
+          <button type="button" data-fuga="imp" aria-pressed="false">Rellenar usando el resultado</button>
+          <button type="button" data-fuga="esc" aria-pressed="false">Escalar con todo</button>
+          <button type="button" data-fuga="fut" aria-pressed="false">Columna del futuro</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Exactitud en prueba</small><span class="big" id="f-p2">—</span></div>
+          <div class="stat"><small>Con datos nuevos</small><span class="big" id="f-n2">—</span></div>
+        </div>
+        <ol class="lineas" id="f-sql"></ol>
+        <p class="fine" id="f-nota"></p>
+        <span class="simu">Gimnasio inventado: 600 socios; 30 % se da de baja.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Fuga de datos (leakage)</dt><dd>Información que se cuela en el entrenamiento o la evaluación y que no estaría disponible al predecir de verdad.</dd>
+        <dt>Imputar</dt><dd>Rellenar valores faltantes con una regla: la media, la mediana o un modelo.</dd>
+        <dt>Separar primero</dt><dd>Dividir entrenamiento y prueba antes de cualquier preparación, para que la prueba se parezca a los datos del futuro.</dd>
+        <dt>Pipeline</dt><dd>Una cadena de pasos (rellenar, escalar, modelo) que se ajusta solo con el entrenamiento y se aplica igual a la prueba.</dd>
+        <dt>Bosque aleatorio y regresión logística</dt><dd>Dos modelos de clasificación: uno combina muchos árboles de decisión; el otro es una fórmula lineal que da probabilidades.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="f1" data-firma-paso="leakage" data-apuesta="f1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres revisor del artículo. ¿Qué recomiendas a la revista?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Publicar: la ventaja es clara</button>
+        <button type="button" data-dec aria-pressed="false">Pedir que separen antes de rellenar</button>
+        <button type="button" data-dec aria-pressed="false">Rechazar: el ML no sirve aquí</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a una prueba…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-leakage">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Ninguna ventaja</h3>
+      <div class="escena" data-escena="pronostico" data-modo="despues" data-alt="El mismo cuarto: un muro separa entrenamiento y prueba, la barra del bosque aleatorio baja hasta empatar con la regresión logística"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="leakage">—</b>. El artículo se publicó en 2016 y lo siguieron otros. En 2022, <b>Sayash Kapoor</b> y <b>Arvind Narayanan</b>, de la Universidad de Princeton, revisaron cuatro de esos artículos sobre guerras civiles.</p>
+        <p>Muchlinski y sus colegas habían imputado juntos los datos de entrenamiento y de prueba. Dos artículos posteriores reutilizaron ese mismo conjunto ya imputado, y un cuarto usó variables que eran casi el resultado. Al corregir los errores, los modelos complejos no fueron sustancialmente mejores que la regresión logística en ninguno de los cuatro.</p>
+        <p>Su revisión de otros campos encontró errores de fuga en 41 artículos de 30 disciplinas, que en conjunto afectaban a 648 artículos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Artículos afectados</small><span class="big" data-hud="648">—</span></div>
+        <div class="stat"><small>Disciplinas</small><span class="big" data-hud="30">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Los artículos posteriores no eran confirmaciones independientes: dos usaban el mismo conjunto ya imputado, con la misma fuga adentro. Coincidir con un resultado que comparte el error no lo vuelve verdadero.</p>
+      <p class="veredicto" data-veredicto="f1"></p>
+      <p class="veredicto" data-eco-frase="leakage"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 15.</b> Cuando tu asistente te entregue un modelo con una prueba espectacular, pídele el orden exacto de los pasos: ¿separó antes de rellenar, escalar o codificar? ¿Hay alguna columna que no existiría el día de predecir?</span></div>
+      <p class="frase">Antes de creerle a una prueba, pregunta qué sabía el modelo que no debía saber.</p>
+      <p class="src">Fuentes: Kapoor y Narayanan, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856">«Leakage and the reproducibility crisis in machine-learning-based science»</a>, Patterns (2023); <a href="https://arxiv.org/abs/2207.07048v1">versión en arXiv 2207.07048</a> (2022); <a href="https://reproducible.cs.princeton.edu/">sitio del proyecto en Princeton</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-leakage">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Clientes que regresan</h3>
+      <p class="body">Para predecir qué clientes regresarán el mes que entra, Paco mete al modelo la columna «puntos ganados el mes que entra». La prueba da 99 % de exactitud. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="f2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="leakage" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 6 · Preparación de variables</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    e1: { a: 2, opts: [
+      "Una diferencia biológica exacta en el riñón de cada paciente marcado",
+      "Lo que decida el comité de casillas en su junta trimestral",
+      "Un promedio de grupo, aplicado igual a cada persona del grupo",
+      "Nada importante: un 16 % no cambia ningún diagnóstico" ],
+      fb: [REGISTRADA, "La junta se movió al próximo trimestre. " + REGISTRADA, REGISTRADA, REGISTRADA] },
+    e2: { a: 3, opts: [
+      "Dejarlo así: el modelo entiende números",
+      "Renombrar las sucursales Uno, Dos y Tres para que coincida",
+      "Ordenarlas por tamaño y luego numerarlas",
+      "Una columna de 0 y 1 por sucursal (one-hot), sin inventar orden" ],
+      fb: ["El modelo va a leer que Sur (3) está «el triple» de Centro (1) y que Norte queda justo a la mitad. Nada de eso es cierto.", "Las sucursales tienen nombres nuevos y el modelo sigue leyendo un orden que no existe.", "Mejor, pero sigues imponiendo distancias iguales entre una y otra. Si el orden no importa, no lo inventes.", "Cada sucursal tiene su propia columna y su propio ajuste: el modelo no supone orden ni distancias."] },
+    s1: { a: 1, opts: [
+      "Sí: misma escala, mismo peso",
+      "Depende de dónde pongas el 0 y el 1, y de cómo los combines",
+      "Sí, en cuanto el comité de escalas apruebe la escala del comité",
+      "No importa: el orden de los países sale igual de cualquier forma" ],
+      fb: [REGISTRADA, REGISTRADA, "El comité aprobó revisar la escala de aprobación. " + REGISTRADA, REGISTRADA] },
+    s2: { a: 0, opts: [
+      "Escalar las dos columnas (min-max o estandarizar) antes de medir distancias",
+      "Dejarlas así: el gasto es lo que más importa",
+      "Quitar las visitas, que son números chiquitos",
+      "Agrupar a los clientes por el color de su tarjeta de lealtad" ],
+      fb: ["Con las dos en escala comparable, «parecido» toma en cuenta cuánto gastan y cuántas veces vienen.", "Sin escalar, una diferencia de 100 pesos pesa más que pasar de 1 a 12 visitas. No decidiste eso: lo decidieron las unidades.", "Así pierdes justo la columna que distingue al cliente fiel del que vino una vez.", "Todas las tarjetas son rojas. Quedó un solo grupo."] },
+    f1: { a: 0, opts: [
+      "Depende de si la prueba quedó intacta hasta el final",
+      "Muy seguro: lo midieron con datos que el modelo no vio",
+      "Seguro: el bosque tiene muchos árboles, y los árboles son sabios",
+      "Nada seguro: la regresión logística siempre gana" ],
+      fb: [REGISTRADA, REGISTRADA, "Los árboles agradecen la confianza. " + REGISTRADA, REGISTRADA] },
+    f2: { a: 2, opts: [
+      "Felicitarlo: 99 % es un modelo excelente",
+      "Dejar la columna, pero solo en la prueba",
+      "Quitar la columna: el día que predices, esos puntos todavía no existen",
+      "Mandar el 99 % a la junta, en letras doradas" ],
+      fb: ["Ese 99 % sale de una columna que ya trae la respuesta: quien gana puntos el mes que entra, regresó.", "Así la prueba mide algo que el modelo nunca tendrá al predecir. Es la misma fuga, escondida.", "Esa columna es el futuro disfrazado de dato. Sin ella verás la exactitud real, más baja y más honesta.", "Las letras doradas se ven increíbles. El próximo mes, nadie regresa."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const lineas = (ol, filas) => { ol.replaceChildren(); filas.forEach(([c, e, on], i) => { const li = document.createElement("li"); if (on) li.className = "on"; li.innerHTML = `<code>${c}</code><span>${e}</span>`; ol.appendChild(li); if (!REDUCIR && li.animate) li.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 70, easing: "steps(5,end)", fill: "backwards" }); }); };
+  const segmento = (sel, fn) => $$(sel).forEach((b) => (b.onclick = () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+  const alternar = (b) => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); return on; };
+  // azar con semilla, para que los datos inventados sean siempre los mismos
+  const semilla = (s) => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  const gaussS = (r) => { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  // ---------- 1 · Encoding: pista 4, la casilla y la línea de 20 ----------
+  function casilla() {
+    const cr = +$("#e-cr").value, marcada = $("#e-cas").checked;
+    $("#e-crout").textContent = `${num(cr, 1)} mg/dL`;
+    const a = 75 / cr, b = a * (marcada ? 1.159 : 1);
+    const svg = $("#e-barras"); svg.replaceChildren();
+    const W = 360, L = 70, Rr = 14, MX = 60, X = (v) => L + Math.min(v, MX) / MX * (W - L - Rr);
+    [0, 20, 40, 60].forEach((v) => { sv("line", { x1: X(v), x2: X(v), y1: 14, y2: 120, stroke: v === 20 ? css("--coral") : css("--line"), "stroke-width": v === 20 ? 2.5 : 1, "stroke-dasharray": v === 20 ? "" : "3 3" }, svg); txt(svg, X(v), 136, v); });
+    txt(svg, X(20) + 4, 12, "20: empieza a contar la espera", { "text-anchor": "start", fill: css("--coral"), "font-weight": 700, "font-size": 10 });
+    [["A · sin casilla", a, 34], [`B · ${marcada ? "con casilla" : "sin casilla"}`, b, 82]].forEach(([n, v, y]) => {
+      txt(svg, L - 6, y + 14, n.split(" · ")[0], { "text-anchor": "end", fill: css("--ink"), "font-weight": 700 });
+      txt(svg, L - 6, y + 27, n.split(" · ")[1], { "text-anchor": "end", "font-size": 9.5 });
+      const r = sv("rect", { x: L, y, width: X(v) - L, height: 22, fill: v <= 20 ? css("--teal") : css("--amber") }, svg);
+      if (!REDUCIR && r.animate) r.animate([{ transform: "scaleX(.6)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" });
+      r.style.transformOrigin = `${L}px 0`;
+    });
+    hud($("#e-a"), `${num(a, 1)}${a <= 20 ? " ✓" : ""}`); hud($("#e-b"), `${num(b, 1)}${b <= 20 ? " ✓" : ""}`);
+  }
+  $("#e-cr").addEventListener("input", casilla); $("#e-cas").addEventListener("change", casilla); casilla();
+
+  // ---------- 1 · Encoding: herramienta, la colonia en el modelo ----------
+  const COLS = ["Centro", "Norte", "Sur", "Lomas"], MEDIA = [20, 38, 24, 42];
+  const rE = semilla(7), PED = [];
+  COLS.forEach((c, k) => { for (let i = 0; i < 10; i++) PED.push({ k, t: Math.round(MEDIA[k] + gaussS(rE) * 4) }); });
+  function codificar(modo) {
+    let pred;
+    if (modo === "sin") { const m = PED.reduce((s, p) => s + p.t, 0) / PED.length; pred = () => m; }
+    else if (modo === "oh") { const m = COLS.map((_, k) => { const g = PED.filter((p) => p.k === k); return g.reduce((s, p) => s + p.t, 0) / g.length; }); pred = (k) => m[k]; }
+    else { const xs = PED.map((p) => p.k + 1), ys = PED.map((p) => p.t), mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length; let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx, a = my - b * mx; pred = (k) => a + b * (k + 1); }
+    const svg = $("#e-col"); svg.replaceChildren();
+    const W = 360, H = 200, L = 34, Rr = 10, T = 12, B = 28, Y = (v) => T + (1 - (v - 10) / 40) * (H - T - B), cx = (k) => L + (k + 0.5) * (W - L - Rr) / 4;
+    [10, 20, 30, 40, 50].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" }); });
+    txt(svg, L, 9, "Minutos de entrega", { "text-anchor": "start", "font-size": 10 });
+    COLS.forEach((c, k) => txt(svg, cx(k), H - 10, modo === "num" ? `${c} = ${k + 1}` : c, { fill: css("--ink"), "font-weight": 600, "font-size": 10.5 }));
+    PED.forEach((p, i) => sv("rect", { x: cx(p.k) - 14 + (i % 10) * 3, y: Y(p.t) - 2, width: 4, height: 4, fill: css("--muted"), opacity: 0.7 }, svg));
+    const cw = (W - L - Rr) / 4;
+    if (modo === "num") sv("line", { x1: cx(0) - 0.4 * cw, x2: cx(3) + 0.4 * cw, y1: Y(pred(-0.4)), y2: Y(pred(3.4)), stroke: css("--coral"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+    const marcas = COLS.map((_, k) => sv("rect", { x: cx(k) - 22, y: Y(pred(k)) - 2, width: 44, height: 4, fill: css("--coral") }, svg));
+    if (!REDUCIR) marcas.forEach((m, i) => m.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 80, easing: "steps(5,end)", fill: "backwards" }));
+    const mae = PED.reduce((s, p) => s + Math.abs(p.t - pred(p.k)), 0) / PED.length;
+    hud($("#e-err"), `${num(mae, 1)} min`); hud($("#e-cols"), { num: "1", oh: "4", sin: "0" }[modo]);
+    lineas($("#e-sql"), {
+      num: [["df['colonia_num'] = df['colonia'].map({'Centro':1, 'Norte':2, 'Sur':3, 'Lomas':4})", "Una sola columna con números inventados."], ["modelo.fit(df[['colonia_num']], df['minutos'])", "El modelo busca una recta: cada colonia «más» suma los mismos minutos.", 1]],
+      oh: [["X = pd.get_dummies(df['colonia'])", "Cuatro columnas de 0 y 1, una por colonia.", 1], ["modelo.fit(X, df['minutos'])", "Cada colonia recibe su propio ajuste, sin orden."]],
+      sin: [["X = df[[]]  # sin columnas", "El modelo no sabe de qué colonia es el pedido."], ["modelo.fit(X, df['minutos'])", "Predice el mismo promedio para todos.", 1]],
+    }[modo]);
+    $("#e-nota").textContent = { num: "Con números, el modelo traza una recta de Centro a Lomas: supone que Norte y Sur están «entre» las otras. Las predicciones (rayas) quedan lejos de Norte y de Sur.", oh: "Con one-hot, cada colonia tiene su propia raya justo donde caen sus pedidos.", sin: "Sin la colonia, todos reciben el mismo tiempo: se pierde información que sí importa." }[modo];
+  }
+  segmento("[data-enc]", (b) => codificar(b.dataset.enc)); codificar("num");
+
+  // ---------- 2 · Scaling: pista 4, dónde poner el 1 ----------
+  const PAISES = [["Arelia", 70000, 60], ["Bosna", 6000, 81], ["Coralia", 20000, 74], ["Dunas", 2000, 78], ["Estera", 35000, 68]];
+  const MAXES = [20000, 40000, 80000, 160000, 320000];
+  const indice = (mx) => PAISES.map(([n, ing, vida]) => { const i = Math.min(1, Math.max(0, (Math.log(ing) - Math.log(100)) / (Math.log(mx) - Math.log(100)))); const v = (vida - 20) / (85 - 20); return { n, idx: (i + v) / 2 }; });
+  const orden = (mx) => indice(mx).slice().sort((a, b) => b.idx - a.idx).map((x) => x.n);
+  const BASE = orden(40000);
+  function limites() {
+    const mx = MAXES[+$("#s-max").value]; $("#s-maxout").textContent = `${fmt(mx)} dólares`;
+    const filas = indice(mx).sort((a, b) => b.idx - a.idx);
+    const svg = $("#s-rank"); svg.replaceChildren();
+    const W = 360, L = 74, Rr = 40, X = (v) => L + v * (W - L - Rr);
+    filas.forEach((f, i) => {
+      const y = 10 + i * 31;
+      txt(svg, L - 8, y + 15, `${i + 1}. ${f.n}`, { "text-anchor": "end", fill: css("--ink"), "font-weight": 700 });
+      const r = sv("rect", { x: L, y, width: X(f.idx) - L, height: 20, fill: i === 0 ? css("--amber") : css("--teal") }, svg);
+      txt(svg, X(f.idx) + 4, y + 14, num(f.idx, 3), { "text-anchor": "start", "font-family": "JetBrains Mono", "font-size": 10.5 });
+      if (!REDUCIR && r.animate) { r.style.transformOrigin = `${L}px 0`; r.animate([{ transform: "scaleX(.7)" }, { transform: "none" }], { duration: 260, delay: i * 50, easing: "steps(5,end)", fill: "backwards" }); }
+    });
+    const o = filas.map((f) => f.n);
+    hud($("#s-top"), o[0]); hud($("#s-camb"), String(o.filter((n, i) => BASE[i] !== n).length));
+  }
+  $("#s-max").addEventListener("input", limites); limites();
+
+  // ---------- 2 · Scaling: herramienta, k vecinos más cercanos ----------
+  const rS = semilla(11), CIU = Array.from({ length: 24 }, (_, i) => ({ id: i, ing: Math.round(4000 + rS() * 36000), esc: +(6 + rS() * 8).toFixed(1) }));
+  let elegida = 5, escala = "no";
+  const stats = (k) => { const v = CIU.map((c) => c[k]), m = v.reduce((a, b) => a + b) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); return { m, sd, mn: Math.min(...v), mx: Math.max(...v) }; };
+  const SI = stats("ing"), SE = stats("esc");
+  const transf = (c, modo) => modo === "mm" ? [(c.ing - SI.mn) / (SI.mx - SI.mn), (c.esc - SE.mn) / (SE.mx - SE.mn)] : modo === "z" ? [(c.ing - SI.m) / SI.sd, (c.esc - SE.m) / SE.sd] : [c.ing, c.esc];
+  const vecinos = (id, modo) => { const p = transf(CIU[id], modo); return CIU.filter((c) => c.id !== id).map((c) => { const q = transf(c, modo); return { id: c.id, d: (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2, dx: (p[0] - q[0]) ** 2 }; }).sort((a, b) => a.d - b.d).slice(0, 3); };
+  function knn() {
+    const svg = $("#s-knn"); svg.replaceChildren();
+    const W = 360, H = 240, L = 40, Rr = 12, T = 14, B = 30;
+    const X = (v) => L + (v - 4000) / 36000 * (W - L - Rr), Y = (v) => T + (1 - (v - 6) / 8) * (H - T - B);
+    [4000, 22000, 40000].forEach((v) => txt(svg, X(v), H - 12, `$${fmt(v / 1000)}k`, v === 4000 ? { "text-anchor": "start" } : v === 40000 ? { "text-anchor": "end" } : {}));
+    [6, 10, 14].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" }); });
+    txt(svg, L, 9, "Años de escuela", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 1, "Ingreso mensual (pesos)", { "text-anchor": "end", "font-size": 10 });
+    const vs = vecinos(elegida, escala), c0 = CIU[elegida];
+    vs.forEach((v, i) => { const c = CIU[v.id]; const l = sv("line", { x1: X(c0.ing), y1: Y(c0.esc), x2: X(c.ing), y2: Y(c.esc), stroke: css("--coral"), "stroke-width": 2 }, svg); if (!REDUCIR && l.getTotalLength) { const Lp = l.getTotalLength(); l.style.strokeDasharray = Lp; l.animate([{ strokeDashoffset: Lp }, { strokeDashoffset: 0 }], { duration: 400, delay: i * 90, easing: "steps(8,end)", fill: "backwards" }); } });
+    CIU.forEach((c) => {
+      const esV = vs.some((v) => v.id === c.id), esE = c.id === elegida;
+      const g = sv("g", { tabindex: 0, role: "button", "aria-label": `Ciudad ${c.id + 1}: ${fmt(c.ing)} pesos, ${num(c.esc, 1)} años de escuela`, style: "cursor:pointer" }, svg);
+      sv("rect", { x: X(c.ing) - 5, y: Y(c.esc) - 5, width: 10, height: 10, fill: esE ? css("--coral") : esV ? css("--amber") : css("--teal"), stroke: esE ? css("--ink") : "none", "stroke-width": 1.5 }, g);
+      const elegir = () => { elegida = c.id; knn(); };
+      g.addEventListener("click", elegir); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); } });
+    });
+    const tot = vs.reduce((s, v) => s + v.d, 0), ing = vs.reduce((s, v) => s + v.dx, 0);
+    hud($("#s-peso"), pct(tot ? ing / tot : 0, 0));
+    const base = vecinos(elegida, "no").map((v) => v.id);
+    hud($("#s-dist"), escala === "no" ? "0 de 3" : `${vs.filter((v) => !base.includes(v.id)).length} de 3`);
+    lineas($("#s-sql"), {
+      no: [["X = df[['ingreso', 'escolaridad']]", "Pesos y años, tal cual."], ["knn = NearestNeighbors(n_neighbors=3).fit(X)", "La distancia suma diferencias de miles de pesos con diferencias de unos años: mandan los pesos.", 1]],
+      mm: [["escala = MinMaxScaler().fit(X_entrenamiento)", "Aprende mínimo y máximo solo con el entrenamiento.", 1], ["knn.fit(escala.transform(X_entrenamiento))", "Las dos columnas quedan de 0 a 1 y pesan parecido."]],
+      z: [["escala = StandardScaler().fit(X_entrenamiento)", "Aprende media y desviación solo con el entrenamiento.", 1], ["knn.fit(escala.transform(X_entrenamiento))", "Cada columna queda con media 0 y la misma dispersión."]],
+    }[escala]);
+    $("#s-nota").textContent = escala === "no" ? "Sin escalar, los vecinos son casi solo «quien gana parecido», aunque estudie muy distinto: las líneas van en vertical." : "Escalado: los vecinos se parecen en ingreso y en escolaridad a la vez.";
+  }
+  segmento("[data-sc]", (b) => { escala = b.dataset.sc; knn(); }); knn();
+
+  // ---------- 3 · Leakage: simulador común ----------
+  // Clasificador sencillo: puntaje lineal con pesos = diferencia de medias entre clases ÷ varianza (aprendidos en entrenamiento), umbral que maximiza la exactitud de entrenamiento.
+  function entrenar(tr, cols) {
+    const w = cols.map((k) => { const a = tr.filter((r) => r.y), b = tr.filter((r) => !r.y), ma = a.reduce((s, r) => s + r[k], 0) / a.length, mb = b.reduce((s, r) => s + r[k], 0) / b.length, m = tr.reduce((s, r) => s + r[k], 0) / tr.length, v = tr.reduce((s, r) => s + (r[k] - m) ** 2, 0) / tr.length || 1; return (ma - mb) / v; });
+    const sc = (r) => cols.reduce((s, k, i) => s + w[i] * r[k], 0);
+    const ss = tr.map((r) => [sc(r), r.y]).sort((a, b) => a[0] - b[0]);
+    let mejor = -Infinity, u = 0, pos = tr.filter((r) => r.y).length, ok = tr.length - pos; // umbral por debajo de todo: todos positivos
+    let aciertos = pos; mejor = aciertos; u = ss[0][0] - 1;
+    ss.forEach(([s, y]) => { aciertos += y ? -1 : 1; if (aciertos > mejor) { mejor = aciertos; u = s; } });
+    return (r) => (sc(r) > u ? 1 : 0);
+  }
+  const exact = (f, rs) => rs.filter((r) => f(r) === r.y).length / rs.length;
+  const media = (rs, k) => { const v = rs.filter((r) => r[k] != null); return v.reduce((s, r) => s + r[k], 0) / v.length; };
+  function hacer(n, r, pBaja, conFut) {
+    return Array.from({ length: n }, () => { const y = r() < pBaja ? 1 : 0; return { y, x1: 0.4 * y + gaussS(r), x2: r() < 0.6 ? null : 1.5 * y + gaussS(r), x3: conFut ? y + 0.3 * gaussS(r) : 0 }; });
+  }
+  // rellena x2. conY: usa la media de cada clase calculada con «fuente» (fuga); si no, la media general de «fuente».
+  function rellenar(rs, fuente, conY) {
+    const m = media(fuente, "x2"), m1 = media(fuente.filter((r) => r.y), "x2"), m0 = media(fuente.filter((r) => !r.y), "x2");
+    return rs.map((r) => ({ ...r, x2: r.x2 != null ? r.x2 : conY ? (r.y ? m1 : m0) : m }));
+  }
+
+  // ---------- 3 · Leakage: pista 4, rellenar antes o después de separar ----------
+  let modoImp = "antes", semF = 3;
+  segmento("[data-imp]", (b) => { modoImp = b.dataset.imp; correrPista(); });
+  function correrPista() {
+    const r = semilla(semF); const todo = hacer(400, r, 0.3, false), nuevos = hacer(400, r, 0.3, false);
+    let tr = todo.slice(0, 280), te = todo.slice(280);
+    if (modoImp === "antes") { const lleno = rellenar(todo, todo, true); tr = lleno.slice(0, 280); te = lleno.slice(280); }
+    else { te = rellenar(te, tr, false); tr = rellenar(tr, tr, false); }
+    const f = entrenar(tr, ["x1", "x2"]);
+    const nv = rellenar(nuevos, tr, false); // en el mundo real no conoces el resultado al rellenar
+    const pr = exact(f, te), nu = exact(f, nv);
+    hud($("#f-pr"), pct(pr, 0)); hud($("#f-nu"), pct(nu, 0));
+    return pr - nu;
+  }
+  $("#f-correr").onclick = async () => {
+    semF++; const gap = correrPista();
+    $("#f-vs-l").classList.remove("win"); $("#f-vs-r").classList.remove("win");
+    await new Promise((r) => setTimeout(r, 600));
+    const vs = $("#f-vs");
+    await golpe($(".vsx", vs), { alto: 22, escena: { sacudir: () => vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    if (gap > 0.04) $("#f-vs-l").classList.add("win"); $("#f-vs-r").classList.add("win");
+  };
+  correrPista();
+
+  // ---------- 3 · Leakage: herramienta, el gimnasio ----------
+  const fugas = { imp: false, esc: false, fut: false };
+  function gimnasio() {
+    const r = semilla(21); const todo = hacer(600, r, 0.3, true), nuevos = hacer(600, r, 0.3, true);
+    let tr = todo.slice(0, 420), te = todo.slice(420);
+    if (fugas.imp) { const ll = rellenar(todo, todo, true); tr = ll.slice(0, 420); te = ll.slice(420); } else { te = rellenar(te, tr, false); tr = rellenar(tr, tr, false); }
+    // escalar: con todo (fuga) o solo con entrenamiento; con este clasificador el efecto es casi nulo, y así se ve
+    const fuenteEsc = fugas.esc ? [...tr, ...te] : tr, mx1 = media(fuenteEsc, "x1"), sx1 = Math.sqrt(fuenteEsc.reduce((s, q) => s + (q.x1 - mx1) ** 2, 0) / fuenteEsc.length);
+    const esc = (rs) => rs.map((q) => ({ ...q, x1: (q.x1 - mx1) / sx1 }));
+    tr = esc(tr); te = esc(te);
+    const cols = ["x1", "x2", ...(fugas.fut ? ["x3"] : [])];
+    const f = entrenar(tr, cols);
+    const mx3 = media(tr, "x3");
+    const nv = esc(rellenar(nuevos, tr.map((q) => q), false)).map((q) => ({ ...q, x3: mx3 })); // la columna del futuro no existe al predecir
+    hud($("#f-p2"), pct(exact(f, te), 0)); hud($("#f-n2"), pct(exact(f, nv), 0));
+    lineas($("#f-sql"), [
+      ["X_tr, X_te, y_tr, y_te = train_test_split(X, y)", "Separar primero: la prueba hace de «futuro».", !fugas.imp && !fugas.esc],
+      fugas.imp ? ["X_te['peso'] = X_te['peso'].fillna(media_por_clase_de_todo)", "Fuga: para rellenar usas el resultado, que el día de predecir no conoces.", 1] : ["relleno = SimpleImputer().fit(X_tr)", "Rellenar con lo que aprendiste solo del entrenamiento, sin ver el resultado."],
+      fugas.esc ? ["StandardScaler().fit(pd.concat([X_tr, X_te]))", "Fuga: la media y la desviación ya «vieron» la prueba. Aquí pesa poco; con datos que cambian en el tiempo, pesa más.", 1] : ["StandardScaler().fit(X_tr)", "Escalar con la media y la desviación del entrenamiento."],
+      fugas.fut ? ["X['pago_mes_siguiente']", "Fuga: una columna que solo existe después de que pasó lo que quieres predecir.", 1] : ["# sin columnas del futuro", "Solo lo que sabrías el día de predecir."],
+    ]);
+    const n = Object.values(fugas).filter(Boolean).length;
+    $("#f-nota").textContent = n === 0 ? "Sin fugas: la prueba y los datos nuevos dicen casi lo mismo. Esa es la exactitud que puedes prometer." : "Con fugas, la prueba promete más de lo que el modelo entrega cuando llegan datos nuevos. La diferencia es la mentira que te cuenta la prueba.";
+  }
+  $$("[data-fuga]").forEach((b) => (b.onclick = () => { fugas[b.dataset.fuga] = alternar(b); gimnasio(); }));
+  gimnasio();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

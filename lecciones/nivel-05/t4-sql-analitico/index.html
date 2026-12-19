@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 5 · SQL analítico</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes, en español: tres casos reales con el final tapado sobre consultas SQL por pasos (CTE con WITH), funciones de ventana (OVER) y rezagos con fecha de corte (LAG). El alumno apuesta, revisa pistas, abre cada paso de una consulta comentada línea por línea y firma su decisión antes de ver qué pasó. Escenas animadas en pixel art de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 5 · SQL analítico, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (SQL) ===== */
+.tw{overflow-x:auto;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);-webkit-overflow-scrolling:touch}
+.dtab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;line-height:1.3}
+.dtab th{position:sticky;top:0;background:var(--navy);color:var(--lime);font-weight:600;text-align:left;padding:7px 8px;white-space:nowrap;font-size:11.5px}
+.dtab td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.dtab td.n{text-align:right}
+.dtab tr.hit td{background:var(--teal-soft)}
+.dtab tr.miss td{color:#9aa6b2;text-decoration:line-through;text-decoration-color:#c9d2da}
+.dtab tr.warn td{background:var(--coral-soft)}
+.dtab tr.frame td{background:var(--amber-soft)}
+.dtab tr.cur td{background:var(--lime);color:var(--navy);font-weight:600}
+.dtab tr.g0 td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
+.dtab tr.g1 td:first-child{box-shadow:inset 4px 0 0 var(--coral)}
+.dtab tr.g2 td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+.dtab tr.g3 td:first-child{box-shadow:inset 4px 0 0 var(--navy)}
+.dtab td.nul{color:var(--coral);font-style:italic}
+.dtab caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);padding:6px 8px;background:var(--cream)}
+.sqlx{margin-top:12px;background:var(--navy);border-radius:12px;padding:8px;font-family:var(--mono);font-size:13px}
+.sqlx button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:#e6edf3;padding:5px 8px;cursor:pointer;white-space:pre-wrap;word-break:break-word;line-height:1.45;font-family:var(--mono);font-size:13px;min-height:30px}
+.sqlx button:hover{background:#ffffff12}
+.sqlx button[aria-pressed="true"]{background:#c8f36a26;box-shadow:inset 3px 0 0 var(--lime)}
+.sqlx .k{color:var(--lime);font-weight:600}
+.sqlx .s{color:#f6c177}
+.sqlx .exp{margin:6px 4px 2px;padding:10px 12px;border-radius:8px;background:#ffffff14;color:#dfe7ee;font-family:var(--font);font-size:14px;line-height:1.45}
+.sqlx .exp b{color:var(--lime)}
+.sqlx .hint{color:#8aa0b4;font-size:11px;padding:2px 8px 4px;font-family:var(--font)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pipe button{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;min-height:44px;font-family:var(--mono);font-size:12.5px;font-weight:600;cursor:pointer}
+.pipe button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.pipe button.mal{border-color:var(--coral);background:var(--coral-soft);color:var(--coral)}
+.pipe i{font-style:normal;color:var(--muted);font-size:12px}
+.nota-sql{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.nota-sql b{color:var(--teal-dark)}
+.nota-sql.bad{background:var(--coral-soft);border-color:#f0c4b8}
+.nota-sql.bad b{color:var(--coral)}
+canvas.pix{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.dos{display:grid;gap:10px}
+@media (min-width:700px){.dos{grid-template-columns:1fr 1fr}}
+.mini{font-size:12px;color:var(--muted);margin-top:6px}
+@media (max-width:420px){.dtab{font-size:11.5px}.dtab td,.dtab th{padding:5px 6px}}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 5 · SQL analítico<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 5 · Bases de datos y SQL</p>
+    <h1>Nivel 5 · SQL analítico</h1>
+    <p class="lede">Tres casos reales con el final tapado. Consultas de varios pasos, cálculos que miran a las filas vecinas y datos que cambian después de publicarse. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Sesión en vivo</b><span>Sáb 3 abr 2027 · 8:00 a 11:00</span></span><span class="min">3 h</span></a>
+        <a href="#cte"><span class="when despues">DESPUÉS</span><span class="what"><b>CTE trazable</b><span>Londres · enero de 2012</span></span><span class="min" data-min="cte">~15 min</span></a>
+        <a href="#ventana"><span class="when despues">DESPUÉS</span><span class="what"><b>Funciones de ventana</b><span>Sídney · diciembre de 2014</span></span><span class="min" data-min="ventana">~15 min</span></a>
+        <a href="#rezagos"><span class="when despues">DESPUÉS</span><span class="what"><b>Rezagos y fecha de corte</b><span>Londres · abril de 2012</span></span><span class="min" data-min="rezagos">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">En la clase 12 escribes consultas de un solo paso. Aquí das el salto a consultas por pasos (<code>WITH</code>), ventanas (<code>OVER</code>) y rezagos (<code>LAG</code>). Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CTE TRAZABLE ============ -->
+  <article class="concepto" id="cte" aria-labelledby="t-cte">
+    <div class="escena" data-escena="mesa" data-modo="antes" data-alt="Piso de operaciones de un banco en Londres, 2012: hojas de cálculo pasan de mano en mano y un medidor de riesgo baja"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 12</p>
+      <h2 id="t-cte">El riesgo baja a la mitad</h2>
+      <p class="caso">JPMorgan Chase, Londres, enero de 2012</p>
+      <div class="chips"><span class="chip lime">CTE trazable</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿puedo ver cada paso?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Enero de 2012. La <b>Oficina de Inversiones (CIO)</b> de <b>JPMorgan Chase</b> maneja desde Londres un portafolio enorme de derivados de crédito. Su riesgo se resume en un número diario, el <b>VaR</b>: cuánto podría perder en un mal día.</p>
+        <p>Ese mes, el VaR de la oficina rebasa su límite varios días. Un analista cuantitativo de la oficina termina un modelo nuevo para calcularlo, y con él el número baja casi a la mitad. El grupo del banco que revisa modelos tiene que aprobarlo o no.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con el modelo nuevo, el riesgo medido cae a la mitad. ¿Qué te dice eso?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Cómo estaba hecho</h3>
+      <ol class="pistas">
+        <li>El cálculo corría en una serie de hojas de Excel. Había que copiar y pegar datos de una hoja a otra, a mano.</li>
+        <li>El método del modelo nuevo era el mismo que ya usaba el banco de inversión de JPMorgan.</li>
+        <li>La aprobación llegó con prisa: la oficina llevaba días pasada de su límite.</li>
+      </ol>
+      <p class="body">Pista 4: en el primer trimestre de 2012 la cartera de la oficina creció mucho; según el informe del Senado de EE. UU., su tamaño se triplicó. Mueve el mes y compara el tamaño de la apuesta con el riesgo que reporta un modelo.</p>
+      <div class="viz">
+        <label class="slider">Mes: <output id="k-mout">octubre</output><input type="range" id="k-mes" min="0" max="5" step="1" value="0"></label>
+        <svg id="k-graf" viewBox="0 0 360 200" role="img" aria-label="Tamaño de una cartera simulada y riesgo que reporta un modelo, mes por mes"></svg>
+        <div class="stats">
+          <div class="stat"><small>Tamaño de la apuesta</small><span class="big" id="k-tam">—</span></div>
+          <div class="stat"><small>Riesgo reportado</small><span class="big" id="k-rie">—</span></div>
+        </div>
+        <span class="simu">Cartera simulada, en índice (octubre = 100). No son las cifras del banco.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El límite no espera</h3>
+      <div class="body">
+        <p>Con el modelo viejo, la oficina tiene que explicar todos los días por qué rebasa su límite, o recortar su apuesta. Con el nuevo, el problema desaparece de un día para otro.</p>
+        <p>Revisar a fondo un cálculo repartido en hojas que se llenan a mano toma semanas. Y nadie puede ver los pasos intermedios sin rehacerlos.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>CTE trazable</h3>
+      <div class="body">
+        <p>Una <b>CTE</b> (expresión de tabla común) es un paso con nombre dentro de una consulta: <code>WITH cambios AS (…)</code>. Encadenas varios y cada uno es una tabla que puedes abrir y revisar. Es lo contrario de copiar y pegar: el cálculo queda escrito, en orden, y cualquiera lo puede volver a correr.</p>
+        <p>Pruébalo con otro caso: el precio semanal del kilo de tortilla en una ciudad inventada, y una alerta si los precios se mueven mucho. Abre cada paso y luego mete el error.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Fórmula del paso volatilidad">
+          <button type="button" data-cb="abs" aria-pressed="true">Con valor absoluto</button>
+          <button type="button" data-cb="sin" aria-pressed="false">Sin valor absoluto</button>
+        </div>
+        <div class="pipe" role="group" aria-label="Pasos de la consulta" id="t-pipe"></div>
+        <div id="t-sql"></div>
+        <div class="tw" id="t-tabla"></div>
+        <div class="stats">
+          <div class="stat"><small>Movimiento promedio</small><span class="big" id="t-vol">—</span></div>
+          <div class="stat"><small>Alerta (más de 3 %)</small><span class="big" id="t-alerta">—</span></div>
+        </div>
+        <p class="nota-sql" id="t-nota" aria-live="polite"></p>
+        <span class="simu">Precios inventados de ocho semanas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>CTE</dt><dd>Siglas en inglés de expresión de tabla común. Un resultado intermedio con nombre, definido con <code>WITH</code>, que los pasos siguientes usan como si fuera una tabla.</dd>
+        <dt>Trazable</dt><dd>Que puedes seguir el camino de cada número hacia atrás, paso por paso, hasta los datos de origen.</dd>
+        <dt>VaR</dt><dd>Valor en riesgo: cuánto podría perder un portafolio en un mal día, con cierta probabilidad. Es un número que resume la volatilidad.</dd>
+        <dt>Cambio relativo</dt><dd>Cuánto cambió algo comparado con su tamaño: la diferencia dividida entre un valor de referencia.</dd>
+        <dt>Valor absoluto (ABS)</dt><dd>El tamaño de un número sin su signo: <code>ABS(-3)</code> da 3. Sirve para medir cuánto se mueve algo, suba o baje.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="cte" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Revisas modelos. ¿Apruebas el nuevo?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo apruebo</button>
+        <button type="button" data-dec aria-pressed="false">No sin ver cada paso</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un cálculo largo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-cte">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Dividía entre la suma</h3>
+      <div class="escena" data-escena="mesa" data-modo="despues" data-alt="El mismo piso: aparece el error de dividir entre la suma, el medidor de riesgo se duplica y llegan las pérdidas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="cte">—</b>. El modelo se aprobó a finales de enero de 2012. En el primer trimestre, el VaR de la oficina promedió 67 millones de dólares.</p>
+        <p>En mayo, el banco reveló pérdidas enormes en ese portafolio, el caso de «la Ballena de Londres». Al revisar el modelo encontraron errores: las hojas se llenaban copiando y pegando, y un paso, después de restar la tasa vieja de la nueva, dividía <b>entre su suma en lugar de su promedio</b>. Eso cortaba la volatilidad a la mitad. Al volver al modelo anterior, el VaR casi se duplicó.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Tasa anterior: <output id="r-vout">2.0 %</output><input type="range" id="r-viejo" min="1" max="5" step="0.1" value="2"></label>
+        <label class="slider">Tasa nueva: <output id="r-nout">2.4 %</output><input type="range" id="r-nuevo" min="1" max="5" step="0.1" value="2.4"></label>
+        <div class="dos">
+          <pre id="r-f1"></pre>
+          <pre id="r-f2"></pre>
+        </div>
+        <div class="vs" id="r-vs" aria-label="Cambio relativo con promedio contra con suma">
+          <div class="lado l"><small>ENTRE PROMEDIO</small><span class="big" id="r-prom">—</span></div>
+          <div class="lado r"><small>ENTRE SUMA</small><span class="big" id="r-suma">—</span></div>
+          <div class="vsx" aria-hidden="true">VS</div>
+        </div>
+        <p class="fine" style="text-align:center">Mueve las tasas: la segunda siempre da la mitad.</p>
+        <span class="simu">Tasas inventadas para ver la fórmula; no son las del banco.</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>VaR modelo nuevo</small><span class="big" data-hud="67 MDD">—</span></div>
+        <div class="stat"><small>VaR modelo viejo</small><span class="big" data-hud="129 MDD">—</span></div>
+        <div class="stat"><small>Pérdidas 2012</small><span class="big" data-hud="6,200 MDD">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El modelo no causó las pérdidas: las causaron las apuestas. Pero el número que debía avisar marcó la mitad mientras crecían. MDD = millones de dólares.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El método era el mismo del banco de inversión, y en papel estaba bien. El error no estaba en la idea sino en un paso de la ejecución, escondido entre hojas que nadie podía revisar una por una. En la herramienta viste otro error de un paso intermedio (faltaba un valor absoluto); aquí era una división.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="cte"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Escribiste consultas de un paso. Cuando el cálculo crece, pártelo en CTE con nombre y abre cada una: el error casi siempre se ve en un paso intermedio, no en el número final.</span></div>
+      <p class="frase">Antes de creerle a un cálculo largo, abre cada paso.</p>
+      <p class="src">Fuentes: <a href="https://www.ifre.com/story/1744757/derivatives-jpm-report-unveils-var-errors">IFR, «JPM report unveils VaR errors»</a>, enero de 2013; James Kwak, <a href="https://baselinescenario.com/2013/02/09/the-importance-of-excel">«The Importance of Excel»</a>, The Baseline Scenario, 2013 (cita el informe del grupo de trabajo de JPMorgan); <a href="https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/REPORT%20-%20JPMorgan%20Chase%20Whale%20Trades%20%283-15-13%29.pdf">Senado de EE. UU., «JPMorgan Chase Whale Trades»</a>, marzo de 2013.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-cte">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El costo por taco</h3>
+      <p class="body">Paco calcula el costo por taco en cuatro hojas: compras, merma, costo total y costo por taco. Cada semana copia y pega entre ellas. Este mes el costo bajó 40 % sin que cambiara nada. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="cte" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · FUNCIONES DE VENTANA ============ -->
+  <article class="concepto" id="ventana" aria-labelledby="t-ven">
+    <div class="escena" data-escena="sidney" data-modo="antes" data-alt="Centro de Sídney en la mañana: la gente sale de las oficinas con el teléfono en la mano y el multiplicador de la tarifa empieza a subir"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 12</p>
+      <h2 id="t-ven">Lunes en el centro de Sídney</h2>
+      <p class="caso">Sídney, Australia, 15 de diciembre de 2014</p>
+      <div class="chips"><span class="chip lime">Funciones de ventana</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué filas ve el cálculo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Lunes 15 de diciembre de 2014, en la mañana. Un hombre armado toma rehenes en el café Lindt de <b>Martin Place</b>, en el centro de Sídney. La policía cierra calles y miles de personas tratan de salir de la zona al mismo tiempo.</p>
+        <p>Muchas abren la app de <b>Uber</b>. Su <b>tarifa dinámica</b> se calcula sola: cuando en una zona hay más solicitudes que coches, el precio se multiplica. El equipo de Uber en Sídney ve cómo sube el multiplicador.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La app ve muchas más solicitudes que coches en el centro. ¿Qué hace el algoritmo?</h3>
+      <div class="mc" data-mc="w1"></div>
+    </div>
+
+    <div class="paso locked" data-after="w1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que hay detrás del precio</h3>
+      <ol class="pistas">
+        <li>La tarifa dinámica es automática: se prende en una zona cuando las solicitudes de ese momento rebasan a los coches disponibles.</li>
+        <li>Subir el precio tiene un fin: que más conductores se conecten y vayan a esa zona. Más precio, más coches.</li>
+        <li>En Estados Unidos, Uber ya había aceptado poner un tope a la tarifa dinámica durante emergencias, empezando por Nueva York.</li>
+      </ol>
+      <p class="body">Pista 4: una zona inventada con un pico de solicitudes a la mitad de la mañana. El multiplicador compara solicitudes y coches dentro de una ventana de minutos. Cambia el tamaño de la ventana.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Tamaño de la ventana">
+          <button type="button" data-wv="1" aria-pressed="false">1 minuto</button>
+          <button type="button" data-wv="5" aria-pressed="true">5 minutos</button>
+          <button type="button" data-wv="15" aria-pressed="false">15 minutos</button>
+        </div>
+        <svg id="w-graf" viewBox="0 0 360 210" role="img" aria-label="Solicitudes y coches por minuto, y el multiplicador calculado con una ventana"></svg>
+        <div class="stats">
+          <div class="stat"><small>Multiplicador máximo</small><span class="big" id="w-max">—</span></div>
+          <div class="stat"><small>Minutos arriba de 2×</small><span class="big" id="w-min">—</span></div>
+        </div>
+        <span class="simu">Zona simulada y fórmula simplificada (solicitudes ÷ coches, con tope de 3×). La fórmula real de Uber no es pública.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="w1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La regla es para todos</h3>
+      <div class="body">
+        <p>Cada minuto con el precio alto, alguien paga varias veces la tarifa normal por salir de una zona evacuada, y lo cuenta en redes. Pero si el equipo apaga la regla a mano, rompe lo que el algoritmo hace igual en todas las ciudades.</p>
+        <p>Y el algoritmo no sabe que hay rehenes: solo ve filas de solicitudes y coches.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="w1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Funciones de ventana</h3>
+      <div class="body">
+        <p>Una <b>función de ventana</b> calcula algo para cada fila mirando a sus vecinas, sin juntar las filas como <code>GROUP BY</code>. Se escribe con <code>OVER</code>: <code>PARTITION BY</code> separa grupos, <code>ORDER BY</code> pone orden y <code>ROWS BETWEEN</code> dice cuántas filas entran en la ventana.</p>
+        <p>Pruébalo con otro caso: las ventas por hora de una cafetería con dos sucursales. Elige la función y mueve la fila actual: en amarillo, las filas que ve el cálculo.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Función de ventana">
+          <button type="button" data-wf="movil" aria-pressed="true">Promedio móvil</button>
+          <button type="button" data-wf="acum" aria-pressed="false">Suma acumulada</button>
+          <button type="button" data-wf="rank" aria-pressed="false">Ranking</button>
+        </div>
+        <label class="slider">Fila actual: <output id="v-fout">4</output><input type="range" id="v-fila" min="1" max="12" step="1" value="4"></label>
+        <div id="v-sql"></div>
+        <div class="tw" id="v-tabla"></div>
+        <div class="stats">
+          <div class="stat"><small>Filas en la ventana</small><span class="big" id="v-nv">—</span></div>
+          <div class="stat"><small>Resultado de la fila</small><span class="big" id="v-res">—</span></div>
+        </div>
+        <span class="simu">Cafetería inventada: dos sucursales, seis horas cada una.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Función de ventana</dt><dd>Un cálculo por fila que usa otras filas cercanas: promedios móviles, sumas acumuladas, rankings, rezagos.</dd>
+        <dt>OVER</dt><dd>La palabra que convierte una función como <code>AVG</code> en función de ventana y dice cuál es la ventana.</dd>
+        <dt>PARTITION BY</dt><dd>Parte las filas en grupos; la ventana nunca cruza de un grupo a otro.</dd>
+        <dt>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</dt><dd>La ventana son la fila actual y las dos anteriores: tres filas que se deslizan.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="w1" data-firma-paso="ventana" data-apuesta="w1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres de Uber Sídney. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Dejo la tarifa: atrae coches</button>
+        <button type="button" data-dec aria-pressed="false">La apago y no cobro</button>
+        <button type="button" data-dec aria-pressed="false">Le pongo un tope</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un cálculo automático no ve…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-ventana">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Hasta cuatro veces</h3>
+      <div class="escena" data-escena="sidney" data-modo="despues" data-alt="El mismo centro: el multiplicador llega a 4 y después aparece el letrero de viajes gratis"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="ventana">—</b>. Esa mañana la tarifa dinámica subió hasta unas <b>cuatro veces</b> la normal; hubo viajes que arrancaban en unos 100 dólares australianos. Uber defendió al principio que el precio alto seguía «para animar a más conductores» a ir a la zona.</p>
+        <p>Tras la ola de críticas, ofreció viajes gratis para salir del centro y devolvió las tarifas altas cobradas ese día. El 23 de diciembre publicó una disculpa: no haber detenido la tarifa dinámica antes fue «la decisión equivocada», y anunció una política global para emergencias.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Multiplicador</small><span class="big" data-hud="4×">—</span></div>
+        <div class="stat"><small>Salir del centro</small><span class="big" data-hud="Gratis">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Es cierto que el precio alto atrae conductores. Pero la ventana solo veía solicitudes y coches de los últimos minutos; no podía ver por qué la gente pedía coche. El cálculo era correcto y la decisión, no.</p>
+      <p class="veredicto" data-veredicto="w1"></p>
+      <p class="veredicto" data-eco-frase="ventana"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> <code>GROUP BY</code> resume y junta filas; una ventana resume sin juntarlas, fila por fila. Antes de automatizar una decisión con ella, pregunta qué no está en esas filas.</span></div>
+      <p class="frase">Una ventana ve sus filas, no el mundo: revisa qué deja afuera.</p>
+      <p class="src">Fuentes: <a href="https://money.cnn.com/2014/12/15/news/uber-sydney-cafe-siege-fares/">CNN Money, «Uber hikes fares during Sydney cafe siege»</a>, 15 de diciembre de 2014; <a href="https://techcrunch.com/2014/12/14/uber-sydney-free-rides">TechCrunch, «Uber offers free rides in Sydney»</a>, 15 de diciembre de 2014; <a href="https://www.uber.com/au/en/newsroom/an-apology/">Uber, «An apology»</a>, 23 de diciembre de 2014.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-ventana">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El promedio de 7 días</h3>
+      <p class="body">Don Juan decide cuánta carne pedir con el promedio de ventas de los últimos 7 días. Hoy hay partido de la selección y la tele está prendida desde la mañana. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="w2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ventana" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · REZAGOS Y FECHA DE CORTE ============ -->
+  <article class="concepto" id="rezagos" aria-labelledby="t-rez">
+    <div class="escena" data-escena="ons" data-modo="antes" data-alt="Oficina de estadística en Londres, 2012: una estadística acomoda barras trimestrales del PIB en la pared y dos quedan bajo la línea"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 12</p>
+      <h2 id="t-rez">¿Recesión otra vez?</h2>
+      <p class="caso">Londres, 25 de abril de 2012</p>
+      <div class="chips"><span class="chip lime">Rezagos y fecha de corte</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué se sabía ese día?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Reino Unido, 2012. La economía apenas salía de la crisis de 2008 y el gobierno aplicaba un plan de recortes. La oficina de estadística, la <b>ONS</b>, estimaba que el PIB había caído <b>0.3 %</b> en el último trimestre de 2011.</p>
+        <p>El miércoles <b>25 de abril de 2012</b> sale la primera estimación del primer trimestre. La regla que usan todos: dos trimestres seguidos de caída son una recesión. La cifra: <b>−0.2 %</b>. Los editores de economía tienen que poner un titular.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Dos caídas seguidas en la primera estimación. ¿Qué tan seguro es que hubo recesión?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía ese miércoles</h3>
+      <ol class="pistas">
+        <li>La primera estimación sale menos de un mes después de cerrar el trimestre, y se revisa varias veces en los meses y años siguientes.</li>
+        <li>La regla es clara y la usa todo el mundo: dos trimestres seguidos de caída, recesión.</li>
+        <li>La caída venía sobre todo de la construcción (−3 %). Varios economistas dudaban de ese dato: sin construcción, la economía estaba plana.</li>
+      </ol>
+      <p class="body">Pista 4: las primeras cifras del PIB se revisan, y no siempre hacia el mismo lado. Un país inventado y sus estimaciones, cada una con su fecha de publicación. Mueve la fecha de corte y mira si hay «dos caídas seguidas».</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Fecha de corte">
+          <button type="button" data-rc="0" aria-pressed="true">Primera cifra</button>
+          <button type="button" data-rc="1" aria-pressed="false">Tres meses después</button>
+          <button type="button" data-rc="2" aria-pressed="false">Un año después</button>
+        </div>
+        <svg id="r-graf" viewBox="0 0 360 190" role="img" aria-label="Crecimiento trimestral del país inventado según lo que se sabía en la fecha de corte"></svg>
+        <div class="stats">
+          <div class="stat"><small>Trimestre 3</small><span class="big" id="r-t4">—</span></div>
+          <div class="stat"><small>¿Dos caídas seguidas?</small><span class="big" id="r-dos">—</span></div>
+        </div>
+        <span class="simu">País simulado: cifras inventadas que se revisan con el tiempo. No son las del Reino Unido.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La noticia sale hoy</h3>
+      <div class="body">
+        <p>El dato se publica en la mañana y la noticia es esa misma mañana. La oposición dice que los recortes ahogaron la economía; una «doble caída» sería el titular del año.</p>
+        <p>Nadie va a esperar un año a que se revise la cifra. Lo que se decida hoy se decide con lo que se sabe hoy.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rezagos y fecha de corte</h3>
+      <div class="body">
+        <p><b>LAG</b> trae a cada fila el valor de la fila anterior: con él comparas un trimestre con el pasado sin juntar filas. La <b>fecha de corte</b> dice qué datos existían en un momento: <code>WHERE publicado &lt;= '…'</code>. Si analizas el pasado con cifras que se publicaron después, te engañas a ti mismo.</p>
+        <p>Pruébalo con otro caso: las ventas trimestrales de una cooperativa inventada, cuyas cifras se corrigen con el tiempo. Elige la fecha de corte y mira la columna del rezago.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Fecha de corte de la cooperativa">
+          <button type="button" data-cc="2024-04-30" aria-pressed="true">30 abr 2024</button>
+          <button type="button" data-cc="2024-07-31" aria-pressed="false">31 jul 2024</button>
+          <button type="button" data-cc="2025-04-30" aria-pressed="false">30 abr 2025</button>
+        </div>
+        <div id="z-sql"></div>
+        <div class="tw" id="z-tabla"></div>
+        <div class="stats">
+          <div class="stat"><small>Trimestres visibles</small><span class="big" id="z-n">—</span></div>
+          <div class="stat"><small>Caídas seguidas</small><span class="big" id="z-dos">—</span></div>
+        </div>
+        <p class="nota-sql" id="z-nota" aria-live="polite"></p>
+        <span class="simu">Cooperativa inventada; ventas en miles de pesos.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Rezago (LAG)</dt><dd>El valor de la fila anterior, según un orden. <code>LAG(ventas) OVER (ORDER BY trimestre)</code> pone en cada trimestre las ventas del trimestre pasado.</dd>
+        <dt>Fecha de corte</dt><dd>El día hasta el que tomas datos. Lo que se publicó después no existía para quien decidía ese día.</dd>
+        <dt>Cifra preliminar</dt><dd>La primera estimación, hecha con datos incompletos. Se revisa cuando llega el resto.</dd>
+        <dt>Vintage</dt><dd>Palabra que usan los estadísticos para cada versión de una serie: la cifra «tal como se conocía» en cierta fecha.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rezagos" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres editor. ¿Qué titular pones?</h3>
+      <div class="seg" role="group" aria-label="Tu titular">
+        <button type="button" data-dec aria-pressed="false">Vuelve la recesión</button>
+        <button type="button" data-dec aria-pressed="false">Cae otra vez, según cifra preliminar</button>
+        <button type="button" data-dec aria-pressed="false">No lo publico aún</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de comparar con el trimestre pasado…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rezagos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La recesión que no fue</h3>
+      <div class="escena" data-escena="ons" data-modo="despues" data-alt="La misma oficina: un año después la barra del primer trimestre de 2012 sube a cero y la doble caída desaparece"></div>
+      <div class="body">
+        <p>Tu titular: <b data-eco-dec="rezagos">—</b>. El 25 de abril de 2012 los medios del mundo dijeron que el Reino Unido había vuelto a la recesión, la primera «doble caída» desde los años setenta.</p>
+        <p>Las cifras se siguieron revisando. El <b>27 de junio de 2013</b>, la ONS publicó nuevas cuentas: el primer trimestre de 2012 ya no caía, quedaba en <b>0.0 %</b>. Sin dos trimestres seguidos de caída, la doble recesión desapareció de los datos oficiales.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>T1 2012 · abril 2012</small><span class="big" data-hud="−0.2 %">—</span></div>
+        <div class="stat"><small>T1 2012 · junio 2013</small><span class="big" data-hud="0.0 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La misma revisión mostró que la caída de 2008 y 2009 había sido más honda de lo que se creía: 7.2 % en lugar de 6.3 %. Cada cifra fue correcta con lo que se sabía en su fecha; ninguna era la definitiva.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La regla de las dos caídas era correcta. Lo frágil era aplicarla, con un rezago de un trimestre, a una cifra preliminar: el resultado dependía de la fecha de corte.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rezagos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Un <code>WHERE</code> sobre la fecha de publicación es una máquina del tiempo: te deja ver lo que sabía quien decidió. Úsalo cuando evalúes una decisión pasada o un modelo.</span></div>
+      <p class="frase">Antes de comparar con el trimestre pasado, pregunta qué se sabía ese día.</p>
+      <p class="src">Fuentes: <a href="https://money.cnn.com/2012/04/25/news/economy/UK-recession/index.htm">CNN Money, «U.K. in recession for 2nd time since 2008»</a>, 25 de abril de 2012; <a href="https://itv.com/news/2013-06-27/britains-double-dip-recession-erased-after-data-revisions">ITV News, «Britain's double-dip recession erased after data revisions»</a>, 27 de junio de 2013; <a href="https://www.ibtimes.com/britain-revises-past-gdp-numbers-now-says-it-did-not-enter-double-dip-recession-start-2012-did-start">International Business Times, revisión del PIB de 2013</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rezagos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Funcionó la promoción?</h3>
+      <p class="body">En marzo Don Juan lanzó el 2×1 de los martes. Hoy, en junio, Paco evalúa si fue buena idea con la tabla de ventas, que se corrigió en abril porque faltaban los pedidos de la app de febrero. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rezagos" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 5 · SQL analítico</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- SQL línea por línea y tablas de filas ----------
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const PAL = /\b(WITH|AS|SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|JOIN|LEFT JOIN|ON|AND|OR|NOT|COUNT|SUM|AVG|MAX|MIN|OVER|PARTITION BY|ROWS BETWEEN|PRECEDING|CURRENT ROW|LAG|LEAD|RANK|ROW_NUMBER|UNBOUNDED|ABS|CASE|WHEN|THEN|ELSE|END|IS NULL|IS NOT NULL|DISTINCT|LIMIT|DESC|ASC|BETWEEN|INTERVAL|NULL)\b/g;
+  const pinta = (s) => esc(s).replace(/('[^']*')/g, "<span class='s'>$1</span>").replace(PAL, "<span class='k'>$1</span>").replace(/(--.*)$/, "<span style='color:#8aa0b4'>$1</span>");
+  // lineas: [[código, explicación], ...]. Toca una línea y aparece qué hace.
+  function sqlx(el, lineas) {
+    el.classList.add("sqlx"); el.replaceChildren();
+    const h = document.createElement("p"); h.className = "hint"; h.textContent = "Toca cada línea para ver qué hace."; el.appendChild(h);
+    const exp = document.createElement("p"); exp.className = "exp"; exp.hidden = true; exp.setAttribute("aria-live", "polite");
+    const bs = lineas.map(([c, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = pinta(c); b.setAttribute("aria-pressed", "false");
+      b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.hidden = false; exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; b.after(exp); };
+      el.appendChild(b); return b;
+    });
+    return bs;
+  }
+  // Tabla de filas: cols = nombres, rows = [{v:[...], c:"clase"}]. Las filas nuevas caen con pasos.
+  function tabla(el, cols, rows, cap) {
+    const t = document.createElement("table"); t.className = "dtab";
+    if (cap) { const c = document.createElement("caption"); c.textContent = cap; t.appendChild(c); }
+    const th = document.createElement("tr"); cols.forEach((c) => { const x = document.createElement("th"); x.textContent = c; th.appendChild(x); }); t.appendChild(th);
+    rows.forEach((r, i) => {
+      const tr = document.createElement("tr"); if (r.c) tr.className = r.c;
+      r.v.forEach((v) => { const td = document.createElement("td"); if (v === null) { td.textContent = "NULL"; td.className = "nul"; } else { td.textContent = typeof v === "number" ? v.toLocaleString("es-MX") : v; if (typeof v === "number") td.classList.add("n"); } tr.appendChild(td); });
+      t.appendChild(tr);
+      if (!REDUCIR && tr.animate && r.anim) tr.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 30, easing: "steps(4,end)", fill: "backwards" });
+    });
+    el.replaceChildren(t);
+    return t;
+  }
+  const segm = (sel, fn) => { const bs = $$(sel); bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); })); };
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    c1: { a: 1, opts: [
+      "Que la cartera es menos riesgosa de lo que se creía",
+      "Que el modelo nuevo tiene un error que aún no se ve",
+      "Que el modelo viejo exageraba el riesgo desde siempre",
+      "Que basta cambiar de modelo hasta que el riesgo dé cero" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Tu idea ya circula en el correo «RE: RE: RE: modelo final (v7)». " + REGISTRADA] },
+    c2: { a: 2, opts: [
+      "Celebrar: la cocina se volvió más eficiente este mes",
+      "Promediar este mes con el anterior para suavizar el salto",
+      "Rehacer cada paso con nombre y revisar dónde cambió",
+      "Imprimir las cuatro hojas y pegarlas con diurex en orden" ],
+      fb: ["Si nada cambió en la cocina, un 40 % sin explicación huele a error en algún paso.", "Así escondes el error a la mitad, sin encontrarlo.", "Eso. Si cada paso tiene nombre y se puede abrir, ves dónde cambió el número: compras, merma, total o la división final.", "Ya están pegadas. Nadie sabe cuál va primero."] },
+    w1: { a: 2, opts: [
+      "Baja el precio: entiende que es una emergencia",
+      "Se apaga solo al detectar noticias de última hora",
+      "Sube el precio: solo ve solicitudes y coches",
+      "Abre un ticket y responde en cinco días hábiles" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El ticket quedó en «pendiente de asignar» desde 2014. " + REGISTRADA] },
+    w2: { a: 0, opts: [
+      "Pedir más: el promedio de 7 días no ve el partido",
+      "Pedir justo el promedio: para eso lo calcula",
+      "Usar el promedio de 30 días, que es más estable",
+      "Calcular una ventana para elegir el tamaño de la ventana" ],
+      fb: ["Eso. La ventana ve los últimos 7 días, y en ninguno hubo partido. Usa el promedio como base y ajústalo con lo que la ventana no ve.", "El promedio describe días normales. Hoy no es uno.", "Una ventana más grande es más estable, pero tampoco sabe del partido.", "La ventana de la ventana sigue cargando. Ya van tres cafés."] },
+    r1: { a: 3, opts: [
+      "Muy seguro: dos caídas seguidas son la definición",
+      "Muy poco: la construcción no debería contar",
+      "Lo dirá el horóscopo económico del boletín interno",
+      "A medias: la primera cifra todavía va a cambiar" ],
+      fb: [REGISTRADA, REGISTRADA, "El boletín interno ya se imprimió, con el signo al revés. " + REGISTRADA, REGISTRADA] },
+    r2: { a: 1, opts: [
+      "Usar la tabla de marzo: así se decidió entonces",
+      "Usar la tabla corregida y comparar martes con LAG",
+      "Comparar contra febrero, que vendió menos y luce mejor",
+      "Esperar a que la tabla deje de corregirse para siempre" ],
+      fb: ["La tabla de marzo sirve para juzgar si la decisión fue razonable con lo que se sabía. Para medir el efecto, usa la cifra corregida.", "Eso. Para medir si funcionó, usa los datos más completos y compara cada martes con su anterior. La versión de marzo sirve para otra pregunta: si la decisión fue razonable ese día.", "Febrero estaba incompleto: le faltaban los pedidos de la app. Compararías contra un número chueco.", "Las tablas nunca dejan de corregirse. Ni el reglamento del estacionamiento."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- 1 · CTE: la fórmula escondida ----------
+  function relativo() {
+    const v = +$("#r-viejo").value, n = +$("#r-nuevo").value;
+    $("#r-vout").textContent = num(v, 1) + " %"; $("#r-nout").textContent = num(n, 1) + " %";
+    const a = (n - v) / ((n + v) / 2), b = (n - v) / (n + v);
+    $("#r-f1").innerHTML = `<span class="c">-- lo que se quería</span>\n(${num(n, 1)} − ${num(v, 1)})\n/ ((${num(n, 1)} + ${num(v, 1)}) / 2)`;
+    $("#r-f2").innerHTML = `<span class="c">-- lo que hacía la hoja</span>\n(${num(n, 1)} − ${num(v, 1)})\n/ (${num(n, 1)} + ${num(v, 1)})`;
+    const s = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x) * 100, 1) + " %";
+    hud($("#r-prom"), s(a)); hud($("#r-suma"), s(b));
+  }
+  $("#r-viejo").addEventListener("input", relativo); $("#r-nuevo").addEventListener("input", relativo); relativo();
+
+  // Pista 4: cartera simulada que crece mientras el riesgo reportado baja
+  const MESES = ["octubre", "noviembre", "diciembre", "enero", "febrero", "marzo"];
+  const TAM = [100, 104, 110, 180, 260, 330], RIE = [100, 104, 110, 118, 72, 78];
+  function cartera() {
+    const m = +$("#k-mes").value; $("#k-mout").textContent = MESES[m];
+    const svg = $("#k-graf"); svg.replaceChildren();
+    const W = 360, H = 200, L = 34, Rr = 10, T = 18, B = 28, bw = (W - L - Rr) / 6, Y = (v) => T + (1 - v / 340) * (H - T - B);
+    [0, 100, 200, 300].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 5, Y(v) + 4, v, { "text-anchor": "end", "font-size": 10 }); });
+    for (let i = 0; i <= m; i++) {
+      const x = L + i * bw + 8, w = bw - 16;
+      const r = sv("rect", { x, y: Y(TAM[i]), width: w, height: Y(0) - Y(TAM[i]), fill: css("--amber"), opacity: 0.55 }, svg);
+      if (!REDUCIR && r.animate && i === m) r.animate([{ opacity: 0 }, { opacity: 0.55 }], { duration: 300, easing: "steps(4,end)" });
+    }
+    MESES.forEach((n, i) => txt(svg, L + i * bw + bw / 2, H - 8, n.slice(0, 3), { "font-size": 10, fill: i <= m ? css("--ink") : css("--muted") }));
+    const pts = RIE.slice(0, m + 1).map((v, i) => [L + i * bw + bw / 2, Y(v)]);
+    if (pts.length > 1) sv("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(""), fill: "none", stroke: css("--navy"), "stroke-width": 2.5 }, svg);
+    pts.forEach((p, i) => sv("rect", { x: p[0] - 3, y: p[1] - 3, width: 6, height: 6, fill: i >= 4 ? css("--coral") : css("--navy") }, svg));
+    if (m >= 4) txt(svg, L + 4 * bw + bw / 2, Y(RIE[4]) + 16, "modelo nuevo", { "font-size": 9, fill: css("--coral") });
+    txt(svg, L, 11, "Tamaño de la apuesta (barras) y riesgo reportado (línea), índice", { "text-anchor": "start", "font-size": 9 });
+    hud($("#k-tam"), String(TAM[m])); hud($("#k-rie"), String(RIE[m]));
+  }
+  $("#k-mes").addEventListener("input", cartera); cartera();
+
+  // Herramienta: la consulta por pasos de la tortilla
+  const PREC = [20.0, 20.8, 20.2, 21.4, 20.6, 21.8, 21.0, 22.2];
+  const PASOS = ["precios", "cambios", "volatilidad", "alerta"];
+  let cb = "abs", paso = "volatilidad";
+  const pipe = $("#t-pipe");
+  PASOS.forEach((p, i) => {
+    if (i) { const f = document.createElement("i"); f.textContent = "→"; f.setAttribute("aria-hidden", "true"); pipe.appendChild(f); }
+    const b = document.createElement("button"); b.type = "button"; b.textContent = p; b.dataset.paso = p; b.setAttribute("aria-pressed", String(p === paso));
+    b.onclick = () => { paso = p; tortilla(); }; pipe.appendChild(b);
+  });
+  function tortilla() {
+    const cambios = PREC.slice(1).map((p, i) => { const v = PREC[i]; return { s: i + 2, v, p, c: (p - v) / v }; });
+    const mal = cb === "sin";
+    const vol = cambios.reduce((a, x) => a + (mal ? x.c : Math.abs(x.c)), 0) / cambios.length, alerta = vol > 0.03;
+    const volAbs = cambios.reduce((a, x) => a + Math.abs(x.c), 0) / cambios.length;
+    $$("button", pipe).forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.paso === paso)); b.classList.toggle("mal", mal && (b.dataset.paso === "volatilidad" || b.dataset.paso === "alerta")); });
+    sqlx($("#t-sql"), [
+      ["WITH precios AS (SELECT semana, precio FROM tortilla),", "Paso 1, con nombre: los precios tal como vienen. Puedes abrirlo con SELECT * FROM precios."],
+      ["cambios AS (", "Paso 2: el cambio relativo de cada semana contra la anterior."],
+      ["  SELECT semana, (precio - LAG(precio) OVER (ORDER BY semana))", "Resta el precio de la semana pasada (LAG lo trae a esta fila)."],
+      ["    / LAG(precio) OVER (ORDER BY semana) AS cambio", "Divide entre el precio anterior: el cambio relativo de la semana."],
+      ["  FROM precios),", "Toma sus filas del paso anterior, por nombre."],
+      [mal ? "volatilidad AS (SELECT AVG(cambio) AS mov FROM cambios)" : "volatilidad AS (SELECT AVG(ABS(cambio)) AS mov FROM cambios)", mal ? "Paso 3 sin ABS: las subidas y las bajadas se cancelan entre sí. Corre sin errores y da un movimiento mucho menor." : "Paso 3: el movimiento promedio, sin importar si subió o bajó (ABS quita el signo)."],
+      ["SELECT mov, mov > 0.03 AS alerta FROM volatilidad;", "Paso final: prende la alerta si el movimiento promedio pasa de 3 %."],
+    ]);
+    if (paso === "precios") tabla($("#t-tabla"), ["semana", "precio"], PREC.map((p, i) => ({ v: [i + 1, "$" + num(p, 2)], anim: 1 })), "SELECT * FROM precios");
+    else if (paso === "cambios") tabla($("#t-tabla"), ["semana", "anterior", "precio", "cambio"], cambios.map((x) => ({ v: [x.s, num(x.v, 2), num(x.p, 2), (x.c >= 0 ? "+" : "−") + num(Math.abs(x.c) * 100, 1) + " %"], anim: 1 })), "SELECT * FROM cambios");
+    else if (paso === "volatilidad") tabla($("#t-tabla"), ["mov"], [{ v: [num(vol * 100, 2) + " %"], c: mal ? "warn" : "", anim: 1 }], "SELECT * FROM volatilidad");
+    else tabla($("#t-tabla"), ["mov", "alerta"], [{ v: [num(vol * 100, 2) + " %", alerta ? "sí" : "no"], c: alerta ? "hit" : "warn", anim: 1 }], "Resultado final");
+    hud($("#t-vol"), num(vol * 100, 1) + " %"); hud($("#t-alerta"), alerta ? "SÍ" : "NO");
+    const n = $("#t-nota");
+    if (mal) { n.className = "nota-sql bad"; n.innerHTML = paso === "volatilidad" || paso === "cambios" ? `<b>Revisión a mano del paso «volatilidad»:</b> en «cambios» los precios se mueven entre 3 % y 6 % cada semana; su tamaño promedio es ${num(volAbs * 100, 1)} %. El paso dice ${num(vol * 100, 1)} %: subidas y bajadas se cancelan. El error está aquí, y solo se ve porque el paso tiene nombre y lo puedes abrir.` : "<b>El número final se ve tranquilo.</b> Sin abrir los pasos, nadie sabría que la alerta se apagó por un paso intermedio. Abre «cambios» y «volatilidad»."; }
+    else { n.className = "nota-sql"; n.innerHTML = `<b>Revisión a mano:</b> en «cambios» los movimientos van de 3 % a 6 % por semana, y «volatilidad» dice ${num(vol * 100, 1)} %. Cada paso cuadra con una cuenta que puedes hacer tú. Ahora quita el valor absoluto.`; }
+  }
+  segm("[data-cb]", (b) => { cb = b.dataset.cb; tortilla(); });
+  tortilla();
+
+  // ---------- 2 · Ventanas: la zona inventada ----------
+  const MIN = 60;
+  const ruido = (t) => Math.sin(t * 2.3) * 4 + Math.sin(t * 5.1) * 3;
+  const SOL = Array.from({ length: MIN }, (_, t) => Math.max(5, Math.round(22 + ruido(t) + (t >= 18 && t < 44 ? 70 * Math.min(1, (t - 18) / 4) * Math.max(0, 1 - Math.max(0, t - 34) / 10) : 0))));
+  const COC = Array.from({ length: MIN }, (_, t) => Math.round(22 + Math.max(0, Math.min(26, (t - 22) * 1.3)) - Math.max(0, (t - 48) * 1.5)));
+  let wv = 5;
+  function ventanaZona() {
+    const mult = SOL.map((_, t) => { let s = 0, c = 0; for (let k = Math.max(0, t - wv + 1); k <= t; k++) { s += SOL[k]; c += COC[k]; } return Math.max(1, Math.min(3, s / c)); });
+    const svg = $("#w-graf"); svg.replaceChildren();
+    const W = 360, H = 210, L = 30, Rr = 30, T = 16, B = 26, X = (t) => L + t / (MIN - 1) * (W - L - Rr), Y = (v) => T + (1 - v / 100) * (H - T - B), Ym = (m) => T + (1 - (m - 1) / 2) * (H - T - B);
+    [0, 50, 100].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 4, Y(v) + 4, v, { "text-anchor": "end", "font-size": 10 }); });
+    [1, 2, 3].forEach((m) => txt(svg, W - Rr + 4, Ym(m) + 4, m + "×", { "text-anchor": "start", "font-size": 10, fill: css("--navy") }));
+    [0, 20, 40, 59].forEach((t) => txt(svg, X(t), H - 8, (t === 0 ? "min " : "") + (t + 1), { "font-size": 10 }));
+    SOL.forEach((s, t) => sv("rect", { x: X(t) - 2, y: Y(s), width: 4, height: Y(0) - Y(s), fill: css("--coral"), opacity: 0.45 }, svg));
+    const linea = (arr, Yf, col, w) => sv("path", { d: arr.map((v, t) => (t ? "L" : "M") + X(t).toFixed(1) + "," + Yf(v).toFixed(1)).join(""), fill: "none", stroke: col, "stroke-width": w, "stroke-linejoin": "round" }, svg);
+    linea(COC, Y, css("--teal"), 2);
+    const p = linea(mult, Ym, css("--navy"), 2.5);
+    if (!REDUCIR && p.getTotalLength) { const Lp = p.getTotalLength(); p.style.strokeDasharray = Lp; p.animate([{ strokeDashoffset: Lp }, { strokeDashoffset: 0 }], { duration: 800, easing: "steps(16,end)" }); }
+    txt(svg, L, 10, "Solicitudes (barras) y coches (verde) por minuto · multiplicador (azul)", { "text-anchor": "start", "font-size": 9 });
+    hud($("#w-max"), num(Math.max(...mult), 1) + "×"); hud($("#w-min"), String(mult.filter((m) => m > 2).length));
+  }
+  segm("[data-wv]", (b) => { wv = +b.dataset.wv; ventanaZona(); });
+  ventanaZona();
+
+  // Herramienta: la cafetería y OVER
+  const CAFE = [];
+  [["Centro", [12, 30, 22, 18, 26, 40]], ["Norte", [8, 14, 20, 16, 10, 24]]].forEach(([s, vs]) => vs.forEach((v, i) => CAFE.push({ s, h: 8 + i, v })));
+  let wf = "movil";
+  const WSQL = {
+    movil: [["SELECT sucursal, hora, ventas,", "Las columnas de cada fila; ninguna fila se junta con otra."], ["  AVG(ventas) OVER (", "Un promedio, pero de ventana: se calcula para cada fila."], ["    PARTITION BY sucursal", "La ventana no cruza de Centro a Norte."], ["    ORDER BY hora", "Ordena las horas dentro de cada sucursal."], ["    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW", "La ventana: la fila actual y las dos anteriores. Se desliza hora por hora."], ["  ) AS movil", "El nombre de la nueva columna."], ["FROM ventas;", "La tabla: una fila por sucursal y hora."]],
+    acum: [["SELECT sucursal, hora, ventas,", "Las columnas de cada fila."], ["  SUM(ventas) OVER (", "Una suma de ventana."], ["    PARTITION BY sucursal", "Cada sucursal lleva su propia cuenta."], ["    ORDER BY hora", "En orden de hora."], ["    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW", "Desde la primera fila del grupo hasta la actual: la ventana crece."], ["  ) AS acumulado", "Nombre de la columna."], ["FROM ventas;", "La misma tabla."]],
+    rank: [["SELECT sucursal, hora, ventas,", "Las columnas de cada fila."], ["  RANK() OVER (", "Un lugar en una lista, calculado para cada fila."], ["    PARTITION BY sucursal", "Cada sucursal tiene su propio ranking."], ["    ORDER BY ventas DESC", "De más ventas a menos. La ventana es todo el grupo."], ["  ) AS lugar", "Nombre de la columna."], ["FROM ventas;", "La misma tabla."]],
+  };
+  function marco(i) {
+    const f = CAFE[i], grupo = CAFE.map((x, k) => k).filter((k) => CAFE[k].s === f.s), pos = grupo.indexOf(i);
+    if (wf === "movil") return grupo.slice(Math.max(0, pos - 2), pos + 1);
+    if (wf === "acum") return grupo.slice(0, pos + 1);
+    return grupo;
+  }
+  const valor = (i) => {
+    const m = marco(i), vs = m.map((k) => CAFE[k].v);
+    if (wf === "movil") return num(vs.reduce((a, b) => a + b, 0) / vs.length, 1);
+    if (wf === "acum") return String(vs.reduce((a, b) => a + b, 0));
+    return String(1 + vs.filter((v) => v > CAFE[i].v).length);
+  };
+  function cafeteria() {
+    const cur = +$("#v-fila").value - 1; $("#v-fout").textContent = String(cur + 1);
+    const m = new Set(marco(cur));
+    sqlx($("#v-sql"), WSQL[wf]);
+    tabla($("#v-tabla"), ["fila", "sucursal", "hora", "ventas", wf === "movil" ? "movil" : wf === "acum" ? "acumulado" : "lugar"], CAFE.map((f, i) => ({ v: [i + 1, f.s, f.h + ":00", f.v, valor(i)], c: i === cur ? "cur" : m.has(i) ? "frame" : "" })));
+    hud($("#v-nv"), String(m.size)); hud($("#v-res"), valor(cur));
+  }
+  segm("[data-wf]", (b) => { wf = b.dataset.wf; cafeteria(); });
+  $("#v-fila").addEventListener("input", cafeteria);
+  cafeteria();
+
+  // ---------- 3 · Rezagos: el país inventado y sus versiones ----------
+  const VINT = [[0.3, 0.2, 0.1, 0.4], [0.3, 0.1, -0.1, 0.3, 0.2], [0.2, -0.3, -0.1, 0.2, 0.3, 0.5]];
+  function versiones(k) {
+    const g = VINT[k], svg = $("#r-graf"); svg.replaceChildren();
+    const W = 360, H = 190, L = 40, Rr = 10, T = 20, B = 28, Y = (v) => T + (1 - (v + 0.5) / 1.1) * (H - T - B), bw = (W - L - Rr) / 6;
+    [-0.4, 0, 0.4].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: v === 0 ? css("--ink") : css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v), 1), { "text-anchor": "end", "font-size": 10 }); });
+    // LAG: un trimestre negativo cuyo anterior también es negativo
+    const dobles = g.map((v, i) => i > 0 && v < 0 && g[i - 1] < 0);
+    for (let i = 0; i < 6; i++) {
+      const x = L + i * bw + 8, w = bw - 16;
+      txt(svg, x + w / 2, H - 8, "T" + (i + 1), { fill: css("--ink"), "font-weight": 700 });
+      if (i >= g.length) { txt(svg, x + w / 2, Y(0) - 6, "sin dato", { "font-size": 9 }); continue; }
+      const v = g[i], y0 = Y(0), y1 = Y(v);
+      const neg = v < 0, r = sv("rect", { x, y: Math.min(y0, y1), width: w, height: Math.max(2, Math.abs(y1 - y0)), fill: neg ? (dobles[i] || dobles[i + 1] ? css("--coral") : css("--amber")) : css("--teal") }, svg);
+      txt(svg, x + w / 2, neg ? y1 + 13 : y1 - 5, (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v), 1), { "font-size": 10, fill: css("--ink") });
+      if (!REDUCIR && r.animate) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: i * 50, easing: "steps(4,end)", fill: "backwards" });
+    }
+    txt(svg, L, 11, "Crecimiento trimestral (%), como se conocía a esa fecha", { "text-anchor": "start", "font-size": 10 });
+    const t4 = g[2]; hud($("#r-t4"), (t4 > 0 ? "+" : t4 < 0 ? "−" : "") + num(Math.abs(t4), 1) + " %");
+    hud($("#r-dos"), dobles.some(Boolean) ? "SÍ" : "NO");
+  }
+  segm("[data-rc]", (b) => versiones(+b.dataset.rc));
+  versiones(0);
+
+  // Herramienta: la cooperativa, LAG y fecha de corte
+  const ESTIM = [["2023-T3", "2023-10-20", 520], ["2023-T4", "2024-01-20", 530], ["2023-T4", "2025-01-25", 512], ["2024-T1", "2024-04-20", 535], ["2024-T1", "2024-07-25", 526], ["2024-T1", "2025-01-25", 508],
+    ["2024-T2", "2024-07-25", 528], ["2024-T2", "2025-01-25", 515], ["2024-T3", "2024-10-20", 524], ["2024-T4", "2025-01-25", 531]];
+  function cooperativa(corte) {
+    sqlx($("#z-sql"), [
+      ["WITH vistas AS (", "Paso 1: lo que se sabía en la fecha de corte."],
+      ["  SELECT trimestre, ventas, ROW_NUMBER() OVER (", "Numera las versiones de cada trimestre…"],
+      ["    PARTITION BY trimestre ORDER BY publicado DESC) AS n", "…de la más reciente (n = 1) a la más vieja."],
+      ["  FROM estimaciones", "Una fila por cifra publicada: un trimestre puede tener varias versiones."],
+      [`  WHERE publicado <= '${corte}')`, "La fecha de corte: lo publicado después de este día no existe todavía."],
+      ["SELECT trimestre, ventas,", "Paso 2: una fila por trimestre."],
+      ["  LAG(ventas) OVER (ORDER BY trimestre) AS anterior", "El rezago: trae las ventas del trimestre anterior a esta fila."],
+      ["FROM vistas WHERE n = 1;", "Solo la versión más reciente que se conocía en la fecha de corte."],
+    ]);
+    const vis = new Map(); ESTIM.filter((e) => e[1] <= corte).forEach((e) => { const p = vis.get(e[0]); if (!p || e[1] > p[1]) vis.set(e[0], e); });
+    const filas = [...vis.values()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    let racha = 0, maxr = 0;
+    const rows = filas.map((f, i) => { const ant = i ? filas[i - 1][2] : null, cae = ant !== null && f[2] < ant; racha = cae ? racha + 1 : 0; maxr = Math.max(maxr, racha); return { v: [f[0], f[1], f[2], ant, ant === null ? "—" : (f[2] - ant > 0 ? "+" : "") + (f[2] - ant)], c: cae ? "warn" : "", anim: 1 }; });
+    tabla($("#z-tabla"), ["trimestre", "publicado", "ventas", "anterior", "cambio"], rows, "Resultado (en rojo, caídas contra el trimestre anterior)");
+    hud($("#z-n"), String(filas.length)); hud($("#z-dos"), String(maxr));
+    const n = $("#z-nota");
+    if (maxr >= 2) { n.className = "nota-sql bad"; n.innerHTML = `<b>Con lo que se sabe el ${corte}:</b> ${maxr} caídas seguidas que el 30 abr 2024 nadie veía. Quien decidió con la primera cifra no estaba loco: sabía menos. Para juzgar una decisión pasada, usa el corte de ese día; para medir qué pasó, usa el más reciente.`; }
+    else { n.className = "nota-sql"; n.innerHTML = `<b>Con lo que se sabía el ${corte}:</b> ${maxr ? "una caída aislada" : "ninguna caída"}. Mueve la fecha de corte: las cifras viejas se corrigen y el rezago compara contra otro número.`; }
+  }
+  segm("[data-cc]", (b) => cooperativa(b.dataset.cc));
+  cooperativa("2024-04-30");
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

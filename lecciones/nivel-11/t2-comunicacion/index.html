@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 11 · Comunicación</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre comunicación de datos: audiencia, anotación, narrativa de datos y comunicación de la incertidumbre. Cuatro casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 11 · Comunicación: estilo v2 con las reglas de la auditoría de la ola 3. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 7) ===== */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px;margin:10px auto 0}
+.tile{position:relative;aspect-ratio:1;border-radius:4px;background:var(--tq-noche);border:2px solid var(--tq-sombra);overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tile b{position:absolute;right:2px;bottom:2px;font-family:var(--pixel);font-size:9px;padding:2px 3px;border-radius:2px;background:var(--tq-crema);color:var(--tq-tinta)}
+.tile b.ok{background:var(--lime);color:var(--navy)}
+.tile b.no{background:var(--tq-salsa);color:#fff}
+.tile i{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--tq-comal);color:var(--tq-comal-texto);padding:1px 3px;border-radius:2px}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.genes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.genes i{display:block;aspect-ratio:1;background:var(--tq-vacio);border-radius:1px;transition:background .2s}
+.genes i.on{background:var(--tq-comal-claro)}
+.genes i.v1{background:var(--tq-rosa-oscuro)}.genes i.v2{background:var(--tq-rosa)}.genes i.v3{background:var(--tq-naranja)}
+.genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
+.split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:12px;font-size:13px;align-items:stretch}
+.matriz .h{font-size:11px;color:var(--muted);font-weight:700;text-align:center;align-self:end}
+.matriz .v{font-size:11px;color:var(--muted);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.celda{border:0;border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;min-height:64px;display:grid;align-content:center;gap:2px;font:inherit;color:var(--tq-crema);background:var(--tq-panel);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.celda b{font-family:var(--pixel);font-size:clamp(13px,4vw,18px);line-height:1.2}
+.celda small{font-size:11px;font-weight:600;opacity:.9}
+.celda.tp{box-shadow:inset 0 0 0 3px var(--lime)}.celda.fn{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.celda.fp{box-shadow:inset 0 0 0 3px var(--tq-comal)}.celda.tn{box-shadow:inset 0 0 0 3px var(--tq-anil)}
+.celda[aria-pressed="true"]{background:var(--tq-tinta);outline:3px solid var(--tq-crema);outline-offset:-6px}
+canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
+.maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
+.maleta.amenaza.visto{background:var(--tq-salsa)}
+.maleta.alarma{outline:2px solid var(--tq-comal-claro);outline-offset:1px}
+.maleta.visto::after{content:attr(data-c);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-crema)}
+
+
+/* ===== agregados del Nivel 11 ===== */
+.fila{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 64px}
+.fila b{font-family:var(--font);font-weight:600;font-size:13px}
+.pista-b{display:block;height:18px;background:var(--tq-vacio);border-radius:4px;overflow:hidden}
+.pista-b i{display:block;height:100%;transition:width .35s}
+.casitas.cien{grid-template-columns:repeat(20,minmax(0,1fr));max-width:420px;margin:10px auto 0}
+.casitas i.mal{background:var(--tq-salsa)}
+.casitas i.ok{background:var(--lime)}
+.casitas i.anil{background:var(--tq-anil)}
+.lector{margin-top:12px;background:var(--paper);border:1.5px dashed var(--teal);border-radius:12px;padding:10px 12px;font-size:15px}
+.lector b{font-family:var(--mono);font-size:12px;color:var(--teal-dark);display:block}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.chk button::before{content:"☐ ";}
+.chk button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.chk button[aria-pressed="true"]::before{content:"☑ ";}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.reg{font-family:var(--mono);font-size:11px;line-height:1.35;border-radius:6px;padding:6px;background:var(--tq-panel);color:var(--tq-crema);box-shadow:inset 0 0 0 2px var(--tq-anil-gris)}
+.reg.unico{box-shadow:inset 0 0 0 3px var(--tq-salsa)}
+.reg.k2{box-shadow:inset 0 0 0 3px var(--tq-comal)}
+.reg.k3{box-shadow:inset 0 0 0 3px var(--lime)}
+.franjas{display:flex;height:70px;border-radius:6px;overflow:hidden;margin-top:10px}
+.franjas i{flex:1}
+.cuadras{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:360px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.cuadras i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-pared);position:relative}
+.cuadras i b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-tinta)}
+.pregunta{margin-top:12px;font-size:17px;font-weight:700;background:var(--paper);border-radius:12px;padding:12px;border:1.5px solid var(--line)}
+.fotos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.fotos i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--tq-naranja) 0 30%,var(--tq-ladrillo) 31% 60%,var(--tq-sombra) 61%);position:relative}
+.fotos i.oscura{filter:brightness(.35)}
+.fotos i.borrosa{filter:blur(1.5px)}
+.fotos i.no::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--tq-salsa);font:700 18px/1 var(--font)}
+.circulos{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:150px;margin-top:10px}
+.circulos span{display:grid;place-items:center;border-radius:50%;background:var(--tq-anil);color:#fff;font-family:var(--mono);font-size:12px;font-weight:600}
+.cinco{min-height:180px;display:grid;place-items:center;background:var(--paper);border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.cinco svg{max-width:300px}
+[hidden]{display:none!important}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 11 · Comunicación<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 11 · Comunicación</p>
+    <h1>Nivel 11 · Comunicación</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero de 2027"><span class="when clase">CLASE 3</span><span class="what"><b>Clase 3</b><span>Vie 26 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#audiencia"><span class="when despues">DESPUÉS</span><span class="what"><b>Audiencia</b><span>Franjas sin ejes · 2018</span></span><span class="min" data-min="audiencia">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 4, sábado 27 de febrero de 2027"><span class="when clase">CLASE 4</span><span class="what"><b>Clase 4</b><span>Sáb 27 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#anotacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Anotación</b><span>Rojo que escurre · 2014</span></span><span class="min" data-min="anotacion">~15 min</span></a>
+        <a href="#narrativa"><span class="when despues">DESPUÉS</span><span class="what"><b>Narrativa de datos</b><span>El palo de hockey · 2001</span></span><span class="min" data-min="narrativa">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo de 2027"><span class="when clase">CLASE 6</span><span class="what"><b>Clase 6</b><span>Sáb 6 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#incertidumbre"><span class="when despues">DESPUÉS</span><span class="what"><b>Comunicación de incertidumbre</b><span>Una reunión en L'Aquila · 2009</span></span><span class="min" data-min="incertidumbre">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Haz cada concepto cuando dice su etiqueta: audiencia después de la clase 3, anotación y narrativa después de la clase 4, e incertidumbre después de la clase 6. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · AUDIENCIA ============ -->
+  <article class="concepto" id="audiencia" aria-labelledby="t-audiencia">
+    <div class="escena" data-escena="franjas" data-modo="antes" data-alt="Un auditorio en Reading, 2018: un científico cuelga un cartel de franjas grises con un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 3</p>
+      <h2 id="t-audiencia">Franjas sin ejes</h2>
+      <p class="caso">Universidad de Reading, Inglaterra, 2018</p>
+      <div class="chips"><span class="chip lime">Audiencia</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿para quién es?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Mayo de 2018. <b>Ed Hawkins</b>, climatólogo de la <b>Universidad de Reading</b>, en Inglaterra, estudia el calentamiento global. Las gráficas de temperatura de siempre, con líneas, ejes, escalas y leyendas, funcionan entre colegas; para quien nunca lee gráficas, son un muro de detalles.</p>
+        <p>Se le ocurre otra cosa: quitar todo. Sin ejes, sin números, sin leyenda. Solo una franja de color por año, de 1850 a hoy.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una gráfica de temperatura sin ejes, sin números y sin leyenda. ¿Qué pasa cuando la publica?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de las franjas</h3>
+      <ol class="pistas">
+        <li>Cada franja es un año. Azul: más frío que el promedio de 1971 a 2000; rojo: más caliente. Los tonos salen de una paleta estándar para mapas.</li>
+        <li>Otros científicos criticaron la idea: una gráfica sin ejes ni leyenda, decían, no es una gráfica.</li>
+        <li>Hawkins tuvo la idea en el mes en que las grandes agencias de meteorología presentan sus balances del año anterior.</li>
+      </ol>
+      <p class="body">Pista 4: otro dato. Las ventas simuladas de agua de jamaica de un puesto, semana por semana durante dos años. Míralas de dos formas: ¿en cuál ves primero cuándo se vende más?</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Forma de mostrar">
+          <button type="button" data-av="linea" aria-pressed="true">Línea con ejes</button>
+          <button type="button" data-av="franjas" aria-pressed="false">Franjas de color</button>
+        </div>
+        <svg id="a-linea" viewBox="0 0 360 160" role="img" aria-label="Ventas semanales con ejes"></svg>
+        <div class="franjas" id="a-franjas" hidden aria-label="Ventas semanales como franjas"></div>
+        <p class="mini" id="a-pie">Litros por semana, 104 semanas.</p>
+        <span class="simu">Simulación: ventas inventadas con temporada de calor.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Quitar precisión para ganar lectores</h3>
+      <div class="body">
+        <p>Con franjas ya no puedes leer cuántos litros se vendieron una semana. Pero quien nunca lee ejes tampoco iba a sacar ese número: lo que necesita es ver el patrón.</p>
+        <p>Y para un científico, publicar algo «sin rigor» cuesta prestigio. Las críticas de colegas llegan rápido y en público.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Audiencia</h3>
+      <div class="body">
+        <p>La <b>audiencia</b> decide qué lleva una gráfica. Antes de diseñar, responde: ¿quién la va a ver, cuánto tiempo y qué va a hacer después? Lo que ayuda a una analista (ejes, escalas, leyenda) estorba a quien tiene dos segundos.</p>
+        <p>Pruébalo con datos simulados del tiempo de espera en una clínica. Escoge la audiencia y prende o apaga elementos.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Audiencia">
+          <button type="button" data-aa="publico" aria-pressed="true">Público en redes</button>
+          <button type="button" data-aa="directora" aria-pressed="false">Directora de la clínica</button>
+          <button type="button" data-aa="analista" aria-pressed="false">Analista de datos</button>
+        </div>
+        <div class="chk">
+          <button type="button" data-ae="ejes" aria-pressed="true">Ejes y números</button>
+          <button type="button" data-ae="leyenda" aria-pressed="true">Leyenda</button>
+          <button type="button" data-ae="titulo" aria-pressed="false">Título con el mensaje</button>
+          <button type="button" data-ae="cifra" aria-pressed="false">Una cifra grande</button>
+        </div>
+        <svg id="a-graf" viewBox="0 0 360 180" role="img" aria-label="Gráfica que cambia según los elementos elegidos"></svg>
+        <p class="lector" id="a-lee"></p>
+        <div class="stats">
+          <div class="stat"><small>Le sirve</small><span class="big" id="a-score">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: minutos de espera por mes en una clínica inventada.</span>
+      </div>
+<pre><span class="c"># Delegas la gráfica; tú decides para quién es y qué le sobra.</span>
+fig, ax = plt.subplots()
+ax.plot(meses, espera)
+if audiencia == "publico":
+    ax.axis("off")                                   <span class="c"># sin ejes ni leyenda</span>
+    fig.suptitle("La espera subió 20 minutos este año")  <span class="c"># el mensaje en el título</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Audiencia</dt><dd>Las personas que van a ver tu resultado, con su tiempo, lo que ya saben y lo que van a decidir.</dd>
+        <dt>Mensaje principal</dt><dd>La frase que la audiencia debe llevarse aunque no lea nada más.</dd>
+        <dt>Carga visual</dt><dd>Todo lo que el ojo tiene que procesar. Cada eje, número o leyenda suma.</dd>
+        <dt>Versión por audiencia</dt><dd>El mismo análisis presentado distinto para cada grupo que lo va a usar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="audiencia" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Hawkins. Colegas te piden agregar ejes y una escala para que se vea «seria». ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Agrego ejes y escala a todas</button>
+        <button type="button" data-dec aria-pressed="false">Dejo las franjas y aparte doy los datos</button>
+        <button type="button" data-dec aria-pressed="false">Retiro la imagen para evitar críticas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-audiencia" maxlength="160" placeholder="Antes de diseñar una gráfica…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-audiencia">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Casi un millón en una semana</h3>
+      <div class="escena" data-escena="franjas" data-modo="despues" data-alt="El mismo auditorio: las franjas se pintan de azul a rojo una por una y el letrero dice casi un millón en una semana"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="audiencia">—</b>. Hawkins dejó las franjas sin ejes. Las publicó en su blog <i>Climate Lab Book</i> el 22 de mayo de 2018. El 17 de junio de 2019 abrió el sitio <i>ShowYourStripes</i>, para que cualquiera bajara las franjas de su país. El 24 de junio contó casi un millón de descargas desde más de 180 países.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>1a semana</small><span class="big" data-hud="~1 M">—</span></div>
+        <div class="stat"><small>Países</small><span class="big" data-hud="180+">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Más de 100 meteorólogos de televisión las mostraron al aire. Salieron en la portada de <i>The Economist</i> en septiembre de 2019, en la de <i>The Guardian</i>, en la playera del Reading FC y en el escenario de Glastonbury en 2022. La crítica siguió con razón: la NOAA advierte que no sirven para comparar la rapidez del cambio entre lugares. Para eso están las gráficas con ejes, que nunca desaparecieron.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La crítica era cierta para otra audiencia: un científico necesita ejes; quien nunca lee una gráfica, no. Una gráfica no es buena o mala en general, sino para alguien.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="audiencia"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Conéctalo con la clase 3.</b> Antes de diseñar, escribe en una línea para quién es y qué debe hacer después de verla.</span></div>
+      <p class="frase">Primero decide quién va a leer; luego decide qué quitar.</p>
+      <p class="src">Fuentes: <a href="https://en.wikipedia.org/wiki/Warming_stripes">Wikipedia, «Warming stripes»</a>; Universidad de Reading, <a href="https://www.reading.ac.uk/en/planet/climate-resources/climate-stripes">«What are the stripes?»</a>; Organización Meteorológica Mundial, <a href="https://wmo.int/site/science-action/warming-stripes">«Warming Stripes»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-audiencia">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Dos lectores, una tabla</h3>
+      <p class="body">Don Juan presenta las ventas del año a dos personas: su contador y su mamá, socia del negocio, que solo quiere saber si les fue bien. Paco preparó una tabla de 365 filas para los dos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="audiencia" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · ANOTACIÓN ============ -->
+  <article class="concepto" id="anotacion" aria-labelledby="t-anotacion">
+    <div class="escena" data-escena="eje" data-modo="antes" data-alt="Una redacción de noticias en 2014: una diseñadora termina una gráfica roja que escurre como pintura en una pantalla grande"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 4</p>
+      <h2 id="t-anotacion">Rojo que escurre</h2>
+      <p class="caso">Reuters, Florida, Estados Unidos, 2014</p>
+      <div class="chips"><span class="chip lime">Anotación</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué lee alguien con prisa?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Febrero de 2014. En Florida, varios juicios famosos giran alrededor de la ley <b>Stand Your Ground</b> («defiende tu terreno»), aprobada en <b>2005</b>, que permite usar fuerza letal en defensa propia sin obligación de retirarse.</p>
+        <p>En la agencia <b>Reuters</b>, la diseñadora <b>Christine Chan</b> grafica las muertes por arma de fuego en Florida, año por año, con datos de la policía estatal. Toma una decisión de diseño fuerte: pinta el área de rojo, como sangre que escurre desde arriba, y voltea el eje vertical: <b>más muertes, más abajo</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una gráfica con el eje vertical al revés: más muertes, más abajo. ¿Qué lee la mayoría?</h3>
+      <div class="mc" data-mc="n1"></div>
+    </div>
+
+    <div class="paso locked" data-after="n1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que traía la gráfica</h3>
+      <ol class="pistas">
+        <li>El eje vertical traía sus números, con el cero arriba.</li>
+        <li>Chan se inspiró en una gráfica conocida sobre los muertos de la guerra de Irak, que también usaba rojo que escurre y el eje invertido.</li>
+        <li>La gráfica marcaba el año 2005, cuando se aprobó la ley.</li>
+      </ol>
+      <p class="body">Pista 4: otra costumbre. Un tablero simulado de calidad del aire para una semana. Cambia los colores y lee rápido: ¿qué día conviene no salir a correr?</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Colores">
+          <button type="button" data-nv="semaforo" aria-pressed="true">Colores de semáforo</button>
+          <button type="button" data-nv="reves" aria-pressed="false">Colores al revés</button>
+        </div>
+        <div class="casitas" id="n-dias" style="grid-template-columns:repeat(7,minmax(0,1fr));max-width:360px;margin:12px auto 0"></div>
+        <p class="mini" id="n-ley"></p>
+        <p class="lector" id="n-lee"></p>
+        <span class="simu">Simulación: índices de calidad del aire inventados.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="n1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Leer es usar costumbres</h3>
+      <div class="body">
+        <p>En el tablero, nadie lee la leyenda: rojo es peligro y verde es «adelante». Cuando una gráfica rompe una costumbre, el lector tiene que pensar al revés, y casi nadie lo hace en dos segundos.</p>
+        <p>Y la nota tenía que salir ya, con un juicio famoso en todos los noticieros. Una imagen fuerte comparte mejor.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="n1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Anotación</h3>
+      <div class="body">
+        <p>La <b>anotación</b> es el texto que guía la lectura: un título que dice el hallazgo, etiquetas directas en las líneas, una marca en el momento clave y la fuente con unidades. Bien hecha, alguien con prisa entiende lo correcto sin buscar la leyenda.</p>
+        <p>Pruébalo con datos simulados del tiempo de espera en urgencias de un hospital, que cambió su sistema de citas en 2016. Agrega anotaciones y mira qué entiende un lector apurado.</p>
+      </div>
+      <div class="viz">
+        <div class="chk">
+          <button type="button" data-na="titulo" aria-pressed="false">Título con el hallazgo</button>
+          <button type="button" data-na="marca" aria-pressed="false">Marca del cambio en 2016</button>
+          <button type="button" data-na="etiqueta" aria-pressed="false">Etiquetas en la línea</button>
+          <button type="button" data-na="fuente" aria-pressed="false">Unidades y fuente</button>
+        </div>
+        <svg id="n-graf" viewBox="0 0 360 190" role="img" aria-label="Gráfica de tiempo de espera con anotaciones"></svg>
+        <p class="lector" id="n-apurado"></p>
+        <div class="stats"><div class="stat"><small>Anotaciones</small><span class="big" id="n-score">—</span></div></div>
+        <span class="simu">Datos simulados: minutos de espera promedio por año en un hospital inventado.</span>
+      </div>
+<pre><span class="c"># Delegas la gráfica; tú verificas que se lea bien sin la leyenda.</span>
+ax.plot(anios, espera)                                  <span class="c"># eje y normal: el cero abajo</span>
+ax.set_title("La espera subió de 38 a 61 minutos tras el cambio de 2016")
+ax.axvline(2016, ls="--"); ax.annotate("Nuevo sistema de citas", (2016, 40))
+ax.set_ylabel("Minutos de espera (promedio anual)")</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Anotación</dt><dd>Texto dentro de la gráfica que guía la lectura: título, etiquetas, marcas y notas.</dd>
+        <dt>Título con hallazgo</dt><dd>Un título que dice lo que muestran los datos, no solo de qué tratan.</dd>
+        <dt>Etiqueta directa</dt><dd>El nombre de cada serie escrito junto a su línea, en lugar de una leyenda aparte.</dd>
+        <dt>Convención visual</dt><dd>Costumbres de lectura compartidas: arriba es más, el cero abajo, rojo es alerta.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="n1" data-firma-paso="anotacion" data-apuesta="n1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Editas gráficas en Reuters y ves esta antes de que salga. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La publico: el eje trae sus números</button>
+        <button type="button" data-dec aria-pressed="false">Pongo el cero abajo y una nota clara</button>
+        <button type="button" data-dec aria-pressed="false">Quito el eje para que no confunda</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-anotacion" maxlength="160" placeholder="Si el lector tiene que leer al revés…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-anotacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Leyeron que bajaron</h3>
+      <div class="escena" data-escena="eje" data-modo="despues" data-alt="La misma redacción: flechas aparecen junto a la gráfica marcando que arriba es menos, y el letrero dice de 521 a 825"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="anotacion">—</b>. La gráfica salió en febrero de 2014 y se volvió viral por la razón equivocada: la mayoría leyó que las muertes cayeron después de 2005. Los datos dicen lo contrario: 521 muertes por arma de fuego en 2005, 740 en 2006 y 825 en 2007. Chan respondió en Twitter: «Prefiero mostrar las muertes en términos negativos (invertido)», y agregó que se puede mostrar de las dos formas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Muertes en 2005</small><span class="big" data-hud="521">—</span></div>
+        <div class="stat"><small>Muertes en 2007</small><span class="big" data-hud="825">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La socióloga Lisa Wade escribió que la gráfica era «tan engañosa» que no quería exponer a sus lectores a ella. Kaiser Fung, del blog <i>Junk Charts</i>, escribió que los lectores llegan con «equipaje» y que romper una convención exige una razón muy fuerte. No hay evidencia de que buscara engañar: los números del eje estaban ahí, pero no alcanzaron contra la costumbre.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que otra gráfica conocida volteara el eje no hacía que funcionara aquí. Una anotación que contradice una costumbre tiene que gritar más fuerte que la costumbre, y unos números pequeños en el eje no gritan.</p>
+      <p class="veredicto" data-veredicto="n1"></p>
+      <p class="veredicto" data-eco-frase="anotacion"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Conéctalo con la clase 4.</b> Escribe en el título lo que el lector debe ver y respeta sus costumbres: arriba es más, el cero abajo, rojo es alerta.</span></div>
+      <p class="frase">Si tu lector necesita instrucciones para no leer al revés, cambia la gráfica.</p>
+      <p class="src">Fuentes: Live Science, <a href="https://www.livescience.com/45083-misleading-gun-death-chart.html">«Misleading Gun-Death Chart Draws Fire»</a> (2014); Pacific Standard, <a href="https://psmag.com/news/mislead-charts-stand-ground-laws-gun-deaths-79726/">«How to Mislead With Charts»</a>; Business Insider, <a href="https://www.businessinsider.in/This-Chart-Shows-What-Happened-To-Gun-Deaths-In-Florida-After-Stand-Your-Ground-Was-Enacted/articleshow/30635752.cms">reproducción de la gráfica</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-anotacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Las quejas que se triplicaron</h3>
+      <p class="body">Paco hizo una gráfica de quejas por semana y puso el eje de 10 a 12 para que «se note la diferencia». La semana pasada hubo 11 quejas y esta 12; en la gráfica, la barra nueva mide el triple. Don Juan se asusta. ¿Qué le recomiendas a Paco?</p>
+      <div class="mc" data-mc="n2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="anotacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · NARRATIVA DE DATOS ============ -->
+  <article class="concepto" id="narrativa" aria-labelledby="t-narrativa">
+    <div class="escena" data-escena="palo" data-modo="antes" data-alt="Una sala de conferencias en 2001: un científico frente a una pantalla grande con una curva gris y los asientos llenos"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 4</p>
+      <h2 id="t-narrativa">El palo de hockey</h2>
+      <p class="caso">Mann, Bradley y Hughes; IPCC, 1998 a 2006</p>
+      <div class="chips"><span class="chip lime">Narrativa de datos</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué historia cuenta?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>1998. El geofísico <b>Michael Mann</b>, con <b>Raymond Bradley</b> y <b>Malcolm Hughes</b>, reconstruye la temperatura del hemisferio norte de los últimos siglos con anillos de árboles, corales y núcleos de hielo. En 1999 la llevan hasta el año 1000.</p>
+        <p>La curva tiene una forma fácil de recordar; el climatólogo <b>Jerry Mahlman</b> la apoda <b>«palo de hockey»</b>. En 2001, el Panel Intergubernamental sobre Cambio Climático (IPCC) arma el resumen de su tercer informe: las pocas páginas que leen los gobiernos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una gráfica con forma fácil de recordar, destacada en el resumen para gobiernos. ¿Qué le pasa?</h3>
+      <div class="mc" data-mc="h1"></div>
+    </div>
+
+    <div class="paso locked" data-after="h1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que traía la curva</h3>
+      <ol class="pistas">
+        <li>La curva baja despacio durante 900 años (el «palo») y sube de golpe en el siglo XX (la «hoja»).</li>
+        <li>Traía una banda gris de incertidumbre que se ensanchaba hacia el pasado: en la Edad Media casi tocaba las temperaturas recientes.</li>
+        <li>El informe completo del IPCC tiene cientos de páginas y muchas figuras.</li>
+      </ol>
+      <p class="body">Pista 4: otra historia. Una reconstrucción simulada de los visitantes de un museo desde 1900, armada con boletos viejos y libros de registro. Quita o pon su banda de incertidumbre y lee qué historia cuenta.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Banda">
+          <button type="button" data-hv="con" aria-pressed="true">Con su banda</button>
+          <button type="button" data-hv="sin" aria-pressed="false">Solo la línea</button>
+        </div>
+        <svg id="h-museo" viewBox="0 0 360 170" role="img" aria-label="Visitantes estimados por año"></svg>
+        <p class="lector" id="h-lee"></p>
+        <span class="simu">Simulación: un museo inventado, miles de visitantes por año.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="h1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una imagen fuerte viaja sin sus notas</h3>
+      <div class="body">
+        <p>La línea sola cuenta «sabemos exactamente cuántos fueron». Con la banda, la historia es «antes de 1950, pudo ser el doble o la mitad». Al repetirse, la imagen suele viajar sin su banda.</p>
+        <p>Y sin una imagen que cuente la historia, el resumen se lee como lista de cifras. Los gobiernos necesitan algo que recordar.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="h1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Narrativa de datos</h3>
+      <div class="body">
+        <p>La <b>narrativa de datos</b> ordena un análisis como historia: <b>contexto</b> (cómo estaban las cosas), <b>cambio</b> (qué pasó), <b>evidencia</b> con su incertidumbre (qué tan seguros estamos) y <b>decisión</b> (qué hacer). Una gráfica central la sostiene.</p>
+        <p>Pruébalo con un caso simulado: una red de bibliotecas perdió lectores. Toca las tarjetas en el orden en que contarías la historia y elige la gráfica central.</p>
+      </div>
+      <div class="viz">
+        <div class="chk" id="h-cartas">
+          <button type="button" data-hc="evid" aria-pressed="false">Encuesta: 6 de 10 dejaron de ir por el horario (entre 5 y 7)</button>
+          <button type="button" data-hc="deci" aria-pressed="false">Propuesta: abrir sábados y domingos</button>
+          <button type="button" data-hc="ctx" aria-pressed="false">Hace 5 años, 40,000 préstamos al mes</button>
+          <button type="button" data-hc="camb" aria-pressed="false">Hoy, 24,000: bajó 40 %</button>
+        </div>
+        <p class="pregunta" id="h-orden">Tu historia: (toca las tarjetas)</p>
+        <div class="seg" role="group" aria-label="Gráfica central">
+          <button type="button" data-hg="banda" aria-pressed="false">Línea de préstamos con su rango</button>
+          <button type="button" data-hg="tabla" aria-pressed="false">Tabla de 60 meses</button>
+          <button type="button" data-hg="pastel" aria-pressed="false">Pastel por sucursal</button>
+        </div>
+        <div class="row"><button class="btn ghost" type="button" id="h-reset">Volver a empezar</button></div>
+        <div class="stats">
+          <div class="stat"><small>Orden</small><span class="big" id="h-score">—</span></div>
+          <div class="stat"><small>Gráfica central</small><span class="big" id="h-graf">—</span></div>
+        </div>
+        <p class="lector" id="h-fb"><b>Tu narrativa</b>Toca las cuatro tarjetas.</p>
+        <span class="simu">Caso simulado: una red de bibliotecas inventada.</span>
+      </div>
+<pre><span class="c"># Delegas la gráfica; tú verificas que la incertidumbre viaje con la historia.</span>
+ax.plot(meses, prestamos)
+ax.fill_between(meses, bajo, alto, alpha=0.3)       <span class="c"># la banda va en la gráfica, no en un anexo</span>
+ax.set_title("Los préstamos bajaron 40 % en cinco años")</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Narrativa de datos</dt><dd>Ordenar un análisis como historia, con contexto, cambio, evidencia y decisión.</dd>
+        <dt>Gráfica central</dt><dd>La imagen que resume la historia y que la audiencia va a recordar.</dd>
+        <dt>Banda de incertidumbre</dt><dd>Rango alrededor de una estimación que muestra qué tan seguros estamos.</dd>
+        <dt>Arco</dt><dd>El recorrido de la historia: de cómo estaban las cosas a qué hacer ahora.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="h1" data-firma-paso="narrativa" data-apuesta="h1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Coordinas el resumen del IPCC en 2001. ¿Cómo usas la curva?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Destacada y con su banda gris</button>
+        <button type="button" data-dec aria-pressed="false">Destacada pero sin banda, más clara</button>
+        <button type="button" data-dec aria-pressed="false">Fuera del resumen por polémica</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-narrativa" maxlength="160" placeholder="Una gráfica central necesita…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-narrativa">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Símbolo y blanco</h3>
+      <div class="escena" data-escena="palo" data-modo="despues" data-alt="La misma sala: la curva se dibuja y su extremo sube de golpe; aparecen flechas de ataque y el letrero dice símbolo y blanco"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="narrativa">—</b>. El IPCC la puso destacada en el resumen para gobiernos de 2001, con su banda gris, y concluyó que era «probable» que en el hemisferio norte la década de 1990 fuera la más caliente, y 1998 el año más caliente, de los últimos mil años. La curva se volvió el símbolo del calentamiento global y también el blanco: en 2003 y 2005, Stephen McIntyre y Ross McKitrick publicaron críticas a sus métodos, y en junio de 2005 el congresista Joe Barton exigió a los autores sus datos y registros.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Años</small><span class="big" data-hud="1,000">—</span></div>
+        <div class="stat"><small>Revisión NRC</small><span class="big" data-hud="2006">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>En junio de 2006, el Consejo Nacional de Investigación de Estados Unidos (NRC) revisó el caso: tuvo alta confianza en que el final del siglo XX fue más caliente que cualquier periodo comparable de los 400 años anteriores, menos confianza para los siglos de 900 a 1600, y encontró que el método criticado influía poco en el resultado. Reconstrucciones posteriores llegaron a conclusiones parecidas. La historia viajó; la banda gris, mucho menos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Cientos de páginas no esconden una imagen fuerte: la vuelven más necesaria. Una sola figura en el resumen terminó cargando con todo el informe, para bien y para mal.</p>
+      <p class="veredicto" data-veredicto="h1"></p>
+      <p class="veredicto" data-eco-frase="narrativa"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Conéctalo con la clase 4.</b> Toda historia de datos lleva una gráfica central; decide qué incertidumbre viaja con ella para que no se quede en un anexo.</span></div>
+      <p class="frase">La gráfica que cuenta la historia también tiene que cargar sus dudas.</p>
+      <p class="src">Fuentes: <a href="https://en.wikipedia.org/wiki/Hockey_stick_graph_(global_temperature)">Wikipedia, «Hockey stick graph (global temperature)»</a>; Mann, Bradley y Hughes, <a href="https://doi.org/10.1038/33859">«Global-scale temperature patterns and climate forcing over the past six centuries»</a>, Nature 392 (1998); National Research Council, <i>Surface Temperature Reconstructions for the Last 2,000 Years</i> (2006).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-narrativa">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El préstamo para la segunda taquería</h3>
+      <p class="body">Don Juan va a pedir un préstamo al banco para abrir una segunda taquería. Paco le armó 18 gráficas del mismo tamaño, una tras otra, sin un orden claro. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="h2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="narrativa" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · COMUNICACIÓN DE INCERTIDUMBRE ============ -->
+  <article class="concepto" id="incertidumbre" aria-labelledby="t-incertidumbre">
+    <div class="escena" data-escena="sismo" data-modo="antes" data-alt="Una plaza de L'Aquila en 2009, de noche: casas de piedra, una cámara de televisión y un funcionario frente al micrófono"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 6</p>
+      <h2 id="t-incertidumbre">Una reunión en L'Aquila</h2>
+      <p class="caso">L'Aquila, Italia, marzo de 2009</p>
+      <div class="chips"><span class="chip lime">Comunicación de incertidumbre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué tan seguro estoy?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>L'Aquila, Italia, principios de 2009. Desde enero, la ciudad siente pequeños sismos casi a diario. La gente duerme mal y pregunta si viene uno grande. En 1703, un sismo había destruido la ciudad.</p>
+        <p>El <b>31 de marzo de 2009</b> se reúne en L'Aquila la <b>Comisión de Grandes Riesgos</b>, el grupo de expertos que asesora a Protección Civil. Antes de la reunión, el subdirector técnico de Protección Civil, <b>Bernardo De Bernardinis</b>, da una entrevista a la televisión.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Los expertos no pueden predecir un sismo grande, pero hay meses de temblores. ¿Qué mensaje recibe la gente?</h3>
+      <div class="mc" data-mc="i1"></div>
+    </div>
+
+    <div class="paso locked" data-after="i1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en marzo</h3>
+      <ol class="pistas">
+        <li>El 30 de marzo, después de meses de temblores pequeños, hubo un sismo de magnitud 4.1.</li>
+        <li>Un técnico de laboratorio, Giampaolo Giuliani, decía haber anticipado sismos midiendo gas radón; Protección Civil lo llamó alarmista.</li>
+        <li>La reunión de los expertos duró cerca de una hora. Dijeron que no era posible predecir si habría un sismo fuerte ni cuándo, y no dieron un pronóstico con probabilidades.</li>
+      </ol>
+      <p class="body">Pista 4: otro riesgo. El pronóstico simulado para un día de campo dice que la probabilidad de lluvia es de 1 en 10. Escoge cómo lo comunicas y mira qué entiende la gente.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo lo dices">
+          <button type="button" data-iv="nada" aria-pressed="true">«No hay de qué preocuparse»</button>
+          <button type="button" data-iv="poco" aria-pressed="false">«Poco probable»</button>
+          <button type="button" data-iv="num" aria-pressed="false">«1 de cada 10 días así llueve»</button>
+        </div>
+        <div class="casitas" id="i-dias" style="max-width:300px;margin:12px auto 0" aria-label="100 días con este pronóstico"></div>
+        <p class="mini">100 días con este mismo pronóstico; azul: llovió.</p>
+        <p class="lector" id="i-lee"></p>
+        <span class="simu">Simulación: un pronóstico inventado.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="i1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Calmar o informar</h3>
+      <div class="body">
+        <p>«No hay de qué preocuparse» y «1 de cada 10» describen el mismo pronóstico, pero la primera frase hace que nadie lleve paraguas. Las palabras tranquilizadoras borran la incertidumbre en lugar de comunicarla.</p>
+        <p>Y frente a una ciudad asustada y una cámara encendida, decir «no sabemos» se siente como fallar en tu trabajo. Calmar es tentador.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="i1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Comunicación de incertidumbre</h3>
+      <div class="body">
+        <p><b>Comunicar incertidumbre</b> es decir cuánto, comparado con qué y qué hacer. Dos formas de decir un riesgo: el <b>absoluto</b> (cuántos de cada 1,000) y el <b>relativo</b> (cuántas veces lo normal). Uno solo engaña: «el triple» de casi nada sigue siendo poco; «solo 3 de 1,000» puede ser mucho más de lo normal.</p>
+        <p>Pruébalo con una ladera simulada después de varios días de lluvia. Normalmente hay un deslave 1 de cada 1,000 semanas. Mueve el riesgo de esta semana.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Probabilidad de deslave esta semana (de cada 1,000): <output id="i-out">5</output><input type="range" id="i-p" min="1" max="60" step="1" value="5"></label>
+        <div class="casitas cien" id="i-icon" aria-label="1,000 semanas posibles, en bloques de 5"></div>
+        <p class="mini">200 cuadros = 1,000 semanas posibles; rojo: semanas con deslave.</p>
+        <div class="stats">
+          <div class="stat"><small>De cada 1,000</small><span class="big" id="i-abs">—</span></div>
+          <div class="stat"><small>Veces lo normal</small><span class="big" id="i-rel">—</span></div>
+        </div>
+        <p class="lector" id="i-msg"></p>
+        <span class="simu">Datos simulados: una ladera inventada.</span>
+      </div>
+<pre><span class="c"># Delegas el cálculo; tú verificas que el mensaje diga cuánto, contra qué y qué hacer.</span>
+base, ahora = 1 / 1000, p_semana
+print(f"{ahora*1000:.0f} de cada 1,000 ({ahora/base:.0f} veces lo normal)")
+<span class="c"># Nunca solo el relativo ni solo el absoluto; y siempre la acción recomendada.</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Incertidumbre</dt><dd>Lo que no sabemos con precisión sobre un resultado, expresado como rango o probabilidad.</dd>
+        <dt>Riesgo absoluto</dt><dd>Cuántos casos de cada 100 o 1,000 se esperan.</dd>
+        <dt>Riesgo relativo</dt><dd>Cuántas veces más (o menos) que lo normal o que otro grupo.</dd>
+        <dt>Pronóstico probabilístico</dt><dd>Un pronóstico que da probabilidades en lugar de un sí o un no.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="i1" data-firma-paso="incertidumbre" data-apuesta="i1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres vocero de Protección Civil el 31 de marzo de 2009, frente a las cámaras. ¿Qué dices?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Que no hay peligro, para calmar</button>
+        <button type="button" data-dec aria-pressed="false">Que el riesgo subió, cuánto y qué hacer</button>
+        <button type="button" data-dec aria-pressed="false">Nada hasta tener certeza</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="crit-incertidumbre" maxlength="160" placeholder="Cuando no sé qué va a pasar, digo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-incertidumbre">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Seis días después</h3>
+      <div class="escena" data-escena="sismo" data-modo="despues" data-alt="La misma plaza: las casas se agrietan una por una y el letrero dice 6 de abril de 2009, 3:32"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="incertidumbre">—</b>. Antes de la reunión, De Bernardinis dijo que el enjambre de sismos «no representa peligro» y que la situación era «favorable» porque había una «descarga de energía»; ante la pregunta de un periodista, invitó a la gente a dejar de preocuparse y tomarse una copa de vino. El 6 de abril de 2009, a las 3:32 de la mañana, un sismo de magnitud 6.3 sacudió L'Aquila: murieron más de 300 personas y más de 1,500 resultaron heridas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Magnitud</small><span class="big" data-hud="6.3">—</span></div>
+        <div class="stat"><small>Días después</small><span class="big" data-hud="6">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El 22 de octubre de 2012, un tribunal condenó por homicidio culposo a seis científicos y un exfuncionario a seis años de prisión. La fiscalía no los acusó de no predecir el sismo, sino de dar información «inexacta, incompleta y contradictoria»; argumentó que al menos 29 habitantes se quedaron en casa por el mensaje tranquilizador. En noviembre de 2014, la apelación absolvió a los seis científicos y redujo la pena de De Bernardinis; en noviembre de 2015, la Corte de Casación confirmó ese fallo.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El radón y la «predicción» distraen: nadie podía predecir el sismo. La pregunta nunca fue quién acertaba la fecha, sino cómo comunicar un riesgo que subió sin saber si habría sismo.</p>
+      <p class="veredicto" data-veredicto="i1"></p>
+      <p class="veredicto" data-eco-frase="incertidumbre"></p>
+      <div class="puente"><span aria-hidden="true">→</span><span><b>Conéctalo con la clase 6.</b> Cuando comuniques un resultado incierto, di cuánto (con números), comparado con qué y qué hacer.</span></div>
+      <p class="frase">«No sabemos» con números ayuda más que «no pasa nada».</p>
+      <p class="src">Fuentes: <a href="https://en.wikipedia.org/wiki/2009_L%27Aquila_earthquake">Wikipedia, «2009 L'Aquila earthquake»</a>; Times Higher Education, <a href="https://www.timeshighereducation.com/features/lessons-from-the-laquila-earthquake/2007742.article">«Lessons from the L'Aquila earthquake»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-incertidumbre">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Las tortillas de mañana</h3>
+      <p class="body">El proveedor de tortillas avisa: «Hay 3 de 10 de que mañana llegue tarde por un bloqueo». Unos clientes encargaron 200 tacos para una fiesta a las 2 de la tarde. ¿Qué les dice Don Juan?</p>
+      <div class="mc" data-mc="i2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="incertidumbre" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 11 · Comunicación</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    a1: { a: 2, opts: ["Se queda en su blog: sin ejes nadie la puede leer","La usan sobre todo científicos que ya la entienden","Llega a millones: el patrón se ve sin leer ejes","Termina de fondo de pantalla en todo el piso tres"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El piso tres ya votó por el tono de azul. " + REGISTRADA] },
+    a2: { a: 1, opts: ["Que use la tabla con los dos: así nadie duda","Que haga dos versiones: tabla y un mensaje claro","Que haga una gráfica con todos los detalles","Que la mande en 40 diapositivas con transiciones"],
+      fb: ["Al contador le sirve; a su mamá, 365 filas no le dicen si les fue bien.","Eso. El contador necesita el detalle; su mamá, una frase y una cifra. Mismo análisis, dos audiencias.","Una gráfica con todo no le sirve bien a ninguno de los dos.","Las transiciones giran precioso. Su mamá sigue sin saber si les fue bien."] },
+    n1: { a: 0, opts: ["Lo contrario: ve bajar lo que en realidad subió","Lo correcto: los números del eje lo dejan bien claro","Nada distinto: la gente solo lee el título","Que urge cambiar el tóner rojo de la impresora"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El tóner ya se pidió por triplicado. " + REGISTRADA] },
+    n2: { a: 3, opts: ["Que la deje así: se nota mejor el cambio","Que la haga en 3D para que luzca más","Que la pegue en el refri con un imán de la taquería","Que empiece el eje en cero y anote «de 11 a 12»"],
+      fb: ["Se nota tanto que Don Juan leyó el triple: el eje cortado rompió la costumbre de que la barra mide la cantidad.","El 3D distorsiona todavía más los tamaños.","El imán sostiene bien. La gráfica sigue diciendo «el triple».","Eso. Con el cero abajo, la barra mide la cantidad, y la anotación dice el cambio real: una queja más."] },
+    h1: { a: 3, opts: ["Se pierde entre las muchas figuras del informe completo","La leen sobre todo especialistas del mismo campo","Acaba de protector de pantalla en cada oficina","Se vuelve símbolo del informe y blanco de ataques"],
+      fb: [REGISTRADA, REGISTRADA, "Ya gira en todas las pantallas del piso. " + REGISTRADA, REGISTRADA] },
+    h2: { a: 0, opts: ["Una gráfica central con el mensaje y su rango","Las 18 gráficas: el banco valora la información","Solo la gráfica que salga mejor, sin rangos","Un video con música épica y drones sobre el trompo"],
+      fb: ["Eso. Contexto, cambio, evidencia con su rango y la petición: una historia que el banco puede seguir y creer.","Dieciocho gráficas sin orden obligan al banco a armar la historia; casi nadie lo hace.","Sin rango, la historia suena a promesa; el banco va a preguntar qué tan seguro estás.","El dron hizo una toma espectacular. El banco sigue sin saber cuánto vendería la segunda taquería."] },
+    i1: { a: 1, opts: ["Que hay riesgo y conviene prepararse por si acaso","Que no hay peligro y pueden estar tranquilos","Que habrá un sismo grande en los próximos días","Que esa reunión de una hora pudo ser un correo"],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El correo tenía 14 archivos adjuntos. " + REGISTRADA] },
+    i2: { a: 2, opts: ["Nada: lo más probable es que llegue a tiempo","Que su pedido seguro llegará tarde mañana","Que hay 3 de 10 de retraso y cuál es su plan B","Que lo consulten con la bola de cristal del local"],
+      fb: ["Callar convierte un 3 de 10 en sorpresa para los clientes.","Exagerar también engaña: lo más probable es que llegue a tiempo.","Eso. Cuánto (3 de 10), qué significa para ellos y qué va a hacer si pasa.","La bola de cristal dice «pregunte más tarde». Los clientes siguen sin plan."] },
+  };
+
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- utilidades de las herramientas ----------
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // Botones segmentados: marca el elegido y llama cb(valor).
+  const seg = (sel, attr, cb) => { const bs = $$(sel); bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); cb(b.dataset[attr], b); })); };
+  // Interruptores: cada botón alterna su aria-pressed y llama cb().
+  const tog = (sel, cb) => $$(sel).forEach((b) => (b.onclick = () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); cb(); }));
+  const on = (b) => b.getAttribute("aria-pressed") === "true";
+  // Barras en HTML: filas [etiqueta, valor, texto, color].
+  const barras = (el, filas, max) => { el.innerHTML = filas.map(([l, v, t, c]) => `<div class="fila"><b>${l}</b><span class="pista-b"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${c || "var(--teal)"}"></i></span><span class="n">${t}</span></div>`).join(""); };
+  // Íconos: n celdas, las primeras k con la clase cls.
+  const iconos = (el, n, marcadas, cls = "si") => { el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${marcadas(i) ? cls : ""}"></i>`).join(""); };
+
+  // ---------- Audiencia ----------
+  try {
+    const vent = Array.from({ length: 104 }, (_, i) => 120 + 90 * Math.max(0, Math.sin((i % 52 - 8) / 52 * 2 * Math.PI)) + i * 0.6 + gauss() * 14);
+    const mx = Math.max(...vent), mn = Math.min(...vent);
+    const linea = () => { const s = $("#a-linea"); s.innerHTML = ""; const X = (i) => 36 + i * 316 / 103, Y = (v) => 140 - (v - mn) / (mx - mn) * 120;
+      sv("line", { x1: 36, y1: 140, x2: 352, y2: 140, stroke: css("--muted") }, s); sv("line", { x1: 36, y1: 20, x2: 36, y2: 140, stroke: css("--muted") }, s);
+      [mn, (mn + mx) / 2, mx].forEach((v) => txt(s, 30, Y(v) + 4, fmt(v), { "text-anchor": "end", "font-size": 10 }));
+      txt(s, 36, 155, "sem 1", { "text-anchor": "start", "font-size": 10 }); txt(s, 352, 155, "sem 104", { "text-anchor": "end", "font-size": 10 });
+      sv("polyline", { points: vent.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: css("--teal"), "stroke-width": 1.5 }, s); };
+    const col = (t) => { const a = [[8, 48, 107], [33, 113, 181], [107, 174, 214], [198, 219, 239], [252, 187, 161], [251, 106, 74], [203, 24, 29], [103, 0, 13]]; const k = clamp(Math.floor(t * 8), 0, 7); return `rgb(${a[k]})`; };
+    $("#a-franjas").innerHTML = vent.map((v) => `<i style="background:${col((v - mn) / (mx - mn))}"></i>`).join("");
+    linea();
+    seg("[data-av]", "av", (m) => { $("#a-linea").hidden = m !== "linea"; $("#a-franjas").hidden = m === "linea"; $("#a-pie").textContent = m === "linea" ? "Litros por semana, 104 semanas." : "Una franja por semana; azul: se vendió poco; rojo: mucho."; });
+    let aud = "publico";
+    const NECE = { publico: { ejes: 0, leyenda: 0, titulo: 1, cifra: 1 }, directora: { ejes: 1, leyenda: 0, titulo: 1, cifra: 1 }, analista: { ejes: 1, leyenda: 1, titulo: 1, cifra: 0 } };
+    const LEE = { publico: "Ve la gráfica dos segundos en el celular mientras baja por su muro.", directora: "Tiene cinco minutos antes de decidir si contrata más personal.", analista: "Va a revisar cada mes y comparar con otras clínicas." };
+    const esp = [22, 24, 23, 26, 25, 29, 31, 33, 35, 38, 41, 42];
+    const graf = () => {
+      const e = {}; $$("[data-ae]").forEach((b) => (e[b.dataset.ae] = on(b)));
+      const s = $("#a-graf"); s.innerHTML = ""; const X = (i) => 40 + i * 290 / 11, Y = (v) => 160 - (v - 15) / 30 * 110;
+      if (e.titulo) txt(s, 12, 18, "La espera subió 20 minutos en un año", { "text-anchor": "start", "font-size": 13, fill: css("--ink"), "font-weight": 700 });
+      if (e.ejes) { sv("line", { x1: 40, y1: 160, x2: 335, y2: 160, stroke: css("--muted") }, s); sv("line", { x1: 40, y1: 40, x2: 40, y2: 160, stroke: css("--muted") }, s); [15, 30, 45].forEach((v) => txt(s, 34, Y(v) + 4, v + " min", { "text-anchor": "end", "font-size": 9 })); ["ene", "jun", "dic"].forEach((m, k) => txt(s, X([0, 5, 11][k]), 174, m, { "font-size": 9 })); }
+      sv("polyline", { points: esp.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: css("--coral"), "stroke-width": 2.5 }, s);
+      sv("polyline", { points: esp.map((v, i) => X(i) + "," + Y(28)).join(" "), fill: "none", stroke: css("--muted"), "stroke-dasharray": "4 3" }, s);
+      if (e.leyenda) { sv("rect", { x: 220, y: 34, width: 10, height: 3, fill: css("--coral") }, s); txt(s, 234, 38, "Espera 2026", { "text-anchor": "start", "font-size": 9 }); sv("rect", { x: 220, y: 46, width: 10, height: 2, fill: css("--muted") }, s); txt(s, 234, 50, "Meta", { "text-anchor": "start", "font-size": 9 }); }
+      if (e.cifra) txt(s, 300, 110, "42 min", { "font-size": 20, fill: css("--coral"), "font-weight": 800 });
+      const n = NECE[aud]; let ok = 0; for (const k in n) if (+!!e[k] === n[k]) ok++;
+      const falta = Object.keys(n).filter((k) => n[k] && !e[k]), sobra = Object.keys(n).filter((k) => !n[k] && e[k]);
+      const nom = { ejes: "ejes", leyenda: "leyenda", titulo: "título con mensaje", cifra: "cifra grande" };
+      $("#a-lee").innerHTML = `<b>Tu audiencia</b>${LEE[aud]} ${falta.length ? "Le falta: " + falta.map((k) => nom[k]).join(", ") + ". " : ""}${sobra.length ? "Le estorba: " + sobra.map((k) => nom[k]).join(", ") + "." : ""}${!falta.length && !sobra.length ? "Justo lo que necesita." : ""}`;
+      hud($("#a-score"), ok + " de 4");
+    };
+    seg("[data-aa]", "aa", (v) => { aud = v; graf(); }); tog("[data-ae]", graf); graf();
+  } catch (e) { console.error("audiencia", e); }
+
+  // ---------- Anotación ----------
+  try {
+    const AIRE = [42, 61, 95, 160, 88, 54, 120];
+    const DIA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    const aire = (m) => {
+      const c = (v) => { const k = v > 140 ? 2 : v > 90 ? 1 : 0; return m === "semaforo" ? ["var(--lime)", "var(--tq-comal)", "var(--tq-salsa)"][k] : ["var(--tq-salsa)", "var(--tq-comal)", "var(--lime)"][k]; };
+      $("#n-dias").innerHTML = AIRE.map((v, i) => `<i style="background:${c(v)};aspect-ratio:auto;height:56px;display:grid;place-items:center;font:600 11px var(--font);color:var(--tq-tinta)">${DIA[i]}</i>`).join("");
+      $("#n-ley").textContent = m === "semaforo" ? "Leyenda: verde, aire bueno; rojo, aire malo." : "Leyenda: rojo, aire bueno; verde, aire malo.";
+      $("#n-lee").innerHTML = m === "semaforo" ? "<b>Lector con prisa</b>«El jueves, ni loco salgo a correr.» Acierta: el jueves es el peor día." : "<b>Lector con prisa</b>«El jueves está verde: perfecto para correr.» Se equivoca: el jueves es el peor día. La leyenda estaba ahí; nadie la leyó.";
+    };
+    seg("[data-nv]", "nv", aire); aire("semaforo");
+    const AN = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+    const ES = [36, 37, 35, 38, 37, 38, 44, 50, 53, 55, 58, 57, 60, 61, 61];
+    const anota = () => {
+      const a = {}; $$("[data-na]").forEach((b) => (a[b.dataset.na] = on(b)));
+      const s = $("#n-graf"); s.innerHTML = ""; const X = (i) => 40 + i * 280 / 14, Y = (v) => 165 - v / 70 * 125;
+      sv("line", { x1: 40, y1: 165, x2: 330, y2: 165, stroke: css("--muted") }, s); sv("line", { x1: 40, y1: 40, x2: 40, y2: 165, stroke: css("--muted") }, s);
+      [0, 35, 70].forEach((v) => txt(s, 34, Y(v) + 4, v, { "text-anchor": "end", "font-size": 9 })); [0, 7, 14].forEach((i) => txt(s, X(i), 178, AN[i], { "font-size": 9 }));
+      sv("polyline", { points: ES.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: css("--coral"), "stroke-width": 2.5 }, s);
+      if (a.titulo) txt(s, 10, 18, "La espera subió de 38 a 61 minutos tras 2016", { "text-anchor": "start", "font-size": 12.5, fill: css("--ink"), "font-weight": 700 });
+      if (a.marca) { sv("line", { x1: X(6), y1: 40, x2: X(6), y2: 165, stroke: css("--teal"), "stroke-dasharray": "4 3" }, s); txt(s, X(6) + 4, 50, "Nuevo sistema de citas", { "text-anchor": "start", "font-size": 9, fill: css("--teal-dark") }); }
+      if (a.etiqueta) { txt(s, X(0), Y(36) - 8, "38 min", { "text-anchor": "start", "font-size": 10, fill: css("--coral"), "font-weight": 700 }); txt(s, X(14) + 2, Y(61) - 8, "61 min", { "text-anchor": "end", "font-size": 10, fill: css("--coral"), "font-weight": 700 }); }
+      if (a.fuente) txt(s, 40, 32, "Minutos promedio de espera por año · Fuente: registros simulados", { "text-anchor": "start", "font-size": 8.5 });
+      const n = Object.values(a).filter(Boolean).length;
+      const L = ["«Una línea que sube… ¿de qué?»", "«Algo subió.»", "«Algo subió alrededor de 2016.»", "«La espera subió después de 2016, unos 20 minutos.»", "«La espera subió de 38 a 61 minutos después del cambio de citas de 2016.»"];
+      $("#n-apurado").innerHTML = "<b>Lector con 5 segundos</b>" + L[n]; hud($("#n-score"), n + " de 4");
+    };
+    tog("[data-na]", anota); anota();
+  } catch (e) { console.error("anotacion", e); }
+
+  // ---------- Narrativa de datos ----------
+  try {
+    const AN = Array.from({ length: 25 }, (_, i) => 1900 + i * 5);
+    const V = AN.map((a) => 40 + 160 * Math.exp(-((a - 1930) ** 2) / 900) + (a > 1990 ? (a - 1990) * 1.2 : 0));
+    const W = AN.map((a) => (a < 1950 ? 0.45 : a < 1980 ? 0.2 : 0.06));
+    const museo = (m) => { const s = $("#h-museo"); s.innerHTML = ""; const X = (i) => 40 + i * 300 / 24, Y = (v) => 140 - v / 320 * 120;
+      sv("line", { x1: 40, y1: 140, x2: 340, y2: 140, stroke: css("--muted") }, s);
+      [1900, 1960, 2020].forEach((a) => txt(s, X((a - 1900) / 5), 156, a, { "font-size": 10 }));
+      if (m === "con") sv("polygon", { points: V.map((v, i) => X(i) + "," + Y(v * (1 + W[i]))).concat(V.map((v, i) => X(i) + "," + Y(v * (1 - W[i]))).reverse()).join(" "), fill: css("--tq-anil-gris"), opacity: 0.35 }, s);
+      sv("polyline", { points: V.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: css("--teal"), "stroke-width": 2.5 }, s);
+      txt(s, 40, 14, "Visitantes por año (miles)", { "text-anchor": "start", "font-size": 10 });
+      $("#h-lee").innerHTML = m === "con" ? "<b>La historia que cuenta</b>«Hubo un auge cerca de 1930, pero antes de 1950 la cifra pudo ser el doble o la mitad.»" : "<b>La historia que cuenta</b>«En 1930 fueron exactamente 200,000 visitantes.» Nadie dijo «exactamente», pero la línea sola lo sugiere.";
+    };
+    seg("[data-hv]", "hv", museo); museo("con");
+    const ORDEN = ["ctx", "camb", "evid", "deci"]; let sec = [], gc = null;
+    const NOM = { ctx: "contexto", camb: "cambio", evid: "evidencia", deci: "decisión" };
+    const narr = () => {
+      $("#h-orden").textContent = "Tu historia: " + (sec.length ? sec.map((k) => NOM[k]).join(" → ") : "(toca las tarjetas)");
+      const ok = sec.filter((k, i) => ORDEN[i] === k).length;
+      hud($("#h-score"), ok + " de 4"); hud($("#h-graf"), gc ? (gc === "banda" ? "SÍ" : "NO") : "—");
+      let t = "<b>Tu narrativa</b>";
+      if (sec.length < 4) t += "Toca las cuatro tarjetas."; else t += ok === 4 ? "El arco completo: de cómo estaban las cosas a qué hacer. " : "El lector se pierde: cada tarjeta necesita la anterior para tener sentido. Prueba contexto, cambio, evidencia y decisión. ";
+      if (gc) t += gc === "banda" ? "La línea con su rango muestra el cambio y cuánta duda hay." : gc === "tabla" ? "Una tabla de 60 meses no se recuerda: el cambio se pierde." : "El pastel reparte, no muestra el cambio en el tiempo.";
+      $("#h-fb").innerHTML = t;
+    };
+    $$("[data-hc]").forEach((b) => (b.onclick = () => { if (sec.includes(b.dataset.hc)) return; sec.push(b.dataset.hc); b.setAttribute("aria-pressed", "true"); narr(); }));
+    seg("[data-hg]", "hg", (v) => { gc = v; narr(); });
+    $("#h-reset").onclick = () => { sec = []; gc = null; $$("[data-hc],[data-hg]").forEach((b) => b.setAttribute("aria-pressed", "false")); narr(); };
+    narr();
+  } catch (e) { console.error("narrativa", e); }
+
+  // ---------- Comunicación de incertidumbre ----------
+  try {
+    const DIAS = barajar(Array.from({ length: 100 }, (_, i) => i < 10));
+    $("#i-dias").innerHTML = DIAS.map((x) => `<i class="${x ? "anil" : ""}"></i>`).join("");
+    const LEE = { nada: "<b>Lo que entienden</b>«No va a llover.» Nadie lleva paraguas; uno de cada 10 días así, se mojan todos.", poco: "<b>Lo que entienden</b>Unos piensan en 1 de 100; otros, en 3 de 10. «Poco probable» significa cosas distintas para cada quien.", num: "<b>Lo que entienden</b>«Casi seguro no llueve, pero si llueve, mejor traer lona.» Cada quien decide con el mismo número." };
+    seg("[data-iv]", "iv", (v) => ($("#i-lee").innerHTML = LEE[v])); $("#i-lee").innerHTML = LEE.nada;
+    const ladera = () => { const p = +$("#i-p").value; $("#i-out").textContent = p;
+      iconos($("#i-icon"), 200, (i) => i < Math.round(p / 5) || (i === 0 && p > 0), "mal");
+      hud($("#i-abs"), String(p)); hud($("#i-rel"), p + "×");
+      $("#i-msg").innerHTML = `<b>Mensaje completo</b>«Esta semana, el riesgo de deslave es de ${p} de cada 1,000, ${p} veces lo normal. ${p >= 10 ? "Si vives al pie de la ladera, duerme en otro lugar hasta el domingo." : "Ten lista una mochila y revisa los avisos cada día."}»`;
+    };
+    $("#i-p").oninput = ladera; ladera();
+  } catch (e) { console.error("incertidumbre", e); }
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

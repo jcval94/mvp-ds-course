@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 9 · A/B testing</title>
+<meta name="claude:search" content="Lección de un curso de ciencia de datos en estilo arcade de 8 bits sobre pruebas A/B: cuatro casos reales con el final tapado (una campaña presidencial, un ensayo clínico de 1947, un barco de 1747 y un buscador). El alumno apuesta, junta pistas, prueba simuladores interactivos, firma su decisión y luego ve la revelación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N9 · A/B testing, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 (Nivel 4) ===== */
+:root{--tq-teal-pix:#3fb5a5}
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.seg .rot{font-size:13px;color:var(--muted);font-weight:600;align-self:center;margin-right:2px}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.real{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);background:var(--teal-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.tscroll{max-height:236px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tscroll .tbl{margin-top:0}
+.tscroll .tbl th{position:sticky;top:0;background:var(--paper);z-index:1}
+.tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
+.tbl tr.puesto td{color:var(--muted)}
+.tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
+.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg .pt{cursor:pointer}
+.viz svg .arr{cursor:grab;touch-action:none}
+.viz svg .arr:active{cursor:grabbing}
+.cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cuatro button{display:block;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--muted)}
+.cuatro button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.cuatro svg{display:block;width:100%;height:auto}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trio .caja{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px;display:grid;gap:6px}
+.trio .caja svg{display:block;width:100%;height:auto}
+.trio .caja b{font-size:12px;color:var(--muted)}
+.trio select{border:1.5px solid var(--line);border-radius:8px;padding:6px;min-height:40px;font-size:14px;background:var(--paper);width:100%}
+.trio .caja.ok{border-color:var(--teal);background:var(--teal-soft)}
+.trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
+.hist{margin-top:10px}
+/* ===== agregados de la ola 2e (Nivel 9) ===== */
+.barras{display:grid;gap:10px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.barra b{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.barra .pista{position:relative;height:22px;background:var(--paper);border:2px solid var(--tq-tinta);border-radius:3px;overflow:hidden}
+.barra .pista i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .45s steps(8,end)}
+.barra .pista i.b{background:var(--tq-salsa)}
+.barra .pista i.c{background:var(--tq-anil)}
+.barra .pista i.d{background:var(--amber)}
+.barra .pista s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tq-tinta);text-decoration:none}
+.barra output{font-family:var(--mono);font-weight:600;font-size:13px;white-space:nowrap;text-align:right;min-width:4.6em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px;margin-top:8px}
+.tiles i{display:block;aspect-ratio:1;border-radius:2px;background:var(--line)}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.dos .col{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.dos .col h4{margin:0;font-size:13px;font-weight:800;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.dos .col h4 span{font-family:var(--mono);font-weight:600;color:var(--muted)}
+.clave{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.clave i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.nota{font-size:13px;color:var(--muted);margin-top:8px}
+.nota b{color:var(--ink)}
+.chk{display:grid;gap:8px;margin-top:10px}
+.chk label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.chk label.on{border-color:var(--teal);background:var(--teal-soft)}
+.alarma{margin-top:10px;font-family:var(--pixel);font-size:10px;line-height:1.6;background:var(--tq-tinta);color:var(--tq-comal-claro);border:3px solid var(--tq-salsa);padding:10px 12px;border-radius:4px}
+.alarma.ok{border-color:var(--teal);color:var(--lime)}
+@media (max-width:420px){.barra{grid-template-columns:minmax(0,6em) minmax(0,1fr) auto;font-size:12px}}
+.serp{margin-top:12px;background:var(--paper);border:2px solid var(--tq-tinta);border-radius:6px;padding:12px;box-shadow:4px 4px 0 var(--tq-sombra)}
+.serp .q{font-family:var(--mono);font-size:13px;background:var(--cream);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;overflow-wrap:anywhere}
+.serp ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.serp li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 10px;cursor:pointer;min-height:44px;font-size:14px;line-height:1.3}
+.serp li button:hover{border-color:var(--teal)}
+.serp li button small{display:block;font-size:12px;color:var(--muted)}
+.serp li button.ad{background:var(--amber-soft);border-color:var(--amber)}
+.serp li button.ad small::before{content:"Anuncio · ";font-weight:700;color:var(--amber)}
+.serp li button.no{opacity:.45}
+.tbl td.si{color:var(--teal-dark);font-weight:700}
+.tbl td.nol{color:var(--coral);font-weight:700}
+.tbl.compacta{font-size:13px}
+.tbl.compacta td,.tbl.compacta th{padding:7px 4px}
+/* ===== ajuste de estilo v2 ===== */
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+.paso.revela .dos .col{color:var(--ink)}
+.paso.revela .clave{color:#c7d2dc}
+.paso.revela .tbl td,.paso.revela .tbl th{border-color:#ffffff22}
+.paso.revela .tbl th{color:#9fb0c0}
+.paso.revela .real{background:#ffffff1a;color:var(--lime)}
+.barcos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.barcos .col{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;font-weight:700}
+.barcos .hm{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.barcos .hm i{width:26px;height:26px;border-radius:4px;background:var(--tq-salsa);display:block}
+.barcos .hm i.ok{background:var(--teal)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 9 · A/B testing<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Tema 3 · Experimentación</p>
+    <h1>Nivel 9 · A/B testing</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo"><span class="when clase">CLASE 8</span><span class="what"><b>Causas sin experimento</b><span>Sáb 13 mar · Nueva Jersey y Hoy No Circula</span></span><span class="min">3 h</span></a>
+        <a href="#efecto"><span class="when despues">DESPUÉS</span><span class="what"><b>Efecto</b><span>La página de Obama · 2007</span></span><span class="min" data-min="efecto">~12 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo"><span class="when clase">CLASE 9</span><span class="what"><b>El sorteo que convenció al mundo</b><span>Vie 19 mar · Progresa y Scared Straight</span></span><span class="min">3 h</span></a>
+        <a href="#asignacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Asignación aleatoria</b><span>Los sobres de la estreptomicina · 1947</span></span><span class="min" data-min="asignacion">~15 min</span></a>
+        <a href="#muestra"><span class="when despues">DESPUÉS</span><span class="what"><b>Tamaño de muestra</b><span>Doce marineros · 1747</span></span><span class="min" data-min="muestra">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>Rectas que pagan sueldos</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#metrica"><span class="when despues">DESPUÉS</span><span class="what"><b>Métrica primaria</b><span>Un error en Bing · 2012</span></span><span class="min" data-min="metrica">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">En clase ves estas ideas con el salario mínimo (clase 8), Progresa (clase 9) y Moneyball (clase 11). Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · EFECTO ============ -->
+  <article class="concepto" id="efecto" aria-labelledby="t-efecto">
+    <div class="escena" data-escena="campana" data-modo="antes" data-alt="Oficina de campaña en Chicago, de noche: una moneda manda a cada visitante a la puerta A o a la B y algunos dejan un sobre con su correo"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 8</p>
+      <h2 id="t-efecto">La página de Obama</h2>
+      <p class="caso">Chicago, diciembre de 2007</p>
+      <div class="chips"><span class="chip lime">Efecto</span><span class="chip">~12 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Diciembre de 2007. <b>Barack Obama</b> busca la candidatura demócrata a la presidencia de Estados Unidos. <b>Dan Siroker</b>, director de analítica de su campaña, revisa la página de entrada del sitio, que pide una sola cosa: tu correo. Cada correo es un posible voluntario y un posible donante.</p>
+        <p>El equipo ya tiene favorito: un video de campaña. Siroker propone no adivinar. Arma <b>4 botones × 6 imágenes o videos = 24 versiones</b> y a cada visitante le toca una al azar. Pasan 310,382 visitantes, unos 13,000 por versión.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué versión deja más correos?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía antes de probar</h3>
+      <ol class="pistas">
+        <li>El botón original decía «Sign Up» (regístrate). Los otros tres: «Learn More», «Join Us Now» y «Sign Up Now».</li>
+        <li>El favorito del equipo era un video: el que más emocionaba en la oficina.</li>
+        <li>Cada visitante vio una sola versión, elegida al azar, y todas corrieron en las mismas fechas.</li>
+      </ol>
+      <p class="body">Pista 4: una prueba de práctica. Un volante inventado tiene dos versiones. Manda visitantes a cada puerta y mira cuántos correos deja cada una.</p>
+      <div class="viz">
+        <div class="row"><button class="btn" type="button" id="e-mil">Mandar 500</button><button class="btn ghost" type="button" id="e-13">Completar 5,000</button></div>
+        <div class="barras">
+          <div class="barra"><b>Versión A</b><span class="pista"><i class="c" id="e-ba" style="width:0"></i></span><output id="e-oa">0</output></div>
+          <div class="barra"><b>Versión B</b><span class="pista"><i id="e-bb" style="width:0"></i></span><output id="e-ob">0</output></div>
+        </div>
+        <div class="vs" id="e-vs" aria-label="Tasa de registro de cada versión de práctica">
+          <div class="lado l" id="evs-l"><small>VERSION A</small><span class="big" id="e-ta">—</span><span class="gana">MAS CORREOS</span></div>
+          <div class="lado r" id="evs-r"><small>VERSION B</small><span class="big" id="e-tb">—</span><span class="gana">MAS CORREOS</span></div>
+          <div class="vsx" aria-hidden="true">VS</div>
+        </div>
+        <p class="nota" id="e-nota">Visitantes por puerta: <b id="e-n">0</b>. Las barras cuentan correos.</p>
+        <span class="simu">Práctica simulada: un volante inventado (6 % contra 7.5 %). No son las cifras de la campaña.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Tres números para una diferencia</h3>
+      <div class="body">
+        <p>Cuando acabe la prueba, alguien va a decir «la ganadora registró al 9 %», otro «3 puntos más» y otro «50 % más» (ejemplo inventado: 6 % contra 9 %). Los tres hablan de la misma prueba.</p>
+        <p>Siroker tiene que llevarle al equipo un solo número que diga cuánto cambia la campaña si usa la versión ganadora. ¿Cuál?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Efecto</h3>
+      <div class="body">
+        <p>El <b>efecto</b> es la diferencia contra lo que habría pasado sin el cambio, el <b>contrafactual</b>. En una prueba A/B lo pone el grupo de control: gente igual, en las mismas fechas, que vio la versión original.</p>
+        <p><b>Efecto absoluto</b> = tasa con el cambio − tasa del control. <b>Efecto relativo</b> = efecto absoluto ÷ tasa del control. Pruébalo con un museo inventado que pide correos en su página.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Contra qué comparar"><span class="rot">Comparar contra:</span><button type="button" data-ec="ctrl" aria-pressed="true">El original</button><button type="button" data-ec="nada" aria-pressed="false">Contra nada</button></div>
+        <label class="slider">Tasa del original (control): <output id="e-cout">5.00 %</output><input type="range" id="e-c" min="200" max="2000" value="500"></label>
+        <label class="slider">Tasa de la versión nueva: <output id="e-vout">7.00 %</output><input type="range" id="e-v" min="200" max="2000" value="700"></label>
+        <label class="slider">Visitantes al año: <output id="e-pout">2.0 millones</output><input type="range" id="e-p" min="1" max="200" value="20"></label>
+        <div class="stats">
+          <div class="stat"><small>Efecto absoluto</small><span class="big" id="e-abs">—</span></div>
+          <div class="stat"><small>Efecto relativo</small><span class="big" id="e-rel">—</span></div>
+          <div class="stat"><small>Correos extra</small><span class="big" id="e-cx">—</span></div>
+          <div class="stat"><small>Pesos extra</small><span class="big" id="e-dx">—</span></div>
+        </div>
+        <p class="fb" id="e-fb" hidden></p>
+        <span class="simu">Museo inventado: supone $10 de donación por correo. No son las cifras de la campaña.</span>
+      </div>
+<pre><span class="c"># Le pides al asistente el efecto. Tú revisas que reste el control.</span>
+control, nueva = 0.05, 0.07
+efecto_abs = nueva - control           <span class="c"># 0.02 → 2 puntos</span>
+efecto_rel = efecto_abs / control      <span class="c"># 0.40 → 40 % más</span>
+visitantes = 2_000_000
+print(visitantes * efecto_abs)         <span class="c"># 40,000 correos extra</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Prueba A/B</dt><dd>Experimento en el que cada persona ve, al azar, una de dos (o más) versiones, y se compara un resultado entre los grupos.</dd>
+        <dt>Grupo de control</dt><dd>Quienes ven la versión de siempre. Su resultado estima qué habría pasado sin el cambio.</dd>
+        <dt>Contrafactual</dt><dd>Lo que habría pasado en el mismo lugar y momento si no hubieras hecho el cambio. Nunca se observa directo: se estima con un control.</dd>
+        <dt>Efecto absoluto y relativo</dt><dd>Absoluto: la resta, en puntos porcentuales (7 − 5 = 2). Relativo: esa resta dividida entre el control (2 ÷ 5 = 40 %). El relativo suena más grande cuando el control es chico.</dd>
+        <dt>Punto porcentual</dt><dd>La diferencia entre dos porcentajes. Pasar de 8 % a 11 % son 3 puntos, no 3 %.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="efecto" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Siroker. ¿Qué pones en la página?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">El video favorito</button>
+        <button type="button" data-dec aria-pressed="false">La que más correos dejó</button>
+        <button type="button" data-dec aria-pressed="false">Seguir probando</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de anunciar un efecto…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-efecto">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>«Learn More» y una foto familiar</h3>
+      <div class="escena" data-escena="campana" data-modo="despues" data-alt="La misma oficina: la puerta B dice LEARN MORE y deja más sobres con correo que la puerta A"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="efecto">—</b>. Ganó la combinación 11: botón «Learn More» con una foto familiar. Solo el botón mejoraba 18.6 % y solo la foto, 13.1 %. Todos los videos, incluido el favorito, quedaron por debajo de todas las fotos. La campaña usó la ganadora.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Original</small><span class="big" data-hud="8.26 %">—</span></div>
+        <div class="stat"><small>Ganadora</small><span class="big" data-hud="11.6 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Efecto: 3.3 puntos, un 40 % relativo. Siroker estimó unos 2.88 millones de correos extra en la campaña y, con sus supuestos (10 % se vuelve voluntario y $21 de donación por correo), unos 288,000 voluntarios y 60 millones de dólares.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Lo que emocionaba al equipo no era lo que hacía registrarse a los visitantes. Por eso se prueba contra un control en lugar de votar en la oficina.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="efecto"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> El contrafactual del salario mínimo se armó con un estado vecino. Aquí lo arma el sorteo: a cada visitante le pudo tocar cualquier versión, así que el grupo original es el «qué habría pasado».</span></div>
+      <p class="frase">Antes de anunciar un efecto, di contra qué lo comparas y en qué unidad.</p>
+      <p class="src">Fuentes: Siroker, <a href="https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/">«How Obama raised $60 million by running a simple experiment»</a>, 2010; Eisenberg, <a href="https://clickz.com/conversion-test-whats-the-best-choice-of-message-and-media/63192/">«Conversion Test: What's the Best Choice of Message and Media?»</a>, ClickZ, 2009; Siroker y Koomen, <i>A/B Testing</i>, Wiley, 2013.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-efecto">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El letrero nuevo</h3>
+      <p class="body">Paco puso un letrero nuevo en la sucursal Centro y el sábado se vendieron 120 órdenes de suadero. Don Juan pregunta cuál fue el efecto del letrero.</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="efecto" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · ASIGNACIÓN ALEATORIA ============ -->
+  <article class="concepto" id="asignacion" aria-labelledby="t-asig">
+    <div class="escena" data-escena="sobres" data-modo="antes" data-alt="Oficina del Consejo de Investigación Médica en Londres: un estadístico abre sobres numerados y cada paciente pasa a la cama S o a la cama C"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 9</p>
+      <h2 id="t-asig">Los sobres de la estreptomicina</h2>
+      <p class="caso">Londres, 1946 a 1948</p>
+      <div class="chips"><span class="chip lime">Asignación aleatoria</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Después de la guerra, la tuberculosis mataba a unas 25,000 personas al año en Gran Bretaña. Un antibiótico nuevo, la <b>estreptomicina</b>, prometía, pero el gobierno solo pudo comprar una cantidad limitada. Había llamados de emergencia por la radio y mercado negro.</p>
+        <p>El <b>Consejo de Investigación Médica (MRC)</b> tenía que decidir a quién dársela y cómo saber si servía contra la tuberculosis pulmonar. El estadístico <b>Austin Bradford Hill</b> propuso que, ya que no alcanzaba para todos, decidiera un <b>sobre numerado</b> con una tarjeta «S» (estreptomicina y reposo en cama) o «C» (control: solo reposo), en un orden hecho con números aleatorios.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si cada médico eligiera a quién darle la medicina, ¿qué pasaría con la comparación?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en los sobres</h3>
+      <ol class="pistas">
+        <li>Los sobres se abrían en una oficina central, después de aceptar a cada paciente. Nadie sabía antes qué le iba a tocar.</li>
+        <li>Al abrirlos, al grupo de estreptomicina le tocaron más pacientes en mal estado que al de solo reposo.</li>
+        <li>Entraron 107 pacientes, de 15 a 30 años, con tuberculosis pulmonar reciente y grave.</li>
+      </ol>
+      <p class="body">Pista 4: abre los sobres. Cada cuadro es un paciente real del ensayo, con su estado al entrar.</p>
+      <div class="viz">
+        <div class="row"><button class="btn" type="button" id="a-diez">Abrir 10 sobres</button><button class="btn ghost" type="button" id="a-todos">Abrir todos</button></div>
+        <div class="dos">
+          <div class="col"><h4>Estreptomicina <span id="a-ns">0</span></h4><div class="tiles" id="a-ts"></div></div>
+          <div class="col"><h4>Solo reposo <span id="a-nc">0</span></h4><div class="tiles" id="a-tc"></div></div>
+        </div>
+        <div class="clave"><span><i style="background:var(--tq-vidrio)"></i>Entró en buen estado</span><span><i style="background:var(--tq-comal)"></i>Regular</span><span><i style="background:var(--tq-salsa)"></i>Mal estado</span></div>
+        <div class="stats">
+          <div class="stat"><small>Mal estado · S</small><span class="big" id="a-ps">—</span></div>
+          <div class="stat"><small>Mal estado · C</small><span class="big" id="a-pc">—</span></div>
+        </div>
+        <span class="real">Datos reales del arranque: los 107 pacientes del informe del MRC (BMJ, 1948), en el paquete medicaldata de R. Aquí solo ves cómo entraron.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Los grupos no quedaron iguales</h3>
+      <div class="body">
+        <p>Al grupo de estreptomicina le tocaron 30 pacientes en mal estado de 55 (55 %), contra 24 de 52 (46 %) en el de reposo. Quien quisiera criticar el ensayo ya tenía su argumento: «los grupos estaban disparejos».</p>
+        <p>¿El sorteo falló? ¿Un médico eligiendo habría repartido mejor?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Asignación aleatoria</h3>
+      <div class="body">
+        <p>Con <b>asignación aleatoria</b>, las diferencias de arranque entre grupos son puro azar: no siguen a ninguna intención, ni a lo que el médico ve ni a lo que no ve. Y el azar tiene un tamaño que se puede medir.</p>
+        <p>Pruébalo con otro caso: una escuela inventada de 100 alumnos, 40 con calificaciones bajas, reparte una tutoría a la mitad. Sortea muchas veces y compara con lo que pasa si elige una maestra que quiere «aprovechar» la tutoría.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo repartir"><span class="rot">Reparte:</span><button type="button" data-am="azar" aria-pressed="true">Al azar</button><button type="button" data-am="medico" aria-pressed="false">Elige la maestra</button></div>
+        <div class="row"><button class="btn" type="button" id="a-uno">Repartir una vez</button><button class="btn ghost" type="button" id="a-mil">Repartir 1,000 veces</button></div>
+        <svg id="a-hist" viewBox="0 0 360 230" role="img" aria-label="Diferencia en alumnos con calificaciones bajas entre los dos grupos, en cada reparto"></svg>
+        <div class="stats">
+          <div class="stat"><small>Este reparto</small><span class="big" id="a-d">—</span></div>
+          <div class="stat"><small>10 pts o más</small><span class="big" id="a-p">—</span></div>
+        </div>
+        <p class="fb" id="a-fb" hidden></p>
+        <span class="simu">Escuela simulada: 100 alumnos, 40 con calificaciones bajas. La maestra de la simulación da la tutoría primero a los de mejores calificaciones.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Asignación aleatoria</dt><dd>Repartir el tratamiento con un mecanismo de azar (números aleatorios, sobres, un programa). Nadie elige quién va a cada grupo.</dd>
+        <dt>Ocultamiento de la asignación</dt><dd>Quien acepta a un paciente no sabe qué le va a tocar. Así nadie puede «acomodar» a los pacientes.</dd>
+        <dt>Sesgo de selección</dt><dd>Diferencia entre grupos causada por cómo se eligió a la gente, no por el tratamiento.</dd>
+        <dt>Balance</dt><dd>Qué tan parecidos quedan los grupos al empezar. Con azar, quedan parecidos en promedio, también en lo que nadie midió; en un reparto concreto siempre hay algo de diferencia.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="asignacion" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Hill y un crítico dice «grupos disparejos». ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Rehago los grupos a mano</button>
+        <button type="button" data-dec aria-pressed="false">Cancelo el ensayo</button>
+        <button type="button" data-dec aria-pressed="false">Sigo y reporto el desbalance</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para comparar un tratamiento…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-asignacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>4 de 55 contra 14 de 52</h3>
+      <div class="escena" data-escena="sobres" data-modo="despues" data-alt="La misma oficina: después de los sobres aparece el marcador de los seis meses, murieron 4 con estreptomicina y 14 con solo reposo"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="asignacion">—</b>. El ensayo siguió. Aun con más pacientes graves, a los seis meses habían muerto 4 de 55 con estreptomicina y 14 de 52 con solo reposo. Mejoraron mucho 28 de 55 contra 4 de 52.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Murieron · S</small><span class="big" data-hud="7 %">—</span></div>
+        <div class="stat"><small>Murieron · C</small><span class="big" data-hud="27 %">—</span></div>
+      </div>
+      <div class="viz">
+        <div class="row" style="margin-top:0"><button class="btn" type="button" id="a-seis">Ver a los 6 meses</button></div>
+        <div class="dos">
+          <div class="col"><h4>Estreptomicina <span>55</span></h4><div class="tiles" id="a-rs"></div></div>
+          <div class="col"><h4>Solo reposo <span>52</span></h4><div class="tiles" id="a-rc"></div></div>
+        </div>
+        <div class="clave" id="a-clave"><span><i style="background:var(--tq-vidrio)"></i>Buen estado</span><span><i style="background:var(--tq-comal)"></i>Regular</span><span><i style="background:var(--tq-salsa)"></i>Mal estado</span></div>
+        <span class="real">Datos reales: medicaldata::strep_tb. Antes del botón, cómo entraron; después, cómo estaban a los seis meses.</span>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El informe salió en el BMJ el 30 de octubre de 1948 y se volvió el modelo de los ensayos clínicos: sorteo con números aleatorios y asignación oculta. También mostró un límite: en 34 de los 55 pacientes tratados la bacteria se volvió muy resistente, y los ensayos siguientes combinaron la estreptomicina con otro fármaco.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El desbalance era del tamaño que el azar produce seguido: al repartir al azar a estos mismos 107 pacientes, en unas 4 de cada 10 veces sale una diferencia igual o mayor (cálculo propio). Y jugaba en contra de la medicina: aun así ganó.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="asignacion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Progresa sorteó qué comunidades entraban primero. Es la misma idea con otra escala: cuando no alcanza para todos, el sorteo es justo y además deja un grupo de comparación limpio.</span></div>
+      <p class="frase">Deja que el azar reparta el tratamiento: así lo único que separa a los grupos a propósito es el tratamiento.</p>
+      <p class="src">Fuentes: Medical Research Council, «Streptomycin treatment of pulmonary tuberculosis», BMJ 2:769–782, 1948; Yoshioka, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1114162/">«Use of randomisation in the Medical Research Council's clinical trial of streptomycin», BMJ, 1998</a>; Crofton, <a href="https://www.jameslindlibrary.org/articles/the-mrc-randomized-trial-of-streptomycin-and-its-legacy-a-view-from-the-clinical-front-line/">«The MRC randomized trial of streptomycin and its legacy»</a>, James Lind Library; datos: <a href="https://search.r-project.org/CRAN/refmans/medicaldata/html/strep_tb.html">medicaldata::strep_tb</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-asignacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El mensaje de WhatsApp</h3>
+      <p class="body">Don Juan quiere saber si un mensaje de WhatsApp hace volver a los clientes. Tiene 400 clientes con teléfono y quiere mandárselo a 200. ¿Cómo eliges a quiénes?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="asignacion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · TAMAÑO DE MUESTRA ============ -->
+  <article class="concepto" id="muestra" aria-labelledby="t-muestra">
+    <div class="escena" data-escena="salisbury" data-modo="antes" data-alt="Bodega de un barco de guerra en 1747: seis pares de hamacas, el cirujano reparte remedios y los días pasan mientras el barco se mece"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 9</p>
+      <h2 id="t-muestra">Doce marineros</h2>
+      <p class="caso">HMS Salisbury, en el mar, 20 de mayo de 1747</p>
+      <div class="chips"><span class="chip lime">Tamaño de muestra</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuánto dato necesito?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El escorbuto mataba a más marineros británicos que el enemigo. Cada médico tenía su remedio favorito y nadie los comparaba.</p>
+        <p><b>James Lind</b>, cirujano del barco de guerra <b>HMS Salisbury</b>, tomó a <b>12 marineros con escorbuto</b>, lo más parecidos que pudo, y los repartió en <b>seis parejas</b>: sidra, elixir de vitriolo, vinagre, agua de mar, dos naranjas y un limón al día, o una pasta de ajo, mostaza y nuez moscada. Con lo que viera, iba a recomendarle algo a la Armada.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Dos marineros por remedio. ¿Le alcanza a Lind para decidir?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que anotó Lind</h3>
+      <ol class="pistas">
+        <li>Los doce comían lo mismo y dormían en el mismo lugar del barco. Solo cambiaba el remedio.</li>
+        <li>A las dos semanas, los dos marineros de la sidra iban algo mejor.</li>
+        <li>El elixir de vitriolo era un remedio que recomendaban los médicos de la época.</li>
+      </ol>
+      <p class="body">Pista 4: dos remedios inventados que no sirven, y con cada uno se cura solo el 30 % de los enfermos. Pon dos marineros por remedio y zarpa muchos barcos: ¿cuántas veces uno «parece» mejor?</p>
+      <div class="viz">
+        <div class="barcos">
+          <div class="col">Remedio X<div class="hm" id="m-hx"><i></i><i></i></div></div>
+          <div class="col">Remedio Y<div class="hm" id="m-hy"><i></i><i></i></div></div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="m-otro">Otro barco</button><button class="btn ghost" type="button" id="m-cien">100 barcos</button></div>
+        <div class="stats">
+          <div class="stat"><small>Barcos</small><span class="big" id="m-nb">0</span></div>
+          <div class="stat"><small>Uno parece mejor</small><span class="big" id="m-pm">—</span></div>
+        </div>
+        <div class="clave"><span><i style="background:var(--tq-salsa)"></i>Sigue enfermo</span><span><i style="background:var(--teal)"></i>Se curó solo</span></div>
+        <span class="simu">Simulación: los dos remedios son inútiles e iguales. No son los datos de Lind.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Seis remedios, doce hamacas</h3>
+      <div class="body">
+        <p>Con dos personas por remedio, un marinero que se recupera solo puede hacer que cualquier remedio parezca bueno, y uno que empeora por mala suerte puede hundir al mejor.</p>
+        <p>Lind no puede repetir el viaje. Lo que escriba va a llegar a la Armada.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Tamaño de muestra</h3>
+      <div class="body">
+        <p>Cuánta gente necesitas depende del tamaño del efecto que quieres ver. Un efecto enorme se ve con pocos; uno chico se pierde en el ruido si no juntas muchos. Antes de experimentar se calcula cuántos hacen falta para detectarlo casi siempre.</p>
+        <p>Regla de bolsillo para dos porcentajes: <b>n por grupo ≈ 16 × p × (1 − p) ÷ d²</b>, donde d es la diferencia que quieres ver y p el porcentaje promedio. Zarpa mil viajes inventados y compruébalo.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Escenarios"><span class="rot">Escenario:</span><button type="button" data-mp="0" aria-pressed="true">Efecto enorme</button><button type="button" data-mp="1" aria-pressed="false">Mediano</button><button type="button" data-mp="2" aria-pressed="false">Un botón web</button></div>
+        <label class="slider">Se recupera con el remedio A: <output id="m-aout">90 %</output><input type="range" id="m-a" min="1" max="999" value="900"></label>
+        <label class="slider">Se recupera con el remedio B: <output id="m-bout">10 %</output><input type="range" id="m-b" min="1" max="999" value="100"></label>
+        <label class="slider">Personas por grupo: <output id="m-nout">2</output><input type="range" id="m-n" min="0" max="100" value="0"></label>
+        <div class="row"><button class="btn" type="button" id="m-zarpa">Zarpar 1,000 viajes</button></div>
+        <svg id="m-viajes" viewBox="0 0 360 120" role="img" aria-label="Cien de los viajes simulados: verde si la diferencia se detectó, gris si no"></svg>
+        <div class="stats">
+          <div class="stat"><small>Lo detectan</small><span class="big" id="m-pot">—</span></div>
+          <div class="stat"><small>n de la regla</small><span class="big" id="m-reg">—</span></div>
+        </div>
+        <p class="fb" id="m-fb" hidden></p>
+        <span class="simu">Escenarios inventados. «Detectar» = diferencia significativa al 5 % (prueba exacta de Fisher hasta 60 por grupo; prueba z arriba de eso).</span>
+      </div>
+<pre><span class="c"># Le pides al asistente el tamaño de muestra. Tú revisas qué diferencia usó.</span>
+from statsmodels.stats.power import NormalIndPower
+from statsmodels.stats.proportion import proportion_effectsize
+h = proportion_effectsize(0.90, 0.10)                     <span class="c"># efecto enorme</span>
+NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 4.6 → 5 por grupo</span>
+h = proportion_effectsize(0.09, 0.08)                     <span class="c"># un punto de diferencia</span>
+NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 12,000 por grupo</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Tamaño de muestra (n)</dt><dd>Cuántas unidades (personas, mesas, visitas) entran a cada grupo del experimento.</dd>
+        <dt>Potencia</dt><dd>La probabilidad de detectar el efecto si de verdad existe. Lo usual es pedir 80 %.</dd>
+        <dt>Efecto mínimo que te importa</dt><dd>La diferencia más chica por la que cambiarías tu decisión. Se elige antes, no después de ver los datos.</dd>
+        <dt>Prueba exacta de Fisher</dt><dd>Una forma de calcular qué tan raro sería el resultado si no hubiera efecto, que funciona bien con grupos muy chicos.</dd>
+        <dt>Regla de 16</dt><dd>Atajo para 80 % de potencia y 5 % de significancia: n por grupo ≈ 16 × varianza ÷ d². Para porcentajes, la varianza es p × (1 − p). Con efectos enormes y grupos chicos, el cálculo exacto puede pedir unos cuantos más.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="muestra" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Lind. ¿Qué le escribes a la Armada?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Den el mejor remedio ya</button>
+        <button type="button" data-dec aria-pressed="false">Hagan un ensayo más grande</button>
+        <button type="button" data-dec aria-pressed="false">Nada: falta evidencia</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de experimentar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-muestra">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Los cítricos, en seis días</h3>
+      <div class="escena" data-escena="salisbury" data-modo="despues" data-alt="La misma bodega: el día 6 el marinero de los cítricos se levanta y vuelve al trabajo"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="muestra">—</b>. Uno de los marineros de los cítricos volvió al trabajo a los seis días, y el otro quedó tan bien que cuidó a los demás. Los otros remedios casi no sirvieron.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Día"><span class="rot">Ver:</span><button type="button" data-md="0" aria-pressed="true">Día 1</button><button type="button" data-md="6" aria-pressed="false">Día 6</button><button type="button" data-md="14" aria-pressed="false">Día 14</button></div>
+        <table class="tbl" id="m-tabla"><thead><tr><th>Remedio</th><th>Marinero 1</th><th>Marinero 2</th></tr></thead><tbody></tbody></table>
+        <span class="real">Relato real de Lind (Tratado del escorbuto, 1753). Los colores resumen sus palabras; él no dio números por marinero.</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Vuelve al trabajo</small><span class="big" data-hud="Día 6">—</span></div>
+        <div class="stat"><small>Limón en la flota</small><span class="big" data-hud="1795">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El efecto era enorme, pero con dos por grupo ni siquiera un remedio perfecto se distingue de la suerte en una prueba exacta. Con unos ocho por grupo, un efecto así se habría detectado más de 9 de cada 10 veces (cálculo propio). Lind publicó su <i>Tratado del escorbuto</i> en 1753; el ensayo ocupa cuatro de sus 450 páginas y sus recomendaciones quedaron confusas. La Armada ordenó dar jugo de limón a toda la flota hasta 1795, un año después de la muerte de Lind. En dos años, el escorbuto casi desapareció de sus barcos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Lind puso a la sidra en segundo lugar por esa leve mejoría. Con dos marineros, eso no se distingue de la suerte: como en tu pista 4, dos remedios inútiles se ven distintos más de la mitad de las veces.</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="muestra"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Progresa la pregunta fue si el efecto era real. Aquí está la pregunta de antes: si el experimento tiene suficiente gente para verlo.</span></div>
+      <p class="frase">Antes de experimentar, calcula cuántos necesitas para ver el efecto que te importa.</p>
+      <p class="src">Fuentes: Lind, <a href="https://www.mv.helsinki.fi/home/hemila/history/Lind_p144.pdf"><i>A Treatise of the Scurvy</i>, 1753, pp. 191–193</a>; <a href="https://scielosp.org/pdf/bwho/2004.v82n10/791-792/en">«Public Health Classics»: James Lind, Bulletin of the World Health Organization 82(10), 2004</a>; <a href="https://daily.jstor.org/clinical-trial-scurvy">JSTOR Daily, sobre el ensayo de Lind</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-muestra">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La salsa y la propina</h3>
+      <p class="body">Don Juan cree que la salsa nueva sube la propina promedio de 10 % a 10.5 %. Paco quiere probarla dos noches, con unas 30 mesas cada noche.</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="muestra" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · MÉTRICA PRIMARIA ============ -->
+  <article class="concepto" id="metrica" aria-labelledby="t-metrica">
+    <div class="escena" data-escena="tablero" data-modo="antes" data-alt="Sala de monitores de Bing: un usuario escribe búsquedas mientras las gráficas del tablero esperan sus primeras cifras"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 11</p>
+      <h2 id="t-metrica">Un error en Bing</h2>
+      <p class="caso">Microsoft, Redmond, contado en 2012</p>
+      <div class="chips"><span class="chip lime">Métrica primaria</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide de verdad este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Bing</b>, el buscador de Microsoft, probaba cientos de cambios con experimentos A/B. Su equipo de experimentación lo dirigía <b>Ronny Kohavi</b>. Dos números importaban mucho en la empresa: <b>búsquedas por usuario</b> (más búsquedas, más uso) e <b>ingresos por usuario</b> (sobre todo, clics en anuncios).</p>
+        <p>En uno de esos experimentos, un error en el código que ordena los resultados hizo que el grupo de prueba viera resultados muy malos. Nadie lo planeó. Pero el tablero tenía que decir si esa versión ganaba o perdía.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con resultados malos, ¿qué pasa con búsquedas e ingresos por usuario?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que veía el equipo</h3>
+      <ol class="pistas">
+        <li>El error solo afectó al grupo de prueba; el sorteo de usuarios era limpio.</li>
+        <li>En la empresa, más búsquedas por usuario se leía como señal de que la gente usaba más el buscador.</li>
+        <li>Los ingresos salen sobre todo de clics en anuncios, que aparecen arriba de los resultados.</li>
+      </ol>
+      <p class="body">Pista 4: sé el usuario de un buscador de juguete. Toca el resultado que contesta la pregunta; si no aparece, «Buscar otra vez». Prueba unas cuantas tareas en cada versión y mira lo que cuenta el tablero.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Versión"><span class="rot">Versión:</span><button type="button" data-pv="A" aria-pressed="true">A · normal</button><button type="button" data-pv="B" aria-pressed="false">B · con error</button></div>
+        <div class="serp" id="p-serp">
+          <p class="q" id="p-q">—</p>
+          <ol id="p-res"></ol>
+          <div class="row"><button class="btn ghost" type="button" id="p-otra">Buscar otra vez</button></div>
+        </div>
+        <p class="fb" id="p-fb" hidden></p>
+        <table class="tbl"><thead><tr><th>Tablero</th><th class="n">A · normal</th><th class="n">B · con error</th></tr></thead>
+          <tbody><tr><td>Tareas terminadas</td><td class="n" id="p-ta">0</td><td class="n" id="p-tb">0</td></tr>
+          <tr><td>Búsquedas por tarea</td><td class="n" id="p-qa">—</td><td class="n" id="p-qb">—</td></tr>
+          <tr><td>Clics en anuncios</td><td class="n" id="p-aa">0</td><td class="n" id="p-ab">0</td></tr></tbody></table>
+        <span class="simu">Simulación: un buscador de juguete. En la versión B la respuesta solo aparece a veces. No son los datos de Bing.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El tablero manda</h3>
+      <div class="body">
+        <p>La regla del equipo era sencilla: si la métrica sube, el cambio se lanza a todos. Nadie revisa a mano cientos de experimentos.</p>
+        <p>En tu buscador de juguete, la versión con error te hizo buscar más y dar más clics en anuncios. Si el tablero de Bing marcara lo mismo, la regla diría: lanzar el error.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Métrica primaria</h3>
+      <div class="body">
+        <p>La <b>métrica primaria</b> se elige antes del experimento: debe moverse con lo que de verdad quieres a largo plazo y poder medirse durante la prueba. Kohavi descompuso así el uso de un buscador:</p>
+        <p class="quote">búsquedas al mes = usuarios × sesiones por usuario × búsquedas por sesión</p>
+        <p>Los usuarios los fija el sorteo. Las búsquedas por sesión deben <b>bajar</b> (encontrar rápido). Las sesiones por usuario deben <b>subir</b> (volver porque sirve). Elige una métrica y decide tres experimentos inventados.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Métrica primaria"><span class="rot">Decide con:</span><button type="button" data-pm="q" aria-pressed="true">Búsquedas</button><button type="button" data-pm="r" aria-pressed="false">Ingresos</button><button type="button" data-pm="s" aria-pressed="false">Sesiones</button></div>
+        <table class="tbl compacta" id="p-exps"><thead><tr><th>Experimento</th><th class="n">Búsq.</th><th class="n">Ingreso</th><th class="n">Sesiones</th><th>¿Lanza?</th></tr></thead><tbody></tbody></table>
+        <p class="nota">Cambios por usuario contra el control. Lanzas si la métrica elegida sube más de 0.5 %. Usuarios e ingreso: a los seis meses, con 100 como punto de partida.</p>
+        <div class="stats">
+          <div class="stat"><small>Usuarios</small><span class="big" id="p-u">—</span></div>
+          <div class="stat"><small>Ingreso</small><span class="big" id="p-r">—</span></div>
+        </div>
+        <p class="fb" id="p-mfb" hidden></p>
+        <span class="simu">Experimentos inventados con la lógica que describe Kohavi. No son las cifras de Bing.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Métrica primaria</dt><dd>El número, elegido antes del experimento, que decide si un cambio gana. Las demás métricas ayudan a entender o protegen, pero no deciden solas.</dd>
+        <dt>OEC (overall evaluation criterion)</dt><dd>El nombre que usa Kohavi para la métrica primaria, que a veces combina varias. Debe medirse en días o semanas y anticipar el valor de largo plazo.</dd>
+        <dt>Sesión</dt><dd>Una visita: desde que alguien llega a buscar hasta que se va un rato. Más sesiones por usuario indica que la gente vuelve.</dd>
+        <dt>Valor de largo plazo</dt><dd>Lo que un usuario deja con el tiempo. Subir precios o frustrar al usuario sube el ingreso de hoy y baja este valor.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="metrica" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de Kohavi. ¿Con qué número decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Búsquedas por usuario</button>
+        <button type="button" data-dec aria-pressed="false">Ingresos por usuario</button>
+        <button type="button" data-dec aria-pressed="false">Sesiones por usuario</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de lanzar un experimento…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-metrica">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>El error que subió las ganancias</h3>
+      <div class="escena" data-escena="tablero" data-modo="despues" data-alt="La misma sala: las gráficas de búsquedas e ingresos suben en verde mientras la barra de sesiones se encoge"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="metrica">—</b>. Con los resultados malos, las búsquedas distintas por usuario subieron más de 10 % y los ingresos por usuario, más de 30 %. Si esas eran las métricas para decidir, había que lanzar el error a todo el mundo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Búsquedas</small><span class="big" data-hud="+10 %">—</span></div>
+        <div class="stat"><small>Ingresos</small><span class="big" data-hud="+30 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Esos usuarios no estaban más contentos: buscaban más porque no encontraban, y daban clic en anuncios porque eran lo único útil en la página. Kohavi y su equipo lo contaron en 2012, en el congreso KDD, como uno de «cinco resultados desconcertantes». Concluyeron que el componente clave de la métrica primaria de un buscador debía ser <b>sesiones por usuario</b>, junto con métricas que protegen al usuario. El error se corrigió; el tablero también.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Más búsquedas no siempre es más uso: aquí era gente que no encontraba lo que buscaba y volvía a intentar.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="metrica"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Moneyball se preguntó qué número de verdad gana partidos. Aquí es la misma pregunta con otro tablero: qué número de verdad dice que el buscador sirve.</span></div>
+      <p class="frase">Elige antes del experimento la métrica que mide lo que quieres, no la que es fácil de subir.</p>
+      <p class="src">Fuentes: Kohavi, Deng, Frasca, Longbotham, Walker y Xu, «Trustworthy Online Controlled Experiments: Five Puzzling Outcomes Explained», KDD 2012; Kohavi, <a href="https://ai.stanford.edu/~ronnyk/2012-09ACMRecSysNR.pdf">«Online Controlled Experiments», ACM RecSys, 2012</a>; Kohavi, Tang y Xu, <a href="https://assets.cambridge.org/97811087/24265/excerpt/9781108724265_excerpt.pdf"><i>Trustworthy Online Controlled Experiments</i>, Cambridge, 2020</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-metrica">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Más toques en la app</h3>
+      <p class="body">Con el menú nuevo de la app de pedidos de la taquería, los toques por pedido subieron 25 %. El proveedor de la app lo presenta como «más interacción». ¿Qué hace Paco?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="metrica" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 9 · A/B testing</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, d = 1) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d);
+  const pct = (x, d = 1) => num(x * 100, d) + " %";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar;
+  const pop = (el) => { if (REDUCIR || !el.animate) return; el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 50%"; el.animate([{ transform: "scale(0)" }, { transform: "scale(1.6)" }, { transform: "scale(.85)" }, { transform: "scale(1)" }], { duration: 320, easing: "steps(6,end)" }); };
+  const LETRA = "ABCDE";
+  const seg = (sel, fn) => $$(sel).forEach((b) => b.addEventListener("click", () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    e1: { a: 0, opts: [
+      "Una foto, con un botón distinto al original",
+      "El video favorito del equipo, con el botón original",
+      "Ninguna: botón e imagen no cambian casi nada",
+      "La que el gerente presente en la junta como idea suya" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El gerente ya imprimió la diapositiva. " + REGISTRADA] },
+    e2: { a: 2, opts: [
+      "120 órdenes: todo lo que se vendió con el letrero puesto",
+      "Lo que diga la taza de «Mejor taquero del mundo» que Paco se regaló",
+      "120 menos lo que Centro habría vendido sin letrero, con un grupo de comparación",
+      "120 menos lo que Centro vendió el mismo sábado del año pasado" ],
+      fb: ["Eso es el resultado, no el efecto. Sin letrero también se habrían vendido muchas órdenes.", "La taza no vio el sábado. Hace falta un contrafactual.", "El efecto es la diferencia contra el «qué habría pasado». Por ejemplo, poner el letrero en sábados elegidos al azar y comparar con los sábados sin letrero.", "Es una comparación, pero mala: en un año cambiaron precios, clientes y colonia. El control debe ser del mismo momento."] },
+    a1: { a: 2, opts: [
+      "Nada: un buen médico reparte mejor que un sobre",
+      "Sería más justa: primero quienes más la necesitan",
+      "La medicina podría verse mejor o peor de lo que es",
+      "Los sobres acabarían en el intercambio de regalos de fin de año" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El intercambio ya tenía tres tazas repetidas. " + REGISTRADA] },
+    a2: { a: 1, opts: [
+      "A los 200 que más compraron el mes pasado, para no desperdiciar mensajes",
+      "Sortear a los 200 con un programa; los otros 200 son el control",
+      "A los que Paco conoce, porque siempre contestan",
+      "Que lo decida la junta de los lunes, después del cafecito" ],
+      fb: ["Los que más compraron iban a volver más de todos modos: el grupo del mensaje ganaría aunque el mensaje no sirviera.", "Con sorteo, lo único que separa a propósito a los dos grupos es el mensaje. La diferencia en cuántos vuelven es su efecto.", "Los conocidos de Paco son clientes fieles: volverían igual. Otra vez decide una persona, no el azar.", "La junta pidió más cafecito y una minuta. Los 400 clientes siguen esperando."] },
+    m1: { a: 3, opts: [
+      "No: con doce personas nunca se concluye nada",
+      "Sí: si a uno le funciona, a todos les funciona",
+      "Sí, si los doce firman una tarjeta grupal que diga «me siento mejor»",
+      "Depende de qué tan grande sea la diferencia entre remedios" ],
+      fb: [REGISTRADA, REGISTRADA, "La tarjeta ya circula por la bodega; nadie sabe quién la compró. " + REGISTRADA, REGISTRADA] },
+    m2: { a: 0, opts: [
+      "Calcular antes cuántas mesas hacen falta: un efecto así pide muchas más",
+      "Dos noches bastan: si la propina sube, la salsa funciona",
+      "Una sola noche, pero con todas las mesas del local",
+      "Que el comité de fiestas pruebe la salsa primero, por protocolo" ],
+      fb: ["Medio punto de propina es un efecto chico frente a lo que varía de mesa a mesa: 60 mesas casi nunca lo distinguen del ruido. Primero el cálculo, luego la prueba.", "Con 60 mesas, la propina sube o baja medio punto por puro azar. No sabrías si fue la salsa.", "Más mesas en una noche ayuda poco: esa noche puede ser especial (quincena, partido). Necesitas muchas mesas y en varias noches.", "El comité aprobó la salsa y pidió más tostadas. La pregunta sigue abierta."] },
+    p1: { a: 1, opts: [
+      "Bajaron las dos: nadie usa un buscador malo",
+      "Subieron las dos, y bastante",
+      "Casi igual: un error de unos días no se nota",
+      "Las presentaron en una junta sorpresa como «sinergia»" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La junta duró dos horas y nadie abrió el tablero. " + REGISTRADA] },
+    p2: { a: 3, opts: [
+      "Celebrar: más toques es más interés por la comida",
+      "Medir descargas de la app: es lo que más rápido sube",
+      "Ponerle al menú una estrellita de «empleado del mes» y seguir",
+      "Sospechar: medir pedidos completados y clientes que vuelven" ],
+      fb: ["Más toques puede ser más trabajo para encontrar los tacos. Es el error de Bing.", "Las descargas no dicen si la app sirve para pedir.", "La estrellita no pide tacos. Falta una métrica que mida lo que quieres.", "Quizá el menú nuevo esconde los platillos. Lo que Don Juan quiere son pedidos que se completan y clientes que regresan."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`; b.onclick = () => elegir(id, i); caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- utilidades de simulación ----------
+  const binom = (n, p) => {
+    if (n <= 200) { let x = 0; for (let i = 0; i < n; i++) if (Math.random() < p) x++; return x; }
+    let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random();
+    const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return Math.max(0, Math.min(n, Math.round(n * p + z * Math.sqrt(n * p * (1 - p)))));
+  };
+  const semilla = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // ======================= 1 · EFECTO =======================
+  // Pista 4: volante inventado (6 % contra 7.5 %), no las cifras de la campaña.
+  const E_A = 0.06, E_B = 0.075, E_MAX = 5000;
+  let eN = 0, eSA = 0, eSB = 0;
+  function eMandar(k) {
+    if (eN >= E_MAX) return;
+    k = Math.min(k, E_MAX - eN); eN += k; eSA += binom(k, E_A); eSB += binom(k, E_B);
+    const tope = 450;
+    $("#e-ba").style.width = Math.min(100, (eSA / tope) * 100) + "%"; $("#e-bb").style.width = Math.min(100, (eSB / tope) * 100) + "%";
+    $("#e-oa").textContent = fmt(eSA); $("#e-ob").textContent = fmt(eSB); $("#e-n").textContent = fmt(eN);
+    hud($("#e-ta"), pct(eSA / eN)); hud($("#e-tb"), pct(eSB / eN));
+    $("#evs-l").classList.toggle("win", eSA > eSB); $("#evs-r").classList.toggle("win", eSB > eSA);
+    if (eN >= E_MAX) { $("#e-mil").disabled = true; $("#e-13").disabled = true; $("#e-nota").innerHTML = `Con ${fmt(E_MAX)} visitantes por puerta, B juntó <b>${fmt(eSB - eSA)}</b> correos más que A. Con 500, a veces ganaba A: con pocos visitantes, el azar pesa.`; }
+  }
+  $("#e-mil").onclick = () => eMandar(500);
+  $("#e-13").onclick = () => eMandar(E_MAX);
+
+  // Herramienta: museo inventado, $10 por correo.
+  let eModo = "ctrl";
+  function eCalc() {
+    const c = +$("#e-c").value / 10000, v = +$("#e-v").value / 10000, P = +$("#e-p").value / 10;
+    $("#e-cout").textContent = num(c * 100, 2) + " %"; $("#e-vout").textContent = num(v * 100, 2) + " %"; $("#e-pout").textContent = num(P, 1) + " millones";
+    const base = eModo === "ctrl" ? c : 0, abs = v - base;
+    hud($("#e-abs"), sig(abs * 100, 1) + " pts");
+    hud($("#e-rel"), eModo === "ctrl" ? sig((abs / c) * 100, 0) + " %" : "SIN BASE");
+    const extra = P * abs * 1e6;
+    hud($("#e-cx"), (extra < 0 ? "−" : "+") + fmt(Math.abs(extra))); hud($("#e-dx"), (extra < 0 ? "−$" : "$") + fmt(Math.abs(extra * 10)));
+    const fb = $("#e-fb"); fb.hidden = false;
+    if (eModo === "nada") { fb.className = "fb bad"; fb.innerHTML = `<b>Contra nada, todo parece efecto.</b>Saldrían ${fmt(P * v * 1e6)} correos «gracias» a la versión nueva. Pero ${fmt(P * c * 1e6)} habrían llegado igual con la original: eso no lo causó el cambio.`; }
+    else if (Math.abs(abs) < 0.0005) { fb.className = "fb"; fb.innerHTML = `<b>Sin diferencia, sin efecto.</b>Las dos versiones registran lo mismo: cambiar de página no movería nada.`; }
+    else { fb.className = "fb ok"; fb.innerHTML = `<b>${abs > 0 ? "Efecto positivo" : "Efecto negativo"}.</b>${sig(abs * 100, 2)} puntos sobre una base de ${num(c * 100, 2)} %: ${sig((abs / c) * 100, 0)} % relativo. Con ${num(P, 1)} millones de visitantes son ${fmt(Math.abs(extra))} correos ${abs > 0 ? "que el original no habría traído" : "menos que con el original"}.`; }
+  }
+  ["#e-c", "#e-v", "#e-p"].forEach((s) => $(s).addEventListener("input", eCalc));
+  seg("[data-ec]", (b) => { eModo = b.dataset.ec; eCalc(); });
+  eCalc(); $("#e-fb").hidden = true;
+
+  // ======================= 2 · ASIGNACIÓN =======================
+  // 107 pacientes reales (medicaldata::strep_tb): brazo, estado al entrar (1 bueno, 2 regular, 3 malo) y estado a los 6 meses (1 murió … 6 mejoró mucho).
+  const PAC = { arm: "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    cond: "11111111222222222222222222223333333333333333333333331111111122222222222222222333333333333333333333333333333",
+    out: "65555655556555565433334333334333222212121111111111116666666666665226563665665656156366614332665652531425216" };
+  const N = PAC.arm.length, COND = [...PAC.cond].map(Number), ARM = [...PAC.arm], OUT = [...PAC.out].map(Number);
+  const colCond = ["", "var(--tq-vidrio)", "var(--tq-comal)", "var(--tq-salsa)"];
+  const colOut = (o) => (o === 1 ? "var(--tq-tinta)" : o <= 3 ? "var(--tq-salsa)" : o === 4 ? "var(--tq-comal)" : "var(--teal)");
+  const rA = semilla(1948), orden = [...Array(N).keys()];
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rA() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+  let aAbiertos = 0;
+  const aCuenta = { s: 0, ns: 0, c: 0, nc: 0 };
+  function aAbrir(k) {
+    for (let t = 0; t < k && aAbiertos < N; t++, aAbiertos++) {
+      const i = orden[aAbiertos], el = document.createElement("i"); el.style.background = colCond[COND[i]];
+      el.title = ["", "Buen estado", "Regular", "Mal estado"][COND[i]];
+      $(ARM[i] === "S" ? "#a-ts" : "#a-tc").appendChild(el);
+      if (ARM[i] === "S") { aCuenta.ns++; if (COND[i] === 3) aCuenta.s++; } else { aCuenta.nc++; if (COND[i] === 3) aCuenta.c++; }
+      if (!REDUCIR && el.animate) el.animate([{ transform: "translateY(-10px) scale(1.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, delay: t * 30, easing: "steps(5,end)", fill: "backwards" });
+    }
+    $("#a-ns").textContent = aCuenta.ns; $("#a-nc").textContent = aCuenta.nc;
+    hud($("#a-ps"), aCuenta.ns ? `${aCuenta.s}/${aCuenta.ns}` : "—"); hud($("#a-pc"), aCuenta.nc ? `${aCuenta.c}/${aCuenta.nc}` : "—");
+    if (aAbiertos >= N) { $("#a-diez").disabled = true; $("#a-todos").disabled = true; }
+  }
+  $("#a-diez").onclick = () => aAbrir(10);
+  $("#a-todos").onclick = () => aAbrir(N);
+
+  // Revelación: los mismos 107, primero como entraron y luego a los seis meses.
+  const aRev = [];
+  for (let i = 0; i < N; i++) { const el = document.createElement("i"); el.style.background = colCond[COND[i]]; el.title = ["", "Buen estado", "Regular", "Mal estado"][COND[i]]; $(ARM[i] === "S" ? "#a-rs" : "#a-rc").appendChild(el); aRev.push(el); }
+  $("#a-seis").onclick = () => {
+    $("#a-seis").disabled = true;
+    aRev.forEach((el, i) => setTimeout(() => { el.style.background = colOut(OUT[i]); el.title = ["", "Murió", "Empeoró mucho", "Empeoró", "Sin cambio", "Mejoró", "Mejoró mucho"][OUT[i]]; if (!REDUCIR && el.animate) el.animate([{ transform: "scale(1.5)" }, { transform: "none" }], { duration: 200, easing: "steps(4,end)" }); }, REDUCIR ? 0 : i * 12));
+    $("#a-clave").innerHTML = '<span><i style="background:var(--tq-tinta)"></i>Murió</span><span><i style="background:var(--tq-salsa)"></i>Empeoró</span><span><i style="background:var(--tq-comal)"></i>Sin cambio</span><span><i style="background:var(--teal)"></i>Mejoró</span>';
+  };
+
+  // Herramienta: escuela inventada, 100 alumnos (40 con calificaciones bajas), tutoría para 50.
+  const ESC_N = 100, ESC_BAJOS = 40;
+  let aModo = "azar", aDifs = [], aMed = null;
+  function aRepartir() {
+    const idx = [...Array(ESC_N).keys()], bajo = (p) => p < ESC_BAJOS;
+    if (aModo === "azar") { for (let i = ESC_N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } }
+    else idx.sort((x, y) => (bajo(x) ? 1 : 0) - (bajo(y) ? 1 : 0) || Math.random() - 0.5);
+    let s = 0; idx.forEach((p, k) => { if (k < 50 && bajo(p)) s++; });
+    return (s / 50 - (ESC_BAJOS - s) / 50) * 100;
+  }
+  function aDibujar(ultimo) {
+    const svg = $("#a-hist"); svg.replaceChildren();
+    const W = 360, H = 230, L = 14, R = 346, T = 30, B = 196, x = (v) => L + ((v + 100) / 200) * (R - L);
+    const bins = {}; aDifs.forEach((d) => { const b = Math.floor(d / 4) * 4; bins[b] = (bins[b] || 0) + 1; });
+    const mx = Math.max(8, ...Object.values(bins));
+    sv("line", { x1: L, x2: R, y1: B, y2: B, stroke: css("--muted") }, svg);
+    [-100, -50, 0, 50, 100].forEach((v) => { sv("line", { x1: x(v), x2: x(v), y1: B, y2: B + 4, stroke: css("--muted") }, svg); txt(svg, x(v), B + 16, (v > 0 ? "+" : "") + v); });
+    txt(svg, R, H - 2, "puntos de diferencia en «calificación baja»", { "text-anchor": "end", "font-weight": 600 });
+    Object.entries(bins).forEach(([b, k]) => { const h = (k / mx) * (B - T); sv("rect", { x: x(+b) + 0.5, y: B - h, width: Math.max(1, x(+b + 4) - x(+b) - 1), height: h, fill: css("--teal") }, svg); });
+    if (aMed !== null) { sv("rect", { x: x(aMed) - 3, y: T, width: 6, height: B - T, fill: css("--tq-comal") }, svg); txt(svg, x(aMed) + 6, T + 12, "maestra: " + num(aMed, 0), { "text-anchor": "start", fill: css("--amber"), "font-weight": 700 }); }
+    if (ultimo !== undefined) { const m = sv("rect", { x: x(ultimo) - 2, y: B - 14, width: 4, height: 14, fill: css("--ink") }, svg); pop(m); }
+    if (!aDifs.length && aMed === null) txt(svg, W / 2, 100, "Reparte para ver dónde cae la diferencia", { fill: css("--muted") });
+  }
+  function aResumen() {
+    if (!aDifs.length) return;
+    const k = aDifs.filter((d) => Math.abs(d) >= 10).length;
+    hud($("#a-p"), pct(k / aDifs.length, 0));
+    const fb = $("#a-fb"); fb.hidden = false;
+    if (aDifs.length >= 200) { fb.className = "fb ok"; fb.innerHTML = `<b>Con azar, los desbalances chicos son normales.</b>En ${pct(k / aDifs.length, 0)} de ${fmt(aDifs.length)} sorteos la diferencia fue de 10 puntos o más, y casi siempre de menos de 25. ${aMed !== null ? "La maestra, en cambio, deja a todos los de calificación baja sin tutoría: " + num(aMed, 0) + " puntos que harían ver milagrosa a cualquier tutoría." : "Prueba ahora que elija la maestra."}`; }
+    else { fb.className = "fb"; fb.innerHTML = `<b>${fmt(aDifs.length)} sorteos.</b>Reparte más para ver qué tan grande suele ser la diferencia por puro azar.`; }
+  }
+  $("#a-uno").onclick = () => { const d = aRepartir(); hud($("#a-d"), sig(d, 0) + " pts"); if (aModo === "azar") aDifs.push(d); else aMed = d; aDibujar(d); aResumen(); };
+  $("#a-mil").onclick = async () => {
+    if (aModo === "medico") { aMed = aRepartir(); hud($("#a-d"), sig(aMed, 0) + " pts"); aDibujar(aMed); aResumen(); return; }
+    const b = $("#a-mil"); b.disabled = true;
+    for (let lote = 0; lote < 20; lote++) { for (let k = 0; k < 50; k++) aDifs.push(aRepartir()); aDibujar(); if (!REDUCIR) await new Promise((r) => setTimeout(r, 40)); }
+    hud($("#a-d"), sig(aDifs[aDifs.length - 1], 0) + " pts"); aResumen(); b.disabled = false;
+  };
+  seg("[data-am]", (b) => { aModo = b.dataset.am; $("#a-mil").textContent = aModo === "azar" ? "Repartir 1,000 veces" : "Que la maestra reparta"; });
+  aDibujar();
+
+  // ======================= 3 · TAMAÑO DE MUESTRA =======================
+  // Pista 4: dos remedios inútiles (30 % se cura solo), dos marineros por remedio.
+  let mBarcosN = 0, mDistintos = 0;
+  const mUno = () => { const x = [Math.random() < 0.3, Math.random() < 0.3], y = [Math.random() < 0.3, Math.random() < 0.3]; return { x, y, dist: x.filter(Boolean).length !== y.filter(Boolean).length }; };
+  function mPintar(r) {
+    [["#m-hx", r.x], ["#m-hy", r.y]].forEach(([s, v]) => $$("i", $(s)).forEach((el, k) => { el.classList.toggle("ok", v[k]); if (!REDUCIR && el.animate) el.animate([{ transform: "scale(.4)" }, { transform: "none" }], { duration: 220, easing: "steps(4,end)" }); }));
+    hud($("#m-nb"), fmt(mBarcosN)); hud($("#m-pm"), pct(mDistintos / mBarcosN, 0));
+  }
+  $("#m-otro").onclick = () => { const r = mUno(); mBarcosN++; if (r.dist) mDistintos++; mPintar(r); };
+  $("#m-cien").onclick = () => { let r; for (let i = 0; i < 100; i++) { r = mUno(); mBarcosN++; if (r.dist) mDistintos++; } mPintar(r); };
+
+  // Revelación: relato de Lind por día (0 enfermo, 1 algo mejor, 2 listo para trabajar).
+  const LIND = [
+    ["Sidra", [[0, 0], [0, 0], [1, 1]]],
+    ["Elixir de vitriolo", [[0, 0], [0, 0], [0, 0]]],
+    ["Vinagre", [[0, 0], [0, 0], [0, 0]]],
+    ["Agua de mar", [[0, 0], [0, 0], [0, 0]]],
+    ["2 naranjas y 1 limón", [[0, 0], [2, 1], [2, 2]]],
+    ["Pasta de ajo y mostaza", [[0, 0], [0, 0], [0, 0]]],
+  ];
+  const EST = [["Enfermo", "var(--tq-salsa)"], ["Algo mejor", "var(--tq-comal)"], ["Trabaja", "var(--teal)"]];
+  function mDia(d) {
+    const k = d === 0 ? 0 : d === 6 ? 1 : 2, tb = $("#m-tabla tbody");
+    tb.innerHTML = LIND.map(([t, e]) => `<tr><td>${t}</td>${e[k].map((s) => `<td><span class="chip" style="background:${EST[s][1]};color:${s === 1 ? "var(--tq-comal-texto)" : "#fff"}">${EST[s][0]}</span></td>`).join("")}</tr>`).join("");
+    if (!REDUCIR) $$("#m-tabla .chip").forEach((c, i) => c.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, delay: i * 25, easing: "steps(5,end)", fill: "backwards" }));
+  }
+  seg("[data-md]", (b) => mDia(+b.dataset.md)); mDia(0);
+
+  // Herramienta: potencia con escenarios inventados.
+  const NS = [2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500, 750, 1000, 2000, 3000, 5000, 7500, 10000, 13000, 20000];
+  $("#m-n").max = NS.length - 1;
+  const LF = [0]; for (let i = 1; i <= 130; i++) LF[i] = LF[i - 1] + Math.log(i);
+  const lc = (n, k) => LF[n] - LF[k] - LF[n - k];
+  function fisher(a, n1, b, n2) {
+    const K = a + b, Nn = n1 + n2, lo = Math.max(0, K - n2), hi = Math.min(K, n1), pr = (x) => Math.exp(lc(n1, x) + lc(n2, K - x) - lc(Nn, K)), p0 = pr(a);
+    let s = 0; for (let x = lo; x <= hi; x++) { const q = pr(x); if (q <= p0 * (1 + 1e-7)) s += q; } return s;
+  }
+  function pz(a, b, n) { const p = (a + b) / (2 * n); if (p <= 0 || p >= 1) return 1; const z = Math.abs(a - b) / n / Math.sqrt(p * (1 - p) * 2 / n); return z > 1.95996 ? 0.01 : 0.5; }
+  const mVals = () => ({ a: +$("#m-a").value / 1000, b: +$("#m-b").value / 1000, n: NS[+$("#m-n").value] });
+  function mLeer() {
+    const { a, b, n } = mVals();
+    $("#m-aout").textContent = num(a * 100, 1) + " %"; $("#m-bout").textContent = num(b * 100, 1) + " %"; $("#m-nout").textContent = fmt(n);
+    const pb = (a + b) / 2, d = Math.abs(a - b);
+    hud($("#m-reg"), d < 0.0005 ? "INFINITO" : fmt(Math.ceil((16 * pb * (1 - pb)) / (d * d))));
+  }
+  const PRE = [[900, 100, 0], [600, 400, 0], [90, 80, NS.indexOf(1000)]];
+  seg("[data-mp]", (b) => { const p = PRE[+b.dataset.mp]; $("#m-a").value = p[0]; $("#m-b").value = p[1]; $("#m-n").value = p[2]; mLeer(); });
+  ["#m-a", "#m-b", "#m-n"].forEach((s) => $(s).addEventListener("input", mLeer));
+  mLeer();
+  function mBarcos(res) {
+    const svg = $("#m-viajes"); svg.replaceChildren();
+    res.slice(0, 100).forEach((ok, i) => {
+      const cx = 8 + (i % 20) * 17.4, cy = 10 + Math.floor(i / 20) * 21, f = ok ? css("--teal") : css("--line"), g = sv("g", { transform: `translate(${cx} ${cy})` }, svg);
+      sv("rect", { x: 0, y: 9, width: 14, height: 4, fill: f }, g); sv("rect", { x: 2, y: 13, width: 10, height: 2, fill: f }, g);
+      sv("rect", { x: 6, y: 0, width: 1.5, height: 9, fill: css("--ink") }, g); sv("rect", { x: 7.5, y: 1, width: 5, height: 6, fill: ok ? css("--lime") : css("--paper"), stroke: css("--ink"), "stroke-width": 0.6 }, g);
+      if (!REDUCIR && g.animate) g.animate([{ opacity: 0, transform: `translate(${cx - 6}px,${cy}px)` }, { opacity: 1, transform: `translate(${cx}px,${cy}px)` }], { duration: 200, delay: i * 9, easing: "steps(4,end)", fill: "backwards" });
+    });
+  }
+  $("#m-zarpa").onclick = () => {
+    const { a, b, n } = mVals(), res = [];
+    for (let r = 0; r < 1000; r++) { const xa = binom(n, a), xb = binom(n, b); res.push((n <= 60 ? fisher(xa, n, xb, n) : pz(xa, xb, n)) < 0.05); }
+    const pot = res.filter(Boolean).length / 1000; hud($("#m-pot"), pct(pot, 0)); mBarcos(res);
+    const pb = (a + b) / 2, d = Math.abs(a - b), regla = d ? Math.ceil((16 * pb * (1 - pb)) / (d * d)) : Infinity;
+    const fb = $("#m-fb"); fb.hidden = false;
+    if (pot >= 0.8) { fb.className = "fb ok"; fb.innerHTML = `<b>Con ${fmt(n)} por grupo, el experimento casi siempre ve el efecto.</b>${n > regla * 3 ? "De hecho te sobra gente: la regla pedía unos " + fmt(regla) + "." : "La regla pedía unos " + fmt(regla) + " por grupo."}`; }
+    else if (n <= 3) { fb.className = "fb bad"; fb.innerHTML = `<b>Ni con un remedio perfecto.</b>Con ${n} por grupo, aun «todos sanan contra nadie sana» puede salir por suerte demasiado seguido: la prueba nunca llega a 5 %. Sube las personas por grupo.`; }
+    else { fb.className = "fb bad"; fb.innerHTML = `<b>Solo ${pct(pot, 0)} de los viajes lo detectan.</b>El efecto existe, pero con ${fmt(n)} por grupo casi siempre se pierde en el ruido. La regla pide unos ${fmt(regla)} por grupo.`; }
+  };
+
+  // ======================= 4 · MÉTRICA PRIMARIA =======================
+  const TAREAS = [
+    { q: "horario del museo de antropología", r: "Museo Nacional de Antropología · Horarios y boletos", d: ["Historia de la antropología en México", "Los 10 museos más visitados de Europa", "Antropología: definición y ramas"], ad: "Tours en turibús por la ciudad · 20 % de descuento" },
+    { q: "receta salsa verde cruda", r: "Salsa verde cruda: receta en 5 minutos", d: ["Historia del tomate verde", "Salsas industriales: comparativo de precios", "Verde: significado del color"], ad: "Molcajetes de piedra volcánica · envío gratis" },
+    { q: "clima mañana en Monterrey", r: "Pronóstico de Monterrey para mañana", d: ["Clima de Monterrey en 1998", "Cerro de la Silla: cómo llegar", "Mañanitas: letra completa"], ad: "Seguro de auto contra granizo · cotiza ya" },
+    { q: "cómo sacar el RFC en línea", r: "Inscripción al RFC: trámite en el portal del SAT", d: ["Qué significa la sigla RFC", "Cursos de contabilidad básica", "RFC de personas morales en 2005"], ad: "Contador en línea · tu RFC hoy mismo" },
+  ];
+  const pS = { A: { t: 0, q: 0, ad: 0 }, B: { t: 0, q: 0, ad: 0 } };
+  let pVer = "A", pTar = 0, pQ = 0;
+  function pBuscar() {
+    pQ++; pS[pVer].q++;
+    const T_ = TAREAS[pTar % TAREAS.length]; $("#p-q").textContent = "Buscar: " + T_.q + (pQ > 1 ? ` (búsqueda ${pQ})` : "");
+    const org = T_.d.map((t) => ({ t, ok: false }));
+    if (pVer === "A") org.splice(Math.floor(Math.random() * 2), 0, { t: T_.r, ok: true });
+    else if (Math.random() < 0.3) org.splice(2 + Math.floor(Math.random() * 2), 0, { t: T_.r, ok: true });
+    const lista = [{ t: T_.ad, ad: true }, ...org.slice(0, 4)];
+    const ol = $("#p-res"); ol.replaceChildren();
+    lista.forEach((it) => {
+      const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+      b.innerHTML = `${it.t}<small>${it.ad ? "patrocinado" : it.ok ? "respuesta directa" : "resultado"}</small>`; if (it.ad) b.className = "ad";
+      b.onclick = () => pClic(it, b); li.appendChild(b); ol.appendChild(li);
+    });
+    pTablero();
+  }
+  function pClic(it, b) {
+    const fb = $("#p-fb"); fb.hidden = false;
+    if (it.ad) {
+      pS[pVer].ad++;
+      if (pVer === "B") { fb.className = "fb"; fb.innerHTML = "<b>El anuncio era lo único útil.</b>Clic en anuncio: el buscador cobra. Tarea resuelta, a medias."; pFin(); }
+      else { fb.className = "fb"; fb.innerHTML = "<b>Era un anuncio.</b>El buscador cobra el clic, pero no era lo que buscabas."; b.classList.add("no"); b.disabled = true; pTablero(); }
+    } else if (it.ok) { fb.className = "fb ok"; fb.innerHTML = `<b>Encontrado en ${pQ} ${pQ === 1 ? "búsqueda" : "búsquedas"}.</b>Va la siguiente tarea.`; pFin(); }
+    else { fb.className = "fb bad"; fb.innerHTML = "<b>No era.</b>Busca en otro resultado o vuelve a buscar."; b.classList.add("no"); b.disabled = true; }
+  }
+  function pFin() { pS[pVer].t++; pTar++; pQ = 0; pTablero(); setTimeout(pBuscar, REDUCIR ? 0 : 500); }
+  function pTablero() {
+    ["A", "B"].forEach((v) => { const s = pS[v], k = v.toLowerCase(); $(`#p-t${k}`).textContent = s.t; $(`#p-q${k}`).textContent = s.t ? num(s.q / Math.max(1, s.t), 1) : "—"; $(`#p-a${k}`).textContent = s.ad; });
+    if (pS.A.t >= 2 && pS.B.t >= 2) {
+      const fb = $("#p-fb"); fb.hidden = false; fb.className = "fb ok";
+      fb.innerHTML = `<b>Mira el tablero.</b>Con el error buscaste ${num(pS.B.q / pS.B.t, 1)} veces por tarea contra ${num(pS.A.q / pS.A.t, 1)} y diste ${pS.B.ad} clics en anuncios contra ${pS.A.ad}.`;
+    }
+  }
+  $("#p-otra").onclick = pBuscar;
+  seg("[data-pv]", (b) => { pVer = b.dataset.pv; pQ = 0; $("#p-fb").hidden = true; pBuscar(); });
+  pBuscar();
+
+  // Herramienta: tres experimentos inventados (no son las cifras de Bing).
+  const EXPS = [
+    { n: "Resultados revueltos", q: 7, r: 18, s: -3, u: -8, rr: -6 },
+    { n: "Página más rápida", q: 1, r: 1, s: 2, u: 3, rr: 3 },
+    { n: "Más anuncios arriba", q: 0, r: 15, s: -2, u: -6, rr: -3 },
+  ];
+  let pMet = "q";
+  function pDecidir() {
+    let U = 100, Rv = 100; const tb = $("#p-exps tbody");
+    tb.innerHTML = EXPS.map((e) => {
+      const lanza = e[pMet] > 0.5; if (lanza) { U *= 1 + e.u / 100; Rv *= 1 + e.rr / 100; }
+      const c = (k) => `<td class="n"${k === pMet ? ' style="font-weight:800;background:var(--teal-soft)"' : ""}>${sig(e[k], 0)}%</td>`;
+      return `<tr><td>${e.n}</td>${c("q")}${c("r")}${c("s")}<td class="${lanza ? "si" : "nol"}">${lanza ? "Sí" : "No"}</td></tr>`;
+    }).join("");
+    hud($("#p-u"), num(U, 1)); hud($("#p-r"), num(Rv, 1));
+    const fb = $("#p-mfb"); fb.hidden = false;
+    fb.className = "fb " + (pMet === "s" ? "ok" : "bad");
+    fb.innerHTML = pMet === "s" ? "<b>Lanzaste solo lo que hace volver a la gente.</b>Usuarios e ingresos terminan arriba de 100, el punto de partida. Los resultados revueltos y los anuncios extra se quedan fuera." : `<b>Con ${pMet === "q" ? "búsquedas" : "ingresos"} por usuario lanzaste los resultados revueltos${pMet === "r" ? " y los anuncios extra" : ""}.</b>El tablero de hoy sube; a los seis meses quedan menos usuarios${Rv < 100 ? " y menos ingreso" : ""} que al empezar (100).`;
+  }
+  seg("[data-pm]", (b) => { pMet = b.dataset.pm; pDecidir(); });
+  pDecidir(); $("#p-mfb").hidden = true;
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

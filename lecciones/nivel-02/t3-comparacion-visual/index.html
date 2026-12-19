@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 2 · Comparación visual</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre comparación visual: barras, boxplot, violín y ECDF. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 2 · Comparación visual: caso con el final tapado (ajuste de estilo v2). Misma paleta y capa arcade. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados del Nivel 2 (mismo lenguaje visual) ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.viz canvas.puntos{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.lista-medidas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;list-style:none;font-size:13px}
+.lista-medidas li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--muted)}
+.lista-medidas li.hecha{background:var(--navy);color:var(--lime);border-color:var(--navy)}
+.tarjetas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:52px}
+.tarjeta{min-width:58px;min-height:44px;border:0;border-radius:4px;background:var(--tq-papel);color:var(--tq-tinta);font-family:var(--mono);font-weight:600;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 var(--tq-papel-sombra),inset 0 -2px 0 var(--tq-papel-sombra);padding:6px 8px}
+.tarjeta:hover{outline:2px solid var(--teal)}
+.tarjeta.enmedio{background:var(--tq-comal);box-shadow:2px 2px 0 var(--tq-sombra)}
+.tarjeta.broma{background:var(--tq-salsa-clara)}
+.tarjeta:disabled{cursor:default}
+.fila-caja{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.temblor{animation:temblor .3s steps(6,end)}
+@keyframes temblor{0%,100%{transform:none}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.barras{display:grid;gap:6px;margin-top:12px}
+.barras .b{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13.5px}
+.barras .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barras .pista i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s steps(6,end)}
+.barras .b.top .pista i{background:var(--tq-comal)}
+.barras .b b{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.nota-sup{font-size:12.5px;color:var(--muted);margin-top:8px;font-style:italic}
+.dato{font-family:var(--mono);font-weight:600}
+.lleva{margin-top:14px;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.lleva b{color:#fff}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.paso.revela .viz{color:var(--ink)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 2 · Comparación visual<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 2 · Ver para decidir</p>
+    <h1>Nivel 2 · Comparación visual</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#clase3" aria-label="Clase 3, viernes 26 de febrero"><span class="when clase">CLASE 3</span><span class="what"><b>El mapa que detuvo una epidemia</b><span>Vie 26 feb · John Snow y el Challenger</span></span><span class="min">3 h</span></a>
+        <a href="#barras"><span class="when despues">DESPUÉS</span><span class="what"><b>Gráfico de barras</b><span>Un año sin serie · Escocia, 1781</span></span><span class="min" data-min="barras">~15 min</span></a>
+        <a href="#boxplot"><span class="when antes">ANTES</span><span class="what"><b>Boxplot</b><span>Cien mediciones de la luz · Annapolis, 1879</span></span><span class="min" data-min="boxplot">~15 min</span></a>
+        <a href="#clase4" aria-label="Clase 4, sábado 27 de febrero"><span class="when clase">CLASE 4</span><span class="what"><b>La rosa que cambió un hospital</b><span>Sáb 27 feb · Nightingale y Shipman</span></span><span class="min">3 h</span></a>
+        <a href="#violin"><span class="when despues">DESPUÉS</span><span class="what"><b>Violin plot</b><span>Tres cajas idénticas · Toronto, 2017</span></span><span class="min" data-min="violin">~15 min</span></a>
+        <a href="#ecdf"><span class="when despues">DESPUÉS</span><span class="what"><b>ECDF</b><span>La regla de los 5 minutos · Gran Bretaña, 2019</span></span><span class="min" data-min="ecdf">~15 min</span></a>
+      </div>
+      <p class="fine" id="clase3">El gráfico de barras se nombra en la clase 3, en el caso de John Snow; aquí lo practicas después con otro caso. El boxplot es lo que la clase 4 da por sabido: hazlo antes.</p>
+      <p class="fine" id="clase4">Violin plot y ECDF son práctica para después de la clase 4. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · BARRAS ============ -->
+  <article class="concepto" id="barras" aria-labelledby="t-barras">
+    <div class="escena" data-escena="playfair" data-modo="antes" data-alt="Estudio de Playfair de noche, con una vela: la pluma anota cifras en una lista de lugares"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 3</p>
+      <h2 id="t-barras">Un año sin serie</h2>
+      <p class="caso">Londres, 1786: el comercio de Escocia de 1780 a 1781</p>
+      <div class="chips"><span class="chip lime">Gráfico de barras</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>William Playfair</b>, un escocés inquieto, armaba en Londres su <i>Atlas comercial y político</i>. Para cada país dibujaba líneas que mostraban, año tras año, cuánto le compraba y le vendía.</p>
+        <p>Con Escocia tenía un problema: no tenía la serie de años. Solo tenía <b>un año</b> de datos, de la Navidad de 1780 a la de 1781: lo que Escocia vendía y compraba con <b>17 lugares</b>, de Irlanda a Islandia. Sin años no hay línea que dibujar. Y una lista de 34 cifras no la compara nadie de un vistazo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un solo año y 17 lugares. ¿Cómo lo muestras para que se comparen de un vistazo?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que tenía Playfair</h3>
+      <ol class="pistas">
+        <li>En el resto del atlas, cada gráfica ponía el tiempo en el eje horizontal. Sin años, ese eje se queda vacío.</li>
+        <li>Los 17 lugares están repartidos por el mundo, de Irlanda a Islandia y de Rusia a América: se podrían poner en un mapa.</li>
+        <li>Lo que importa comparar es el tamaño: cuánto comercia Escocia con cada lugar.</li>
+      </ol>
+      <p class="body">Pista 4: encuentra al tercer puesto que más vende de este mercado. Primero con la tabla, luego con barras, y compara cuánto tardaste.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Vista"><button type="button" data-vista="tabla" aria-pressed="true">Tabla</button><button type="button" data-vista="barras" aria-pressed="false">Barras</button></div>
+        <div class="barras" id="a-lista"></div>
+        <p class="fb" id="a-fb" hidden></p>
+        <div class="stats">
+          <div class="stat"><small>Con la tabla</small><span class="big" id="a-tt">—</span></div>
+          <div class="stat"><small>Con barras</small><span class="big" id="a-tb">—</span></div>
+        </div>
+        <span class="simu">Datos inventados: ventas de un año de 12 puestos de un mercado. En cada vista cambian de lugar.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿Desde dónde sale cada barra?</h3>
+      <div class="body">
+        <p>Si dibujas una barra por lugar, el ojo compara largos. Pero el largo solo es justo si todas las barras salen de la misma base.</p>
+        <p>Con 17 lugares y unos que comercian mucho más que otros, hay que decidir dónde empieza el eje. Y esa decisión puede exagerar o esconder diferencias.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Gráfico de barras</h3>
+      <div class="body">
+        <p>Un <b>gráfico de barras</b> compara una medida entre categorías usando el largo. Funciona porque todas las barras salen de una base común, el cero: el ojo compara largos mucho mejor que cifras. Ordenarlas de mayor a menor ayuda todavía más.</p>
+        <p>Si el eje no empieza en cero, el largo deja de ser proporcional. En 2012 un noticiero de EE. UU. mostró la tasa máxima de impuestos: 35 % hoy contra 39.6 % si vencían unos recortes, con el eje empezando en 34 %. Pruébalo:</p>
+      </div>
+      <div class="viz">
+        <svg id="a-svg" viewBox="0 0 360 180" role="img" aria-label="Dos barras de 35 y 39.6 por ciento con un eje que puede empezar en otro valor"></svg>
+        <label class="slider">El eje empieza en: <output id="a-eout">0 %</output><input type="range" id="a-e" min="0" max="34" value="0"></label>
+        <div class="stats">
+          <div class="stat"><small>Se ve más alta</small><span class="big" id="a-ve">—</span></div>
+          <div class="stat"><small>Es más alta</small><span class="big" id="a-es">—</span></div>
+        </div>
+        <span class="simu">Otro caso: tasas de impuestos de EE. UU., 2012.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: barras del comercio por socio, ordenadas, con eje desde cero.</span>
+<span class="c"># Tú verificas: el eje empieza en 0 y la barra más larga es la del valor más grande de la tabla.</span>
+import pandas as pd
+t = pd.read_csv("comercio.csv").sort_values("total")
+ax = t.plot.barh(x="socio", y="total", legend=False)
+ax.set_xlim(left=0)
+print(t.tail(3))                                <span class="c"># los tres más grandes</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Gráfico de barras</dt><dd>Una barra por categoría; su largo es la medida.</dd>
+        <dt>Línea base común</dt><dd>Todas las barras empiezan en el mismo lugar, el cero. Sin eso el largo no se puede comparar.</dd>
+        <dt>Eje truncado</dt><dd>Un eje que no empieza en cero. En barras exagera las diferencias.</dd>
+        <dt>Barras frente a histograma</dt><dd>Las barras comparan categorías y van separadas; el histograma agrupa una variable numérica en intervalos que se tocan.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="barras" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Playfair. ¿Qué dibujas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Una tabla bien alineada</button>
+        <button type="button" data-dec aria-pressed="false">Un mapa con cifras</button>
+        <button type="button" data-dec aria-pressed="false">Barras desde la misma base</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para comparar categorías…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-barras">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Las primeras barras</h3>
+      <div class="escena" data-escena="playfair" data-modo="despues" data-alt="Estudio de Playfair de noche: la pluma traza una barra por lugar desde la misma base; Irlanda sale primero y es la más larga"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="barras">—</b>. Playfair dibujó una barra por cada uno de los 17 lugares, exportaciones e importaciones de Escocia en un año, todas desde la misma base. Fue una de las primeras gráficas que no ponía los datos ni en un mapa ni en una línea de tiempo.</p>
+        <p>Con las barras se ve de un golpe lo que la lista escondía: Irlanda, con unas 500,000 libras de comercio, pesaba más que América y Rusia juntas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Irlanda</small><span class="big" data-hud="£500,852">—</span></div>
+        <div class="stat"><small>Lugares</small><span class="big" data-hud="17">—</span></div>
+      </div>
+      <div class="viz">
+        <div class="barras" id="a-real"></div>
+        <span class="simu">Cifras del grabado (exportaciones más importaciones, en libras), según la digitalización de Jeffrey Arnold; ahí Isla de Man y Jersey van juntas.</span>
+      </div>
+      <div class="body" style="margin-top:12px"><p>Hoy se le atribuye haber inventado el gráfico de barras (aunque en el siglo XIV Nicolás de Oresme ya había usado barras para otra cosa).</p></div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Un mapa pone cada lugar donde está, no según su tamaño: Irlanda e Islandia nunca quedarían lado a lado para compararse. Playfair dejó fuera el mapa y la línea de tiempo, y puso todas las barras en una misma base.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="barras"></p>
+      <div class="puente"><span>🔁</span><span><b>Ya lo viste en clase.</b> El gráfico de barras apareció en la clase 3, en el caso de John Snow. Aquí lo practicas con otro caso.</span></div>
+      <p class="frase">Para comparar categorías, barras desde cero y ordenadas: el largo hace el trabajo.</p>
+      <p class="src">Fuentes: Wikipedia, <a href="https://en.wikipedia.org/wiki/William_Playfair">«William Playfair»</a>; Storytelling with Data, <a href="https://www.storytellingwithdata.com/blog/2012/09/bar-charts-must-have-zero-baseline">«Bar charts must have a zero baseline»</a> (20 de septiembre de 2012); American Statistical Association, <a href="https://higherlogicdownload.s3.amazonaws.com/AMSTAT/1484431b-3202-461e-b7e6-ebce10ca8bcd/UploadedImages/Classroom_Activities/HS_3_Origins_of_graphs_in_statistics.pdf">«Origins of graphs in statistics»</a> (actividad de clase con la tabla de Escocia).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-barras">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Pastor o suadero?</h3>
+      <p class="body">Paco grafica las ventas del mes: pastor, 980 tacos; suadero, 920. Con el eje desde 900, el pastor parece vender cuatro veces más, y Paco propone quitar el suadero. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="barras" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · BOXPLOT ============ -->
+  <article class="concepto" id="boxplot" aria-labelledby="t-box">
+    <div class="escena" data-escena="annapolis" data-modo="antes" data-alt="Malecón de Annapolis de noche: el espejo gira, el haz va y vuelve, y cada vuelta anota una medición en el tablero"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Antes de la clase 4</p>
+      <h2 id="t-box">Cien mediciones de la luz</h2>
+      <p class="caso">Annapolis, EE. UU., junio y julio de 1879</p>
+      <div class="chips"><span class="chip lime">Boxplot</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1879, <b>Albert Michelson</b> montó un espejo giratorio junto al malecón de la Academia Naval de EE. UU., en Annapolis, para medir la velocidad de la luz. Del 5 de junio al 2 de julio juntó <b>100 mediciones</b>, en cinco grupos de 20 seguidas.</p>
+        <p>Al final iba a promediar y publicar un número con su margen de error: el «más o menos» que, según él, tenía su medición.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Comparado con el valor que se conoce hoy, ¿cómo le fue a Michelson?</h3>
+      <div class="mc" data-mc="k1"></div>
+    </div>
+
+    <div class="paso locked" data-after="k1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en su libreta</h3>
+      <ol class="pistas">
+        <li>Midió en el aire, no en el vacío: había que corregir el número antes de publicarlo.</li>
+        <li>Juntó 100 mediciones en casi un mes: con tantas, el azar de un día se promedia.</li>
+        <li>Hoy la velocidad de la luz está fijada por definición, desde 1983.</li>
+      </ol>
+      <p class="body">Pista 4: estas son sus 100 mediciones, en kilómetros por segundo menos 299,000, en el aire. Mira los cinco grupos y enciende el promedio de cada uno.</p>
+      <div class="viz">
+        <svg id="k-svg" viewBox="0 0 360 220" role="img" aria-label="Las 100 mediciones de Michelson en cinco grupos"></svg>
+        <div class="seg" role="group" aria-label="Capas"><button type="button" id="k-prom" aria-pressed="false">Promedio por grupo</button></div>
+        <div class="stats">
+          <div class="stat"><small>Más baja</small><span class="big" id="k-min">—</span></div>
+          <div class="stat"><small>Más alta</small><span class="big" id="k-max">—</span></div>
+        </div>
+        <span class="simu">Datos reales: conjunto morley de R. Sin el valor de comparación.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="k1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cien puntos son demasiados</h3>
+      <div class="body">
+        <p>Con los puntos ves que hay mucha variación, pero no puedes decir rápido qué grupo está más arriba ni cuál está más disperso. Y hay puntos sueltos: ¿son errores o son parte de la medición?</p>
+        <p>Michelson tiene que decidir qué número publica y qué tan grande es su margen.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="k1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Boxplot</h3>
+      <div class="body">
+        <p>Un <b>boxplot</b> (diagrama de caja) dibuja cada grupo con posiciones de su fila ordenada: la línea es la <b>mediana</b>; la caja va del primer al tercer cuartil y guarda la mitad de en medio; los bigotes llegan hasta el último dato que no se aleja más de 1.5 cajas; lo que queda más lejos se dibuja como punto suelto.</p>
+        <p>Un punto suelto es una señal para revisar, no un error confirmado. Pruébalo con cinco básculas que pesan la misma caja de 20 kg, y enciende el peso real:</p>
+      </div>
+      <div class="viz">
+        <svg id="k-tool" viewBox="0 0 360 220" role="img" aria-label="Pesadas de cinco básculas con sus cajas y el peso real"></svg>
+        <div class="seg" role="group" aria-label="Capas"><button type="button" data-kt="pts" aria-pressed="true">Puntos</button><button type="button" data-kt="cajas" aria-pressed="false">Cajas</button><button type="button" data-kt="real" aria-pressed="false">Peso real</button></div>
+        <div class="stats">
+          <div class="stat"><small>Cajas arriba</small><span class="big" id="k-arriba">—</span></div>
+          <div class="stat"><small>Puntos sueltos</small><span class="big" id="k-sueltos">—</span></div>
+        </div>
+        <span class="simu">Datos simulados: cinco básculas, 20 pesadas cada una, de una caja de 20 kg exactos.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: un boxplot por grupo de las mediciones de Michelson.</span>
+<span class="c"># Tú verificas: cada caja guarda la mitad de los puntos de su grupo, y nada se borró.</span>
+import pandas as pd
+m = pd.read_csv("michelson.csv")                 <span class="c"># Expt (1 a 5), Speed (km/s − 299,000)</span>
+print(m.groupby("Expt")["Speed"].quantile([0.25, 0.5, 0.75]).unstack())
+m.boxplot(column="Speed", by="Expt")</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Boxplot</dt><dd>Resumen gráfico de un grupo con mediana, cuartiles, bigotes y posibles atípicos.</dd>
+        <dt>Rango intercuartílico (IQR)</dt><dd>Tercer cuartil menos primer cuartil: el largo de la caja.</dd>
+        <dt>Bigotes</dt><dd>Llegan hasta el dato más lejano que no pasa de 1.5 IQR desde la caja.</dd>
+        <dt>Punto suelto</dt><dd>Un dato más allá de los bigotes. Posible atípico: se revisa, no se borra por regla.</dd>
+        <dt>Error sistemático</dt><dd>Un empujón que mueve todas las mediciones hacia el mismo lado. Más mediciones no lo quitan.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="k1" data-firma-paso="boxplot" data-apuesta="k1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Michelson. ¿Qué publicas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Promedio con margen chico</button>
+        <button type="button" data-dec aria-pressed="false">Promedio con margen amplio</button>
+        <button type="button" data-dec aria-pressed="false">Nada hasta revisar el aparato</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para comparar varios grupos…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-boxplot">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Fuera de su propio margen</h3>
+      <div class="escena" data-escena="annapolis" data-modo="despues" data-alt="Malecón de Annapolis de noche: cada vuelta del haz anota una medición y todas quedan arriba de la línea roja del valor de hoy"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="boxplot">—</b>. Michelson publicó <b>299,944 ± 51 km/s</b> en el vacío. El valor que hoy se usa, fijado por definición en 1983, es 299,792.458 km/s: su número quedó unos 150 km/s arriba, fuera de su propio margen.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Publicó (± 51)</small><span class="big" data-hud="299,944">—</span></div>
+        <div class="stat"><small>Hoy</small><span class="big" data-hud="299,792.458">—</span></div>
+      </div>
+      <div class="viz">
+        <svg id="k-real" viewBox="0 0 360 220" role="img" aria-label="Cajas de los cinco grupos de Michelson con la línea del valor de comparación"></svg>
+        <span class="simu">Datos reales (conjunto morley de R). Línea: 734.5 en esta escala (299,734.5 km/s en el aire), el valor que usó Stephen Stigler en 1977.</span>
+      </div>
+      <div class="body" style="margin-top:12px"><p>Las cajas lo delatan: las cinco medianas quedan arriba de la línea de comparación. El problema no era el azar de un día, sino algo que empujaba todas las mediciones hacia el mismo lado.</p></div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Cien mediciones calman el azar, pero no un empujón que va siempre al mismo lado. Promediar más no acercó su número al de hoy: las cinco cajas estaban arriba.</p>
+      <p class="veredicto" data-veredicto="k1"></p>
+      <p class="veredicto" data-eco-frase="boxplot"></p>
+      <p class="frase">Para comparar grupos, ponlos en cajas lado a lado y con algo externo contra qué medirlos; un punto suelto se revisa, no se borra.</p>
+      <p class="src">Fuentes: A. A. Michelson, <a href="https://gutenberg.org/cache/epub/11753/pg11753-images.html">«Experimental Determination of the Velocity of Light»</a> (1880), Proyecto Gutenberg; datos del conjunto <code>morley</code> incluido en R.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-boxplot">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los repartidores</h3>
+      <p class="body">Paco compara con cajas los tiempos de entrega de los 3 repartidores. Uno tiene dos puntos sueltos muy arriba: pedidos de 70 minutos. Paco quiere borrarlos para que la gráfica «se vea limpia». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="k2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="boxplot" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · VIOLIN ============ -->
+  <article class="concepto" id="violin" aria-labelledby="t-violin">
+    <div class="escena" data-escena="mismacaja" data-modo="antes" data-alt="Laboratorio en Toronto: en una pantalla hay una caja y dos investigadores la miran"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 4</p>
+      <h2 id="t-violin">Tres cajas idénticas</h2>
+      <p class="caso">Toronto, Canadá, 2016–2017</p>
+      <div class="chips"><span class="chip lime">Violin plot</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué mide realmente este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 2016, el periodista de datos <b>Alberto Cairo</b> dibujó un dinosaurio con puntos, el «Datasaurus», para insistir en algo: nunca confíes solo en los resúmenes, siempre grafica los datos.</p>
+        <p>En Autodesk Research, en Toronto, <b>Justin Matejka</b> y <b>George Fitzmaurice</b> decidieron llevar la idea hasta el final: escribieron un programa que mueve los puntos poco a poco sin cambiar los resúmenes. Una de sus pruebas apuntó directo al boxplot. Lo iban a presentar en mayo de 2017 en CHI, el congreso más grande de interacción humano-computadora.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Tres conjuntos con la misma caja: mismo mínimo, cuartiles, mediana y máximo. ¿Pueden ser muy distintos por dentro?</h3>
+      <div class="mc" data-mc="w1"></div>
+    </div>
+
+    <div class="paso locked" data-after="w1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que hacía su programa</h3>
+      <ol class="pistas">
+        <li>Una caja se dibuja con cinco números de la fila ordenada: mínimo, primer cuartil, mediana, tercer cuartil y máximo.</li>
+        <li>Si dos grupos tienen la misma mediana y los mismos cuartiles, la mitad de en medio de los dos cae en el mismo tramo.</li>
+        <li>El programa movía los puntos poco a poco y solo aceptaba cada paso si los resúmenes no cambiaban.</li>
+      </ol>
+      <p class="body">Pista 4: tres conjuntos armados con la misma caja. Cambia entre cajas y puntos.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Vista"><button type="button" data-wv="caja" aria-pressed="true">Cajas</button><button type="button" data-wv="puntos" aria-pressed="false">Puntos</button></div>
+        <svg id="w-svg" viewBox="0 0 360 230" role="img" aria-label="Tres conjuntos con la misma caja vistos como cajas o puntos"></svg>
+        <div class="stats">
+          <div class="stat"><small>Conjunto 1</small><span class="big" id="w-a">—</span></div>
+          <div class="stat"><small>Conjunto 2</small><span class="big" id="w-b">—</span></div>
+          <div class="stat"><small>Conjunto 3</small><span class="big" id="w-c">—</span></div>
+        </div>
+        <p class="fine">Qué parte de cada conjunto queda a menos de 5 de su mediana.</p>
+        <span class="simu">Datos construidos: mínimo 12, cuartiles 38 y 62, mediana 50 y máximo 96. No son los del artículo.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="w1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Una caja sobre un valle</h3>
+      <div class="body">
+        <p>En el conjunto 2 de la pista, casi nadie está cerca de la mediana: hay una montaña abajo y otra arriba, y la línea de la mediana cae justo en el valle. La caja guarda posiciones de la fila ordenada; no guarda la forma.</p>
+        <p>Mostrar los puntos funciona con 61. ¿Y con miles, o con muchos grupos lado a lado?</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="w1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Violin plot</h3>
+      <div class="body">
+        <p>Un <b>violin plot</b> pone una curva de densidad en espejo alrededor de un eje: donde es ancho, hay muchos casos; donde se adelgaza, pocos. Así ves montañas y valles que la caja esconde, en poco espacio.</p>
+        <p>Trampa: lo común es escalar cada violín para que todos tengan la misma área, así que el ancho no dice cuántos datos hay. El conjunto 3 tiene cinco veces más puntos que los otros. Cambia la escala:</p>
+      </div>
+      <div class="viz">
+        <svg id="w-vio" viewBox="0 0 360 230" role="img" aria-label="Violines de los tres conjuntos construidos"></svg>
+        <label class="slider"><span><input type="checkbox" id="w-cnt" style="width:20px;height:20px;vertical-align:middle;accent-color:var(--teal)"> Ancho según número de datos</span></label>
+        <p class="fine" id="w-cntfb">—</p>
+        <span class="simu">Los mismos datos construidos de la pista 4 (61, 61 y 305 puntos).</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: violines por grupo, con los cuartiles adentro y los conteos.</span>
+<span class="c"># Tú verificas: los cuartiles del violín son los de la caja; el ancho por sí solo no dice cuántos hay.</span>
+import seaborn as sns
+print(df.groupby("conjunto")["valor"].describe())          <span class="c"># count, cuartiles: compara con las cajas</span>
+sns.violinplot(data=df, x="conjunto", y="valor", inner="quartile", density_norm="area")
+sns.violinplot(data=df, x="conjunto", y="valor", inner="quartile", density_norm="count")</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Violin plot</dt><dd>Densidad reflejada alrededor de un eje central, una por grupo.</dd>
+        <dt>Ancho</dt><dd>Qué tanto se concentran los casos en ese valor, dentro de su grupo.</dd>
+        <dt>Normalización</dt><dd>Cómo se escalan los violines: misma área (lo común), mismo ancho máximo o proporcional al conteo.</dd>
+        <dt>Resúmenes iguales, formas distintas</dt><dd>La idea del Datasaurus: los mismos números de resumen pueden salir de datos con formas muy diferentes.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="w1" data-firma-paso="violin" data-apuesta="w1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo. ¿Qué recomiendan?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La caja basta</button>
+        <button type="button" data-dec aria-pressed="false">Graficar también la forma</button>
+        <button type="button" data-dec aria-pressed="false">Prohibir las cajas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de comparar grupos por su caja…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-violin">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Mismos números, otros dibujos</h3>
+      <div class="escena" data-escena="mismacaja" data-modo="despues" data-alt="Laboratorio en Toronto: en la pantalla los puntos cambian de campana a dos montañas y a sesgada, y la caja no se mueve; el letrero dice MISMA CAJA"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="violin">—</b>. Matejka y Fitzmaurice mostraron conjuntos que van cambiando de forma mientras la caja se queda igual. Su programa también lo hizo con medias, desviaciones y correlaciones, incluido el dinosaurio de Cairo.</p>
+        <p>Su conclusión fue la de Cairo, ahora con método: los resúmenes no bastan, hay que graficar los datos. El artículo, «Same Stats, Different Graphs», recibió una mención honorífica en CHI 2017, y sus conjuntos se pueden descargar.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Datasaurus</small><span class="big" data-hud="2016">—</span></div>
+        <div class="stat"><small>Mención en CHI</small><span class="big" data-hud="2017">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La mitad de en medio sí cae en el mismo tramo, pero adentro de ese tramo los puntos pueden repartirse como quieran: una montaña, dos o un valle justo en la mediana.</p>
+      <p class="veredicto" data-veredicto="w1"></p>
+      <p class="veredicto" data-eco-frase="violin"></p>
+      <p class="frase">Una caja da posiciones; un violín da la forma. Si puede haber dos montañas, mira el violín y pide los conteos.</p>
+      <p class="src">Fuentes: Justin Matejka y George Fitzmaurice, <a href="https://www.research.autodesk.com/publications/same-stats-different-graphs/">«Same Stats, Different Graphs: Generating Datasets with Varied Appearance and Identical Statistics through Simulated Annealing»</a>, CHI 2017 (Autodesk Research).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-violin">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Quién hizo más órdenes?</h3>
+      <p class="body">Paco compara con violines los tiempos de preparación de dos taqueros. El violín de Beto se ve más ancho, y Paco concluye: «Beto hizo más órdenes». ¿Qué le dices?</p>
+      <div class="mc" data-mc="w2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="violin" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · ECDF ============ -->
+  <article class="concepto" id="ecdf" aria-labelledby="t-ecdf">
+    <div class="escena" data-escena="tren" data-modo="antes" data-alt="Andén en Gran Bretaña: llegan trenes con distintos retrasos y el tablero dice si cuentan como puntuales con la regla de 5 minutos"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 4</p>
+      <h2 id="t-ecdf">La regla de los 5 minutos</h2>
+      <p class="caso">Gran Bretaña, 2019</p>
+      <div class="chips"><span class="chip lime">ECDF</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué decisión cambia con esto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Durante años, un tren de Gran Bretaña contaba como «puntual» si llegaba a su <b>destino final</b> con menos de <b>5 minutos</b> de retraso (10 en rutas largas). En el año que terminó en junio de 2019, esa medida daba <b>87.0 %</b>.</p>
+        <p>Pero un pasajero no se baja solo en la última estación, y a nadie le da igual llegar 1 minuto tarde que 4. En 2019 la industria decidió medir cada parada en cada estación, al minuto, y la <b>Oficina de Ferrocarriles y Carreteras</b> (ORR, el regulador) iba a publicar las cifras nuevas. El secretario de Transporte era <b>Grant Shapps</b>.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si cuentas cada parada y solo llamas «a tiempo» a la que llega con menos de 1 minuto de retraso, ¿qué porcentaje esperas?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que cambiaba con la medida nueva</h3>
+      <ol class="pistas">
+        <li>La medida vieja solo miraba la última estación; la nueva mira cada parada.</li>
+        <li>Con la regla de siempre, 87 de cada 100 trenes llegaban «puntuales».</li>
+        <li>La medida nueva traía varios cortes a la vez: menos de 1 minuto, menos de 3 y menos de 15.</li>
+      </ol>
+      <p class="body">Pista 4: elige tú dónde termina «a tiempo». Cada escalón es una de 100 paradas simuladas, ordenadas por su retraso.</p>
+      <div class="viz">
+        <svg id="e-svg" viewBox="0 0 360 220" role="img" aria-label="Escalera acumulada del retraso de 100 paradas simuladas"></svg>
+        <label class="slider">A tiempo con menos de: <output id="e-kout">5 minutos</output><input type="range" id="e-k" min="0.5" max="20" step="0.5" value="5"></label>
+        <div class="stats">
+          <div class="stat"><small>A tiempo</small><span class="big" id="e-p">—</span></div>
+          <div class="stat"><small>Las que no</small><span class="big" id="e-q">—</span></div>
+        </div>
+        <span class="simu">Paradas simuladas: 100 retrasos inventados. No son las cifras de la ORR.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cada corte, otra historia</h3>
+      <div class="body">
+        <p>En la escalera simulada, cada corte da un porcentaje distinto, y todos son ciertos. Elegir un solo corte es elegir la historia.</p>
+        <p>La ORR tiene que poner una cifra en el titular. Y otra trampa: «menos de 3 minutos» incluye a todos los de «menos de 1».</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>ECDF</h3>
+      <div class="body">
+        <p>La <b>ECDF</b> (función de distribución acumulada empírica) ordena los datos y sube un escalón por cada uno, de 0 a 1. Para cualquier corte x, su altura es la parte de los datos que queda debajo de x. Te deja leer todos los cortes a la vez.</p>
+        <p>Lo que hay <b>entre</b> dos cortes es la diferencia de alturas. Mueve los dos cortes:</p>
+      </div>
+      <div class="viz">
+        <svg id="e-tool" viewBox="0 0 360 220" role="img" aria-label="Escalera acumulada con dos cortes y la franja entre ellos"></svg>
+        <label class="slider">Corte A: <output id="e-aout">1 min</output><input type="range" id="e-a" min="0.5" max="20" step="0.5" value="1"></label>
+        <label class="slider">Corte B: <output id="e-bout">3 min</output><input type="range" id="e-b" min="0.5" max="20" step="0.5" value="3"></label>
+        <div class="stats">
+          <div class="stat"><small>Debajo de A</small><span class="big" id="e-fa">—</span></div>
+          <div class="stat"><small>Debajo de B</small><span class="big" id="e-fb">—</span></div>
+          <div class="stat"><small>Entre A y B</small><span class="big" id="e-ent">—</span></div>
+        </div>
+        <span class="simu">Las mismas 100 paradas simuladas.</span>
+      </div>
+<pre><span class="c"># Encargo al asistente: la ECDF del retraso de cada parada y su lectura en 1, 3 y 15 minutos.</span>
+<span class="c"># Tú verificas: la escalera nunca baja y termina en 1; la diferencia de alturas da lo de en medio.</span>
+import numpy as np
+x = np.sort(retrasos)                          <span class="c"># minutos de retraso por parada</span>
+y = np.arange(1, len(x) + 1) / len(x)          <span class="c"># escalones de 1/n</span>
+for c in (1, 3, 15):
+    print(c, (retrasos &lt; c).mean())</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>ECDF</dt><dd>Para cada x, la fracción de observaciones menores o iguales a x.</dd>
+        <dt>Acumulado</dt><dd>La altura suma todo lo que hay a la izquierda; no es lo que hay justo en ese punto.</dd>
+        <dt>Percentil</dt><dd>La ECDF al revés: eliges una altura (por ejemplo, 0.9) y lees el valor.</dd>
+        <dt>Corte o umbral</dt><dd>El valor que decide qué cuenta como «a tiempo».</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="ecdf" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres de la ORR. ¿Qué publicas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Solo la medida vieja</button>
+        <button type="button" data-dec aria-pressed="false">Solo «a tiempo» al minuto</button>
+        <button type="button" data-dec aria-pressed="false">Varios cortes a la vez</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de presumir un porcentaje con corte…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-ecdf">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>64.7 % a tiempo</h3>
+      <div class="escena" data-escena="tren" data-modo="despues" data-alt="Andén en Gran Bretaña: el tablero dice si cada tren cuenta como puntual con la regla de 5 minutos y con la de 1, y con la de 1 muchos dejan de contar"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="ecdf">—</b>. Con la medida nueva, en el año a junio de 2019 solo el <b>64.7 %</b> de las paradas fue «a tiempo» (menos de 1 minuto); el 83.9 % llegó con menos de 3 y el 98.4 % con menos de 15. La medida vieja daba 87.0 % en el mismo periodo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Menos de 1 min</small><span class="big" data-hud="64.7 %">—</span></div>
+        <div class="stat"><small>Menos de 3 min</small><span class="big" data-hud="83.9 %">—</span></div>
+        <div class="stat"><small>Menos de 15 min</small><span class="big" data-hud="98.4 %">—</span></div>
+        <div class="stat"><small>Medida vieja</small><span class="big" data-hud="87.0 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px"><p>El 19 de septiembre de 2019 la ORR publicó estas cifras, y Grant Shapps dijo que las estadísticas nuevas dejarían de «enmascarar» si los trenes de verdad llegan a tiempo. Entre 1 y 3 minutos cae 83.9 − 64.7 = 19.2 %.</p></div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El 87 % era cierto, pero medía otra cosa: solo la última estación y con 5 minutos de holgura. Con cada parada y 1 minuto, la misma red da otra altura de la escalera.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="ecdf"></p>
+      <p class="frase">Un porcentaje con corte es un escalón de la escalera; muestra la escalera completa antes de elegir el corte.</p>
+      <p class="src">Fuentes: Office of Rail and Road, <a href="https://dataportal.orr.gov.uk/media/1436/passenger-performance-2019-20-q1.pdf">«Passenger Rail Performance, 2019-20 Q1»</a> y <a href="https://www.orr.gov.uk/search-news/new-orr-rail-punctuality-statistics-will-help-industry-focus-boosting-performance">nota del 19 de septiembre de 2019</a>; Gobierno del Reino Unido, <a href="https://www.gov.uk/government/news/grant-shapps-new-on-time-statistics-will-stop-masking-whether-trains-are-really-on-time">nota del 19 de septiembre de 2019</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-ecdf">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos entre 5 y 10?</h3>
+      <p class="body">Don Juan presume que el 90 % de los pedidos sale en menos de 10 minutos y que el 60 % sale en menos de 5. Paco concluye que el 90 % tarda entre 5 y 10 minutos. ¿Cuántos caen de verdad entre 5 y 10?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ecdf" data-bits="20" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 2 · Comparación visual</footer>
+
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N2·T3"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // El odómetro del HUD separa cada carácter: los espacios normales se colapsan, así que van como espacios duros.
+  { const h0 = window.hud; window.hud = (el, v) => h0(el, String(v).replace(/ /g, " ")); }
+  const hud = window.hud, mosaico = window.mosaico, sellar = window.sellar, REDUCIR = window.REDUCIR;
+  const LETRA = "ABCDE";
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    a1: { a: 1, opts: [
+      "Un pastel de 17 rebanadas",
+      "Una barra por lugar, todas desde la misma base",
+      "Una tabla de 17 renglones con las cifras",
+      "Un memorándum engargolado de 17 páginas" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El engargolado tarda una semana. " + REGISTRADA] },
+    a2: { a: 2, opts: [
+      "Quitar el suadero: la gráfica es clarísima",
+      "Quitar el pastor, para equilibrar",
+      "Rehacer la gráfica con el eje desde cero: el pastor vende apenas 7 % más",
+      "Mandar la gráfica al comité de identidad visual" ],
+      fb: ["La gráfica exagera: con el eje desde 900, 80 contra 20 parece cuatro veces; con el eje desde cero, 980 contra 920 es casi lo mismo.", "Ninguno de los dos vende poco: el eje desde 900 es el que miente.", "Eso: en barras, el eje empieza en cero para que el largo sea proporcional.", "El comité aprobó el color. El eje sigue empezando en 900."] },
+    k1: { a: 3, opts: [
+      "Le atinó exacto, hasta el último kilómetro",
+      "Cayó dentro de su margen de error",
+      "Lo redondeó a «rapidísimo» en el informe trimestral",
+      "Quedó fuera de su propio margen de error" ],
+      fb: [REGISTRADA, REGISTRADA, "El informe no lleva margen de error. " + REGISTRADA, REGISTRADA] },
+    k2: { a: 0, opts: [
+      "Revisarlos: un punto suelto se pregunta, no se borra por regla",
+      "Borrarlos: están fuera de los bigotes",
+      "Borrar al repartidor de la gráfica",
+      "Pintarlos del color corporativo para que no se noten" ],
+      fb: ["Eso: puede ser un error de captura o una entrega real que tardó. Se pregunta antes de decidir.", "Los bigotes marcan candidatos a revisar, no errores confirmados.", "Sin ese repartidor, la comparación ya no dice nada de él.", "Quedaron preciosos e invisibles. El pedido sigue tardando 70 minutos."] },
+    w1: { a: 0, opts: [
+      "Sí: adentro puede haber una montaña, dos o ninguna",
+      "No: si la caja es igual, los datos se reparten igual",
+      "Apenas: la caja ya fija casi todo lo importante",
+      "Solo si se imprimen en otra impresora del piso" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La impresora del piso 3 sigue sin tóner. " + REGISTRADA] },
+    w2: { a: 3, opts: [
+      "Tiene razón: más ancho es más órdenes",
+      "Tiene razón si el violín de Beto también es más alto",
+      "Que cambie a pastel para verlo mejor",
+      "El ancho es concentración dentro de cada grupo; pide los conteos" ],
+      fb: ["Lo común es que cada violín tenga la misma área: el ancho dice dónde se juntan los tiempos de Beto, no cuántas órdenes hizo.", "La altura es el rango de tiempos, no el número de órdenes.", "Un pastel tampoco dice cuántas órdenes hizo cada uno.", "Eso: el violín muestra la forma; el conteo hay que pedirlo aparte."] },
+    e1: { a: 2, opts: [
+      "Igual que antes, unos 87 %",
+      "Un poco menos, unos 80 %",
+      "Bastante menos, unos 65 %",
+      "Un 100 %, si se adelanta el reloj de la estación" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El reloj no se deja. " + REGISTRADA] },
+    e2: { a: 1, opts: [
+      "El 90 %",
+      "El 30 %: la escalera acumula, así que se restan las alturas",
+      "El 60 %",
+      "Lo que diga la minuta de la junta" ],
+      fb: ["El 90 % es todo lo que sale en menos de 10, incluidos los que salen en menos de 5.", "Eso: 90 − 60 = 30 %. Entre dos cortes cae la diferencia de alturas.", "El 60 % es lo que sale en menos de 5, no entre 5 y 10.", "La minuta sigue en revisión."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("abierto"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance ----------
+  const TOTAL = $$("[data-terminar]").length;
+  const terminados = new Set();
+  $("#avance").textContent = `0 de ${TOTAL}`;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+  const normal01 = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const semilla = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const etq = (svg, x, y, txt, ex = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, ex), svg); t.textContent = txt; return t; };
+  const cuantil = (o, p) => { const i = (o.length - 1) * p, a = Math.floor(i), b = Math.ceil(i); return o[a] + (o[b] - o[a]) * (i - a); };
+  const btnFila = 'style="border:0;background:none;text-align:left;cursor:pointer;min-height:44px;padding:0;width:100%"';
+
+  // ---------- 1 · barras ----------
+  // Pista 4: un mercado inventado (ventas de un año, miles de pesos).
+  const PUESTOS = [["Tacos", 412], ["Jugos", 276], ["Fruta", 388], ["Pan", 95], ["Flores", 143], ["Carnes", 350], ["Quesos", 120], ["Café", 210], ["Dulces", 64], ["Tortillas", 301], ["Ropa", 188], ["Pollos", 242]].map(([n, v]) => ({ n, v }));
+  let vistaA = "tabla", t0A = 0;
+  const tercero = PUESTOS.slice().sort((p, q) => q.v - p.v)[2].n;
+  function pintarA() {
+    const orden = PUESTOS.slice().sort(() => Math.random() - 0.5), max = Math.max(...PUESTOS.map((s) => s.v));
+    $("#a-lista").innerHTML = orden.map((s) => vistaA === "tabla"
+      ? `<button type="button" class="b" data-s="${s.n}" ${btnFila}><span>${s.n}</span><span></span><b>${fmt(s.v)}</b></button>`
+      : `<button type="button" class="b" data-s="${s.n}" ${btnFila}><span>${s.n}</span><span class="pista"><i style="width:${(s.v / max) * 100}%"></i></span><b></b></button>`).join("");
+    $$("#a-lista [data-s]").forEach((b) => (b.onclick = () => tocarA(b)));
+    t0A = performance.now();
+  }
+  function tocarA(b) {
+    const fb = $("#a-fb"); fb.hidden = false;
+    if (b.dataset.s !== tercero) { fb.className = "fb bad"; fb.innerHTML = "<b>Ese no es el tercero.</b>Sigue buscando; el reloj corre."; return; }
+    const s = (performance.now() - t0A) / 1000;
+    hud($(vistaA === "tabla" ? "#a-tt" : "#a-tb"), s.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " s");
+    fb.className = "fb ok"; fb.innerHTML = vistaA === "tabla" ? "<b>Encontrado.</b>Ahora cambia a barras: los puestos se revuelven otra vez." : "<b>Encontrado.</b>Compara los dos tiempos.";
+    $$("#a-lista [data-s]").forEach((x) => (x.style.outline = x === b ? "2px solid var(--teal)" : ""));
+  }
+  $$("[data-vista]").forEach((b) => (b.onclick = () => { vistaA = b.dataset.vista; $$("[data-vista]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#a-fb").hidden = true; pintarA(); }));
+  pintarA();
+  // Herramienta: el eje truncado (otro caso: impuestos de EE. UU., 2012).
+  function ejeA() {
+    const e = +$("#a-e").value; $("#a-eout").textContent = e + " %";
+    const svg = $("#a-svg"); svg.replaceChildren();
+    const L = 46, Bt = 150, T0 = 14, top = 42, Y = (v) => Bt - ((v - e) / (top - e)) * (Bt - T0);
+    [e, (e + top) / 2, top].forEach((v) => { sv("line", { x1: L, x2: 340, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); etq(svg, L - 6, Y(v) + 4, `${Math.round(v * 10) / 10} %`, { "text-anchor": "end" }); });
+    [[35, "Hoy", css("--tq-anil")], [39.6, "Si vencen", css("--tq-salsa")]].forEach(([v, n, col], i) => {
+      const x = 100 + i * 120; sv("rect", { x, y: Y(v), width: 80, height: Bt - Y(v), fill: col }, svg);
+      etq(svg, x + 40, Y(v) - 6, `${v.toLocaleString("es-MX")} %`, { "text-anchor": "middle", fill: css("--ink"), "font-weight": 700 }); etq(svg, x + 40, Bt + 16, n, { "text-anchor": "middle" });
+    });
+    const ve = (39.6 - e) / (35 - e);
+    hud($("#a-ve"), ve.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces"); hud($("#a-es"), (39.6 / 35).toLocaleString("es-MX", { maximumFractionDigits: 2 }) + " veces");
+  }
+  $("#a-e").addEventListener("input", ejeA); ejeA();
+  // Revelación: las barras de Playfair con los datos del grabado (digitalización de J. Arnold).
+  const SOCIOS = [["Irlanda", 305167, 195685], ["América", 183620, 49826], ["Antillas", 141220, 169375], ["Rusia", 5915, 209000], ["Suecia", 4793, 18793], ["Flandes", 56452, 45803], ["Alemania", 26438, 26659], ["Guernsey", 17285, 5197], ["Holanda", 0, 13563], ["Islandia", 0, 465], ["Portugal", 678, 14614], ["Prusia", 82, 96], ["Polonia", 161, 7389], ["Groenlandia", 0, 8291], ["Isla de Man y Jersey", 1818, 802], ["Dinamarca y Noruega", 35011, 28118]].map(([n, e, i]) => ({ n, v: e + i })).sort((p, q) => q.v - p.v);
+  { const max = SOCIOS[0].v; $("#a-real").innerHTML = SOCIOS.map((s, i) => `<div class="b${i === 0 ? " top" : ""}"><span>${s.n}</span><span class="pista"><i style="width:${(s.v / max) * 100}%"></i></span><b>${fmt(s.v / 1000)} mil</b></div>`).join(""); }
+
+  // ---------- 2 · boxplot: Michelson (datos reales: conjunto morley de R) ----------
+  const MICH = [850,740,900,1070,930,850,950,980,980,880,1000,980,930,650,760,810,1000,1000,960,960,960,940,960,940,880,800,850,880,900,840,830,790,810,880,880,830,800,790,760,800,880,880,880,860,720,720,620,860,970,950,880,910,850,870,840,840,850,840,840,840,890,810,810,820,800,770,760,740,750,760,910,920,890,860,880,720,840,850,850,780,890,840,780,810,760,810,790,810,820,850,870,870,810,740,810,940,950,800,810,870];
+  const GRUPOS = [0, 1, 2, 3, 4].map((g) => MICH.slice(g * 20, g * 20 + 20));
+  // Dibuja grupos con puntos, cajas, promedios y una línea de referencia, según las capas pedidas.
+  function cajas(svg, grupos, o) {
+    svg.replaceChildren();
+    const L = 42, Rr = 350, T0 = 12, Bt = 190, Y = (v) => Bt - ((v - o.lo) / (o.hi - o.lo)) * (Bt - T0), cw = (Rr - L) / grupos.length;
+    o.ticks.forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); etq(svg, L - 6, Y(v) + 4, o.fmtT ? o.fmtT(v) : v, { "text-anchor": "end", "font-size": 10 }); });
+    let arriba = 0, sueltos = 0;
+    grupos.forEach((g, i) => {
+      const cx = L + cw * i + cw / 2, s = g.slice().sort((p, q) => p - q), q1 = cuantil(s, 0.25), q2 = cuantil(s, 0.5), q3 = cuantil(s, 0.75), iqr = q3 - q1;
+      const lo = s.find((v) => v >= q1 - 1.5 * iqr), hi = s.slice().reverse().find((v) => v <= q3 + 1.5 * iqr);
+      if (o.real != null && q2 > o.real) arriba++;
+      sueltos += s.filter((v) => v < lo || v > hi).length;
+      etq(svg, cx, Bt + 16, `${o.nombre} ${i + 1}`, { "text-anchor": "middle", "font-size": 10 });
+      if (o.cajas) {
+        sv("line", { x1: cx, x2: cx, y1: Y(hi), y2: Y(q3), stroke: css("--ink"), "stroke-width": 1.5 }, svg); sv("line", { x1: cx, x2: cx, y1: Y(q1), y2: Y(lo), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+        sv("line", { x1: cx - 8, x2: cx + 8, y1: Y(hi), y2: Y(hi), stroke: css("--ink"), "stroke-width": 1.5 }, svg); sv("line", { x1: cx - 8, x2: cx + 8, y1: Y(lo), y2: Y(lo), stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+        sv("rect", { x: cx - 16, y: Y(q3), width: 32, height: Y(q1) - Y(q3), fill: css("--teal-soft"), stroke: css("--teal"), "stroke-width": 2 }, svg);
+        sv("line", { x1: cx - 16, x2: cx + 16, y1: Y(q2), y2: Y(q2), stroke: css("--tq-comal"), "stroke-width": 3 }, svg);
+        s.filter((v) => v < lo || v > hi).forEach((v) => sv("circle", { cx, cy: Y(v), r: 4, fill: "none", stroke: css("--coral"), "stroke-width": 2 }, svg));
+      }
+      if (o.pts) { const usados = {}; g.forEach((v) => { usados[v] = (usados[v] || 0) + 1; const dx = ((usados[v] - 1) % 4) * 4 - 6; sv("rect", { x: cx + dx - (o.cajas ? 24 : 0), y: Y(v) - 1.5, width: 3, height: 3, fill: css("--tq-anil") }, svg); }); }
+      if (o.prom) { const m = g.reduce((p, x) => p + x, 0) / g.length; sv("line", { x1: cx - 14, x2: cx + 14, y1: Y(m), y2: Y(m), stroke: css("--tq-comal"), "stroke-width": 3 }, svg); }
+    });
+    if (o.verReal) { sv("line", { x1: L, x2: Rr, y1: Y(o.real), y2: Y(o.real), stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg); etq(svg, L + 4, Y(o.real) + 16, o.etiquetaReal, { "text-anchor": "start", fill: css("--coral"), "font-weight": 700 }); }
+    return { arriba, sueltos };
+  }
+  // Pista 4: los puntos reales, sin la línea de comparación.
+  let promK = false;
+  const pintarK = () => cajas($("#k-svg"), GRUPOS, { lo: 600, hi: 1100, ticks: [600, 700, 800, 900, 1000, 1100], nombre: "Grupo", pts: true, prom: promK });
+  $("#k-prom").onclick = (e) => { promK = !promK; e.currentTarget.setAttribute("aria-pressed", String(promK)); pintarK(); };
+  pintarK(); hud($("#k-min"), String(Math.min(...MICH))); hud($("#k-max"), String(Math.max(...MICH)));
+  // Herramienta: cinco básculas simuladas con un empujón cada una (semilla fija).
+  const azarK = semilla(1879), gK = () => { let u = 0, v = 0; while (!u) u = azarK(); while (!v) v = azarK(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const BASC = [0.15, 0.08, 0.22, 0.12, 0.05].map((emp, b) => Array.from({ length: 20 }, (_, i) => +(20 + emp + 0.06 * gK() + (i === 7 && b % 2 === 0 ? 0.25 : 0)).toFixed(2)));
+  const capasKT = { pts: true, cajas: false, real: false };
+  function pintarKT() {
+    const r = cajas($("#k-tool"), BASC, { lo: 19.8, hi: 20.6, ticks: [19.8, 20, 20.2, 20.4, 20.6], fmtT: (v) => v.toFixed(1), nombre: "Báscula", pts: capasKT.pts, cajas: capasKT.cajas, real: 20, verReal: capasKT.real, etiquetaReal: "peso real: 20 kg" });
+    hud($("#k-arriba"), capasKT.cajas && capasKT.real ? `${r.arriba} de 5` : "—"); hud($("#k-sueltos"), capasKT.cajas ? String(r.sueltos) : "—");
+  }
+  $$("[data-kt]").forEach((b) => (b.onclick = () => { const k = b.dataset.kt; capasKT[k] = !capasKT[k]; b.setAttribute("aria-pressed", String(capasKT[k])); pintarKT(); }));
+  pintarKT();
+  // Revelación: las cajas reales contra el valor de comparación.
+  cajas($("#k-real"), GRUPOS, { lo: 600, hi: 1100, ticks: [600, 700, 800, 900, 1000, 1100], nombre: "Grupo", pts: false, cajas: true, real: 734.5, verReal: true, etiquetaReal: "valor de comparación: 734.5" });
+
+  // ---------- 3 · violín: tres conjuntos con la misma caja (datos fijos) ----------
+  const CINCO = [12, 38, 50, 62, 96];
+  const armar = (n, gs) => { const m = (n - 1) / 4, o = []; for (let s4 = 0; s4 < 4; s4++) for (let k = 0; k < m; k++) o.push(CINCO[s4] + (CINCO[s4 + 1] - CINCO[s4]) * gs[s4](k / m)); o.push(CINCO[4]); return o; };
+  const CONJ = [
+    armar(61, [(u) => Math.sqrt(u), (u) => Math.pow(u, 0.6), (u) => Math.pow(u, 1.6), (u) => u * u]),
+    armar(61, [(u) => Math.pow(u, 0.4), (u) => Math.pow(u, 2.5), (u) => Math.pow(u, 0.4), (u) => Math.pow(u, 2.5)]),
+    armar(305, [(u) => Math.pow(u, 0.4), (u) => Math.pow(u, 1.8), (u) => Math.pow(u, 1.4), (u) => Math.pow(u, 2.2)]),
+  ];
+  let vistaW = "caja";
+  const kde = (datos, x, h) => datos.reduce((s, d) => s + Math.exp(-0.5 * ((x - d) / h) ** 2), 0) / (datos.length * h * Math.sqrt(2 * Math.PI));
+  const DENS = CONJ.map((d) => { const p = []; for (let v = 4; v <= 104; v += 1) p.push([v, kde(d, v, 3.5)]); return p; });
+  function marcoW(svg) {
+    svg.replaceChildren();
+    const L = 40, Rr = 350, T0 = 12, Bt = 200, Y = (v) => Bt - ((v - 4) / 100) * (Bt - T0);
+    [10, 30, 50, 70, 90].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); etq(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end", "font-size": 10 }); });
+    CONJ.forEach((d, i) => etq(svg, 95 + i * 100, Bt + 18, `Conjunto ${i + 1} (${d.length})`, { "text-anchor": "middle", fill: css("--ink"), "font-weight": 700, "font-size": 10 }));
+    return Y;
+  }
+  function pintarW() {
+    const svg = $("#w-svg"), Y = marcoW(svg);
+    CONJ.forEach((d, i) => {
+      const cx = 95 + i * 100, o = d.slice().sort((p, q) => p - q), q1 = cuantil(o, 0.25), q2 = cuantil(o, 0.5), q3 = cuantil(o, 0.75);
+      if (vistaW === "caja") {
+        sv("line", { x1: cx, x2: cx, y1: Y(o[o.length - 1]), y2: Y(q3), stroke: css("--ink") }, svg); sv("line", { x1: cx, x2: cx, y1: Y(q1), y2: Y(o[0]), stroke: css("--ink") }, svg);
+        sv("rect", { x: cx - 22, y: Y(q3), width: 44, height: Y(q1) - Y(q3), fill: css("--teal-soft"), stroke: css("--teal"), "stroke-width": 2 }, svg);
+        sv("line", { x1: cx - 22, x2: cx + 22, y1: Y(q2), y2: Y(q2), stroke: css("--tq-comal"), "stroke-width": 3 }, svg);
+      } else d.forEach((v, k) => sv("rect", { x: cx - 30 + ((k * 37) % 60), y: Y(v) - 1.5, width: 3, height: 3, fill: css("--tq-anil"), opacity: d.length > 100 ? 0.45 : 0.85 }, svg));
+    });
+    const cerca = (d) => pct(d.filter((v) => Math.abs(v - 50) < 5).length / d.length, 0);
+    hud($("#w-a"), cerca(CONJ[0])); hud($("#w-b"), cerca(CONJ[1])); hud($("#w-c"), cerca(CONJ[2]));
+  }
+  $$("[data-wv]").forEach((b) => (b.onclick = () => { vistaW = b.dataset.wv; $$("[data-wv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarW(); }));
+  pintarW();
+  // Herramienta: violines, con o sin escala por conteo.
+  function pintarVio() {
+    const svg = $("#w-vio"), Y = marcoW(svg), cnt = $("#w-cnt").checked, maxN = Math.max(...CONJ.map((d) => d.length));
+    const maxD = Math.max(...DENS.map((p, i) => Math.max(...p.map((q) => q[1])) * (cnt ? CONJ[i].length / maxN : 1)));
+    CONJ.forEach((d, i) => {
+      const cx = 95 + i * 100, o = d.slice().sort((p, q) => p - q), q1 = cuantil(o, 0.25), q2 = cuantil(o, 0.5), q3 = cuantil(o, 0.75);
+      const esc = cnt ? d.length / maxN : 1, k = 44 / maxD; let izq = "", der = "";
+      DENS[i].forEach(([v, f], j) => { izq += `${j ? "L" : "M"}${(cx - f * esc * k).toFixed(1)},${Y(v).toFixed(1)}`; });
+      DENS[i].slice().reverse().forEach(([v, f]) => { der += `L${(cx + f * esc * k).toFixed(1)},${Y(v).toFixed(1)}`; });
+      sv("path", { d: izq + der + "Z", fill: css("--teal-soft"), stroke: css("--teal"), "stroke-width": 2 }, svg);
+      [q1, q3].forEach((qq) => sv("line", { x1: cx - 8, x2: cx + 8, y1: Y(qq), y2: Y(qq), stroke: css("--ink"), "stroke-dasharray": "3 2" }, svg));
+      sv("line", { x1: cx - 10, x2: cx + 10, y1: Y(q2), y2: Y(q2), stroke: css("--tq-comal"), "stroke-width": 3 }, svg);
+    });
+    $("#w-cntfb").textContent = cnt ? "Ahora el ancho crece con el número de datos: el conjunto 3 se ve mucho más ancho porque tiene cinco veces más puntos." : "Así (lo común) los tres violines tienen la misma área, aunque el conjunto 3 tenga cinco veces más puntos.";
+  }
+  $("#w-cnt").addEventListener("change", pintarVio); pintarVio();
+
+  // ---------- 4 · ECDF: 100 paradas simuladas (no calibradas a las cifras oficiales) ----------
+  const azarE = semilla(2019);
+  const PARADAS = Array.from({ length: 100 }, () => { const u = azarE(); return +(u < 0.5 ? u * 1.9 : -Math.log(1 - (u - 0.5) * 1.96) * 4.5 + 0.9).toFixed(2); }).sort((p, q) => p - q);
+  const F = (x) => PARADAS.filter((d) => d < x).length / PARADAS.length;
+  const minTxt = (k) => (k === 1 ? "1 minuto" : `${k.toLocaleString("es-MX")} minutos`);
+  function escalera(svg) {
+    svg.replaceChildren();
+    const L = 40, Rr = 350, T0 = 12, Bt = 186, X = (m) => L + (Math.min(m, 20) / 20) * (Rr - L), Y = (p) => Bt - p * (Bt - T0);
+    [0, 0.25, 0.5, 0.75, 1].forEach((p) => { sv("line", { x1: L, x2: Rr, y1: Y(p), y2: Y(p), stroke: css("--line") }, svg); etq(svg, L - 6, Y(p) + 4, Math.round(p * 100) + " %", { "text-anchor": "end" }); });
+    [0, 1, 3, 5, 10, 15, 20].forEach((m) => etq(svg, X(m), Bt + 16, m, { "text-anchor": "middle" }));
+    etq(svg, (L + Rr) / 2, Bt + 30, "minutos de retraso · un escalón por parada", { "text-anchor": "middle" });
+    let d = `M${X(0)},${Y(0)}`, h = 0; PARADAS.forEach((m) => { d += `H${X(m).toFixed(1)}`; h += 1 / PARADAS.length; d += `V${Y(h).toFixed(1)}`; }); d += `H${Rr}`;
+    sv("path", { d, fill: "none", stroke: css("--teal"), "stroke-width": 2 }, svg);
+    return { X, Y, T0, Bt, L };
+  }
+  function pintarE() {
+    const k = +$("#e-k").value; $("#e-kout").textContent = minTxt(k);
+    const svg = $("#e-svg"), { X, Y, T0, Bt, L } = escalera(svg);
+    sv("line", { x1: X(k), x2: X(k), y1: T0, y2: Bt, stroke: css("--coral"), "stroke-width": 2 }, svg);
+    sv("line", { x1: L, x2: X(k), y1: Y(F(k)), y2: Y(F(k)), stroke: css("--coral"), "stroke-dasharray": "4 3" }, svg);
+    hud($("#e-p"), `${Math.round(F(k) * 100)} de 100`); hud($("#e-q"), `${100 - Math.round(F(k) * 100)} de 100`);
+  }
+  $("#e-k").addEventListener("input", pintarE); pintarE();
+  function pintarET() {
+    let a = +$("#e-a").value, b = +$("#e-b").value; if (a > b) [a, b] = [b, a];
+    $("#e-aout").textContent = minTxt(+$("#e-a").value); $("#e-bout").textContent = minTxt(+$("#e-b").value);
+    const svg = $("#e-tool"), { X, Y, T0, Bt, L } = escalera(svg);
+    sv("rect", { x: L, y: Y(F(b)), width: Math.max(0, X(b) - L), height: Math.max(0, Y(F(a)) - Y(F(b))), fill: css("--tq-comal"), opacity: 0.3 }, svg);
+    [a, b].forEach((c) => { sv("line", { x1: X(c), x2: X(c), y1: T0, y2: Bt, stroke: css("--coral"), "stroke-width": 2 }, svg); sv("line", { x1: L, x2: X(c), y1: Y(F(c)), y2: Y(F(c)), stroke: css("--coral"), "stroke-dasharray": "4 3" }, svg); });
+    hud($("#e-fa"), pct(F(a), 0)); hud($("#e-fb"), pct(F(b), 0)); hud($("#e-ent"), pct(F(b) - F(a), 0));
+  }
+  $("#e-a").addEventListener("input", pintarET); $("#e-b").addEventListener("input", pintarET); pintarET();
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

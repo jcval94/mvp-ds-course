@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 2 · Resumen numérico</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos sobre resumen numérico: media, mediana, moda, rango, percentiles, varianza y desviación. El alumno lee, apuesta, responde preguntas tipo taquería y marca cada concepto como terminado. Estilo pixel art retro de 8 bits; al terminar todos los conceptos aparece una celebración con monedas de bits, medallas y el mapa del nivel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Paleta de los laboratorios actuales (generated/.../styles.css), que el autor decidió conservar. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados del Nivel 2 (mismo lenguaje visual) ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.viz canvas.puntos{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.lista-medidas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;list-style:none;font-size:13px}
+.lista-medidas li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--muted)}
+.lista-medidas li.hecha{background:var(--navy);color:var(--lime);border-color:var(--navy)}
+.tarjetas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:52px}
+.tarjeta{min-width:58px;min-height:44px;border:0;border-radius:4px;background:var(--tq-papel);color:var(--tq-tinta);font-family:var(--mono);font-weight:600;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 var(--tq-papel-sombra),inset 0 -2px 0 var(--tq-papel-sombra);padding:6px 8px}
+.tarjeta:hover{outline:2px solid var(--teal)}
+.tarjeta.enmedio{background:var(--tq-comal);box-shadow:2px 2px 0 var(--tq-sombra)}
+.tarjeta.broma{background:var(--tq-salsa-clara)}
+.tarjeta:disabled{cursor:default}
+.fila-caja{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.temblor{animation:temblor .3s steps(6,end)}
+@keyframes temblor{0%,100%{transform:none}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.barras{display:grid;gap:6px;margin-top:12px}
+.barras .b{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13.5px}
+.barras .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.barras .pista i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s steps(6,end)}
+.barras .b.top .pista i{background:var(--tq-comal)}
+.barras .b b{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.nota-sup{font-size:12.5px;color:var(--muted);margin-top:8px;font-style:italic}
+.dato{font-family:var(--mono);font-weight:600}
+.lleva{margin-top:14px;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.lleva b{color:#fff}
+
+
+/* ===== formato con suspenso (estilo v2) ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+.paso.revela .viz{background:#ffffff0d;border-color:#ffffff26}
+.paso.revela .viz svg text{fill:#c7d2dc}
+.paso.revela .fine,.paso.revela .nota-sup,.paso.revela .nota-supuesto{color:#9fb0c0;background:transparent}
+.paso.revela code{color:var(--lime)}
+.puente .ic{font-family:var(--pixel);font-size:12px;color:var(--lime);line-height:1.6}
+.paso.revela .stats.una{grid-template-columns:1fr}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 2 · Resumen numérico<br><span id="avance">0 de 7</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 2 · Ver para decidir</p>
+    <h1>Nivel 2 · Resumen numérico</h1>
+    <p class="lede">Siete formas de resumir una columna de números, siete casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#media"><span class="when antes">ANTES</span><span class="what"><b>Media</b><span>La cuenta entre seis · Haifa</span></span><span class="min" data-min="media">~10 min</span></a>
+        <a href="#mediana"><span class="when antes">ANTES</span><span class="what"><b>Mediana</b><span>El peso del buey · 1906</span></span><span class="min" data-min="mediana">~10 min</span></a>
+        <a href="#moda"><span class="when antes">ANTES</span><span class="what"><b>Moda</b><span>El menú de 25 platillos · 1948</span></span><span class="min" data-min="moda">~10 min</span></a>
+        <a href="#rango"><span class="when antes">ANTES</span><span class="what"><b>Rango</b><span>El sueldo «de buena fe» · 2022</span></span><span class="min" data-min="rango">~10 min</span></a>
+        <a href="#percentiles"><span class="when antes">ANTES</span><span class="what"><b>Percentiles</b><span>La pregunta del doctor Cannell</span></span><span class="min" data-min="percentiles">~15 min</span></a>
+        <a href="#clase4" aria-label="Clase 4, sábado 27 de febrero"><span class="when clase">CLASE 4</span><span class="what"><b>La rosa que cambió un hospital</b><span>Sáb 27 feb · Nightingale y Shipman</span></span><span class="min">3 h</span></a>
+        <a href="#varianza"><span class="when despues">DESPUÉS</span><span class="what"><b>Varianza</b><span>Dos plantas, la misma tolerancia</span></span><span class="min" data-min="varianza">~15 min</span></a>
+        <a href="#desviacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Desviación estándar</b><span>«25 desviaciones estándar» · 2007</span></span><span class="min" data-min="desviacion">~15 min</span></a>
+      </div>
+      <p class="fine" id="clase4">Antes de la clase practicas lo que la clase da por sabido: media, mediana, moda, rango y percentiles. Varianza y desviación estándar se nombran en clase, con el caso Shipman; aquí las practicas después, con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · MEDIA ============ -->
+  <article class="concepto" id="media" aria-labelledby="t-media">
+    <div class="escena" data-escena="cuenta" data-modo="antes" data-alt="Restaurante en Haifa: seis comensales piden; la cuenta se va a dividir entre seis"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 7 · Antes de la clase 4</p>
+      <h2 id="t-media">La cuenta entre seis</h2>
+      <p class="caso">Un restaurante junto al Technion · Haifa, Israel</p>
+      <div class="chips"><span class="chip lime">Media</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Seis estudiantes que no se conocen se sientan a cenar en un restaurante cerca del Technion, la universidad tecnológica de Haifa, en Israel. Al final, la cuenta se divide entre seis: cada quien paga <b>el promedio</b> de lo que pidió la mesa.</p>
+        <p>Los economistas Uri Gneezy, Ernan Haruvy y Hadas Yafe armaron mesas así, de seis personas cada una. En unas, cada quien pagaba lo suyo; en otras, la cuenta se dividía en partes iguales. Mismo restaurante, mismo menú.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con la cuenta dividida entre seis, ¿qué pasa con lo que pide cada quien?</h3>
+      <div class="mc" data-mc="m1"></div>
+    </div>
+
+    <div class="paso locked" data-after="m1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Los comensales no se conocían y no iban a volver a verse.</li>
+        <li>Cuando les preguntaron, la mayoría dijo que prefería que cada quien pagara lo suyo.</li>
+        <li>Con la cuenta dividida, un postre extra se suma a la cuenta de toda la mesa, no solo a la tuya.</li>
+      </ol>
+      <p class="body">Pista 4: tú eres la barra naranja. Pide un postre de ₪20 (shékels) y mira cuánto te cuesta si se divide la cuenta. Luego haz que los seis pidan.</p>
+      <div class="viz">
+        <svg id="m-mesa" viewBox="0 0 360 200" role="img" aria-label="Seis barras, una por comensal, con una línea punteada en la media"></svg>
+        <div class="row"><button class="btn" type="button" id="m-yo">Un postre para mí</button><button class="btn" type="button" id="m-todos">Postre para los seis</button><button class="btn ghost" type="button" id="m-rei">De nuevo</button></div>
+        <div class="stats">
+          <div class="stat"><small>Lo tuyo</small><span class="big" id="m-tuyo">—</span></div>
+          <div class="stat"><small>Dividida</small><span class="big" id="m-div">—</span></div>
+          <div class="stat"><small>Te pagan otros</small><span class="big" id="m-sub">—</span></div>
+        </div>
+        <p class="nota-sup">Cuentas y postres simulados.</p>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="m1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Tu postre te cuesta una sexta parte</h3>
+      <div class="body">
+        <p>Con la cuenta dividida, cada quien paga la media. Y la media reparte cualquier cambio entre todos: si tú agregas ₪20, la media sube ₪20 entre 6. Los otros cinco pagan el resto. Pero si los seis piensan igual, los seis piden postre y cada quien acaba pagando el suyo completo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="m1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Media</h3>
+      <div class="body">
+        <p>La <b>media</b> suma todos los valores y divide entre cuántos son. Si pones cada valor como una pesa igual sobre una regla, la media es el punto donde la regla queda en equilibrio. Sirve para repartir un total por igual: media × número de personas = el total. No dice cuánto pidió cada una.</p>
+        <p>Como cada valor pesa 1 entre n, cuando uno cambia, la media se mueve solo ese cambio entre n. Y una pesa muy lejana la jala. Mueve la cuenta del sexto comensal.</p>
+      </div>
+      <div class="viz">
+        <svg id="m-bal" viewBox="0 0 360 150" role="img" aria-label="Seis cuentas sobre una regla; un triángulo marca la media"></svg>
+        <label class="slider">Cuenta del sexto: <output id="m-xout">₪39</output><input type="range" id="m-x" min="20" max="150" value="39"></label>
+        <div class="stats">
+          <div class="stat"><small>Media</small><span class="big" id="m-media">—</span></div>
+          <div class="stat"><small>Le pagan otros</small><span class="big" id="m-cerca">—</span></div>
+        </div>
+        <p class="nota-sup">Cuentas simuladas.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: el gasto por persona con cuenta individual y con cuenta dividida.</span>
+<span class="c"># Tú verificas: en cada mesa, media × comensales debe dar el total de la cuenta.</span>
+import pandas as pd
+c = pd.read_csv("cenas.csv")                        <span class="c"># mesa, forma_de_pago, comensal, gasto</span>
+mesa = c.groupby(["forma_de_pago", "mesa"])["gasto"].agg(["mean", "sum", "size"])
+print((mesa["mean"] * mesa["size"] - mesa["sum"]).abs().max())  <span class="c"># 0: la media reparte el total</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Media</dt><dd>Suma de los valores entre el número de valores. También se le dice promedio.</dd>
+        <dt>Punto de equilibrio</dt><dd>La media es el lugar donde la suma de distancias de los valores de un lado se compensa con la del otro.</dd>
+        <dt>Cada valor pesa 1 entre n</dt><dd>Si un valor sube k, la media sube k ÷ n. Por eso, con la cuenta dividida, tu postre te cuesta una sexta parte.</dd>
+        <dt>Externalidad</dt><dd>Lo que una persona decide y otras pagan. Dividir la cuenta convierte cada platillo extra en una externalidad para el resto de la mesa.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="m1" data-firma-paso="media" data-apuesta="m1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Cenas con cinco desconocidos y la cuenta se divide. ¿Qué pides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Lo mismo que pagando solo</button>
+        <button type="button" data-dec aria-pressed="false">Menos, por pena</button>
+        <button type="button" data-dec aria-pressed="false">Algo más: me sale barato</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de repartir algo en partes iguales…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-media">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Pidieron más de un tercio más</h3>
+      <div class="escena" data-escena="cuenta" data-modo="despues" data-alt="El mismo restaurante: el mesero lleva postres a los seis y el letrero sube de 37 a 51 shékels por persona"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="media">—</b>. Cuando cada quien pagaba lo suyo, el gasto promedio por persona fue de unos ₪37; con la cuenta dividida entre seis, de unos ₪51: más de un tercio más. Con la comida gratis subió a unos ₪82. En otras mesas, donde cada quien pagaba solo una sexta parte de lo suyo y los investigadores el resto, gastaron unos ₪57. Lo publicaron en <i>The Economic Journal</i> en 2004.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Lo suyo</small><span class="big" data-hud="₪37">—</span></div>
+        <div class="stat"><small>Dividida</small><span class="big" data-hud="₪51">—</span></div>
+        <div class="stat"><small>Gratis</small><span class="big" data-hud="₪82">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Preferir pagar lo suyo no los frenó. Con la cuenta dividida pidieron como si cada platillo costara una sexta parte, aunque al final todos pagaron más.</p>
+      <p class="veredicto" data-veredicto="m1"></p>
+      <p class="veredicto" data-eco-frase="media"></p>
+      <p class="frase">La media reparte el total por igual; lo que agrega uno lo pagan todos.</p>
+      <p class="src">Fuentes: Uri Gneezy, Ernan Haruvy y Hadas Yafe, <a href="https://rady.ucsd.edu/_files/faculty-research/uri-gneezy/splitting-bill.pdf">«The Inefficiency of Splitting the Bill»</a>, <i>The Economic Journal</i> 114 (495), 265–280 (2004), con su ficha en <a href="https://ideas.repec.org/a/ecj/econjl/v114y2004i495p265-280.html">IDEAS/RePEc</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-media">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La comida del personal</h3>
+      <p class="body">En Tacos Don Juan, lo que come el personal se descuenta del sueldo por partes iguales, y este mes el gasto subió 40 %. Don Juan quiere subir el descuento a todos. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="m2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="media" data-bits="10" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · MEDIANA ============ -->
+  <article class="concepto" id="mediana" aria-labelledby="t-mediana">
+    <div class="escena" data-escena="feria" data-modo="antes" data-alt="Feria de ganado: la gente echa tarjetas en una caja y el contador llega a 787"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 7 · Antes de la clase 4</p>
+      <h2 id="t-mediana">El peso del buey</h2>
+      <p class="caso">Francis Galton · Plymouth, Inglaterra, 1906</p>
+      <div class="chips"><span class="chip lime">Mediana</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿alcanza con algo simple?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En la feria de ganado del oeste de Inglaterra, en Plymouth, había un concurso: por seis peniques comprabas una tarjeta y escribías cuánto pesaría un buey ya destazado.</p>
+        <p>El científico Francis Galton consiguió las tarjetas: <b>787 legibles</b>. Quería un solo número que dijera qué pensaba «el pueblo».</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué número debía usar Galton como la estimación del público?</h3>
+      <div class="mc" data-mc="d1"></div>
+    </div>
+
+    <div class="paso locked" data-after="d1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Votaron carniceros y granjeros con años de oficio, y también gente que solo pasaba por ahí.</li>
+        <li>Pagar seis peniques desanimaba las bromas: casi nadie iba a escribir un número disparatado.</li>
+        <li>Galton quería tratar las tarjetas como una votación, en la que cada persona valiera lo mismo.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="d1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Basta una tarjeta loca</h3>
+      <div class="body">
+        <p>Entre 787 tarjetas, una sola parece no pesar nada. Pero si alguien escribe 10,000 libras en broma, el promedio sube unas 11 libras de golpe. Galton tenía que elegir un número que no dependiera de que nadie se pasara de listo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="d1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Mediana</h3>
+      <div class="body">
+        <p>Para la <b>mediana</b>, primero <b>ordenas</b>. Si son impares, es la de en medio; si son pares, el promedio de las dos de en medio. Solo le importa cuántos datos quedan de cada lado, no qué tan lejos están.</p>
+        <p>Un caso chico: 15 papelitos de un concurso escolar, «¿cuántos dulces hay en el frasco?». Llegaron revueltos. Tócalos de menor a mayor para ponerlos en fila.</p>
+      </div>
+      <div class="viz">
+        <p class="fila-caja">La caja (revueltos)</p>
+        <div class="tarjetas" id="d-caja" aria-label="Papelitos revueltos"></div>
+        <p class="fila-caja">La fila (ordenados)</p>
+        <div class="tarjetas" id="d-fila" aria-live="polite" aria-label="Papelitos ordenados"></div>
+        <p class="fb" id="d-fb" hidden></p>
+        <div class="row"><button class="btn ghost" type="button" id="d-resto" hidden>Ordenar los que faltan</button></div>
+        <div class="stats">
+          <div class="stat"><small>Promedio</small><span class="big" id="d-prom">—</span></div>
+          <div class="stat"><small>El de en medio</small><span class="big" id="d-med">—</span></div>
+        </div>
+        <label class="slider">Papelito de broma: <output id="d-bout">ninguno</output><input type="range" id="d-b" min="0" max="20" value="0" disabled></label>
+        <p class="nota-sup">Concurso y papelitos simulados.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: la mediana de los papelitos.</span>
+<span class="c"># Tú verificas con cinco que puedes ordenar a mano.</span>
+import statistics as st
+prueba = [296, 212, 340, 268, 284]
+print(sorted(prueba))        <span class="c"># [212, 268, 284, 296, 340]</span>
+print(st.median(prueba))     <span class="c"># 284: el de en medio</span>
+print(st.mean(prueba))       <span class="c"># 280: el promedio, para comparar</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Mediana</dt><dd>El valor que deja la mitad de los datos ordenados abajo y la mitad arriba.</dd>
+        <dt>Fila ordenada</dt><dd>Los datos de menor a mayor. Sin ordenar no hay mediana: el de en medio de una lista revuelta es cualquiera.</dd>
+        <dt>Cuartiles</dt><dd>Los valores que dejan una cuarta parte abajo (primer cuartil) y tres cuartas partes abajo (tercer cuartil).</dd>
+        <dt>Robusta</dt><dd>Se dice de un resumen que casi no cambia cuando aparecen unos cuantos valores extremos. La mediana lo es; la media no.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="d1" data-firma-paso="mediana" data-apuesta="d1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Galton con 787 tarjetas. ¿Qué publicas como la voz del pueblo?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La tarjeta de en medio</button>
+        <button type="button" data-dec aria-pressed="false">El promedio</button>
+        <button type="button" data-dec aria-pressed="false">La del carnicero más viejo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando hay valores disparatados…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-mediana">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>1,207 contra 1,198</h3>
+      <div class="escena" data-escena="feria" data-modo="despues" data-alt="La misma feria: Galton ordena la fila, el letrero marca la mediana, 1,207 libras, y la báscula, 1,198"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="mediana">—</b>. Galton eligió la tarjeta de en medio, la número 394: <b>1,207 libras</b>. El buey pesó 1,198: la multitud se equivocó por 9 libras, menos del 1 %. Lo publicó en la revista <i>Nature</i> en marzo de 1907 con el título «Vox populi», y lo explicó como una votación: para cualquier otro número, una mayoría diría «muy alto» o «muy bajo».</p>
+        <p>Un análisis de sus hojas de trabajo, publicado en 2014, encontró que la mediana bien contada era 1,208: hasta Galton se equivocó un poco al copiar.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Mediana</small><span class="big" data-hud="1,207 lb">—</span></div>
+        <div class="stat"><small>Peso real</small><span class="big" data-hud="1,198 lb">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que casi no hubiera bromas no bastaba. Semanas después, en una carta, Galton dio también el promedio: 1,197, que esta vez quedó aún más cerca. Pero eso solo funcionó porque nadie se pasó de listo; la mediana no necesitaba esa suerte.</p>
+      <p class="veredicto" data-veredicto="d1"></p>
+      <p class="veredicto" data-eco-frase="mediana"></p>
+      <p class="frase">Si unos cuantos valores locos pueden jalar el resumen, ordena y quédate con el de en medio.</p>
+      <p class="src">Fuentes: Francis Galton, <a href="https://galton.org/cgi-bin/searchImages/search/essays/pages/galton-1907-vox-populi_1.htm">«Vox populi»</a>, <i>Nature</i> 75, 450–451 (7 de marzo de 1907), con la tabla de tarjetas en <a href="https://gwern.net/doc/statistics/prediction/1907-galton.pdf">esta copia</a>; Kenneth F. Wallis, <a href="https://arxiv.org/abs/1410.3989">«Revisiting Francis Galton's forecasting competition»</a>, <i>Statistical Science</i> (2014).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-mediana">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuánto tarda un pedido?</h3>
+      <p class="body">Paco anotó cuánto tardaron 21 pedidos en salir. Casi todos, entre 6 y 12 minutos; uno dice 95, el día que se fue la luz. Don Juan quiere un número para poner en el letrero. ¿Cuál le recomiendas?</p>
+      <div class="mc" data-mc="d2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="mediana" data-bits="10" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · MODA ============ -->
+  <article class="concepto" id="moda" aria-labelledby="t-moda">
+    <div class="escena" data-escena="drivein" data-modo="antes" data-alt="Autoservicio de noche: una mesera lleva pedidos a los autos; el menú tiene 25 platillos y al final aparece el letrero de cerrado"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 7 · Antes de la clase 4</p>
+      <h2 id="t-moda">El menú de 25 platillos</h2>
+      <p class="caso">Richard y Maurice McDonald · San Bernardino, California, 1948</p>
+      <div class="chips"><span class="chip lime">Moda</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿qué decisión cambia?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Los hermanos McDonald tenían un autoservicio: meseras que llevaban la comida hasta el coche y un menú de <b>25 platillos</b>. Muchos casi no se pedían, todo se servía en platos de loza con cubiertos que había que lavar, y el negocio no daba lo que querían.</p>
+        <p>En 1948 decidieron cerrar tres meses y rehacerlo todo. Antes de tocar el menú, miraron qué se vendía.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Para recortar el menú, ¿qué número les sirve más?</h3>
+      <div class="mc" data-mc="o1"></div>
+    </div>
+
+    <div class="paso locked" data-after="o1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Cada platillo del menú pedía sus propios ingredientes, su receta y alguien que lo supiera hacer.</li>
+        <li>El negocio había abierto en 1940 como McDonald's Bar-B-Q: la barbacoa, cocida por horas con leña de nogal, era su especialidad.</li>
+        <li>Cada ticket dice qué se pidió: se puede contar cuántas veces sale cada platillo.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="o1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿Cuáles se quedan?</h3>
+      <p class="body">Veinticinco platillos son veinticinco listas de compra y veinticinco recetas. Hay que quitar muchos, pero el precio promedio del ticket no dice cuáles, y el gusto de los dueños tampoco. Hace falta un número que diga qué se repite.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="o1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Moda</h3>
+      <div class="body">
+        <p>La <b>moda</b> se encuentra contando: el valor con la barra más alta. Es la única medida de centro que sirve para categorías («torta» no se puede promediar). Pero no siempre hay una moda que informe: si casi todos los valores son distintos, la moda es un empate; si hay dos picos, hay dos modas y cada una cuenta una historia.</p>
+        <p>Un caso chico: los tickets de la tiendita de una escuela. Ábrelos de diez en diez.</p>
+      </div>
+      <div class="viz">
+        <div class="barras" id="o-barras"></div>
+        <div class="row"><button class="btn" type="button" id="o-diez">Abrir 10 tickets</button><button class="btn ghost" type="button" id="o-mil" disabled>Abrir 1,000</button></div>
+        <div class="stats">
+          <div class="stat"><small>Tickets</small><span class="big" id="o-n">0</span></div>
+          <div class="stat"><small>El más pedido</small><span class="big" id="o-top">—</span></div>
+        </div>
+        <p class="body" style="margin-top:12px">Ahora busca la moda en otras columnas de los mismos tickets:</p>
+        <div class="seg" role="group" aria-label="Columna"><button type="button" data-col="platillo" aria-pressed="true">Producto</button><button type="button" data-col="importe" aria-pressed="false">Importe</button><button type="button" data-col="hora" aria-pressed="false">Hora</button></div>
+        <div class="barras" id="o-col"></div>
+        <p class="fb" id="o-colfb"></p>
+        <p class="nota-sup">Tiendita y tickets simulados.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: la moda de los productos vendidos.</span>
+<span class="c"># Tú verificas: las cuentas suman el total de filas, y ninguna barra supera a la moda.</span>
+import pandas as pd
+ventas = pd.read_csv("tickets.csv")           <span class="c"># una fila por producto vendido</span>
+cuenta = ventas["producto"].value_counts()    <span class="c"># de mayor a menor</span>
+print(cuenta.head(3))
+print(cuenta.sum() == len(ventas))            <span class="c"># True: no se perdió ninguna fila</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Moda</dt><dd>El valor o categoría con mayor frecuencia.</dd>
+        <dt>Frecuencia</dt><dd>Cuántas veces aparece un valor.</dd>
+        <dt>Bimodal</dt><dd>Con dos picos parecidos: dos modas. Pasa cuando se mezclan dos grupos, como el recreo y la salida.</dd>
+        <dt>Moda de una variable continua</dt><dd>Si casi no se repiten valores (importes con centavos, tiempos), primero agrupa en intervalos y luego cuenta.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="o1" data-firma-paso="moda" data-apuesta="o1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres los hermanos McDonald en 1948. ¿Cómo recortas el menú?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Quitar los más caros</button>
+        <button type="button" data-dec aria-pressed="false">Dejar los 25 y bajar precios</button>
+        <button type="button" data-dec aria-pressed="false">Quedarme con lo que más se pide</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Si la pregunta es qué conservar…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-moda">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Ocho de cada diez, hamburguesas</h3>
+      <div class="escena" data-escena="drivein" data-modo="despues" data-alt="El mismo autoservicio: cierran, el menú pasa de 25 a 9 platillos y reabren con ventanilla y hamburguesas de 15 centavos"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="moda">—</b>. Alrededor del <b>80 %</b> de sus ventas eran hamburguesas. Cortaron el menú de 25 a <b>9 platillos</b>, despidieron a sus 20 meseras, bajaron precios y armaron la cocina como línea de montaje: el «Speedee Service System», con hamburguesas de 15 centavos. Al reabrir las ganancias cayeron, pero hacia 1951 estaban alrededor de 40 % arriba de las de antes.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Hamburguesas</small><span class="big" data-hud="80 %">—</span></div>
+        <div class="stat"><small>Platillos</small><span class="big" data-hud="25 → 9">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La barbacoa era la especialidad, no lo que más se pedía. Richard McDonald lo resumió así: entre más empujaban la barbacoa, más hamburguesas vendían.</p>
+      <p class="veredicto" data-veredicto="o1"></p>
+      <p class="veredicto" data-eco-frase="moda"></p>
+      <p class="frase">La moda dice qué se repite más: úsala cuando la decisión es qué conservar, y revisa que haya una sola que importe.</p>
+      <p class="src">Fuentes: History.com, <a href="https://www.history.com/articles/how-mcdonalds-became-fast-food-giant">«How McDonald's Became a Fast Food Giant»</a>; PBS SoCal, <a href="https://pbssocal.org/food-living/the-real-mcdonalds-the-san-bernardino-origins-of-a-fast-food-empire">«The Real McDonald's: The San Bernardino Origins…»</a>; The Henry Ford, <a href="https://www.thehenryford.org/collections/explore/articles/detail/articles/2020/05/13/the-first-mcdonald%27s-location-turns-80">«The First McDonald's Location Turns 80»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-moda">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La «moda» de $87.50</h3>
+      <p class="body">Paco busca la moda de los importes de 300 tickets: le sale $87.50, que apareció 2 veces. Quiere ponerlo en el letrero como «el pedido típico». ¿Qué le dices?</p>
+      <div class="mc" data-mc="o2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="moda" data-bits="10" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · RANGO ============ -->
+  <article class="concepto" id="rango" aria-labelledby="t-rango">
+    <div class="escena" data-escena="nuevayork" data-modo="antes" data-alt="Anuncio de empleo en Nueva York: una barra se estira del sueldo mínimo al máximo y una persona no sabe dónde caería"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 7 · Antes de la clase 4</p>
+      <h2 id="t-rango">El sueldo «de buena fe»</h2>
+      <p class="caso">Nantasha Williams y la ley de sueldos · Nueva York, 2022</p>
+      <div class="chips"><span class="chip lime">Rango</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿qué falta en mis datos?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La concejal <b>Nantasha Williams</b> impulsó en Nueva York una ley de transparencia: desde el <b>1 de noviembre de 2022</b>, todo anuncio de trabajo de una empresa con cuatro o más empleados tendría que decir el sueldo más bajo y el más alto que piensa pagar, «de buena fe».</p>
+        <p>En la primera semana salieron anuncios como este: director de cumplimiento en un banco, <b>de $173,300 a $359,000 dólares al año</b>. Para la ley, esos dos números eran lo que una persona necesita saber.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Te ofrecen ese puesto. ¿Qué sueldo esperas?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>La ley pide que el rango sea «de buena fe»: lo que la empresa de verdad piensa pagar.</li>
+        <li>El anuncio da dos cifras exactas, al dólar: $173,300 y $359,000. Parece que la empresa sabe muy bien cuánto paga.</li>
+        <li>Un mismo puesto puede pagarse distinto según la experiencia o la oficina, y una empresa grande tiene muchas.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Dos números para decidir</h3>
+      <p class="body">El anuncio cumple la ley con dos números. Pero quien busca trabajo necesita saber dónde va a caer, y eso no lo dice ninguno de los dos. Entre $173,300 y $359,000 caben más de 185,000 dólares de diferencia.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Rango</h3>
+      <div class="body">
+        <p>El <b>rango</b> mide la extensión total: máximo − mínimo. Aquí: $359,000 − $173,300 = <b>$185,700</b>. Sirve para saber los límites (¿cabe lo que necesito ganar?). No sirve para saber cómo se reparten los demás: usa solo dos valores, y uno solo, si es extremo, lo cambia todo.</p>
+        <p>Dos empresas simuladas publican el mismo anuncio. Cada punto es lo que gana hoy una persona en ese puesto. Pide que te contraten al azar en las dos, varias veces.</p>
+      </div>
+      <div class="viz">
+        <svg id="r-svg" viewBox="0 0 360 170" role="img" aria-label="Sueldos de dos empresas con el mismo mínimo y máximo"></svg>
+        <div class="row"><button class="btn" type="button" id="r-azar">Contrátame al azar</button></div>
+        <div class="stats">
+          <div class="stat"><small>Empresa A</small><span class="big" id="r-a">—</span></div>
+          <div class="stat"><small>Empresa B</small><span class="big" id="r-b">—</span></div>
+        </div>
+        <label class="slider">Sueldo de quien más gana en A: <output id="r-mout">$359,000</output><input type="range" id="r-m" min="200000" max="359000" step="1000" value="359000"></label>
+        <p class="nota-sup">Sueldos de las dos empresas simulados; solo el anuncio es real.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: el rango de sueldos de cada empresa.</span>
+<span class="c"># Tú verificas: mover a alguien de en medio no cambia el rango; mover al último sí.</span>
+sueldos_a = [173_300, 176_000, 180_500, 359_000]
+print(max(sueldos_a) - min(sueldos_a))      <span class="c"># 185700</span>
+sueldos_a[1] = 300_000                       <span class="c"># alguien de en medio</span>
+print(max(sueldos_a) - min(sueldos_a))      <span class="c"># 185700: no cambió</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Rango</dt><dd>La diferencia entre el valor más grande y el más chico.</dd>
+        <dt>Mínimo y máximo</dt><dd>Los dos extremos de los datos. Juntos dicen los límites, no el reparto.</dd>
+        <dt>Medida de dispersión</dt><dd>Un número que dice qué tan separados están los datos. El rango es la más simple; en este tema verás otras que usan todos los valores.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="rango" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Votas los ajustes de la ley. ¿Le pones tope al ancho del rango?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sí, un ancho máximo</button>
+        <button type="button" data-dec aria-pressed="false">No: basta con publicarlo</button>
+        <button type="button" data-dec aria-pressed="false">Pedir también la mediana</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un rango me dice…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-rango">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Rangos anchos, sin tope</h3>
+      <div class="escena" data-escena="nuevayork" data-modo="despues" data-alt="El mismo anuncio: pasan tres puestos de tres empresas y cada barra se estira más de cien mil dólares"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="rango">—</b>. En abril de 2022, el Concejo votó 43 a 8 los últimos ajustes y decidió no poner tope a qué tan ancho puede ser el rango. Muchas empresas cumplieron con rangos anchos. En la primera semana, la revista <i>Fortune</i> reportó de $173,300 a $359,000 para un director de cumplimiento en Wells Fargo, de $92,000 a $171,000 para un gerente de operaciones en Verizon y de $73,000 a $152,000 para un ingeniero en IBM.</p>
+        <p>Otro gobierno decidió distinto: Ontario, en Canadá, anunció en diciembre de 2024 que desde el 1 de enero de 2026 un rango publicado no puede abarcar más de $50,000 (en puestos de hasta $200,000). Aun así, ni un rango angosto dice dónde cae la mayoría de los sueldos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Nueva York</small><span class="big" data-hud="sin tope">—</span></div>
+        <div class="stat"><small>Ontario, 2026</small><span class="big" data-hud="$50,000">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Dos cifras exactas al dólar suenan precisas, pero la precisión de los extremos no dice nada del reparto. El rango solo mira a dos personas: la que menos gana y la que más.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="rango"></p>
+      <p class="frase">El rango dice hasta dónde llega; no dice dónde vive la mayoría.</p>
+      <p class="src">Fuentes: <i>Fortune</i>, <a href="https://fortune.com/2022/11/04/new-york-city-pay-transparency-law-salary-range/">«New York City's pay transparency law…»</a> (4 de noviembre de 2022); <i>Inc.</i>, <a href="https://www.inc.com/brit-morse/nyc-pay-salary-transparency-best-practices-good-faith.html">«What to Make of Job Ads With Wildly Variable Salary Ranges?»</a>; PBS NewsHour (AP), <a href="https://www.pbs.org/newshour/nation/in-new-york-city-job-ads-will-have-to-disclose-what-they-pay">«In New York City, job ads will have to disclose what they pay»</a>; <i>Law Times</i>, <a href="https://lawtimesnews.com/practice-areas/labour-and-employment/ontario-job-posting-laws-tackle-vast-pay-ranges-spurred-by-rules-in-other-jurisdictions/390519">sobre el tope de $50,000 en Ontario</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-rango">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La vacante de taquero</h3>
+      <p class="body">Don Juan quiere publicar una vacante: «de $9,000 a $20,000 al mes». Hoy sus seis taqueros ganan entre $9,000 y $11,000, y solo el encargado gana $20,000. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rango" data-bits="10" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 5 · PERCENTILES ============ -->
+  <article class="concepto" id="percentiles" aria-labelledby="t-pct">
+    <div class="escena" data-escena="virginia" data-modo="antes" data-alt="Oficina de Cannell: llama estado por estado y el mapa de 50 cuadros se va llenando de respuestas"></div>
+    <div class="c-head">
+      <p class="eyebrow">5 de 7 · Antes de la clase 4</p>
+      <h2 id="t-pct">La pregunta del doctor Cannell</h2>
+      <p class="caso">John Jacob Cannell · Virginia Occidental, 1985 a 1987</p>
+      <div class="chips"><span class="chip lime">Percentiles</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En 1985 los periódicos de Virginia Occidental anunciaron una buena noticia: los <b>55 condados</b> del estado habían salido arriba del promedio nacional en una prueba estandarizada.</p>
+        <p>John Jacob Cannell, médico de un pueblo de la zona, se hizo una pregunta incómoda: si Virginia Occidental está arriba del promedio, ¿qué estado está abajo? Con 11,000 dólares de su bolsa preguntó a los 50 estados.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuántos estados reportaron estar arriba del promedio nacional?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Las pruebas no comparaban a los alumnos entre sí ese año: los comparaban con un grupo nacional medido cuando se armó la prueba.</li>
+        <li>«Promedio nacional» suena a la mitad de todos los alumnos del país: por definición, la mitad queda abajo.</li>
+        <li>Las escuelas usaban la misma prueba varios años seguidos, y los maestros la conocían bien.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>«Arriba del promedio», ¿de quién?</h3>
+      <p class="body">Que todos estén arriba del promedio es imposible si el promedio es de los mismos alumnos. Pero si cada alumno se compara con un grupo medido años antes, y todos suben o practican la misma prueba, la cuenta puede salir muy distinta.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Percentiles</h3>
+      <div class="body">
+        <p>Estar en el <b>percentil 90</b> significa que alrededor del 90 % de la fila de referencia sacó lo mismo o menos que tú. No es sacar 90 % de aciertos. Y depende de la fila: con otra fila, el mismo puntaje cae en otro percentil.</p>
+        <p>Arriba, una fila de referencia simulada; abajo, los alumnos de hoy. Mueve los años desde que se armó la fila y tu puntaje.</p>
+      </div>
+      <div class="viz">
+        <svg id="p-svg" viewBox="0 0 360 190" role="img" aria-label="Puntajes de la fila de referencia y de los alumnos de hoy"></svg>
+        <label class="slider">Años desde la fila de referencia: <output id="p-aout">0</output><input type="range" id="p-a" min="0" max="8" value="0"></label>
+        <label class="slider">Tu puntaje: <output id="p-sout">60</output><input type="range" id="p-s" min="25" max="85" value="60"></label>
+        <div class="stats">
+          <div class="stat"><small>Arriba de la mitad vieja</small><span class="big" id="p-arriba">—</span></div>
+          <div class="stat"><small>Tú, fila vieja</small><span class="big" id="p-pv">—</span></div>
+          <div class="stat"><small>Tú, los de hoy</small><span class="big" id="p-ph">—</span></div>
+        </div>
+        <p class="nota-sup">Simulación: cada año los alumnos suben 1.5 puntos en esa prueba.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: el percentil de un puntaje contra dos filas de referencia.</span>
+<span class="c"># Tú verificas: el puntaje más alto de una fila debe salir en percentil 100 de esa fila.</span>
+from scipy import stats
+print(stats.percentileofscore(fila_vieja, 60, kind="weak"))   <span class="c"># % con 60 o menos</span>
+print(stats.percentileofscore(fila_hoy, 60, kind="weak"))
+print(stats.percentileofscore(fila_vieja, max(fila_vieja), kind="weak"))  <span class="c"># 100.0</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Percentil</dt><dd>El percentil p es un punto de corte con alrededor del p % de los valores en o debajo de él.</dd>
+        <dt>Grupo de referencia o norma</dt><dd>La fila contra la que se compara, medida en un momento dado.</dd>
+        <dt>Percentil 50</dt><dd>Es la mediana de la fila. «Arriba del promedio» en estas pruebas quería decir arriba del percentil 50 de la norma.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="percentiles" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges la educación del estado. ¿Anuncias que estás arriba del promedio?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sí: lo dice la prueba</button>
+        <button type="button" data-dec aria-pressed="false">Sí, diciendo contra quién y de cuándo</button>
+        <button type="button" data-dec aria-pressed="false">No, hasta comparar con hoy</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de presumir un percentil…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-percentiles">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Los 50 arriba del promedio</h3>
+      <div class="escena" data-escena="virginia" data-modo="despues" data-alt="La misma oficina: el mapa se enciende completo y el contador llega a 50 de 50 arriba del promedio"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="percentiles">—</b>. Los 32 estados con prueba estatal salieron arriba del promedio, y en los otros 18 también la gran mayoría de los distritos. Cannell estimó que el 90 % de los distritos y el 70 % de los alumnos estaban «arriba del promedio». Publicó el informe en 1987 con el título «Cómo los 50 estados están arriba del promedio nacional». Las editoriales de pruebas lo rechazaron, pero un estudio pagado por el gobierno concluyó en 1990 que los datos apoyaban su hallazgo general.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Estados</small><span class="big" data-hud="50 de 50">—</span></div>
+        <div class="stat"><small>Distritos</small><span class="big" data-hud="90 %">—</span></div>
+        <div class="stat"><small>Alumnos</small><span class="big" data-hud="70 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El «promedio nacional» no era la mitad de los alumnos de ese año, sino el percentil 50 de un grupo medido años antes. Contra una fila vieja, casi todos pueden quedar arriba. Al caso se le llamó efecto Lake Wobegon, por un pueblo de ficción donde «todos los niños están arriba del promedio».</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="percentiles"></p>
+      <p class="frase">Un percentil siempre es contra alguien: pregunta de qué fila salió y de cuándo es.</p>
+      <p class="src">Fuentes: <i>Education Week</i>, <a href="https://www.edweek.org/education/normed-tests-skewed-to-find-most-pupils-above-average-a-disputed-study-finds/1987/12">«Normed Tests Skewed To Find Most Pupils 'Above Average,' a Disputed Study Finds»</a> (9 de diciembre de 1987); Richard P. Phelps, <a href="https://nonpartisaneducation.org/Review/Essays/v2n1.htm">«Lake Wobegon, Twenty Years Later»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-percentiles">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El percentil 90 del sábado</h3>
+      <p class="body">Paco reporta: «La espera del sábado a las 9 p. m. está en el percentil 90». Don Juan no sabe si es bueno o malo. ¿Qué quiere decir?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="percentiles" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 6 · VARIANZA ============ -->
+  <article class="concepto" id="varianza" aria-labelledby="t-var">
+    <div class="escena" data-escena="fabrica" data-modo="antes" data-alt="Dos bandas de televisores, San Diego y Japón, pasan por la inspección con la misma tolerancia"></div>
+    <div class="c-head">
+      <p class="eyebrow">6 de 7 · Después de la clase 4</p>
+      <h2 id="t-var">Dos plantas, la misma tolerancia</h2>
+      <p class="caso">Genichi Taguchi y los televisores de Sony · 1979</p>
+      <div class="chips"><span class="chip lime">Varianza</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Sony fabricaba televisores a color en dos plantas: una en <b>San Diego</b>, Estados Unidos, y otra en Japón. Las dos medían la <b>densidad de color</b> de cada aparato contra el mismo objetivo y con la misma tolerancia: <b>objetivo ± 5</b>. Fuera de eso, el aparato se rechazaba.</p>
+        <p>La planta de San Diego casi no rechazaba nada. La de Japón tenía alrededor de 3 de cada 1,000 fuera de tolerancia. En 1979, el diario japonés <i>Asahi</i> comparó las dos plantas, y el ingeniero <b>Genichi Taguchi</b> estudió el caso.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué planta preferían los clientes?</h3>
+      <div class="mc" data-mc="v1"></div>
+    </div>
+
+    <div class="paso locked" data-after="v1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Las dos plantas hacían el mismo modelo y lo medían contra el mismo objetivo.</li>
+        <li>En el reporte de calidad, San Diego salía mejor: casi cero rechazos.</li>
+        <li>Un televisor con el color a 4.9 del objetivo pasa la inspección igual que uno perfecto, pero en la sala de una casa se ve un poco raro.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="v1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿Qué mide un conteo de rechazos?</h3>
+      <p class="body">Para el conteo de rechazados, un aparato a 4.9 del objetivo «pasó» igual que uno perfecto. Para quien lo compra, no: ve los colores un poco raros todos los días. El conteo mira solo el borde; el cliente paga cada unidad de distancia.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="v1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Varianza</h3>
+      <div class="body">
+        <p>Para la <b>varianza</b>, mides qué tan lejos queda cada dato del centro, <b>elevas esa distancia al cuadrado</b> y sacas el promedio. Al elevar al cuadrado, lo lejano pesa mucho: un dato a 4 pesa 16; uno a 1 pesa 1.</p>
+        <p>Seis piezas simuladas. Cada cuadro es la distancia de una pieza al objetivo, elevada al cuadrado. Agranda la última.</p>
+      </div>
+      <div class="viz">
+        <svg id="v-cuad" viewBox="0 0 360 150" role="img" aria-label="Cuadrados cuya área es la distancia al objetivo elevada al cuadrado"></svg>
+        <label class="slider">Distancia de la sexta pieza: <output id="v-dout">1</output><input type="range" id="v-d" min="0" max="8" step="0.5" value="1"></label>
+        <div class="stats"><div class="stat"><small>Varianza</small><span class="big" id="v-var">—</span></div></div>
+        <p class="fine">Las unidades también quedan al cuadrado. Por eso la varianza no se lee en la escala original. Eso lo arregla la siguiente herramienta.</p>
+        <p class="nota-sup">Piezas simuladas.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: la varianza de cada planta, medida contra el objetivo.</span>
+<span class="c"># Tú verificas: un aparato justo en el objetivo aporta 0; uno a 5 aporta 25.</span>
+import numpy as np
+eeuu  = np.array(dist_eeuu)               <span class="c"># distancias al objetivo, una por aparato</span>
+japon = np.array(dist_japon)
+print((eeuu ** 2).mean(), (japon ** 2).mean())   <span class="c"># promedio de distancias al cuadrado</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Varianza</dt><dd>El promedio de las distancias al cuadrado respecto de la media (o de un objetivo).</dd>
+        <dt>Desviación</dt><dd>La distancia de un valor al centro, con signo: −2 está dos unidades abajo.</dd>
+        <dt>Unidades al cuadrado</dt><dd>Si los datos están en centímetros, la varianza está en centímetros cuadrados.</dd>
+        <dt>Función de pérdida de Taguchi</dt><dd>Pérdida = k × (distancia al objetivo)². Su promedio crece con la varianza.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="v1" data-firma-paso="varianza" data-apuesta="v1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Taguchi. ¿Con qué calificas a cada planta?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Con el conteo de rechazos</button>
+        <button type="button" data-dec aria-pressed="false">Con encuestas a clientes</button>
+        <button type="button" data-dec aria-pressed="false">Con la distancia al objetivo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Pasar la tolerancia no basta porque…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-varianza">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Los clientes preferían Japón</h3>
+      <div class="escena" data-escena="fabrica" data-modo="despues" data-alt="Las mismas bandas: los colores de San Diego se reparten parejo y los de Japón se juntan al centro; el letrero termina en clientes: Japón"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="varianza">—</b>. Según el ingeniero Madhav Phadke, en San Diego la densidad de color estaba repartida parejo dentro de objetivo ± 5; en Japón seguía una campana centrada en el objetivo, con alrededor de 0.3 % fuera. Japón producía muchos más aparatos de grado A y menos de grado C. Taguchi usó el caso para defender su idea: medir qué tan lejos del objetivo queda cada aparato, no cuántos se rechazan.</p>
+        <p>Con distancias al cuadrado la diferencia salta: repartidos parejo en ± 5 dan una varianza de unos 8.3; una campana con 0.3 % fuera de ± 5, de unos 2.8. Tres veces menos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Varianza SD</small><span class="big" data-hud="8.3">—</span></div>
+        <div class="stat"><small>Varianza Japón</small><span class="big" data-hud="2.8">—</span></div>
+      </div>
+      <div class="viz">
+        <svg id="v-svg" viewBox="0 0 360 190" role="img" aria-label="Distancia al objetivo de los televisores de cada planta"></svg>
+        <div class="row"><button class="btn" type="button" id="v-tanda">Sacar 20 de cada planta</button></div>
+        <div class="stats">
+          <div class="stat"><small>Fuera · SD</small><span class="big" id="v-fu">0</span></div>
+          <div class="stat"><small>Fuera · Japón</small><span class="big" id="v-fj">0</span></div>
+          <div class="stat"><small>Cerca · SD</small><span class="big" id="v-cu">—</span></div>
+          <div class="stat"><small>Cerca · Japón</small><span class="big" id="v-cj">—</span></div>
+        </div>
+        <p class="nota-sup">Simulación con las formas que describe Phadke. «Cerca» (a menos de 1.7 del objetivo) es un corte elegido para jugar.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Casi cero rechazos no era calidad: en San Diego muchos aparatos quedaban cerca del borde y pasaban. El reporte miraba la orilla; el cliente veía cada aparato.</p>
+      <p class="veredicto" data-veredicto="v1"></p>
+      <p class="veredicto" data-eco-frase="varianza"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> La varianza apareció en la clase 4, en el caso Shipman. Aquí la practicas con otro caso para que el hábito no dependa de uno solo.</span></div>
+      <p class="frase">Pasar la tolerancia no basta: lo lejano cuesta más que lo cercano, y la varianza lo cuenta al cuadrado.</p>
+      <p class="src">Fuentes: Madhav S. Phadke, <i>Quality Engineering Using Robust Design</i> (1989), citado en T. W. Simpson, <a href="https://www.me.psu.edu/simpson/courses/ie466/ie466.robust.handout.PDF">«Robust Design», Penn State IE 466</a>; HKUST, <a href="https://ieda.ust.hk/dfaculty/ajay/courses/ielm317/lecs/robust/robustdesign1.pdf">«Robust Design: An introduction to Taguchi Methods»</a>. La fecha del <i>Asahi</i> (17 de abril de 1979) es la que citan Phadke y Yu-In Wu y Willie Hobbs Moore, <i>Quality Engineering</i> (1985). Las varianzas de 8.3 y 2.8 son cuentas nuestras a partir de esas formas.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-varianza">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Las porciones de carne</h3>
+      <p class="body">Don Juan pesa las porciones de dos taqueros; deben ser de 100 g ± 10. Las de Beto quedan siempre entre 91 y 109, repartidas parejo. Las de Lupe, casi todas entre 97 y 103; una vez sirvió 112. ¿Quién sirve mejor?</p>
+      <div class="mc" data-mc="v2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="varianza" data-bits="15" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 7 · DESVIACIÓN ESTÁNDAR ============ -->
+  <article class="concepto" id="desviacion" aria-labelledby="t-de">
+    <div class="escena" data-escena="bolsa" data-modo="antes" data-alt="Mesa de operaciones en agosto de 2007: la línea se desploma y el medidor sube de 1 a 25 sigmas"></div>
+    <div class="c-head">
+      <p class="eyebrow">7 de 7 · Después de la clase 4</p>
+      <h2 id="t-de">«25 desviaciones estándar»</h2>
+      <p class="caso">David Viniar, de Goldman Sachs · agosto de 2007</p>
+      <div class="chips"><span class="chip lime">Desviación estándar</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuánto me puedo equivocar?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Agosto de 2007. Varios fondos que invertían con modelos matemáticos perdían dinero día tras día. Uno de Goldman Sachs ya había perdido <b>27 %</b> de su valor en lo que iba del año.</p>
+        <p>El director financiero, David Viniar, lo explicó así al <i>Financial Times</i>: «Estábamos viendo movimientos de <b>25 desviaciones estándar</b>, varios días seguidos».</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si los movimientos diarios tuvieran forma de campana, ¿cada cuándo veríamos uno de 25 desviaciones?</h3>
+      <div class="mc" data-mc="s1"></div>
+    </div>
+
+    <div class="paso locked" data-after="s1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía</h3>
+      <ol class="pistas">
+        <li>Muchos modelos de riesgo calculaban qué tan raro es un día suponiendo que los movimientos tienen forma de campana.</li>
+        <li>Viniar no habló de un día, sino de «varios días seguidos»: parecía una racha de mala suerte histórica.</li>
+        <li>No era un solo fondo: varios fondos de modelos matemáticos perdían al mismo tiempo.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="s1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿Imposible, varias veces?</h3>
+      <p class="body">Si los movimientos tuvieran forma de campana, un día de 25 desviaciones sería prácticamente imposible. Pero Viniar dice que vieron varios. O el mundo se volvió loco, o la cuenta suponía algo que no era cierto.</p>
+    </div>
+
+    <div class="paso herramienta locked" data-after="s1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Desviación estándar</h3>
+      <div class="body">
+        <p>La <b>desviación estándar</b> es la raíz cuadrada de la varianza. La raíz deshace el cuadrado y regresa a las unidades originales: pesos, puntos, porcentaje. Dice qué tan lejos de la media cae un dato típico.</p>
+        <p>Con ella se dice «este día se alejó 3 desviaciones». La regla <b>68-95-99.7</b> (68 % a menos de 1 desviación, 95 % a menos de 2, 99.7 % a menos de 3) solo vale si la forma se parece a una campana. Simula dos mercados con el mismo promedio y la misma desviación estándar: uno con forma de campana y otro con colas pesadas.</p>
+      </div>
+      <div class="viz">
+        <svg id="s-svg" viewBox="0 0 360 200" role="img" aria-label="Histogramas de dos mercados simulados con escala logarítmica"></svg>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Campana</span><span><i style="background:var(--coral)"></i>Colas pesadas</span></div>
+        <div class="row"><button class="btn" type="button" id="s-sim">Simular 20,000 días</button></div>
+        <label class="slider">Más lejos que k desviaciones, k = <output id="s-kout">2</output><input type="range" id="s-k" min="1" max="8" step="0.5" value="2"></label>
+        <div class="stats">
+          <div class="stat"><small>Campana</small><span class="big" id="s-n">—</span></div>
+          <div class="stat"><small>Colas pesadas</small><span class="big" id="s-t">—</span></div>
+        </div>
+        <p class="nota-sup">Mercados simulados: «colas pesadas» es una distribución t de Student con 3 grados de libertad, reescalada a la misma desviación estándar.</p>
+      </div>
+<pre><span class="c"># Encargo al asistente: qué proporción de días se alejó más de 4 desviaciones estándar.</span>
+<span class="c"># Tú verificas: con una campana serían unos 6 de cada 100,000; compara con lo que salga.</span>
+import numpy as np
+r = np.loadtxt("rendimientos.csv")        <span class="c"># rendimiento diario, en %</span>
+z = (r - r.mean()) / r.std()              <span class="c"># cuántas desviaciones se aleja cada día</span>
+print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real de días extremos</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Desviación estándar</dt><dd>La raíz cuadrada de la varianza. Está en las mismas unidades que los datos.</dd>
+        <dt>Puntaje z</dt><dd>Cuántas desviaciones estándar se aleja un dato de la media: (dato − media) / desviación estándar.</dd>
+        <dt>Regla 68-95-99.7</dt><dd>Lo que pasa con datos en forma de campana (distribución normal). Con otras formas, los porcentajes cambian.</dd>
+        <dt>Colas pesadas</dt><dd>Una forma con más días extremos de los que tendría una campana con la misma desviación estándar.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="s1" data-firma-paso="desviacion" data-apuesta="s1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diriges riesgos al día siguiente. ¿Qué haces con el modelo?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Revisar la forma y cambiarlo</button>
+        <button type="button" data-dec aria-pressed="false">Nada: fue mala suerte</button>
+        <button type="button" data-dec aria-pressed="false">Subir la desviación y seguir</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de decir «es imposible»…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-desviacion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Más raro que la edad del universo</h3>
+      <div class="escena" data-escena="bolsa" data-modo="despues" data-alt="La misma mesa: el medidor llega a 25 sigmas y el letrero dice una vez cada 10 a la 135 años"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="desviacion">—</b>. Con una campana, un día de 25 desviaciones estándar tiene una probabilidad tan chica que, según la cuenta del economista K. Dowd y coautores (2008), esperarías verlo una vez cada 10<sup>135</sup> años. El universo tiene unos 14,000 millones de años (10<sup>10</sup>).</p>
+        <p>Ver varios seguidos no prueba mala suerte histórica: prueba que la campana era el modelo equivocado para esos mercados.</p>
+      </div>
+      <div class="stats una">
+        <div class="stat"><small>Una vez cada</small><span class="big" data-hud="10^135 años">—</span></div>
+        <div class="stat"><small>Universo</small><span class="big" data-hud="10^10 años">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Una racha de días «imposibles» no es mala suerte repetida: es la prueba de que la cuenta estaba mal hecha. Cuando lo que el modelo llama imposible pasa varias veces, el que falla es el modelo.</p>
+      <p class="veredicto" data-veredicto="s1"></p>
+      <p class="veredicto" data-eco-frase="desviacion"></p>
+      <div class="puente"><span class="ic" aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> La desviación estándar apareció en la clase 4, en el caso Shipman. Aquí la practicas con otro caso para que el hábito no dependa de uno solo.</span></div>
+      <p class="frase">La desviación estándar mide lo típico; antes de decir «imposible», mira la forma.</p>
+      <p class="src">Fuentes: K. Dowd, J. Cotter, C. Humphrey y M. Woods, <a href="https://arxiv.org/abs/1103.5672">«How Unlucky is 25-Sigma?»</a> (2008), que cita la declaración de Viniar al <i>Financial Times</i> del 13 de agosto de 2007; Wikipedia, <a href="https://en.wikipedia.org/wiki/David_Viniar">«David Viniar»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-desviacion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El domingo de la final</h3>
+      <p class="body">El domingo de la final la taquería vendió $18,000. Un día normal vende en promedio $9,000, con una desviación estándar de $1,500. Paco dice: «Son 6 desviaciones: es imposible, alguien capturó mal la caja». ¿Qué le dices?</p>
+      <div class="mc" data-mc="s2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="desviacion" data-bits="20" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 2 · Resumen numérico</footer>
+<script src="arcade.js"></script>
+<script src="celebracion.js" data-tema="N2·T1"></script>
+<script>
+(() => {
+  const R0 = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    m1: { a: 0, opts: [
+      "Piden más: cada platillo extra les cuesta una sexta parte",
+      "Piden menos, por pena con los demás de la mesa",
+      "Se forma un comité de postres que sesiona después del café",
+      "Nada cambia: cada quien pide lo que se le antoja" ],
+      fb: [null, null, "El comité no alcanzó quórum. " + R0, null] },
+    m2: { a: 1, opts: [
+      "Subir el descuento a todos por igual, para cubrir el 40 %",
+      "Probar un mes que cada quien pague lo suyo antes de subir nada",
+      "Prohibir los postres en la comida del personal",
+      "Mandar un memorándum sobre el consumo responsable de salsa" ],
+      fb: ["Con el gasto repartido, cada taco extra le cuesta a quien se lo come solo una parte. Subir el descuento a todos no cambia ese incentivo.", "Eso: con la cuenta dividida, cada taco extra le cuesta a quien se lo come una fracción. Si cada quien paga lo suyo, se ve si el gasto baja.", "El problema no son los postres: es que, repartido entre todos, cualquier extra sale barato para quien lo pide.", "El memorándum se leyó en voz alta. El gasto siguió igual."] },
+    d1: { a: 3, opts: [
+      "El promedio de las 787 tarjetas",
+      "La tarjeta del carnicero con más años de oficio",
+      "La que gane el sorteo entre el gerente y su suplente",
+      "La tarjeta que queda en medio al ordenarlas" ],
+      fb: [null, null, "El sorteo se pospuso para la siguiente junta. " + R0, null] },
+    d2: { a: 2, opts: [
+      "El promedio de los 21 tiempos",
+      "El más rápido, para atraer clientes",
+      "El tiempo de en medio, con los 21 ordenados",
+      "El que marque el reloj de la sala de juntas, que va diez minutos adelantado" ],
+      fb: ["El pedido de 95 minutos jala el promedio hacia arriba: el letrero prometería una espera que casi nadie tiene.", "Ese es un caso extremo, no lo típico: casi nadie lo va a ver.", "Eso: la mediana casi no se entera del día sin luz. Dice lo que espera un cliente típico.", "El reloj sigue adelantado. Los tacos, no."] },
+    o1: { a: 2, opts: [
+      "El precio promedio de lo que se vende",
+      "Cuántos platillos distintos pide cada cliente",
+      "Cuál es el platillo que más se pide",
+      "El que eligió el gerente en la comida de fin de año" ],
+      fb: [null, null, null, "El gerente pidió ensalada. " + R0] },
+    o2: { a: 0, opts: [
+      "Que cuente por platillo o por combo, donde sí hay categorías que se repiten",
+      "Que lo ponga: es la moda, así que es lo típico",
+      "Que redondee a $90 para que se vea mejor",
+      "Que lo someta a votación en el grupo de WhatsApp del personal" ],
+      fb: ["Eso: con importes casi nunca repetidos, una «moda» de 2 en 300 es casualidad. Por platillo o por combo sí hay algo que se repite.", "Salió 2 veces en 300 tickets: no dice nada de lo típico. Casi todos los importes salen una sola vez.", "Redondear no arregla el problema: el número sigue saliendo de 2 tickets en 300.", "Ganó el sticker del taco bailando. El letrero sigue en blanco."] },
+    r1: { a: 1, opts: [
+      "$359,000: si lo publicaron, es lo que pagan",
+      "Todavía no sé: no dice dónde cae la mayoría",
+      "Unos $266,000: justo a la mitad del rango",
+      "Lo que marque la ruleta de la junta de planeación" ],
+      fb: [null, null, null, "La ruleta está en mantenimiento. " + R0] },
+    r2: { a: 3, opts: [
+      "Publicarlo así: los dos números son verdad",
+      "Publicar solo $20,000, para atraer más gente",
+      "Pedirle al encargado que escriba el anuncio en la junta del lunes",
+      "Publicar el rango y decir cuánto gana la mayoría al entrar" ],
+      fb: ["Es verdad, pero quien lea $20,000 va a esperar algo que casi nadie gana: solo el encargado.", "Sería engañoso: nadie entra ganando eso.", "El encargado propuso subir su propio sueldo en el anuncio.", "Eso: el rango marca los límites; decir cuánto gana la mayoría dice dónde va a caer quien entre."] },
+    p1: { a: 3, opts: [
+      "Exactamente 25, por definición de promedio",
+      "Solo los que entreguen el reporte en carpeta azul",
+      "Alrededor de la mitad, como en cualquier promedio",
+      "Casi todos" ],
+      fb: [null, "El manual de carpetas no dice nada de promedios. " + R0, null, null] },
+    p2: { a: 1, opts: [
+      "Que el 90 % de los clientes salió contento",
+      "Que el 90 % de los clientes esperó eso o menos, y el 10 % esperó más",
+      "Que esperaron 90 minutos",
+      "Que la junta del sábado duró el 90 % del turno" ],
+      fb: ["El percentil no dice nada de si salieron contentos: solo ordena los tiempos de espera.", "Eso: es un punto de corte de la fila de esperas. Falta saber cuánto es ese tiempo y contra qué sábados se compara.", "El percentil no es el tiempo: dice qué parte de la fila queda en o debajo de ese tiempo.", "La junta sí duró eso. Pero no es lo que dice Paco."] },
+    v1: { a: 1, opts: [
+      "San Diego: casi no rechazaba ningún aparato",
+      "Japón, aunque rechazaba más",
+      "Ninguna: las dos cumplían la misma tolerancia",
+      "La que pegó más carteles de «Calidad primero»" ],
+      fb: [null, null, null, "Los carteles no cambian el color de la pantalla. " + R0] },
+    v2: { a: 2, opts: [
+      "Beto: nunca se sale de la tolerancia",
+      "Ninguno: Lupe se salió una vez",
+      "Lupe: sus porciones quedan mucho más cerca de 100 g",
+      "El que gane el concurso de quién pesa más rápido" ],
+      fb: ["Beto pasa siempre, pero muchas veces queda cerca de 91 o de 109: el cliente lo nota.", "Una vez fuera no hace peor a Lupe: casi todo lo suyo queda pegado a 100 g.", "Eso: con distancias al cuadrado, lo de Lupe pesa mucho menos. Su varianza es más chica aunque una vez se haya pasado.", "Ganó Beto. Las porciones siguieron disparejas."] },
+    s1: { a: 2, opts: [
+      "Una vez cada 100,000 años, más o menos",
+      "Cada trimestre, justo antes del informe a accionistas",
+      "Casi nunca: menos que una vez en la edad del universo",
+      "Una vez cada pocos años, en días de pánico" ],
+      fb: [null, "El calendario de juntas no mueve los mercados. " + R0, null, null] },
+    s2: { a: 0, opts: [
+      "Que lo compare con otros días de final antes de culpar a la caja",
+      "Que tiene razón: 6 desviaciones no pasan",
+      "Que borre ese día del reporte",
+      "Que pida una auditoría al comité de auditorías del comité" ],
+      fb: ["Eso: un día de final no se parece a un día normal. Antes de llamarlo imposible, mira la forma y compáralo con días parecidos.", "Solo sería casi imposible si las ventas tuvieran forma de campana y ese día fuera como cualquier otro.", "Borrarlo esconde justo el día que más vendió.", "El comité del comité pidió una prórroga."] },
+  };
+  // ---------- motor común del formato con suspenso ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n, d = 0) => Number(n).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const REDUCIR = window.REDUCIR;
+  const LETRA = "ABCDE";
+  // Las opciones que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i] || REGISTRADA}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(":scope > .cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.inert = false;
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+      p.dispatchEvent(new CustomEvent("desbloqueado"));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.inert = true;
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- avance y bits ----------
+  const terminados = new Set();
+  const TOTAL = $$("[data-terminar]").length;
+  let bits = 0;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso"));
+    bits += +(b.dataset.bits || 10);
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL} · ${bits} bits`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+  $("#avance").textContent = `0 de ${TOTAL}`;
+  const alDesbloquear = (sel, fn) => { const p = $(sel); if (p) p.addEventListener("desbloqueado", fn, { once: true }); };
+  async function vsGolpe(vs, ganador) {
+    if (!vs) return;
+    await new Promise((r) => setTimeout(r, 500));
+    await golpe($(".vsx", vs), { alto: 26, escena: { sacudir: () => vs.animate && vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    if (ganador) ganador.classList.add("win");
+  }
+
+  const medianaDe = (a) => { const o = a.slice().sort((p, q) => p - q), n = o.length; return n % 2 ? o[(n - 1) / 2] : (o[n / 2 - 1] + o[n / 2]) / 2; };
+  const normal01 = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  // ---------- 1 · media: la mesa y la balanza (cuentas simuladas) ----------
+  const BASE = [37, 34, 41, 30, 43, 39], POSTRE = 20;
+  let pedidos = BASE.slice();
+  const shek = (v) => "₪" + (Math.round(v * 10) / 10).toLocaleString("es-MX", { maximumFractionDigits: 1 });
+  function pintarM() {
+    const svg = $("#m-mesa"); svg.replaceChildren();
+    const L = 40, Rr = 350, T0 = 14, Bt = 160, Y = (v) => Bt - (v / 80) * (Bt - T0), w = (Rr - L) / 6;
+    [0, 20, 40, 60, 80].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); const t = sv("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "₪" + v; });
+    pedidos.forEach((v, i) => {
+      const x = L + i * w + 8, base = BASE[i];
+      sv("rect", { x, y: Y(base), width: w - 16, height: Bt - Y(base), fill: i === 0 ? css("--tq-comal") : css("--tq-anil") }, svg);
+      if (v > base) sv("rect", { x, y: Y(v), width: w - 16, height: Y(base) - Y(v), fill: css("--tq-salsa") }, svg);
+      const t = sv("text", { x: x + (w - 16) / 2, y: Bt + 16, "text-anchor": "middle", "font-size": 11, fill: i === 0 ? css("--ink") : css("--muted"), "font-weight": i === 0 ? 700 : 400, "font-family": "Inter" }, svg); t.textContent = i === 0 ? "tú" : "C" + (i + 1);
+    });
+    const m = pedidos.reduce((a, b) => a + b, 0) / pedidos.length;
+    sv("line", { x1: L, x2: Rr, y1: Y(m), y2: Y(m), stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+    const t = sv("text", { x: Rr, y: Y(m) - 5, "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = "media " + shek(m);
+    const tl = sv("text", { x: (L + Rr) / 2, y: Bt + 34, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); tl.textContent = "lo que pidió cada comensal (rojo: postres)";
+    hud($("#m-tuyo"), shek(pedidos[0])); hud($("#m-div"), shek(m)); hud($("#m-sub"), shek(Math.max(0, pedidos[0] - m)));
+    $("#m-yo").disabled = pedidos[0] > BASE[0]; $("#m-todos").disabled = pedidos.every((v, i) => v > BASE[i]);
+  }
+  $("#m-yo").onclick = () => { pedidos[0] = BASE[0] + POSTRE; pintarM(); };
+  $("#m-todos").onclick = () => { pedidos = BASE.map((v) => v + POSTRE); pintarM(); };
+  $("#m-rei").onclick = () => { pedidos = BASE.slice(); pintarM(); };
+  pintarM();
+  const CUENTAS = [34, 41, 30, 43, 37];
+  function balanza() {
+    const x6 = +$("#m-x").value; $("#m-xout").textContent = "₪" + x6;
+    const v = [...CUENTAS, x6], m = v.reduce((a, b) => a + b, 0) / v.length;
+    hud($("#m-media"), shek(m)); hud($("#m-cerca"), shek(Math.max(0, x6 - m)));
+    const svg = $("#m-bal"); svg.replaceChildren();
+    const L = 20, Rr = 340, X = (c) => L + (c / 160) * (Rr - L);
+    sv("rect", { x: L, y: 78, width: Rr - L, height: 6, fill: css("--tq-madera") }, svg);
+    [0, 40, 80, 120, 160].forEach((c) => { const t = sv("text", { x: X(c), y: 140, "text-anchor": "middle", "font-size": 12, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "₪" + c; });
+    const cuenta = {};
+    v.forEach((c, i) => { const k = Math.round(X(c) / 9); cuenta[k] = (cuenta[k] || 0) + 1; const h = cuenta[k];
+      sv("rect", { x: X(c) - 4, y: 78 - h * 11, width: 8, height: 9, fill: i === 5 ? css("--tq-salsa") : css("--tq-anil"), rx: 1 }, svg); });
+    sv("polygon", { points: `${X(m)},86 ${X(m) - 11},112 ${X(m) + 11},112`, fill: css("--tq-comal") }, svg);
+    const t = sv("text", { x: X(m), y: 126, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = "media";
+  }
+  $("#m-x").addEventListener("input", balanza); balanza();
+
+  // ---------- 2 · mediana: papelitos del frasco de dulces (simulados) ----------
+  const FRASCO = [212, 245, 255, 262, 268, 279, 284, 288, 295, 296, 301, 310, 318, 330, 340];
+  const revueltas = FRASCO.slice().sort(() => Math.random() - 0.5);
+  const fila = [];
+  const cajaD = $("#d-caja"), filaD = $("#d-fila"), fbD = $("#d-fb");
+  const prom = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const MED = (FRASCO.length - 1) / 2;
+  function pintarD() {
+    cajaD.replaceChildren(...revueltas.filter((v) => !fila.includes(v)).map((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "tarjeta"; b.textContent = fmt(v); b.setAttribute("aria-label", `Papelito de ${v} dulces`);
+      b.onclick = () => tomar(v, b); return b;
+    }));
+    const broma = +$("#d-b").value * 1000;
+    const vis = broma ? [...fila, broma].sort((p, q) => p - q) : fila;
+    filaD.replaceChildren(...vis.map((v, i) => { const s = document.createElement("span"); s.className = "tarjeta" + (v === broma && broma ? " broma" : ""); s.textContent = fmt(v);
+      if (fila.length === FRASCO.length && (broma ? (i === MED || i === MED + 1) : i === MED)) s.classList.add("enmedio"); return s; }));
+    if (fila.length === FRASCO.length) {
+      const datos = broma ? [...FRASCO, broma] : FRASCO;
+      hud($("#d-prom"), fmt(prom(datos))); hud($("#d-med"), fmt(medianaDe(datos)));
+    }
+  }
+  function tomar(v, b) {
+    const min = Math.min(...revueltas.filter((x) => !fila.includes(x)));
+    if (v !== min) { b.classList.remove("temblor"); void b.offsetWidth; b.classList.add("temblor"); fbD.hidden = false; fbD.className = "fb bad"; fbD.innerHTML = "<b>Ese todavía no.</b>Busca el más chico de los que quedan en la caja."; return; }
+    fila.push(v); fbD.hidden = true; if (fila.length >= 4 && fila.length < FRASCO.length) $("#d-resto").hidden = false;
+    if (fila.length === FRASCO.length) terminarD(); pintarD();
+  }
+  function terminarD() {
+    $("#d-resto").hidden = true; $("#d-b").disabled = false;
+    fbD.hidden = false; fbD.className = "fb ok"; fbD.innerHTML = "<b>Fila completa.</b>El de en medio es el octavo: deja 7 de cada lado. Ahora agrega un papelito de broma y compara.";
+  }
+  $("#d-resto").onclick = () => { FRASCO.forEach((v) => { if (!fila.includes(v)) fila.push(v); }); terminarD(); pintarD(); };
+  $("#d-b").addEventListener("input", () => { const b = +$("#d-b").value; $("#d-bout").textContent = b ? fmt(b * 1000) + " dulces" : "ninguno"; pintarD(); });
+  pintarD();
+
+  // ---------- 3 · moda: tickets de la tiendita (simulados) ----------
+  const PLAT = [["Torta", 0.55], ["Agua", 0.15], ["Fruta", 0.1], ["Galletas", 0.08], ["Jugo", 0.07], ["Otros", 0.05]];
+  const cuentaO = PLAT.map(() => 0); let ticketsO = 0;
+  const barrasO = $("#o-barras");
+  barrasO.innerHTML = PLAT.map(([n]) => `<div class="b"><span>${n}</span><span class="pista"><i></i></span><b>0</b></div>`).join("");
+  function sacarPlat() { let u = Math.random(); for (let i = 0; i < PLAT.length; i++) { u -= PLAT[i][1]; if (u < 0) return i; } return 0; }
+  function pintarO() {
+    const max = Math.max(1, ...cuentaO), top = cuentaO.indexOf(Math.max(...cuentaO));
+    $$(".b", barrasO).forEach((row, i) => { $("i", row).style.width = (cuentaO[i] / max * 100) + "%"; $("b", row).textContent = fmt(cuentaO[i]); row.classList.toggle("top", ticketsO > 0 && i === top); });
+    hud($("#o-n"), fmt(ticketsO)); $("#o-top").textContent = ticketsO ? PLAT[top][0] : "—";
+  }
+  $("#o-diez").onclick = () => { for (let k = 0; k < 10; k++) { cuentaO[sacarPlat()]++; ticketsO++; } if (ticketsO >= 30) $("#o-mil").disabled = false; pintarO(); };
+  $("#o-mil").onclick = () => { for (let k = 0; k < 1000; k++) { cuentaO[sacarPlat()]++; ticketsO++; } pintarO(); };
+  pintarO();
+  const COLS = {
+    platillo: { filas: [["Torta", 55], ["Agua", 15], ["Fruta", 10], ["Galletas", 8], ["Jugo", 7], ["Otros", 5]], fb: "Una moda clara: la torta. Esta sí sirve para decidir qué conservar." },
+    importe: { filas: [["$13.50", 1], ["$17.00", 1], ["$21.50", 1], ["$24.00", 2], ["$26.50", 1], ["$29.00", 1], ["$33.50", 1], ["$38.00", 1], ["$42.50", 1], ["$47.00", 1]], fb: "Casi todos los importes salen una vez; el «más repetido» salió dos. Esa moda es casualidad, no información. Habría que agrupar en intervalos." },
+    hora: { filas: [["7 a 8 h", 6], ["8 a 9 h", 4], ["10 a 11 h", 23], ["11 a 12 h", 7], ["13 a 14 h", 21], ["14 a 15 h", 5]], fb: "Dos picos casi iguales: el recreo y la salida. Decir «la hora típica es de 10 a 11» esconde la mitad de la historia: hay dos modas." },
+  };
+  function pintarCol(k) {
+    $$("[data-col]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.col === k)));
+    const f = COLS[k].filas, max = Math.max(...f.map((r) => r[1]));
+    $("#o-col").innerHTML = f.map(([n, c]) => `<div class="b${c === max ? " top" : ""}"><span>${n}</span><span class="pista"><i style="width:${(c / max) * 100}%"></i></span><b>${c}</b></div>`).join("");
+    $("#o-colfb").textContent = COLS[k].fb;
+  }
+  $$("[data-col]").forEach((b) => (b.onclick = () => pintarCol(b.dataset.col))); pintarCol("platillo");
+
+  // ---------- 4 · rango: dos empresas (simuladas) ----------
+  const MINS = 173300;
+  const A = [173300, 174000, 175500, 176000, 177200, 178000, 179500, 180000, 181000, 182500, 183000, 184500, 186000, 187000, 188500, 190000, 192000, 194000, 196500, 199000, 202000, 206000, 211000, 218000, 359000];
+  const B = Array.from({ length: 25 }, (_, i) => Math.round((MINS + (i / 24) * (359000 - MINS)) / 100) * 100);
+  let ultA = null, ultB = null;
+  function pintarR() {
+    const maxA = +$("#r-m").value; $("#r-mout").textContent = "$" + fmt(maxA);
+    const a = A.slice(0, -1).concat(maxA);
+    const svg = $("#r-svg"); svg.replaceChildren();
+    const L = 18, Rr = 342, X = (s) => L + ((s - 170000) / 192000) * (Rr - L);
+    const filaR = (datos, y, nombre, ult) => {
+      const t = sv("text", { x: L, y: y - 26, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg);
+      t.textContent = `${nombre} · rango $${fmt(Math.max(...datos) - Math.min(...datos))}`;
+      sv("line", { x1: X(Math.min(...datos)), x2: X(Math.max(...datos)), y1: y, y2: y, stroke: css("--line"), "stroke-width": 8, "stroke-linecap": "round" }, svg);
+      const usados = {};
+      datos.forEach((s) => { const k = Math.round(X(s) / 7); usados[k] = (usados[k] || 0) + 1; const dy = (usados[k] - 1) * 7;
+        sv("rect", { x: X(s) - 3, y: y - 3 - dy, width: 6, height: 6, fill: s === ult ? css("--tq-comal") : css("--tq-anil"), rx: 1 }, svg); });
+      const med = medianaDe(datos);
+      sv("line", { x1: X(med), x2: X(med), y1: y + 8, y2: y + 16, stroke: css("--coral"), "stroke-width": 2 }, svg);
+      const der = X(med) > 200; const m = sv("text", { x: X(med) + (der ? -4 : 4), y: y + 18, "text-anchor": der ? "end" : "start", "font-size": 11, fill: css("--coral"), "font-family": "Inter" }, svg); m.textContent = `la mitad gana menos de $${fmt(med)}`;
+    };
+    filaR(a, 52, "Empresa A", ultA); filaR(B, 128, "Empresa B", ultB);
+    [180000, 270000, 360000].forEach((s) => { const t = sv("text", { x: X(s), y: 166, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "$" + fmt(s / 1000) + " mil"; });
+    return a;
+  }
+  $("#r-m").addEventListener("input", pintarR);
+  $("#r-azar").onclick = () => { const a = pintarR(); ultA = a[Math.floor(Math.random() * a.length)]; ultB = B[Math.floor(Math.random() * B.length)]; hud($("#r-a"), "$" + fmt(ultA)); hud($("#r-b"), "$" + fmt(ultB)); pintarR(); };
+  pintarR();
+
+  // ---------- 5 · percentiles: la fila vieja (simulada) ----------
+  const VIEJA = Array.from({ length: 100 }, (_, i) => 50 + 10 * (function () {
+    const p = (i + 0.5) / 100; const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    if (p < 0.02425) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if (p > 1 - 0.02425) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    const q = p - 0.5, r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  })());
+  const RUIDO = Array.from({ length: 100 }, () => normal01() * 2);
+  const medVieja = medianaDe(VIEJA);
+  const pctDe = (f, s) => (f.filter((x) => x <= s).length / f.length) * 100;
+  function pintarP() {
+    const anos = +$("#p-a").value; $("#p-aout").textContent = anos;
+    const hoy = VIEJA.map((x, i) => x + anos * 1.5 + (anos ? RUIDO[i] : 0));
+    hud($("#p-arriba"), hoy.filter((x) => x > medVieja).length + " %");
+    const s = +$("#p-s").value; $("#p-sout").textContent = s;
+    hud($("#p-pv"), "pct " + Math.round(pctDe(VIEJA, s))); hud($("#p-ph"), "pct " + Math.round(pctDe(hoy, s)));
+    const svg = $("#p-svg"); svg.replaceChildren();
+    const L = 14, Rr = 346, X = (v) => L + ((v - 20) / 70) * (Rr - L);
+    const tira = (datos, y, nombre, col) => {
+      const t = sv("text", { x: L, y: y - 30, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = nombre;
+      const usados = {};
+      datos.forEach((v) => { const k = Math.round(X(v) / 6); usados[k] = (usados[k] || 0) + 1; const dy = (usados[k] - 1) * 5;
+        sv("rect", { x: X(v) - 2.5, y: y - dy, width: 5, height: 4, fill: v > medVieja ? col : css("--tq-pared") }, svg); });
+    };
+    tira(VIEJA, 62, "Fila de referencia", css("--tq-anil"));
+    tira(hoy, 148, `Alumnos de hoy (${anos} años después)`, css("--tq-comal"));
+    sv("line", { x1: X(medVieja), x2: X(medVieja), y1: 26, y2: 160, stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+    const m = sv("text", { x: X(medVieja) + 4, y: 176, "font-size": 11, fill: css("--coral"), "font-family": "Inter" }, svg); m.textContent = "la mitad de la fila vieja";
+    sv("line", { x1: X(s), x2: X(s), y1: 70, y2: 82, stroke: css("--ink"), "stroke-width": 2 }, svg);
+    const tu = sv("text", { x: X(s), y: 94, "text-anchor": "middle", "font-size": 11, fill: css("--ink"), "font-family": "Inter" }, svg); tu.textContent = "tú";
+  }
+  $("#p-a").addEventListener("input", pintarP); $("#p-s").addEventListener("input", pintarP); pintarP();
+
+  // ---------- 6 · varianza: cuadros (herramienta) y bandas (revelación) ----------
+  function cuadros() {
+    const d6 = +$("#v-d").value; $("#v-dout").textContent = d6.toLocaleString("es-MX");
+    const ds = [-1, 0, 2, 3, -0.5, d6], v = ds.reduce((s, d) => s + d * d, 0) / ds.length;
+    hud($("#v-var"), v.toLocaleString("es-MX", { maximumFractionDigits: 2 }) + " u²");
+    const svg = $("#v-cuad"); svg.replaceChildren();
+    let x = 10; const k = 14;
+    ds.forEach((d, i) => { const lado = Math.max(2, Math.abs(d) * k); const ultimo = i === ds.length - 1;
+      sv("rect", { x, y: 120 - Math.min(110, lado), width: Math.min(110, lado), height: Math.min(110, lado), fill: ultimo ? css("--tq-salsa") : css("--tq-anil"), opacity: 0.85 }, svg);
+      const t = sv("text", { x: x + Math.min(110, lado) / 2, y: 138, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = (d * d).toLocaleString("es-MX");
+      x += Math.min(110, lado) + 10; });
+  }
+  $("#v-d").addEventListener("input", cuadros); cuadros();
+  const vU = [], vJ = [];
+  const unif = () => (Math.random() * 2 - 1) * 5, campana = () => normal01() * (5 / 3);
+  function pintarV() {
+    const svg = $("#v-svg"); svg.replaceChildren();
+    const L = 14, Rr = 346, X = (d) => L + ((d + 7) / 14) * (Rr - L);
+    sv("rect", { x: X(-5), y: 18, width: X(5) - X(-5), height: 150, fill: css("--tq-vacio"), opacity: 0.6 }, svg);
+    sv("line", { x1: X(0), x2: X(0), y1: 18, y2: 168, stroke: css("--lime"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+    [-5, 0, 5].forEach((d) => { const t = sv("text", { x: X(d), y: 184, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = d === 0 ? "objetivo" : (d > 0 ? "+5" : "−5"); });
+    const banda = (datos, y, nombre) => {
+      const t = sv("text", { x: L, y: y - 46, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = nombre;
+      const usados = {};
+      datos.slice(-200).forEach((d) => { const k = Math.round(X(d) / 7); usados[k] = (usados[k] || 0) + 1; const dy = Math.min(40, (usados[k] - 1) * 5);
+        const fuera = Math.abs(d) > 5, cerca = Math.abs(d) < 5 / 3;
+        sv("rect", { x: X(Math.max(-7, Math.min(7, d))) - 3, y: y - dy, width: 6, height: 4, fill: fuera ? css("--tq-salsa") : cerca ? css("--tq-comal") : css("--tq-anil") }, svg); });
+    };
+    banda(vU, 86, "San Diego"); banda(vJ, 158, "Japón");
+    const fuera = (a) => a.filter((d) => Math.abs(d) > 5).length, cerca = (a) => (a.length ? pct(a.filter((d) => Math.abs(d) < 5 / 3).length / a.length, 0) : "—");
+    hud($("#v-fu"), fmt(fuera(vU))); hud($("#v-fj"), fmt(fuera(vJ))); hud($("#v-cu"), cerca(vU)); hud($("#v-cj"), cerca(vJ));
+  }
+  $("#v-tanda").onclick = () => { for (let i = 0; i < 20; i++) { vU.push(unif()); vJ.push(campana()); } pintarV(); };
+  pintarV();
+
+  // ---------- 7 · desviación estándar: campana contra colas pesadas (simulados) ----------
+  const erfc = (x) => { const z = Math.abs(x), t = 1 / (1 + 0.5 * z); const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? r : 2 - r; };
+  const colaNormal = (k) => erfc(k / Math.SQRT2);
+  const tStudent3 = () => { let s = 0; for (let i = 0; i < 3; i++) { const z = normal01(); s += z * z; } return normal01() / Math.sqrt(s / 3) / Math.sqrt(3); };
+  let sN = [], sT = [];
+  function pintarS() {
+    const k = +$("#s-k").value; $("#s-kout").textContent = k.toLocaleString("es-MX");
+    const svg = $("#s-svg"); svg.replaceChildren();
+    const L = 34, Rr = 352, T0 = 10, Bt = 176, X = (z) => L + ((z + 9) / 18) * (Rr - L), Y = (c) => Bt - (Math.log10(1 + c) / Math.log10(1 + 10000)) * (Bt - T0);
+    [1, 10, 100, 1000, 10000].forEach((c) => { sv("line", { x1: L, x2: Rr, y1: Y(c), y2: Y(c), stroke: css("--line") }, svg); const t = sv("text", { x: L - 4, y: Y(c) + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = c >= 1000 ? (c / 1000) + " mil" : c; });
+    [-8, -4, 0, 4, 8].forEach((z) => { const t = sv("text", { x: X(z), y: 192, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = z; });
+    sv("rect", { x: L, y: T0, width: X(-k) - L, height: Bt - T0, fill: css("--coral-soft"), opacity: 0.6 }, svg);
+    sv("rect", { x: X(k), y: T0, width: Rr - X(k), height: Bt - T0, fill: css("--coral-soft"), opacity: 0.6 }, svg);
+    const hist = (datos, col, off) => { if (!datos.length) return; const c = {}; datos.forEach((z) => { const b = Math.max(-9, Math.min(8.5, Math.floor(z * 2) / 2)); c[b] = (c[b] || 0) + 1; });
+      Object.keys(c).forEach((b) => { const x = X(+b) + off, h = Bt - Y(c[b]); sv("rect", { x, y: Bt - h, width: 3.6, height: h, fill: col }, svg); }); };
+    hist(sN, css("--teal"), 0.5); hist(sT, css("--coral"), 4.4);
+    sv("line", { x1: L, x2: Rr, y1: Bt, y2: Bt, stroke: css("--muted") }, svg);
+    const t = sv("text", { x: Rr, y: T0 + 10, "text-anchor": "end", "font-size": 10, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = sN.length ? "días por intervalo (escala logarítmica)" : "Simula para ver los días";
+    const cuenta = (a) => a.filter((z) => Math.abs(z) > k).length;
+    if (sN.length) { hud($("#s-n"), `${fmt(cuenta(sN))} días`); hud($("#s-t"), `${fmt(cuenta(sT))} días`); }
+    else { hud($("#s-n"), `${(colaNormal(k) * 20000).toLocaleString("es-MX", { maximumFractionDigits: 1 })} esp.`); $("#s-t").textContent = "—"; delete $("#s-t").dataset.v; }
+  }
+  $("#s-sim").onclick = () => { sN = Array.from({ length: 20000 }, normal01); sT = Array.from({ length: 20000 }, tStudent3); pintarS(); };
+  $("#s-k").addEventListener("input", pintarS); pintarS();
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

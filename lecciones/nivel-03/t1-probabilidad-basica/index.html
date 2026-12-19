@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 3 · Probabilidad básica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N3 · Probabilidad básica, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+/* ===== propios de Probabilidad básica ===== */
+.par{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:360px;margin:12px auto 0;background:var(--tq-noche);padding:8px;border-radius:6px}
+.par span{font-family:var(--mono);font-size:12px;text-align:center;padding:8px 0;border-radius:3px;background:var(--tq-vacio);color:var(--tq-crema-suave);white-space:nowrap}
+.par span.si{background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:700}
+.par span.doble{outline:2px solid var(--tq-salsa);outline-offset:-2px}
+.casitas.dias{margin:12px auto 0;max-width:300px;background:var(--tq-noche);padding:8px;border-radius:6px}
+.casitas.dias i.ab{background:var(--tq-anil)}
+.casitas.dias i.ll{background:var(--tq-vidrio)}
+.casitas.dias i.pa{background:var(--tq-comal)}
+#c-sim{margin-top:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 3 · Probabilidad básica<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 3 · Apostar con incertidumbre</p>
+    <h1>Nivel 3 · Probabilidad básica</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#evento"><span class="when antes">ANTES</span><span class="what"><b>Evento</b><span>La apuesta del caballero · 1654</span></span><span class="min" data-min="evento">~10 min</span></a>
+        <a href="#complemento"><span class="when antes">ANTES</span><span class="what"><b>Complemento</b><span>La segunda apuesta · 1654</span></span><span class="min" data-min="complemento">~15 min</span></a>
+        <a href="#clase5" aria-label="Clase 5, viernes 5 de marzo"><span class="when clase">CLASE 5</span><span class="what"><b>¿Azar o descubrimiento?</b><span>Vie 5 mar · Semmelweis y Sally Clark</span></span><span class="min">3 h</span></a>
+        <a href="#independencia"><span class="when despues">DESPUÉS</span><span class="what"><b>Independencia</b><span>1 en 12 millones · 1964</span></span><span class="min" data-min="independencia">~15 min</span></a>
+        <a href="#condicional"><span class="when despues">DESPUÉS</span><span class="what"><b>Probabilidad condicional</b><span>El positivo · 2007</span></span><span class="min" data-min="condicional">~15 min</span></a>
+      </div>
+      <p class="fine" id="clase5">Antes de la clase practicas lo que la clase da por sabido. Independencia y probabilidad condicional se nombran en clase con Sally Clark; aquí las practicas después con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · EVENTO ============ -->
+  <article class="concepto" id="evento" aria-labelledby="t-evento">
+    <div class="escena" data-escena="paris" data-modo="antes" data-alt="Salón de París de noche, 1654: el caballero tira cuatro dados junto a una vela"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Antes de la clase 5</p>
+      <h2 id="t-evento">La apuesta del caballero</h2>
+      <p class="caso">París, 1654</p>
+      <div class="chips"><span class="chip lime">Evento</span><span class="chip">~10 min</span><span class="chip">Hábito: ¿qué mide este número?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>París, 1654. <b>Antoine Gombaud</b>, el «caballero de Méré», escritor y jugador, pasa las noches en las mesas de juego. Su apuesta favorita es sencilla: tira un dado <b>cuatro veces</b> y apuesta, a la par, a que saldrá <b>al menos un seis</b>.</p>
+        <p>«A la par» quiere decir que, si gana, cobra lo mismo que pagaría si pierde. Así que solo le conviene si gana más de la mitad de las veces.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué tan seguido gana esa apuesta?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que pensaba el caballero</h3>
+      <ol class="pistas">
+        <li>Su cuenta: un seis sale 1 de cada 6 veces; en 4 tiros, <b>4 × 1/6 = 2/3</b>.</li>
+        <li>Llevaba años jugándola, y en París cada vez menos gente quería apostar contra él.</li>
+        <li>Un dado no tiene memoria: cada tiro es 1 de 6, pase lo que pase en los otros.</li>
+      </ol>
+      <p class="body">Pista 4: tira tú. Lanza cuatro dados y marca si ganó el caballero. Hazlo unas cuantas veces.</p>
+      <div class="viz">
+        <div class="dice" id="e-dados" aria-live="polite"></div>
+        <div class="row" style="justify-content:center"><button class="btn" id="e-tirar" type="button">Tirar 4 dados</button></div>
+        <div class="row" id="e-marca" hidden style="justify-content:center">
+          <span style="font-weight:600">¿Ganó?</span>
+          <button class="btn ghost" type="button" data-gano="1">Sí</button>
+          <button class="btn ghost" type="button" data-gano="0">No</button>
+        </div>
+        <p class="fb" id="e-fb" hidden></p>
+        <div class="stats">
+          <div class="stat"><small>Tus tiradas</small><span class="big" id="e-tus">0</span></div>
+          <div class="stat"><small>Ganó</small><span class="big" id="e-gan">0</span></div>
+        </div>
+        <span class="simu">Tiradas al azar, pero pocas: no alcanzan para saber el porcentaje.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Su cuenta no cierra</h3>
+      <div class="body">
+        <p>Con la misma regla, 6 tiros darían 6 × 1/6 = 100 %, y 7 tiros, más de 100 %. Ningún dado garantiza un seis.</p>
+        <p>Entonces 2/3 está mal. ¿Por cuánto? Si en realidad gana menos de la mitad, cada apuesta a la par le cuesta dinero.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Evento</h3>
+      <div class="body">
+        <p>Un <b>evento</b> es una regla que cada resultado cumple o no cumple. La probabilidad es la parte de los resultados que la cumplen. Antes de contar, escribe la regla.</p>
+        <p>Pruébalo con <b>dos</b> dados: hay 6 × 6 = 36 resultados. Elige una regla y mira cuáles la cumplen.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Regla">
+          <button type="button" data-regla="seis" aria-pressed="true">Al menos un 6</button>
+          <button type="button" data-regla="siete" aria-pressed="false">Suman 7</button>
+          <button type="button" data-regla="doble" aria-pressed="false">Dobles</button>
+        </div>
+        <div class="par" id="e-par" role="img" aria-label="Los 36 resultados de dos dados; resaltados los que cumplen la regla"></div>
+        <div class="stats">
+          <div class="stat"><small>Cumplen</small><span class="big" id="e-cumplen">—</span></div>
+          <div class="stat"><small>Probabilidad</small><span class="big" id="e-prob">—</span></div>
+        </div>
+        <p class="fine" id="e-nota"></p>
+        <span class="simu">Dos dados, no los cuatro del caballero.</span>
+      </div>
+<pre><span class="c"># Delegas el conteo al asistente; tú revisas que la regla sea la tuya.</span>
+from itertools import product
+tiradas = list(product(range(1, 7), repeat=2))   <span class="c"># 36 resultados</span>
+evento  = [t for t in tiradas if 6 in t]          <span class="c"># la regla: al menos un 6</span>
+print(len(evento), len(evento) / len(tiradas))    <span class="c"># 11  0.305…, no 12/36</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Resultado</dt><dd>Una sola forma en que puede salir el experimento, por ejemplo (2, 6).</dd>
+        <dt>Espacio muestral</dt><dd>La lista de todos los resultados posibles: con dos dados, 36.</dd>
+        <dt>Evento</dt><dd>Los resultados que cumplen tu regla. Si todos son igual de probables, su probabilidad es cuántos cumplen entre cuántos hay.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="evento" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el caballero. ¿Cómo sigues apostando?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">A la par, como siempre</button>
+        <button type="button" data-dec aria-pressed="false">Pago doble si pierdo</button>
+        <button type="button" data-dec aria-pressed="false">Ya no la juego</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de calcular una probabilidad…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-evento">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>671 de 1,296</h3>
+      <div class="escena" data-escena="paris" data-modo="despues" data-alt="El mismo salón: tras cada tirada aparece el letrero gana 51.8 por ciento"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="evento">—</b>. Cuatro dados tienen 6 × 6 × 6 × 6 = 1,296 resultados posibles. Los que traen al menos un seis son 671.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Su cuenta</small><span class="big" data-hud="66.7 %">—</span></div>
+        <div class="stat"><small>Real</small><span class="big" data-hud="51.8 %">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El caballero sí ganaba, pero apenas: 51.8 %, no 2/3. Ganaba poco por apuesta y apostaba mucho. Si hubiera pagado doble al perder, con su cuenta de 2/3 habría quedado a mano; con el 51.8 % real, habría perdido en promedio unos 45 centavos por cada peso apostado.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que llevara años ganando no confirmaba su 2/3. Ganar a la larga también encaja con 51.8 %: para distinguir 52 % de 67 % en la mesa hacen falta cientos de apuestas anotadas, y nadie las anotaba.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="evento"></p>
+      <p class="frase">Antes de calcular una probabilidad, escribe la regla que cuenta.</p>
+      <p class="src">Fuentes: correspondencia de Pascal y Fermat (1654); <a href="https://mathworld.wolfram.com/deMeresProblem.html">MathWorld, «de Méré's Problem»</a>; Gorroochurn, <a href="https://www.columbia.edu/~pg2113/index_files/Gorroochurn-Errors%20of%20Probability.pdf">«Errors of Probability in Historical Context»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-evento">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos pedidos traen suadero?</h3>
+      <p class="body">Don Juan quiere saber qué tan seguido un pedido trae al menos una orden de suadero. Paco abre la tabla de pedidos del sábado. ¿Qué hace primero?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="evento" disabled>Terminar · +10 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · COMPLEMENTO ============ -->
+  <article class="concepto" id="complemento" aria-labelledby="t-comp">
+    <div class="escena" data-escena="carta" data-modo="antes" data-alt="El caballero tira dos dados una y otra vez mientras llueve en París"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Antes de la clase 5</p>
+      <h2 id="t-comp">La segunda apuesta</h2>
+      <p class="caso">París, 1654</p>
+      <div class="chips"><span class="chip lime">Complemento</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El caballero de Méré inventa otra apuesta: tirar <b>dos dados 24 veces</b> y apostar, a la par, a que saldrá <b>al menos un doble seis</b>.</p>
+        <p>Su razonamiento: un doble seis es 6 veces más raro que un seis, así que hacen falta 6 veces más tiros. 4 × 6 = 24. «Es la misma apuesta». Entre sus conocidos está <b>Blaise Pascal</b>, joven matemático de París.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuál apuesta gana más seguido?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había sobre la mesa</h3>
+      <ol class="pistas">
+        <li>Con dos dados hay 36 resultados; solo uno es doble seis.</li>
+        <li>Su regla de proporción era la de los jugadores de su época, y con un dado funcionaba: 4 tiros daban ventaja.</li>
+        <li>«Al menos uno» incluye un doble seis, dos, tres… hasta 24.</li>
+      </ol>
+      <p class="body">Pista 4: juega las dos apuestas, lado a lado. Pocas rondas.</p>
+      <div class="viz">
+        <div class="dice" id="c-dados" aria-live="polite"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" type="button" id="c-una">Una ronda</button>
+          <button class="btn ghost" type="button" id="c-diez">Diez rondas</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Rondas</small><span class="big" id="c-n">0</span></div>
+          <div class="stat"><small>Ganó la 1</small><span class="big" id="c-g1">0</span></div>
+          <div class="stat"><small>Ganó la 2</small><span class="big" id="c-g2">0</span></div>
+        </div>
+        <span class="simu">Apuesta 1: un seis en 4 tiros. Apuesta 2: doble seis en 24. Con pocas rondas, el azar puede poner adelante a cualquiera.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Demasiados caminos</h3>
+      <div class="body">
+        <p>La primera apuesta tenía 1,296 resultados y se podían contar. La segunda tiene 36<sup>24</sup>: un número de 38 cifras. Nadie puede contarlos uno por uno.</p>
+        <p>Y el caballero sigue jugándola cada noche, a la par.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Complemento</h3>
+      <div class="body">
+        <p>O sale al menos uno, o no sale ninguno. No hay tercera opción, así que <b>P(al menos uno) = 1 − P(ninguno)</b>. Y «ninguno» tiene un solo camino: fallar en cada intento.</p>
+        <p>Pruébalo con otros juegos. Elige qué tan probable es acertar en cada intento y mueve el número de intentos.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Probabilidad por intento">
+          <button type="button" data-cp="2" aria-pressed="false">Volado · 1/2</button>
+          <button type="button" data-cp="6" aria-pressed="true">Un dado · 1/6</button>
+          <button type="button" data-cp="10" aria-pressed="false">Rifa · 1/10</button>
+        </div>
+        <label class="slider">Intentos: <output id="c-nout">8</output><input type="range" id="c-int" min="1" max="30" value="8"></label>
+        <svg id="c-curve" viewBox="0 0 360 220" role="img" aria-label="Probabilidad de al menos un acierto según el número de intentos, contra la regla de sumar"></svg>
+        <div class="legend"><span><i style="background:var(--teal)"></i>1 − P(ninguno)</span><span><i style="background:var(--coral)"></i>Sumar intentos</span></div>
+        <div class="stats">
+          <div class="stat"><small>Sumando</small><span class="big" id="c-sum">—</span></div>
+          <div class="stat"><small>Con complemento</small><span class="big" id="c-comp">—</span></div>
+        </div>
+        <p class="fine">¿Con cuántos intentos la línea verde pasa del 50 %? Compáralo con lo que diría la regla de proporción.</p>
+        <span class="simu">Volados, un dado y una rifa: no es el doble seis del caballero.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Complemento</dt><dd>Todo lo que no está en el evento. Si el evento es «al menos un acierto», su complemento es «ningún acierto». Las dos probabilidades suman 1.</dd>
+        <dt>«Al menos uno»</dt><dd>La señal para usar el complemento: casi siempre es más fácil calcular «ninguno» y restarlo de 1.</dd>
+        <dt>Multiplicar intentos</dt><dd>Multiplicar la probabilidad de fallar una vez tras otra supone que un intento no influye en el siguiente. Con dados es cierto; con personas casi nunca.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="complemento" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el caballero. ¿Qué haces con la apuesta de 24 tiros?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Sigo con 24 tiros</button>
+        <button type="button" data-dec aria-pressed="false">Subo a 25 tiros</button>
+        <button type="button" data-dec aria-pressed="false">Vuelvo a la de un dado</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando la pregunta dice «al menos uno»…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-complemento">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La carta a Pascal</h3>
+      <div class="escena" data-escena="carta" data-modo="despues" data-alt="El caballero camina junto a su carta a Pascal mientras llueve; aparece el letrero 49.1 por ciento"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="complemento">—</b>. El caballero empezó a perder dinero y no entendía por qué. Se lo planteó a Pascal, y Pascal se lo escribió a <b>Pierre de Fermat</b>. En esas cartas de 1654 nació la teoría de la probabilidad.</p>
+        <p>No sacar doble seis en una tirada: 35/36. En 24 seguidas: (35/36)<sup>24</sup> ≈ 50.9 %. Ganar: 1 − 0.509 ≈ <b>49.1 %</b>. Con 25 tiros ya ganaría 50.6 %.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Apuesta 1</small><span class="big" data-hud="51.8 %">—</span></div>
+        <div class="stat"><small>Apuesta 2</small><span class="big" data-hud="49.1 %">—</span></div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="c-sim">Jugar 20,000 de cada una</button></div>
+      <div class="vs" id="c-vs" aria-label="Comparación de las dos apuestas en 20,000 rondas">
+        <div class="lado l" id="vs-l"><small>APUESTA 1</small><span class="big" id="c-a">—</span><span class="gana">GANA MAS</span></div>
+        <div class="lado r" id="vs-r"><small>APUESTA 2</small><span class="big" id="c-b">—</span><span class="gana">GANA MAS</span></div>
+        <div class="vsx" id="vs-x" aria-hidden="true">VS</div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La regla de proporción casi funciona, pero no del todo. El número justo de tiros para pasar del 50 % es 3.8 con un dado y 24.6 con dos: 4 tiros quedaban apenas arriba y 24 apenas abajo.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="complemento"></p>
+      <p class="frase">Si «al menos uno» tiene mil caminos, cuenta el único camino de «ninguno» y réstalo de 1.</p>
+      <p class="src">Fuentes: <a href="https://mathworld.wolfram.com/deMeresProblem.html">MathWorld</a>; Gorroochurn (2012), <a href="https://www.columbia.edu/~pg2113/index_files/Gorroochurn-Errors%20of%20Probability.pdf">«Errors of Probability in Historical Context»</a>; carta de Pascal a Fermat del 29 de julio de 1654.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-complemento">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Un taco gratis en el ticket</h3>
+      <p class="body">En Tacos Don Juan, 1 de cada 10 tickets trae un taco gratis. Una familia junta 5 tickets. Paco dice: «5 × 10 % = 50 % de que al menos uno traiga premio». ¿Qué le contestas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="complemento" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · INDEPENDENCIA ============ -->
+  <article class="concepto" id="independencia" aria-labelledby="t-ind">
+    <div class="escena" data-escena="la" data-modo="antes" data-alt="Calle de Los Ángeles en 1964: un auto amarillo llega frente a la corte y aparece el letrero 1 en 12 millones"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 5</p>
+      <h2 id="t-ind">1 en 12 millones</h2>
+      <p class="caso">Los Ángeles, 1964 a 1968</p>
+      <div class="chips"><span class="chip lime">Independencia</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Junio de 1964, Los Ángeles. A una señora le roban la bolsa en un callejón. Los testigos describen a una mujer rubia con cola de caballo que huye en un auto amarillo manejado por un hombre negro con barba y bigote.</p>
+        <p>La policía detiene a <b>Malcolm y Janet Collins</b>, una pareja que coincide. En el juicio, el fiscal llama a un profesor de matemáticas, le da seis probabilidades y le pide multiplicarlas. Resultado: <b>1 en 12 millones</b>. El jurado los declara culpables y Malcolm apela ante la Suprema Corte de California.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Con ese número, ¿qué tan probable es que la pareja sea inocente?</h3>
+      <div class="mc" data-mc="i1"></div>
+    </div>
+
+    <div class="paso locked" data-after="i1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el expediente</h3>
+      <ol class="pistas">
+        <li>Ninguna de las seis probabilidades salió de datos: el fiscal las propuso y dijo que eran «conservadoras».</li>
+        <li>La multiplicación estaba bien hecha: 1/10 × 1/4 × 1/10 × 1/3 × 1/10 × 1/1,000 da justo 1 en 12 millones.</li>
+        <li>En el área de Los Ángeles vivían millones de personas.</li>
+      </ol>
+      <p class="body">Pista 4: estas son las seis probabilidades del juicio. Quita o pon rasgos y mira el producto.</p>
+      <div class="viz">
+        <table class="tbl" id="i-tabla"><thead><tr><th></th><th>Rasgo</th><th style="text-align:right">Probabilidad</th></tr></thead><tbody></tbody></table>
+        <div class="stats"><div class="stat"><small>Producto</small><span class="big" id="i-prod">—</span></div></div>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="i1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>¿Barba y bigote son dos rasgos?</h3>
+      <div class="body">
+        <p>Casi todos los hombres con barba también tienen bigote. Y «hombre negro con barba» se traslapa con «pareja de distinto origen en el auto». Si un rasgo delata a otro, ¿cuánto vale el producto?</p>
+        <p>La apelación ya está en la Corte. Alguien tiene que decidir si ese número puede sostener una condena.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="i1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Independencia</h3>
+      <div class="body">
+        <p>Dos cosas son <b>independientes</b> si saber una no cambia lo que esperas de la otra. Solo entonces <b>P(A y B) = P(A) × P(B)</b>. Si van juntas, la cuenta es <b>P(A) × P(B dado A)</b>, que puede ser mucho más grande.</p>
+        <p>Pruébalo con otro caso: 100 días de una ciudad inventada. Llueve 30 % de los días y la gente sale con paraguas 40 %. Mueve qué tanto van juntos.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Qué tanto van juntos: <output id="i-jout">nada</output><input type="range" id="i-j" min="0" max="100" value="0"></label>
+        <div class="casitas dias" id="i-dias" role="img" aria-label="Cien días: con lluvia, con paraguas, con ambos o con ninguno"></div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-anil)"></i>Lluvia y paraguas</span><span><i class="fig" style="background:var(--tq-vidrio)"></i>Solo lluvia</span><span><i class="fig" style="background:var(--tq-comal)"></i>Solo paraguas</span><span><i class="fig" style="background:var(--tq-vacio)"></i>Ninguno</span></div>
+        <div class="stats">
+          <div class="stat"><small>Multiplicando</small><span class="big" id="i-mult">12 %</span></div>
+          <div class="stat"><small>Contando días</small><span class="big" id="i-cont">—</span></div>
+          <div class="stat"><small>Paraguas si llueve</small><span class="big" id="i-cond">—</span></div>
+        </div>
+        <span class="simu">Ciudad inventada: no son datos del juicio.</span>
+      </div>
+<pre><span class="c"># Delegas el conteo; tú verificas antes de multiplicar.</span>
+import pandas as pd
+dias = pd.read_csv("dias.csv")                        <span class="c"># columnas: lluvia, paraguas (sí/no)</span>
+print(dias.lluvia.mean() * dias.paraguas.mean())       <span class="c"># lo que da multiplicar</span>
+print((dias.lluvia &amp; dias.paraguas).mean())           <span class="c"># lo que pasó: si difiere, no son independientes</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Independencia</dt><dd>Saber que pasó una cosa no cambia la probabilidad de la otra. Los tiros de un dado lo son; los rasgos de una persona casi nunca.</dd>
+        <dt>Regla del producto</dt><dd>P(A y B) = P(A) × P(B dado A). Solo con independencia se simplifica a P(A) × P(B).</dd>
+        <dt>Falacia del fiscal</dt><dd>Confundir «qué tan raro es coincidir si eres inocente» con «qué tan probable es que seas inocente si coincides».</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="i1" data-firma-paso="independencia" data-apuesta="i1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres magistrado de la Corte. ¿Qué haces con la condena?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">La confirmo</button>
+        <button type="button" data-dec aria-pressed="false">La revoco</button>
+        <button type="button" data-dec aria-pressed="false">Pido otro cálculo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de multiplicar probabilidades…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-independencia">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Revocada en 1968</h3>
+      <div class="escena" data-escena="la" data-modo="despues" data-alt="La misma calle frente a la corte: sobre el letrero 1 en 12 millones cae el sello revocada 1968"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="independencia">—</b>. En 1968 la Suprema Corte de California revocó la condena de Malcolm Collins. El fallo dijo que las probabilidades no tenían base en datos y que los rasgos no eran independientes.</p>
+        <p>Y encontró un segundo error: 1 en 12 millones es la probabilidad de que <i>una pareja cualquiera</i> coincida, no la de que <i>esta pareja</i> sea inocente. En un apéndice calculó que, aun con los números del fiscal, la probabilidad de que existiera otra pareja igual pasaba del 40 %.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Según el fiscal</small><span class="big" data-hud="1 en 12 M">—</span></div>
+        <div class="stat"><small>Otra pareja igual</small><span class="big" data-hud="41.8 %">—</span></div>
+      </div>
+      <div class="viz">
+        <label class="slider">Parejas en la zona: <output id="i-nout">12 millones</output><input type="range" id="i-n" min="0" max="7" step="1" value="6"></label>
+        <div class="stats"><div class="stat"><small>Hay otra pareja igual</small><span class="big" id="i-otra">—</span></div></div>
+        <p class="fine">Con los números del fiscal tal cual (1 en 12 millones por pareja) y parejas independientes, como en el apéndice del fallo.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La aritmética estaba bien; lo que fallaba era lo que se multiplicaba. Una cuenta impecable con supuestos falsos da un número falso con muchos decimales.</p>
+      <p class="veredicto" data-veredicto="i1"></p>
+      <p class="veredicto" data-eco-frase="independencia"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Sally Clark, el mismo error (multiplicar como si fueran independientes) convirtió dos muertes de cuna en «1 en 73 millones». Aquí lo practicas con otro caso.</span></div>
+      <p class="frase">Antes de multiplicar probabilidades, pregúntate si una cosa delata a la otra.</p>
+      <p class="src">Fuentes: People v. Collins, 68 Cal. 2d 319 (1968), <a href="https://scocal.stanford.edu/opinion/people-v-collins-22583">texto del fallo</a>; <a href="https://content.time.com/time/subscriber/article/0,33009,838296,00.html">Time, «Trial by Mathematics»</a>; Fairley y Mosteller (1974).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-independencia">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos combos preparar?</h3>
+      <p class="body">Paco calcula: «El 30 % de los clientes pide refresco y el 40 % pide salsa verde. Entonces el 12 % pide las dos cosas». ¿Qué le dices?</p>
+      <div class="mc" data-mc="i2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="independencia" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · CONDICIONAL ============ -->
+  <article class="concepto" id="condicional" aria-labelledby="t-cond">
+    <div class="escena" data-escena="aula" data-modo="antes" data-alt="Auditorio oscuro: un proyector muestra 1 %, 90 % y 9 % ante 160 médicos; sobre las cabezas aparecen signos de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 5</p>
+      <h2 id="t-cond">El positivo</h2>
+      <p class="caso">Alemania, 2007</p>
+      <div class="chips"><span class="chip lime">Probabilidad condicional</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En un curso para médicos, el psicólogo <b>Gerd Gigerenzer</b> hace esta pregunta a <b>160 ginecólogos</b>, con datos de una región:</p>
+        <ul style="margin:8px 0 0;padding-left:20px">
+          <li>1 % de las mujeres que se hacen la mamografía tiene cáncer de mama.</li>
+          <li>Si tiene cáncer, la prueba sale positiva el 90 % de las veces.</li>
+          <li>Si no tiene cáncer, sale positiva por error el 9 % de las veces.</li>
+        </ul>
+        <p style="margin-top:10px">Una mujer sale positiva y pregunta: <b>«¿Qué tan probable es que tenga cáncer?»</b></p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Qué le contestarías?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el salón</h3>
+      <ol class="pistas">
+        <li>La prueba detecta 9 de cada 10 cánceres.</li>
+        <li>Quienes contestaban eran ginecólogos con años de práctica, que dan estos resultados a sus pacientes.</li>
+        <li>De cada 100 mujeres que se hacen la prueba, 99 no tienen cáncer.</li>
+      </ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La paciente pregunta al revés</h3>
+      <div class="body">
+        <p>El 90 % responde: de las que <i>tienen</i> cáncer, ¿cuántas salen positivas? Ella pregunta: de las que <i>salen positivas</i>, ¿cuántas tienen cáncer? Suenan igual y no lo son.</p>
+        <p>Y el médico tiene que contestarle ahora, en la consulta, sin calculadora.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Probabilidad condicional</h3>
+      <div class="body">
+        <p>La probabilidad condicional se calcula <b>dentro del grupo que ya sabes que ocurrió</b>. El truco de Gigerenzer: no pienses en porcentajes, piensa en <b>frecuencias naturales</b>, en mil personas reales.</p>
+        <p>Pruébalo con otro caso: en un aeropuerto inventado, un perro entrenado revisa a 1,000 viajeros. Marca al 95 % de quienes llevan algo prohibido y, por error, al 10 % de quienes no. Mueve cuántos llevan algo.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Viajeros que llevan algo prohibido: <output id="p-prevout">2 %</output><input type="range" id="p-prev" min="1" max="500" value="20"></label>
+        <canvas id="p-grid" role="img" aria-label="Mil viajeros: con o sin algo prohibido, marcados o no por el perro"></canvas>
+        <div class="legend">
+          <span><i class="fig" style="background:var(--tq-salsa)"></i>Lleva algo y lo marcó</span>
+          <span><i class="fig" style="background:var(--tq-salsa-clara)"></i>Lleva algo, no lo marcó</span>
+          <span><i class="fig" style="background:var(--tq-comal)"></i>Limpio y marcado</span>
+          <span><i class="fig" style="background:var(--tq-vacio)"></i>Limpio, sin marca</span>
+          <span>Brazos arriba: marcado</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Marcados</small><span class="big" id="p-pos">—</span></div>
+          <div class="stat"><small>Llevan algo</small><span class="big" id="p-vp">—</span></div>
+          <div class="stat"><small>Marcado → lleva</small><span class="big" id="p-ppv">—</span></div>
+        </div>
+        <span class="simu">Aeropuerto inventado: no son los datos de la mamografía.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Probabilidad condicional</dt><dd>P(A dado B): la probabilidad de A contando solo los casos en que ya pasó B. Se escribe P(A | B).</dd>
+        <dt>Prevalencia o tasa base</dt><dd>Qué tan común es la condición antes de cualquier prueba.</dd>
+        <dt>Sensibilidad</dt><dd>De quienes tienen la condición, cuántos salen positivos.</dd>
+        <dt>Falsa alarma (falso positivo)</dt><dd>De quienes no la tienen, cuántos salen positivos por error.</dd>
+        <dt>Valor predictivo positivo</dt><dd>Lo que la persona quiere saber: si salí positiva, ¿qué tan probable es que la tenga?</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="condicional" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres su médico. ¿Qué le dices?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">«Lo más probable es que sí»</button>
+        <button type="button" data-dec aria-pressed="false">«Seguro es un error»</button>
+        <button type="button" data-dec aria-pressed="false">«Pocas positivas lo tienen; hay que confirmar»</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Cuando alguien me da un porcentaje…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-condicional">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>1 de cada 10</h3>
+      <div class="escena" data-escena="aula" data-modo="despues" data-alt="El mismo auditorio: la pantalla muestra 9 de 98 y la mayoría de las cabezas reacciona con sorpresa"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="condicional">—</b>. En mil mujeres: 10 tienen cáncer y 9 salen positivas. De las 990 sanas, 89 salen positivas por error. Positivas en total: 98. Con cáncer: 9. Unas <b>9 de cada 98</b>, cerca de 1 de cada 10.</p>
+        <p>Casi la mitad de los 160 ginecólogos contestó «9 de cada 10». Solo el 21 % eligió «1 de cada 10», menos que si hubieran contestado al azar entre las cuatro opciones. Después de una sesión con frecuencias naturales, el 87 % ya lo resolvía bien.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Eligió 1 de 10</small><span class="big" data-hud="21 %">—</span></div>
+        <div class="stat"><small>Tras entrenar</small><span class="big" data-hud="87 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Años de práctica no entrenan esta cuenta. Ver muchos resultados no enseña a voltear la pregunta; las frecuencias naturales sí, y en una sola sesión.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="condicional"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> Con Sally Clark, la pregunta del jurado debía ser «dado que murieron dos bebés, ¿qué es más probable: dos muertes naturales o un crimen?», no «¿qué tan raras son dos muertes naturales?».</span></div>
+      <p class="frase">Antes de usar un porcentaje, pregunta de qué grupo salió.</p>
+      <p class="src">Fuentes: Gigerenzer et al. (2007); <a href="https://pure.mpg.de/pubman/item/item_2099208_1/component/file_2099207/GG_What_2011.pdf">«What are natural frequencies?», BMJ 2011</a>; <a href="https://www.scientificamerican.com/article/knowing-your-chances/">Scientific American, «Knowing your chances»</a>; Eddy (1982).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-condicional">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La alarma de fraude</h3>
+      <p class="body">La app de pedidos marca «posible fraude» en el 2 % de los pedidos. De cada 1,000 pedidos, 5 son fraude; la alarma atrapa a casi todos, pero también marca pedidos buenos. Don Juan quiere cancelar todo lo marcado. ¿Qué le preguntas primero?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="condicional" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 3 · Probabilidad básica</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const roll = () => 1 + Math.floor(Math.random() * 6);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    e1: { a: 1, opts: [
+      "Dos de cada tres veces: 4 tiros × 1/6 = 4/6",
+      "Un poco más de la mitad de las veces",
+      "Exactamente la mitad: es a la par",
+      "Siempre que sople los dados antes de tirar. Es ciencia." ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El comité de Innovación ya lo aprobó; los dados no fueron invitados a la junta. " + REGISTRADA] },
+    e2: { a: 2, opts: [
+      "Saca el promedio de órdenes de suadero por pedido",
+      "Cuenta todas las órdenes de suadero del día",
+      "Escribe la regla: un pedido cuenta si trae 1 o más órdenes de suadero",
+      "Le pregunta al trompo; el trompo sabe." ],
+      fb: ["El promedio responde otra pregunta: cuánto suadero, no qué tan seguido aparece.", "Contarías órdenes, no pedidos: un pedido con 5 órdenes pesaría 5 veces.", "Primero la regla que cada pedido cumple o no. Luego cuentas pedidos, no órdenes.", "El trompo tiene muchas virtudes. Esta no."] },
+    c1: { a: 0, opts: [
+      "La primera: un seis en 4 tiros",
+      "La segunda: un doble seis en 24 tiros",
+      "Son iguales: 4/6 = 24/36",
+      "La que se juegue en jueves, que es día de suerte según el calendario de la oficina" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El calendario ya está impreso y plastificado. " + REGISTRADA] },
+    c2: { a: 1, opts: [
+      "Está bien: 5 × 10 % = 50 %",
+      "Es 1 − 0.9⁵ ≈ 41 %: cuenta los tickets sin premio",
+      "Es 10 %: cada ticket tiene lo mismo",
+      "Que lo lleve al comité de promociones, que sesiona cada tercer jueves" ],
+      fb: ["Sumar cuenta dos veces los casos con dos premios. Con 10 tickets daría 100 %, y nadie te garantiza un premio.", "Ningún premio: 0.9⁵ ≈ 59 %. Al menos uno: 1 − 0.59 ≈ 41 %.", "10 % es para un solo ticket. Con cinco, la probabilidad de al menos un premio sube.", "El comité pospuso la sesión. La familia sigue esperando su taco."] },
+    i1: { a: 2, opts: [
+      "1 en 12 millones: es lo que calculó el profesor",
+      "Casi cero: nadie más coincide con seis rasgos",
+      "No se puede saber con ese número; podría ser mucho más",
+      "50 %: o son culpables o no lo son" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Con esa lógica, mañana te sacas la lotería con 50 %. " + REGISTRADA] },
+    i2: { a: 3, opts: [
+      "Está bien: 0.30 × 0.40 = 0.12",
+      "Que mejor sume: 30 % + 40 % = 70 %",
+      "Que prepare 12 combos y los que sobren se los coma él",
+      "Que lo cuente en los pedidos: quien pide refresco quizá pide más salsa (o menos)" ],
+      fb: ["Solo si saber que pidió refresco no cambia la probabilidad de la salsa. ¿Lo sabes?", "Sumar contaría dos veces a quien pide las dos cosas, y podría pasar de 100 %.", "Paco ya no cabe por la puerta del local.", "En lugar de suponer independencia, mírala en la tabla de pedidos."] },
+    p1: { a: 2, opts: [
+      "9 de cada 10",
+      "8 de cada 10",
+      "1 de cada 10",
+      "1 de cada 100",
+      "La respuesta con más decimales: se ve más científica" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA, "99.37 % de las veces eso no ayuda. " + REGISTRADA] },
+    p2: { a: 0, opts: [
+      "De los pedidos marcados, ¿cuántos son fraude de verdad?",
+      "¿Qué tan buena es la alarma con los fraudes?",
+      "¿Cuántos pedidos hay al día?",
+      "¿La app tiene modo oscuro? Así se ven mejor los fraudes." ],
+      fb: ["20 marcados de cada 1,000 y solo 5 fraudes. Cancelar todo lo marcado tiraría unos 15 pedidos buenos por cada 5 malos.", "Eso ya lo sabes: atrapa a casi todos. La pregunta de Don Juan es la otra: dado que está marcado, ¿es fraude?", "Útil para el volumen, pero no responde si cancelar es buena idea.", "Ya está en la lista de pendientes del trimestre. Sigue sin responder la pregunta."] },
+  };
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- dados ----------
+  const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  function die(v, cls = "") {
+    const d = document.createElement("div"); d.className = "die " + cls + (v === 6 ? " six" : ""); d.setAttribute("role", "img"); d.setAttribute("aria-label", "dado: " + v);
+    for (let k = 1; k <= 9; k++) { const s = document.createElement("span"); if (!PIPS[v].includes(k)) s.style.visibility = "hidden"; d.appendChild(s); }
+    return d;
+  }
+
+  // ---------- 1 · Evento: pistas (tirar a mano) ----------
+  let eActual = null, eTus = 0, eGan = 0;
+  $("#e-tirar").onclick = () => {
+    eActual = [roll(), roll(), roll(), roll()];
+    $("#e-dados").replaceChildren(...eActual.map((v, k) => { const d = die(v, "tumble"); d.style.animationDelay = k * 70 + "ms"; return d; }));
+    $("#e-marca").hidden = false; $("#e-fb").hidden = true; $("#e-tirar").disabled = true;
+  };
+  $$("[data-gano]").forEach((b) => (b.onclick = () => {
+    const dijo = b.dataset.gano === "1", real = eActual.includes(6);
+    eTus++; if (real) eGan++;
+    hud($("#e-tus"), String(eTus)); hud($("#e-gan"), String(eGan));
+    const fb = $("#e-fb"); fb.hidden = false;
+    fb.className = "fb " + (dijo === real ? "ok" : "bad");
+    fb.innerHTML = dijo === real ? `<b>Bien marcado.</b>${real ? "Hay al menos un 6: la regla se cumple." : "No hay ningún 6: la regla no se cumple."}` :
+      `<b>Revisa la regla.</b>${real ? "Hay al menos un 6, así que sí ganó." : "No hay ningún 6, así que no ganó."}`;
+    $("#e-marca").hidden = true; $("#e-tirar").disabled = false;
+  }));
+
+  // ---------- 1 · Evento: herramienta (dos dados, 36 resultados) ----------
+  const REGLAS = {
+    seis: { f: (a, b) => a === 6 || b === 6, nota: "Sumando tiros saldría 1/6 + 1/6 = 12/36. Contando salen 11: el (6, 6) se habría contado dos veces." },
+    siete: { f: (a, b) => a + b === 7, nota: "Seis parejas suman 7: (1, 6), (2, 5), (3, 4) y sus vueltas." },
+    doble: { f: (a, b) => a === b, nota: "Seis dobles, uno por cada cara." },
+  };
+  let regla = "seis";
+  const par = $("#e-par");
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { const s = document.createElement("span"); s.textContent = `${a}·${b}`; s.dataset.a = a; s.dataset.b = b; par.appendChild(s); }
+  function pintarPar() {
+    let k = 0;
+    $$("span", par).forEach((s, i) => {
+      const a = +s.dataset.a, b = +s.dataset.b, si = REGLAS[regla].f(a, b);
+      s.classList.toggle("si", si); s.classList.toggle("doble", regla === "seis" && a === 6 && b === 6);
+      if (si) { k++; if (!REDUCIR && s.animate) s.animate([{ transform: "scale(.6)" }, { transform: "scale(1.1)" }, { transform: "none" }], { duration: 260, delay: i * 6, easing: "steps(4,end)" }); }
+    });
+    hud($("#e-cumplen"), `${k} de 36`); hud($("#e-prob"), pct(k / 36));
+    $("#e-nota").textContent = REGLAS[regla].nota;
+  }
+  $$("[data-regla]").forEach((b) => (b.onclick = () => { regla = b.dataset.regla; $$("[data-regla]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarPar(); }));
+  pintarPar();
+
+  // ---------- 2 · Complemento: pistas (pocas rondas) ----------
+  const apuesta1 = () => [roll(), roll(), roll(), roll()].includes(6);
+  const apuesta2 = () => { for (let i = 0; i < 24; i++) if (roll() === 6 && roll() === 6) return true; return false; };
+  // (roll()===6 && roll()===6) tira el segundo dado solo si el primero es 6: misma probabilidad 1/36.
+  let cN = 0, cG1 = 0, cG2 = 0;
+  const pintarRondas = () => { hud($("#c-n"), String(cN)); hud($("#c-g1"), String(cG1)); hud($("#c-g2"), String(cG2)); };
+  $("#c-una").onclick = () => {
+    const a = [roll(), roll(), roll(), roll()], ganoA = a.includes(6);
+    let ganoB = false; for (let i = 0; i < 24; i++) if (roll() === 6 && roll() === 6) ganoB = true;
+    cN++; if (ganoA) cG1++; if (ganoB) cG2++;
+    const box = $("#c-dados"); box.replaceChildren();
+    a.forEach((v, k) => { const d = die(v, "tumble"); d.style.animationDelay = k * 70 + "ms"; box.appendChild(d); });
+    const t = document.createElement("p"); t.className = "fine"; t.style.width = "100%"; t.style.textAlign = "center";
+    t.textContent = `Apuesta 1: ${ganoA ? "ganó" : "perdió"} · Apuesta 2: ${ganoB ? "ganó (salió doble seis)" : "perdió (ningún doble seis en 24)"}`;
+    box.appendChild(t); pintarRondas();
+  };
+  $("#c-diez").onclick = () => { for (let i = 0; i < 10; i++) { cN++; if (apuesta1()) cG1++; if (apuesta2()) cG2++; } $("#c-dados").replaceChildren(); pintarRondas(); };
+
+  // ---------- 2 · Complemento: herramienta (otros juegos) ----------
+  let cq = 6;
+  function curva() {
+    const n = +$("#c-int").value, p = 1 / cq; $("#c-nout").textContent = n;
+    const real = (k) => 1 - Math.pow(1 - p, k), suma = (k) => Math.min(1, k * p);
+    hud($("#c-sum"), suma(n) >= 1 && n * p > 1 ? "más de 100 %" : pct(n * p)); hud($("#c-comp"), pct(real(n)));
+    const svg = $("#c-curve"); svg.replaceChildren();
+    const W = 360, H = 220, L = 38, Rr = 8, T = 10, B = 24;
+    const x = (k) => L + ((k - 1) / 29) * (W - L - Rr), y = (q) => T + (1 - q) * (H - T - B);
+    [0, 0.25, 0.5, 0.75, 1].forEach((q) => { sv("line", { x1: L, x2: W - Rr, y1: y(q), y2: y(q), stroke: q === 0.5 ? css("--muted") : css("--line"), "stroke-dasharray": q === 0.5 ? "5 4" : "" }, svg); txt(svg, L - 6, y(q) + 4, Math.round(q * 100) + " %", { "text-anchor": "end" }); });
+    [1, 5, 10, 15, 20, 25, 30].forEach((k) => txt(svg, x(k), H - 8, k));
+    const path = (f, color, dash) => { let d = ""; for (let k = 1; k <= 30; k++) d += (k === 1 ? "M" : "L") + x(k).toFixed(1) + "," + y(f(k)).toFixed(1); sv("path", { d, fill: "none", stroke: color, "stroke-width": 2.5, "stroke-dasharray": dash || "" }, svg); };
+    path(suma, css("--coral"), "6 4"); path(real, css("--teal"));
+    sv("line", { x1: x(n), x2: x(n), y1: T, y2: H - B, stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+    sv("circle", { cx: x(n), cy: y(real(n)), r: 5, fill: css("--teal") }, svg); sv("circle", { cx: x(n), cy: y(suma(n)), r: 5, fill: css("--coral") }, svg);
+  }
+  $$("[data-cp]").forEach((b) => (b.onclick = () => { cq = +b.dataset.cp; $$("[data-cp]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); curva(); }));
+  $("#c-int").addEventListener("input", curva); curva();
+
+  // ---------- 2 · Complemento: revelación (20,000 rondas) ----------
+  $("#c-sim").onclick = async () => {
+    $("#c-sim").disabled = true;
+    let a = 0, b = 0; const N = 20000;
+    for (let i = 0; i < N; i++) { if (apuesta1()) a++; if (apuesta2()) b++; }
+    hud($("#c-a"), pct(a / N)); hud($("#c-b"), pct(b / N));
+    $("#vs-l").classList.remove("win"); $("#vs-r").classList.remove("win");
+    await new Promise((r) => setTimeout(r, 650));
+    const vs = $("#c-vs");
+    await golpe($("#vs-x"), { alto: 26, escena: { sacudir: () => vs.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: `translate(${(k % 2 ? 1 : -1) * 5 * Math.pow(1 - k / 6, 2)}px,0)` })), { duration: 280, easing: "steps(7,end)" }) } });
+    (a > b ? $("#vs-l") : $("#vs-r")).classList.add("win");
+    $("#c-sim").disabled = false;
+  };
+
+  // ---------- 3 · Independencia: pistas (tabla del fiscal) ----------
+  const RASGOS = [
+    ["Auto parcialmente amarillo", 10], ["Hombre con bigote", 4], ["Mujer con cola de caballo", 10],
+    ["Mujer rubia", 3], ["Hombre negro con barba", 10], ["Pareja de distinto origen en el auto", 1000] ];
+  const activos = RASGOS.map(() => true);
+  const tb = $("#i-tabla tbody");
+  RASGOS.forEach(([t, d], i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input type="checkbox" checked aria-label="Incluir ${t}"></td><td>${t}</td><td class="n">1 en ${fmt(d)}</td>`;
+    $("input", tr).onchange = (e) => { activos[i] = e.target.checked; prod(); };
+    tb.appendChild(tr);
+  });
+  function prod() { let den = 1; RASGOS.forEach(([, d], i) => { if (activos[i]) den *= d; }); hud($("#i-prod"), "1 en " + fmt(den)); }
+  prod();
+
+  // ---------- 3 · Independencia: herramienta (100 días inventados) ----------
+  const dias = $("#i-dias");
+  for (let i = 0; i < 100; i++) dias.appendChild(document.createElement("i"));
+  function diasPintar() {
+    const j = +$("#i-j").value / 100;
+    // P(lluvia) = 30 %, P(paraguas) = 40 %. Ambos va de 12 (independientes) a 30 (todo día de lluvia hay paraguas).
+    const ambos = Math.round(12 + j * 18), soloL = 30 - ambos, soloP = 40 - ambos;
+    $("#i-jout").textContent = j === 0 ? "nada (independientes)" : j === 1 ? "siempre juntos" : `${Math.round(j * 100)} de 100`;
+    const cls = [...Array(ambos).fill("ab"), ...Array(soloL).fill("ll"), ...Array(soloP).fill("pa")];
+    $$("i", dias).forEach((c, k) => (c.className = cls[k] || ""));
+    hud($("#i-cont"), `${ambos} %`); hud($("#i-cond"), `${Math.round((ambos / 30) * 100)} %`);
+  }
+  $("#i-j").addEventListener("input", diasPintar); diasPintar();
+
+  // ---------- 3 · Independencia: revelación (otra pareja igual) ----------
+  function otra() {
+    const NS = [100000, 500000, 1e6, 2e6, 5e6, 8e6, 12e6, 20e6];
+    const N = NS[+$("#i-n").value], p = 1 / 12e6;
+    const ninguna = Math.exp(N * Math.log1p(-p)), una = N * p * Math.exp((N - 1) * Math.log1p(-p));
+    const r = (1 - ninguna - una) / (1 - ninguna);
+    $("#i-nout").textContent = N >= 1e6 ? (N / 1e6).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " millones" : fmt(N);
+    hud($("#i-otra"), pct(r));
+  }
+  $("#i-n").addEventListener("input", otra); otra();
+
+  // ---------- 4 · Condicional: herramienta (aeropuerto inventado) ----------
+  function mil() {
+    const prev = +$("#p-prev").value / 1000; // 0.1 % a 50 %
+    $("#p-prevout").textContent = pct(prev, prev < 0.01 ? 1 : 0);
+    const N = 1000, enf = Math.round(N * prev), vp = Math.round(enf * 0.95), fn = enf - vp;
+    const sanas = N - enf, fp = Math.round(sanas * 0.1), vn = sanas - fp;
+    hud($("#p-pos"), fmt(vp + fp)); hud($("#p-vp"), fmt(vp));
+    hud($("#p-ppv"), vp + fp ? pct(vp / (vp + fp), 0) : "—");
+    dibujarGente([vp, fn, fp, vn]);
+  }
+  $("#p-prev").addEventListener("input", mil); mil();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

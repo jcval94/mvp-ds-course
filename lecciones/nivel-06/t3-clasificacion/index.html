@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 6 · Clasificación</title>
+<meta name="claude:search" content="Lección interactiva del curso The Agentic Data Scientist sobre clasificación para principiantes: clase, score, probabilidad y umbral. Cada concepto es un caso real con el final tapado: apuestas, juntas pistas, pruebas una herramienta con datos simulados y firmas tu decisión antes de ver qué pasó. Estilo de videojuego de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 6 · Clasificación, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 6) ===== */
+.when.libre{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.toggles button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.toggles button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.barras{display:grid;gap:8px;margin-top:12px}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px}
+.barra .pista{height:18px;background:var(--tq-vacio);border-radius:3px;overflow:hidden;position:relative}
+.barra .pista i{display:block;height:100%;background:var(--tq-comal);transition:width .35s steps(6,end)}
+.barra .pista i.neg{background:var(--tq-anil)}
+.barra b{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.matriz{display:grid;gap:3px;margin:10px auto 0;max-width:420px;font-size:12px}
+.matriz span{display:grid;place-items:center;min-height:40px;border-radius:4px;font-family:var(--mono);font-weight:600;text-align:center;padding:2px}
+.matriz .h{background:transparent;color:var(--muted);font-family:var(--font);font-weight:700;min-height:28px}
+.matriz .c{color:var(--tq-crema)}
+.paciente{display:grid;gap:6px;margin-top:8px}
+.paciente label{display:flex;gap:10px;align-items:center;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--paper);font-size:15px;cursor:pointer}
+.paciente input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.paciente label b{margin-left:auto;font-family:var(--mono)}
+.correos{display:grid;gap:6px;margin-top:8px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+
+</head>
+
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 6 · Clasificación<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 6 · Modelos que deciden</p>
+    <h1>Nivel 6 · Clasificación</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Un clasificador no solo dice «sí» o «no»: escoge entre clases, da un score o una probabilidad, y alguien decide dónde cortar. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tus clases y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min"></span></a><a href="#clase"><span class="when despues">DESPUÉS</span><span class="what"><b>Clase</b><span>Las etiquetas automáticas · 2015</span></span><span class="min" data-min="clase">~15 min</span></a><a href="#score"><span class="when despues">DESPUÉS</span><span class="what"><b>Score</b><span>Un número para cada deudor · 1995</span></span><span class="min" data-min="score">~15 min</span></a><a href="#probabilidad"><span class="when despues">DESPUÉS</span><span class="what"><b>Probabilidad</b><span>Un plan contra el spam · 2002</span></span><span class="min" data-min="probabilidad">~15 min</span></a><a href="#nota-clases" aria-label="Clase 16, sábado 17 de abril"><span class="when clase">CLASE 16</span><span class="what"><b>Clase 16</b><span>Sáb 17 abr 2027</span></span><span class="min"></span></a><a href="#umbral"><span class="when despues">DESPUÉS</span><span class="what"><b>Umbral</b><span>Un análisis para la próstata · 1994</span></span><span class="min" data-min="umbral">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">Clase, score y probabilidad van después de la clase 14; umbral, después de la clase 16. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CLASE ============ -->
+  <article class="concepto" id="clase" aria-labelledby="t-clase">
+    <div class="escena" data-escena="celular" data-modo="antes" data-alt="Pantalla de un celular con una galería de fotos que se ordenan solas en carpetas con etiquetas como gato, bici y playa"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 14</p>
+      <h2 id="t-clase">Las etiquetas automáticas</h2>
+      <p class="caso">Estados Unidos, junio de 2015</p>
+      <div class="chips"><span class="chip lime">Clase</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué clases puede escoger?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>El 28 de mayo de 2015 Google lanza Google Photos: subes tus fotos y la aplicación las ordena sola en carpetas con etiquetas como «perros», «bicicletas» o «playa». Un modelo mira cada foto y escoge una <b>clase</b> de su lista.</p>
+<p>El 29 de junio, el programador <b>Jacky Alciné</b> publica en Twitter una captura: la app agrupó fotos de él y de una amiga, ambos negros, bajo la etiqueta «gorilas». Horas después responde Yonatan Zunger, arquitecto en jefe del área social de Google: «estamos en ello». Google tiene que decidir cómo lo arregla.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un clasificador escoge siempre una clase de su lista. Si quitas una clase de la lista, ¿qué pasa?</h3>
+      <div class="mc" data-mc="clase1"></div>
+    </div>
+
+    <div class="paso locked" data-after="clase1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del modelo</h3>
+      <ol class="pistas"><li>El modelo reconoce miles de clases. Para cada foto escoge la que mejor le cuadra, aunque ninguna le cuadre bien.</li><li>No todos los errores cuestan lo mismo: confundir un gato con un perro es una molestia; este error era ofensivo y doloroso.</li><li>Google se disculpó en horas y dijo que trabajaba en arreglos de largo plazo.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="clase1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Reentrenar no es para mañana</h3>
+      <div class="body"><p>Juntar fotos nuevas, volver a entrenar y probar puede tomar meses, y nadie puede garantizar que el error no vuelva. Mientras tanto, millones de personas siguen subiendo fotos todos los días.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="clase1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Clase</h3>
+      <div class="body"><p>En un problema de <b>clasificación</b>, la respuesta es una <b>clase</b>: una categoría de una lista cerrada. La <b>matriz de confusión</b> cuenta, para cada clase real, qué etiqueta puso el modelo: en la diagonal están los aciertos, fuera de ella los errores.</p>
+<p>Pruébalo con un clasificador inventado de cuatro animales. Aquí el error grave es llamar «lobo» al perro de una familia. Veta clases y mira a dónde se van las fotos.</p></div>
+      <div class="viz"><div class="toggles" role="group" aria-label="Vetar etiquetas">
+  <button type="button" data-veta="0" aria-pressed="false">Vetar gato</button>
+  <button type="button" data-veta="1" aria-pressed="false">Vetar perro</button>
+  <button type="button" data-veta="2" aria-pressed="false">Vetar zorro</button>
+  <button type="button" data-veta="3" aria-pressed="false">Vetar lobo</button>
+ </div>
+ <div class="matriz" id="k-matriz" style="grid-template-columns:4.6em repeat(4,minmax(0,1fr))" role="img" aria-label="Matriz de confusión de 400 fotos simuladas"></div>
+ <div class="stats">
+  <div class="stat"><small>Aciertos</small><span class="big" id="k-ac">—</span></div>
+  <div class="stat"><small>Perros «lobo»</small><span class="big" id="k-grave">—</span></div>
+  <div class="stat"><small>Lobos hallados</small><span class="big" id="k-lobos">—</span></div>
+ </div>
+ <p class="fine">Cada fila son 100 fotos de un animal. Una etiqueta vetada ya no se usa: el modelo pone la siguiente que más le cuadra.</p>
+ <span class="simu">Clasificador simulado de 400 fotos de animales. No son datos de Google.</span></div>
+<pre><span class="c"># Delegas la evaluación; tú verificas a dónde se van los errores, no solo cuántos son.</span>
+from sklearn.metrics import confusion_matrix
+cm = confusion_matrix(y_real, y_pred, labels=["gato", "perro", "zorro", "lobo"])
+print(cm)   <span class="c"># filas: lo que es; columnas: lo que dijo el modelo</span>
+<span class="c"># Pregunta de verificación: ¿cuál celda fuera de la diagonal no me puedo permitir?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Clase</dt><dd>Cada categoría posible de la respuesta (gato, perro…). El modelo solo puede escoger entre las de su lista.</dd><dt>Clasificador</dt><dd>Un modelo cuya respuesta es una clase, no un número.</dd><dt>Matriz de confusión</dt><dd>Tabla que cruza la clase real con la que dijo el modelo. La diagonal son aciertos.</dd><dt>Costo del error</dt><dd>Cuánto daño hace cada tipo de confusión. No todos valen lo mismo.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="clase1" data-firma-paso="clase" data-apuesta="clase1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres responsable de Google Photos. ¿Qué haces mañana?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">Reentrenar y esperar</button><button type="button" data-dec aria-pressed="false">Bloquear esa etiqueta ya</button><button type="button" data-dec aria-pressed="false">Nada: es un error raro</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de confiar en una etiqueta…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-clase">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Una clase borrada</h3>
+      <div class="escena" data-escena="celular" data-modo="despues" data-alt="La misma galería: una búsqueda de gorila devuelve cero resultados y la etiqueta aparece tachada"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="clase">—</b>. Google <b>bloqueó la etiqueta</b>. En enero de 2018, la revista Wired probó la app con unas 40,000 fotos de animales: encontraba pandas y caniches, pero las búsquedas de «gorila», «chimpancé», «chimp» y «mono» no devolvían nada. Google confirmó que esas etiquetas seguían vetadas: «la tecnología de etiquetado de imágenes todavía es incipiente y, por desgracia, está lejos de ser perfecta».</p></div>
+      <div class="stats"><div class="stat"><small>Fotos probadas</small><span class="big" data-hud="40,000">—</span></div><div class="stat"><small>Gorilas hallados</small><span class="big" data-hud="0">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>En 2023, una prueba del New York Times encontró lo mismo: Google Photos seguía sin etiquetar ningún simio. Google explicó que el beneficio de esas etiquetas «no compensa el riesgo de daño». Quitar la clase evitó el error más grave, a costa de no poder encontrar nunca más a esos animales.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> El «arreglo de largo plazo» sonaba a volver a entrenar el modelo hasta que dejara de confundirse. Ocho años después, el arreglo seguía siendo el inmediato: borrar la clase de la lista.</p>
+      <p class="veredicto" data-veredicto="clase1"></p>
+      <p class="veredicto" data-eco-frase="clase"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Tablas cruzadas.</b> La matriz de confusión es una tabla cruzada: clase real contra clase predicha. Leerla celda por celda dice qué errores comete el modelo, no solo cuántos.</span></div>
+      <p class="frase">Antes de confiar en un clasificador, pregunta a qué clase se van sus errores.</p>
+      <p class="src">Fuentes: <a href="https://www.technologyreview.com/2018/01/11/146257/google-photos-still-has-a-problem-with-gorillas/">MIT Technology Review, «Google Photos still has a problem with gorillas» (2018)</a>; <a href="https://incidentdatabase.ai/reports/95">AI Incident Database, reporte 95</a> (resume la prueba de Wired de 2018); <a href="https://petapixel.com/2023/05/22/googles-photos-app-is-still-unable-to-find-gorillas/">PetaPixel, sobre la prueba del New York Times (2023)</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-clase">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Comentarios en tres clases</h3>
+      <p class="body">La app de pedidos de Tacos Don Juan clasifica cada comentario como «elogio», «queja» o «pregunta». Lupe nota que varias quejas por alergias quedaron como «pregunta». ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="clase2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="clase" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · SCORE ============ -->
+  <article class="concepto" id="score" aria-labelledby="t-score">
+    <div class="escena" data-escena="hipotecas" data-modo="antes" data-alt="Oficina de hipotecas de 1995: un analista revisa expedientes de papel y un medidor marca un número entre 300 y 850"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 14</p>
+      <h2 id="t-score">Un número para cada deudor</h2>
+      <p class="caso">Estados Unidos, 1989 a 1995</p>
+      <div class="chips"><span class="chip lime">Score</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿este número ordena o cuenta?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>En 1989 la empresa Fair, Isaac y Compañía lanza un número para todo Estados Unidos: el <b>score FICO</b>. Sale del historial de cada persona en los burós de crédito y, a más puntos, menos riesgo.</p>
+<p>En 1995, <b>Freddie Mac</b> y <b>Fannie Mae</b>, las dos empresas que compran buena parte de las hipotecas que dan los bancos, discuten si pedirles a los bancos que usen ese número. Hasta entonces, un analista leía el expediente completo de cada solicitante.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Una persona tiene 700 puntos. ¿Qué te dice ese número?</h3>
+      <div class="mc" data-mc="score1"></div>
+    </div>
+
+    <div class="paso locked" data-after="score1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del score</h3>
+      <ol class="pistas"><li>Se calcula con el historial del buró: pagos atrasados, deudas, antigüedad de las cuentas.</li><li>La escala va más o menos de 300 a 850: 700 cae arriba del 70 % del camino.</li><li>Para saber cuántos no pagan con cierto score, hay que ver qué pasó con mucha gente que tuvo ese score.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="score1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El banco necesita un sí o un no</h3>
+      <div class="body"><p>Un analista no puede firmar «700». Necesita saber qué tan probable es que la persona no pague, y dónde cortar. El score no lo dice solo.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="score1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Score</h3>
+      <div class="body"><p>Muchos clasificadores no dan una clase sino un <b>score</b>: un número que ordena los casos del más probable al menos probable. Un score es útil aunque no sea una probabilidad, siempre que ordene bien. Para leerlo como riesgo necesitas una tabla que lo traduzca, y esa tabla cambia con la época.</p>
+<p>Pruébalo con 2,000 deudores inventados. Mueve el score y cambia de época.</p></div>
+      <div class="viz"><div class="seg" role="group" aria-label="Época">
+  <button type="button" data-crisis="0" aria-pressed="true">Época normal</button>
+  <button type="button" data-crisis="1" aria-pressed="false">Crisis</button>
+ </div>
+ <label class="slider">Score: <output id="sc-sout">700</output><input type="range" id="sc-s" min="450" max="830" step="10" value="700"></label>
+ <svg id="sc-graf" viewBox="0 0 360 190" role="img" aria-label="Porcentaje que no paga por banda de score en deudores simulados"></svg>
+ <div class="stats">
+  <div class="stat"><small>No pagan</small><span class="big" id="sc-no">—</span></div>
+  <div class="stat"><small>Momios de pago</small><span class="big" id="sc-mom">—</span></div>
+  <div class="stat"><small>Lugar en la fila</small><span class="big" id="sc-lugar">—</span></div>
+ </div>
+ <p class="fine">En crisis, el mismo score trae más riesgo, pero el orden de la fila no cambia.</p>
+ <span class="simu">Deudores simulados: los momios se duplican cada 40 puntos. No es la tabla de FICO.</span></div>
+<pre><span class="c"># Delegas la tabla; tú verificas que el score ordene y que la tabla sea de esta época.</span>
+df["banda"] = pd.cut(df["score"], range(300, 900, 50))
+print(df.groupby("banda")["no_pago"].mean())   <span class="c"># de score a tasa de impago</span>
+from sklearn.metrics import roc_auc_score
+print(roc_auc_score(df["no_pago"], -df["score"]))   <span class="c"># ¿qué tan bien ordena?</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Score</dt><dd>Un número que ordena casos según qué tan probable es la clase que te interesa. No tiene que ser un porcentaje.</dd><dt>Momios</dt><dd>Cuántos casos de un tipo hay por cada uno del otro: «9 a 1» quiere decir 9 pagan por cada uno que no.</dd><dt>AUC</dt><dd>La probabilidad de que el score ponga más alto a un caso positivo que a uno negativo, escogidos al azar. Mide qué tan bien ordena.</dd><dt>Calibrar</dt><dd>Traducir un score a probabilidades que coincidan con lo que de verdad pasa.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="score1" data-firma-paso="score" data-apuesta="score1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Freddie Mac en 1995. ¿Pides el score?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">Sí, como guía con rangos de revisión</button><button type="button" data-dec aria-pressed="false">Sí, y que decida solo</button><button type="button" data-dec aria-pressed="false">No: basta el expediente</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de leer un score…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-score">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La carta del 11 de julio</h3>
+      <div class="escena" data-escena="hipotecas" data-modo="despues" data-alt="La misma oficina: el medidor muestra los cortes 620 y 660 y aparece el letrero de la carta del 11 de julio de 1995"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="score">—</b>. El 11 de julio de 1995, Freddie Mac mandó a los bancos una carta, «The Predictive Power of Selected Credit Scores», que los animaba a usar los scores de los burós, desarrollados por Fair, Isaac, al evaluar hipotecas. Ese mismo año Fannie Mae también los adoptó.</p>
+<p>La carta no trataba el score como probabilidad: lo usaba para decidir <b>cuánto revisar</b>. Arriba de 660, la disposición a pagar se daba por confirmada salvo otras señales; de 621 a 660, había que revisar el expediente con más detalle; por debajo de 621, era una fuerte señal de riesgo.</p></div>
+      <div class="stats"><div class="stat"><small>Revisión a fondo</small><span class="big" data-hud="621 a 660">—</span></div><div class="stat"><small>Confirmado</small><span class="big" data-hud="más de 660">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>Desde entonces el score se volvió parte de la mayoría de las hipotecas en Estados Unidos. Los cortes cambiaron con los años; el principio no: el número ordena, y una tabla de su época dice cuánto riesgo hay en cada tramo.</p></div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que 700 quede arriba del 70 % de la escala no dice nada de la probabilidad de pagar. La escala es una convención: lo que vale es el orden, y la tasa de impago de cada tramo sale de los datos.</p>
+      <p class="veredicto" data-veredicto="score1"></p>
+      <p class="veredicto" data-eco-frase="score"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Variables aleatorias.</b> Allí una probabilidad describía lo que esperas a la larga. Aquí el score todavía no es eso: hay que traducirlo con datos para que lo sea.</span></div>
+      <p class="frase">Un score ordena; para saber cuánto riesgo hay, pregunta qué le pasó a la gente con ese número.</p>
+      <p class="src">Fuentes: <a href="https://www.federalreserve.gov/pubs/Bulletin/1996/796lead.pdf">Federal Reserve Bulletin, artículo principal de julio de 1996 sobre scores de crédito e hipotecas</a>; <a href="https://www.fico.com/blogs/fico-s-adoption-and-pricing-mortgage-origination-market">FICO, «FICO's Adoption and Pricing in the Mortgage Origination Market»</a> (blog de la empresa).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-score">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El proveedor de 8</h3>
+      <p class="body">Don Juan califica a sus proveedores del 1 al 10. El de tortillas tiene 8. Paco dice que eso significa que cumple el 80 % de las veces. ¿Qué le dices?</p>
+      <div class="mc" data-mc="score2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="score" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · PROBABILIDAD ============ -->
+  <article class="concepto" id="probabilidad" aria-labelledby="t-probabilidad">
+    <div class="escena" data-escena="buzon" data-modo="antes" data-alt="Pantalla de computadora de 2002: los correos caen uno por uno y un medidor de probabilidad sube y baja antes de mandarlos a una carpeta"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 14</p>
+      <h2 id="t-probabilidad">Un plan contra el spam</h2>
+      <p class="caso">Estados Unidos, agosto de 2002</p>
+      <div class="chips"><span class="chip lime">Probabilidad</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿este número se cumple?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>En 2002 el spam ya inunda los buzones. Los filtros de entonces funcionan con reglas escritas a mano: si el asunto dice tal cosa, suma puntos. Los que mandan spam aprenden a esquivarlas.</p>
+<p>El programador <b>Paul Graham</b> tiene unos 4,000 spams y 4,000 correos buenos en su buzón y prueba otra idea: que cada palabra aporte una <b>probabilidad</b> de spam, calculada con sus propios correos, y combinarlas para cada correo nuevo.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El filtro combina 15 palabras de un correo y dice «99 % spam». ¿Qué tan en serio tomas ese 99 %?</h3>
+      <div class="mc" data-mc="probabilidad1"></div>
+    </div>
+
+    <div class="paso locked" data-after="probabilidad1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Cómo funcionaba el filtro</h3>
+      <ol class="pistas"><li>Para cada palabra contaba en cuántos spams y en cuántos correos buenos aparecía, y sacaba una probabilidad. «madam» daba 0.99; «describe», 0.01.</li><li>Combinaba las 15 palabras más extremas del correo como si cada una fuera una pista independiente de las demás.</li><li>Casi ningún correo quedaba en medio: la gran mayoría salía muy cerca de 0 o muy cerca de 1.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="probabilidad1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Tres palabras, una sola pista</h3>
+      <div class="body"><p>«gratis», «GRATIS» y «gratuito» casi siempre llegan juntas. El filtro las cuenta como tres pistas distintas y la probabilidad se dispara. ¿El 99 % de verdad quiere decir 99 de cada 100?</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="probabilidad1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Probabilidad</h3>
+      <div class="body"><p>Un clasificador puede dar una <b>probabilidad</b>: un número de 0 a 1 que pretende decir con qué frecuencia la clase es cierta. Es útil si está <b>calibrada</b>: de todos los correos a los que les dice 90 %, unos 90 de cada 100 deben ser spam. Si el modelo cuenta dos veces la misma evidencia, sus probabilidades se van a los extremos.</p>
+<p>Pruébalo con un filtro inventado. Prende y apaga palabras, y luego mira 3,000 correos.</p></div>
+      <div class="viz"><p class="fine">Palabras del correo (con su probabilidad de spam):</p>
+ <div class="toggles" id="p-pal" role="group" aria-label="Palabras presentes en el correo"></div>
+ <div class="stats"><div class="stat"><small>Dice el filtro</small><span class="big" id="p-uno">—</span></div></div>
+ <div class="seg" role="group" aria-label="Cómo cuenta los sinónimos" style="margin-top:14px">
+  <button type="button" data-juntar="0" aria-pressed="true">Cada palabra cuenta</button>
+  <button type="button" data-juntar="1" aria-pressed="false">Sinónimos cuentan una vez</button>
+ </div>
+ <svg id="p-hist" viewBox="0 0 360 170" role="img" aria-label="Histograma de la probabilidad del filtro en 3,000 correos simulados"></svg>
+ <div class="legend"><span><i style="background:var(--coral)"></i>Spam de verdad</span><span><i style="background:var(--teal)"></i>Correo bueno</span></div>
+ <div class="stats">
+  <div class="stat"><small>Dice 99 % o más</small><span class="big" id="p-altos">—</span></div>
+  <div class="stat"><small>De esos, spam</small><span class="big" id="p-cal">—</span></div>
+ </div>
+ <span class="simu">Filtro y correos simulados: la mitad es spam y los sinónimos viajan juntos. No es el buzón de Graham.</span></div>
+<pre><span class="c"># Delegas el filtro; tú verificas si sus probabilidades se cumplen.</span>
+from sklearn.calibration import calibration_curve
+real, dice = calibration_curve(y_spam, p_filtro, n_bins=10)
+for d, r in zip(dice, real):
+    print(f"dice {d:.2f}  →  pasa {r:.2f}")   <span class="c"># calibrado: las dos columnas se parecen</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Probabilidad de una clase</dt><dd>Número de 0 a 1 que dice qué tan seguido es cierta la clase en casos como este.</dd><dt>Calibración</dt><dd>Que las probabilidades se cumplan: de lo que el modelo llama 80 %, ocurre cerca del 80 %.</dd><dt>Bayes ingenuo</dt><dd>Modelo que combina pistas como si fueran independientes. Es simple y rápido, pero exagera si las pistas se repiten.</dd><dt>Falso positivo</dt><dd>Un correo bueno marcado como spam.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="probabilidad1" data-firma-paso="probabilidad" data-apuesta="probabilidad1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Paul Graham. ¿Qué haces con el número del filtro?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">Lo trato como certeza y borro</button><button type="button" data-dec aria-pressed="false">Mando a una carpeta aparte</button><button type="button" data-dec aria-pressed="false">Lo ignoro y uso reglas</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un 99 %…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-probabilidad">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Menos de 5 de cada 1,000</h3>
+      <div class="escena" data-escena="buzon" data-modo="despues" data-alt="La misma pantalla: los correos se reparten entre bandeja y spam y aparece el letrero menos de 5 de cada 1,000 spams se escapan"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="probabilidad">—</b>. En agosto de 2002 Graham publicó «A Plan for Spam». Su filtro mandaba a spam todo correo con probabilidad mayor a 0.9, y con sus propios correos reportó: «ahora se nos escapan menos de 5 de cada 1,000 spams, con 0 falsos positivos».</p></div>
+      <div class="stats"><div class="stat"><small>Se escapan</small><span class="big" data-hud="< 0.5 %">—</span></div><div class="stat"><small>Falsos positivos</small><span class="big" data-hud="0">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>Él mismo cuidó lo que más le importaba: contó doble las palabras de correos buenos para no marcar como spam un correo de verdad, y escribió que el umbral exacto casi no importaba porque pocos correos caían en medio. También advirtió: «una probabilidad, claro, puede estar equivocada». Su ensayo impulsó una ola de filtros bayesianos.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> Que casi todo saliera cerca de 0 o de 1 parecía seguridad. En buena parte era el método: al combinar pistas como si fueran independientes, el filtro empuja todo a los extremos. Servía para ordenar y cortar, no para leer «0.99» como 99 de cada 100.</p>
+      <p class="veredicto" data-veredicto="probabilidad1"></p>
+      <p class="veredicto" data-eco-frase="probabilidad"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Probabilidad básica.</b> Allí la probabilidad era la frecuencia a la larga. Aquí un modelo te da un número que se parece a eso, y tu trabajo es comprobar si se cumple.</span></div>
+      <p class="frase">Antes de creerle a un 99 %, cuenta cuántas veces se cumplió.</p>
+      <p class="src">Fuentes: Paul Graham, <a href="https://paulgraham.com/spam.html">«A Plan for Spam»</a> (agosto de 2002); <a href="https://en.wikipedia.org/wiki/Naive_Bayes_spam_filtering">Wikipedia, «Naive Bayes spam filtering»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-probabilidad">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>90 % de lluvia</h3>
+      <p class="body">La app del clima dice 90 % de probabilidad de lluvia para el sábado. Don Juan quiere decidir si cierra la terraza. ¿Cómo sabes si ese 90 % es confiable?</p>
+      <div class="mc" data-mc="probabilidad2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="probabilidad" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · UMBRAL ============ -->
+  <article class="concepto" id="umbral" aria-labelledby="t-umbral">
+    <div class="escena" data-escena="laboratorio" data-modo="antes" data-alt="Laboratorio clínico: tubos de sangre pasan por un analizador que muestra un número y una charola de biopsia espera con un letrero de corte con signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Después de la clase 16</p>
+      <h2 id="t-umbral">Un análisis para la próstata</h2>
+      <p class="caso">San Luis, Misuri, 1991 a 2004</p>
+      <div class="chips"><span class="chip lime">Umbral</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuánto cuesta cada error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body"><p>El antígeno prostático específico (<b>PSA</b>) es una proteína que se mide en un análisis de sangre. Sube cuando hay cáncer de próstata, pero también con una próstata grande o inflamada.</p>
+<p>En 1991 el urólogo <b>William Catalona</b>, de la Universidad Washington en San Luis, publica que el PSA sirve para buscar el cáncer en hombres sin síntomas. Después encabeza un estudio en varios hospitales para que la FDA lo apruebe como prueba de detección. Falta lo más práctico: <b>desde qué valor</b> se manda a un hombre a biopsia.</p></div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Si bajas el corte para no perderte ningún cáncer, ¿qué pagas a cambio?</h3>
+      <div class="mc" data-mc="umbral1"></div>
+    </div>
+
+    <div class="paso locked" data-after="umbral1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del PSA</h3>
+      <ol class="pistas"><li>El PSA también sube por causas que no son cáncer, como el crecimiento normal de la próstata con la edad.</li><li>Una biopsia de próstata es un procedimiento con molestias y riesgos, como infecciones.</li><li>Con un corte de 4.0 ng/mL, de cada 100 hombres solo unos 15 iban a biopsia, y en 4 o 5 de ellos aparecía cáncer: el corte parecía eficiente.</li></ol>
+    </div>
+
+    <div class="paso friccion locked" data-after="umbral1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Dos errores, un solo corte</h3>
+      <div class="body"><p>Con un corte bajo, miles de hombres sanos pasan por una biopsia. Con uno alto, a algunos con cáncer se les dice que todo está bien. El análisis da un número; el corte lo escoge alguien.</p></div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="umbral1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Umbral</h3>
+      <div class="body"><p>Para convertir un score en una decisión hace falta un <b>umbral</b>: arriba, «sí»; abajo, «no». Bajar el umbral sube la <b>sensibilidad</b> (cuántos casos reales detectas) y también las falsas alarmas. Cuando la clase es rara, como 7 de cada 100, cada caso detectado viene con muchas alertas de más.</p>
+<p>Pruébalo con 1,000 pacientes inventados y un marcador en sangre. Mueve el umbral.</p></div>
+      <div class="viz"><label class="slider">Umbral: <output id="u-uout">6</output><input type="range" id="u-u" min="1" max="15" step="1" value="6"></label>
+ <svg id="u-hist" viewBox="0 0 360 190" role="img" aria-label="Distribución de un marcador simulado en pacientes con y sin la enfermedad, y el umbral"></svg>
+ <div class="legend"><span><i style="background:var(--coral)"></i>Con la enfermedad</span><span><i style="background:var(--amber)"></i>Todos, arriba del umbral</span><span><i style="background:var(--line)"></i>Todos, abajo</span></div>
+ <div class="stats">
+  <div class="stat"><small>Detectados</small><span class="big" id="u-det">—</span></div>
+  <div class="stat"><small>Con alerta</small><span class="big" id="u-al">—</span></div>
+  <div class="stat"><small>Alertas por caso</small><span class="big" id="u-por">—</span></div>
+ </div>
+ <p class="fine">La altura de las barras está comprimida para que se vean los 70 enfermos junto a los 930 sanos.</p>
+ <span class="simu">Marcador simulado: 70 de 1,000 enfermos. No son datos de PSA.</span></div>
+<pre><span class="c"># Delegas la tabla de umbrales; tú decides cuál error pesa más.</span>
+for u in range(2, 13, 2):
+    alerta = df["marcador"] >= u
+    sens = (alerta & df["enfermo"]).sum() / df["enfermo"].sum()
+    print(u, round(sens, 2), round(alerta.mean(), 2), round(alerta.sum() / (alerta & df["enfermo"]).sum(), 1))</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl><dt>Umbral</dt><dd>El valor del score a partir del cual se dice «sí». Lo escoge quien usa la prueba.</dd><dt>Sensibilidad</dt><dd>De los casos reales, qué parte detecta la prueba.</dd><dt>Valor predictivo positivo</dt><dd>De los positivos, qué parte eran casos reales.</dd><dt>Sesgo de verificación</dt><dd>Cuando solo se confirma el diagnóstico de quienes salieron positivos. Los casos que se escapan debajo del corte nunca se ven.</dd></dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="umbral1" data-firma-paso="umbral" data-apuesta="umbral1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de Catalona. ¿Qué corte propones?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión"><button type="button" data-dec aria-pressed="false">2.5: más biopsias</button><button type="button" data-dec aria-pressed="false">4.0</button><button type="button" data-dec aria-pressed="false">10: pocas biopsias</button></div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de fijar un corte…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-umbral">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Lo que quedó debajo de 4</h3>
+      <div class="escena" data-escena="laboratorio" data-modo="despues" data-alt="El mismo laboratorio: los tubos por debajo del corte 4.0 se van a casa, pero algunos parpadean en rojo, y aparece el letrero 15 por ciento con cáncer debajo de 4"></div>
+      <div class="body"><p>Tu decisión: <b data-eco-dec="umbral">—</b>. En 1994 la FDA aprobó el PSA como ayuda para detectar el cáncer de próstata, y <b>4.0 ng/mL</b> se volvió el corte de uso común para mandar a biopsia.</p>
+<p>Diez años después, el Prostate Cancer Prevention Trial hizo lo que casi nadie hacía: biopsia a hombres con el PSA <b>siempre por debajo de 4.0</b>. De 2,950 hombres, 449 tenían cáncer, y 67 de esos cánceres eran de alto grado.</p></div>
+      <div class="stats"><div class="stat"><small>Con cáncer</small><span class="big" data-hud="15.2 %">—</span></div><div class="stat"><small>De alto grado</small><span class="big" data-hud="14.9 %">—</span></div></div>
+      <div class="body" style="margin-top:12px"><p>El riesgo subía de forma continua: 6.6 % con PSA de 0.5 o menos y 26.9 % entre 3.1 y 4.0. No había un valor debajo del cual el riesgo fuera cero. El corte de 4.0 no separaba a los enfermos de los sanos: era una decisión sobre cuántas biopsias hacer y cuántos cánceres dejar pasar.</p></div>
+      <p class="aclara"><b>La pista engañosa (3).</b> El corte parecía eficiente porque solo se medía a quienes iban a biopsia. A los que quedaban debajo de 4.0 nadie los revisaba, así que los cánceres que se escapaban no aparecían en ninguna tabla hasta que un estudio los buscó.</p>
+      <p class="veredicto" data-veredicto="umbral1"></p>
+      <p class="veredicto" data-eco-frase="umbral"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conecta con Pruebas de hipótesis.</b> Allí escogías cuánto error tipo I tolerar. Aquí el umbral hace lo mismo con las biopsias: cambias falsas alarmas por casos perdidos, y la decisión es tuya.</span></div>
+      <p class="frase">La prueba da el número; el umbral lo pones tú, según lo que cuesta cada error.</p>
+      <p class="src">Fuentes: Thompson y colegas, <a href="https://edrn.cancer.gov/data-and-resources/publications/15163773-477-prevalence-of-prostate-cancer-among-men-with-a-prostate-specific-antigen-level-or-40-ng-per-milliliter">«Prevalence of Prostate Cancer among Men with a Prostate-Specific Antigen Level ≤4.0 ng per Milliliter»</a>, NEJM (2004); <a href="https://www.urologytimes.com/view/prostate-specific-antigen-based-screening-ushers-in-an-era-of-change">Urology Times, «Prostate-specific antigen-based screening ushers in an era of change»</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5935113/">revisión histórica del PSA en PMC</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-umbral">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El aviso de pedido tarde</h3>
+      <p class="body">Don Juan quiere que la app avise al cliente cuando su pedido pueda llegar tarde. Si avisa con riesgo mayor a 20 %, avisa en la mitad de los pedidos; con más de 70 %, casi nunca. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="umbral2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="umbral" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 6 · Clasificación</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  const MC = {
+ "clase1": {
+  "a": 2,
+  "opts": [
+   "Desaparece el error: el modelo aprende solo a no confundirse",
+   "Se abre un ticket y se le asigna al becario de verano",
+   "Las fotos que caían ahí se van a otra clase o se quedan sin etiqueta; lo que el modelo no distingue sigue igual",
+   "Nada: quitar una clase no cambia ninguna otra etiqueta"
+  ],
+  "fb": [
+   "§",
+   "El becario ya se fue de vacaciones. §",
+   "§",
+   "§"
+  ]
+ },
+ "clase2": {
+  "a": 1,
+  "opts": [
+   "Borrar la clase «queja» para que el tablero se vea mejor",
+   "Ver en la matriz de confusión a qué clase se van las quejas de alergia y mandarlas a revisión humana",
+   "Que el modelo decida solo: para eso está",
+   "Agendar una reunión para definir qué es una queja"
+  ],
+  "fb": [
+   "Las quejas no desaparecen: solo dejas de verlas.",
+   "Eso. Primero ves qué clases se confunden; luego decides qué errores no te puedes permitir.",
+   "El modelo ya decidió: las está mandando a «pregunta».",
+   "La reunión se movió a la semana que entra. Las alergias siguen llegando."
+  ]
+ },
+ "score1": {
+  "a": 0,
+  "opts": [
+   "Que es más confiable que la mayoría con menos puntos; cuánto exactamente, lo dice la historia de gente con ese score",
+   "Que hay 70 % de probabilidad de que pague",
+   "Que va a pagar seguro: 700 es un número alto",
+   "Que hay que imprimirlo, engargolarlo y llevarlo a la junta"
+  ],
+  "fb": [
+   "§",
+   "§",
+   "§",
+   "Ya está engargolado, a color. §"
+  ]
+ },
+ "score2": {
+  "a": 3,
+  "opts": [
+   "Que 8 de cada 10 entregas llegan bien",
+   "Que es perfecto: 8 está cerca de 10",
+   "Que lo diga el comité de proveedores, que se reúne cada trimestre",
+   "Que es mejor que los de 6 o 7; para saber cuántas veces falla, hay que ver sus entregas"
+  ],
+  "fb": [
+   "El 8 ordena, no cuenta: nadie dijo que fuera un porcentaje.",
+   "Un 8 de 10 no es una promesa: es un lugar en la fila.",
+   "El comité ya tiene fecha: el próximo trimestre.",
+   "Eso. Un score ordena; la tasa de fallas sale de la historia de entregas."
+  ]
+ },
+ "probabilidad1": {
+  "a": 1,
+  "opts": [
+   "Totalmente: 99 de cada 100 correos con ese número son spam",
+   "Como una señal útil, pero hay que comprobar con correos reales cuántos lo son",
+   "Nada: las probabilidades de una máquina no sirven",
+   "Lo imprimo y lo pego en el refri de la oficina con una nota"
+  ],
+  "fb": [
+   "§",
+   "§",
+   "§",
+   "La nota dice «favor de no tirar spam ajeno». §"
+  ]
+ },
+ "probabilidad2": {
+  "a": 0,
+  "opts": [
+   "Revisar los días en que dijo 90 %: ¿llovió en unos 9 de cada 10?",
+   "Creerle: si dice 90 %, va a llover",
+   "No creerle nunca: el clima no se puede predecir",
+   "Que el grupo de la taquería vote si va a llover"
+  ],
+  "fb": [
+   "Eso. Una probabilidad está bien calibrada si, de las veces que dice 90 %, pasa cerca de 9 de cada 10.",
+   "Un 90 % puede estar inflado. Revisa qué pasó las otras veces que lo dijo.",
+   "Quizá sí se puede, y quizá esta app lo hace bien. Revisa sus aciertos pasados.",
+   "La votación salió empatada. Llovió."
+  ]
+ },
+ "umbral1": {
+  "a": 3,
+  "opts": [
+   "Nada: más alertas siempre es más seguro",
+   "Se pierden más casos de cáncer",
+   "Un correo diario a todos los urólogos con el asunto URGENTE",
+   "Más falsas alarmas: más hombres sanos pasan por una biopsia"
+  ],
+  "fb": [
+   "§",
+   "§",
+   "Ya van 40 correos URGENTES hoy. §",
+   "§"
+  ]
+ },
+ "umbral2": {
+  "a": 2,
+  "opts": [
+   "Que avise siempre, por si acaso",
+   "Que no avise nunca: los clientes se enojan igual",
+   "Que elija el corte según cuánto cuesta un aviso de más y uno de menos, y lo pruebe con los pedidos de una semana",
+   "Que el corte lo decida el que llegue primero a la junta"
+  ],
+  "fb": [
+   "Si avisa en todos los pedidos, nadie lee el aviso.",
+   "Un aviso a tiempo salva al cliente que sí iba a esperar de más.",
+   "Eso. El umbral no viene en el modelo: sale de lo que cuesta cada error.",
+   "Llegó Paco primero. Eligió 50 % porque «suena justo»."
+  ]
+ }
+};
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  Object.values(MC).forEach((d) => { if (!d.fb) d.fb = d.opts.map(() => REGISTRADA); d.fb = d.fb.map((t) => t.replace("§", REGISTRADA)); });
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- 1 · Clase: un clasificador inventado de cuatro animales ----------
+  // 100 fotos simuladas de cada clase. Filas: lo que es; columnas: la etiqueta que puso el modelo.
+  const CL = ["gato", "perro", "zorro", "lobo"];
+  const M0 = [[88, 6, 5, 1], [4, 84, 4, 8], [5, 5, 80, 10], [1, 14, 9, 76]];
+  const vetadas = new Set();
+  function matrizClase() {
+    const M = M0.map((fila) => {
+      const libres = fila.map((v, j) => (vetadas.has(j) ? 0 : v)), sobra = fila.reduce((a, v, j) => a + (vetadas.has(j) ? v : 0), 0), base = libres.reduce((a, v) => a + v, 0);
+      return libres.map((v) => (base ? v + sobra * v / base : 0));
+    });
+    const caja = $("#k-matriz"), mx = 100;
+    let h = `<span class="h">es ↓ / dice →</span>` + CL.map((c, j) => `<span class="h">${vetadas.has(j) ? "<s>" + c + "</s>" : c}</span>`).join("");
+    M.forEach((fila, i) => {
+      h += `<span class="h">${CL[i]}</span>`;
+      fila.forEach((v, j) => {
+        const grave = i === 1 && j === 3, a = Math.round(v);
+        const fondo = vetadas.has(j) ? "var(--tq-vacio)" : i === j ? `color-mix(in srgb, var(--teal) ${20 + v / mx * 80}%, var(--tq-panel))` : grave && a ? "var(--coral)" : `color-mix(in srgb, var(--tq-comal) ${Math.min(100, v * 4)}%, var(--tq-panel))`;
+        h += `<span class="c" style="background:${fondo}">${vetadas.has(j) ? "—" : a}</span>`;
+      });
+    });
+    caja.innerHTML = h;
+    const ac = M.reduce((a, f, i) => a + f[i], 0);
+    hud($("#k-ac"), `${Math.round(ac / 4)} %`); hud($("#k-grave"), String(Math.round(M[1][3]))); hud($("#k-lobos"), `${Math.round(M[3][3])} de 100`);
+  }
+  $$("[data-veta]").forEach((b) => (b.onclick = () => { const j = +b.dataset.veta; vetadas.has(j) ? vetadas.delete(j) : vetadas.add(j); if (vetadas.size === 4) vetadas.delete(j); b.setAttribute("aria-pressed", String(vetadas.has(j))); matrizClase(); }));
+  matrizClase();
+
+  // ---------- 2 · Score: 2,000 deudores inventados ----------
+  // Momios de pagar = 4 a 1 con 600 puntos y se duplican cada 40 puntos. En «crisis», todos los momios se dividen entre 3.
+  let crisis = 0;
+  const DEU = Array.from({ length: 2000 }, () => ({ s: Math.round(Math.max(350, Math.min(840, 680 + 75 * gauss()))), u: Math.random() }));
+  const pNoPaga = (s) => { const momios = 4 * Math.pow(2, (s - 600) / 40) / (crisis ? 3 : 1); return 1 / (1 + momios); };
+  function score() {
+    const s = +$("#sc-s").value; $("#sc-sout").textContent = s;
+    const svg = $("#sc-graf"); svg.replaceChildren();
+    const W = 360, H = 190, L = 34, Rr = 8, T = 16, B = 26, bandas = [];
+    for (let a = 350; a < 850; a += 50) { const g = DEU.filter((d) => d.s >= a && d.s < a + 50); bandas.push({ a, n: g.length, t: g.length ? g.filter((d) => d.u < pNoPaga(d.s)).length / g.length : 0 }); }
+    const bw = (W - L - Rr) / bandas.length, Y = (v) => T + (1 - v / 0.6) * (H - T - B);
+    [0, 0.2, 0.4, 0.6].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, Math.round(v * 100) + " %", { "text-anchor": "end" }); });
+    bandas.forEach((b, i) => {
+      const dentro = s >= b.a && s < b.a + 50 || (s === 850 && i === bandas.length - 1);
+      sv("rect", { x: L + i * bw + 2, y: Y(Math.min(0.6, b.t)), width: bw - 4, height: Math.max(0, Y(0) - Y(Math.min(0.6, b.t))), fill: dentro ? css("--coral") : css("--teal") }, svg);
+      if (i % 2 === 0) txt(svg, L + i * bw + bw / 2, H - 8, b.a, { "font-size": 10 });
+    });
+    txt(svg, L, 10, "No pagan, por banda de score", { "text-anchor": "start", "font-size": 10 });
+    const p = pNoPaga(s), pago = 1 - p, pct0 = DEU.filter((d) => d.s < s).length / DEU.length;
+    hud($("#sc-no"), `${Math.round(p * 100)} de 100`); hud($("#sc-mom"), `${num(pago / p, pago / p < 10 ? 1 : 0)} a 1`); hud($("#sc-lugar"), `arriba del ${Math.round(pct0 * 100)} %`);
+  }
+  $("#sc-s").addEventListener("input", score);
+  $$("[data-crisis]").forEach((b) => (b.onclick = () => { crisis = +b.dataset.crisis; $$("[data-crisis]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); score(); }));
+  score();
+
+  // ---------- 3 · Probabilidad: un filtro bayesiano inventado ----------
+  // Tasa de aparición de cada palabra en spam y en correo bueno (inventadas). «gratis», «GRATIS» y «gratuito» viajan juntas.
+  const PAL = [["gratis", 0.5, 0.1, "g"], ["GRATIS", 0.5, 0.1, "g"], ["gratuito", 0.5, 0.1, "g"], ["ganaste", 0.3, 0.02], ["oferta", 0.5, 0.15], ["factura", 0.1, 0.3], ["reunión", 0.03, 0.4], ["mamá", 0.01, 0.2]];
+  const pPal = PAL.map(([, s, h]) => Math.min(0.99, Math.max(0.01, s / (s + h))));
+  let juntar = 0;
+  const combinar = (idx) => {
+    let usados = idx; if (juntar) { const g = idx.filter((i) => PAL[i][3] === "g"); usados = idx.filter((i) => PAL[i][3] !== "g").concat(g.slice(0, 1)); }
+    if (!usados.length) return 0.4;
+    let a = 1, b = 1; usados.forEach((i) => { a *= pPal[i]; b *= 1 - pPal[i]; }); return a / (a + b);
+  };
+  const CORREOS = Array.from({ length: 3000 }, () => {
+    const spam = Math.random() < 0.5, idx = [], grupo = Math.random() < (spam ? 0.5 : 0.1);
+    PAL.forEach(([, s, h, g], i) => { if (g ? grupo : Math.random() < (spam ? s : h)) idx.push(i); });
+    return { spam, idx };
+  });
+  const marcadas = new Set([0, 1, 2]);
+  function probabilidad() {
+    $("#p-pal").innerHTML = PAL.map(([w], i) => `<button type="button" data-w="${i}" aria-pressed="${marcadas.has(i)}">${w} · ${num(pPal[i], 2)}</button>`).join("");
+    $$("[data-w]").forEach((b) => (b.onclick = () => { const i = +b.dataset.w; marcadas.has(i) ? marcadas.delete(i) : marcadas.add(i); probabilidad(); }));
+    hud($("#p-uno"), pct(combinar([...marcadas]), 1));
+    const ps = CORREOS.map((c) => ({ p: combinar(c.idx), spam: c.spam }));
+    const svg = $("#p-hist"); svg.replaceChildren();
+    const W = 360, H = 170, L = 10, Rr = 10, T = 16, B = 26, nb = 10, bw = (W - L - Rr) / nb, cub = Array.from({ length: nb }, () => [0, 0]);
+    ps.forEach((o) => { const k = Math.min(nb - 1, Math.floor(o.p * nb)); cub[k][o.spam ? 1 : 0]++; });
+    const mx = Math.max(...cub.map((c) => c[0] + c[1])), Y = (v) => (H - B) - v / mx * (H - T - B);
+    cub.forEach(([h, s], k) => {
+      sv("rect", { x: L + k * bw + 2, y: Y(s), width: bw - 4, height: (H - B) - Y(s), fill: css("--coral") }, svg);
+      sv("rect", { x: L + k * bw + 2, y: Y(s + h), width: bw - 4, height: Y(s) - Y(s + h), fill: css("--teal") }, svg);
+    });
+    [0, 0.5, 1].forEach((v) => txt(svg, L + v * (W - L - Rr), H - 8, Math.round(v * 100) + " %", v === 0 ? { "text-anchor": "start" } : v === 1 ? { "text-anchor": "end" } : {}));
+    txt(svg, L, 10, "3,000 correos según la probabilidad del filtro", { "text-anchor": "start", "font-size": 10 });
+    const altos = ps.filter((o) => o.p >= 0.99);
+    hud($("#p-altos"), fmt(altos.length)); hud($("#p-cal"), altos.length ? pct(altos.filter((o) => o.spam).length / altos.length, 0) : "—");
+  }
+  $$("[data-juntar]").forEach((b) => (b.onclick = () => { juntar = +b.dataset.juntar; $$("[data-juntar]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); probabilidad(); }));
+  probabilidad();
+
+  // ---------- 4 · Umbral: 1,000 pacientes inventados con un marcador en sangre ----------
+  // 7 % enfermos. Marcador en sanos ~ Normal(4, 2.2); en enfermos ~ Normal(7, 2.5). Números inventados, no son de PSA.
+  const HOS = Array.from({ length: 1000 }, (_, i) => { const s = i < 70; return { s, v: Math.max(0, Math.min(20, (s ? 7 : 4) + (s ? 2.5 : 2.2) * gauss())) }; });
+  function umbral() {
+    const u = +$("#u-u").value; $("#u-uout").textContent = u;
+    const svg = $("#u-hist"); svg.replaceChildren();
+    const W = 360, H = 190, L = 10, Rr = 10, T = 16, B = 26, X = (v) => L + v / 16 * (W - L - Rr), bw = X(1) - X(0);
+    const cub = Array.from({ length: 16 }, () => [0, 0]); HOS.forEach((h) => { cub[Math.min(15, Math.floor(h.v))][h.s ? 1 : 0]++; });
+    const mx = Math.max(...cub.map((c) => c[0])), Y = (v) => (H - B) - Math.sqrt(v / mx) * (H - T - B);
+    cub.forEach(([n, s], k) => {
+      sv("rect", { x: X(k) + 1, y: Y(n), width: bw - 2, height: (H - B) - Y(n), fill: k >= u ? css("--amber") : css("--line") }, svg);
+      sv("rect", { x: X(k) + bw * 0.25, y: Y(s), width: bw * 0.5, height: (H - B) - Y(s), fill: css("--coral") }, svg);
+    });
+    sv("line", { x1: X(u), x2: X(u), y1: T - 4, y2: H - B, stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+    txt(svg, X(u) + 4, T + 4, `umbral ${u}`, { "text-anchor": "start", fill: css("--ink"), "font-weight": 700, "font-size": 10 });
+    [0, 4, 8, 12, 16].forEach((v) => txt(svg, X(v), H - 8, v, v === 0 ? { "text-anchor": "start" } : v === 16 ? { "text-anchor": "end" } : {}));
+    const al = HOS.filter((h) => h.v >= u), det = al.filter((h) => h.s).length;
+    hud($("#u-det"), `${Math.round(det / 70 * 100)} %`); hud($("#u-al"), `${Math.round(al.length / 10)} %`); hud($("#u-por"), det ? num(al.length / det, 1) : "—");
+  }
+  $("#u-u").addEventListener("input", umbral); umbral();
+
+  // ---------- avance ----------
+  const TOTAL = 4, terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const mm = $(`[data-min="${id}"]`); if (mm) { mm.textContent = "✓ hecho"; mm.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 5 · JOINs</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre JOINs en SQL: anti-join, cardinalidad y explosión de filas. Tres casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits con escenas pixeladas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+/* ===== agregados del Nivel 5 ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:var(--coral);color:#fff}
+/* consultas explicadas línea por línea */
+.lineas{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;background:var(--navy);border-radius:12px;overflow:hidden}
+.lineas li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 12px;border-top:1px solid #ffffff14}
+.lineas li:first-child{border-top:0}
+.lineas code{font-family:var(--mono);font-size:13px;color:#e6edf3;white-space:pre-wrap;word-break:break-word}
+.lineas code b{color:var(--lime);font-weight:600}
+.lineas span{font-size:12.5px;color:#9fb0c0;line-height:1.4}
+.lineas li.on{background:#ffffff12}
+.lineas li.on code{color:#fff}
+/* tablas chiquitas estilo HUD */
+.mt{width:100%;border-collapse:separate;border-spacing:0 3px;font-family:var(--mono);font-size:12.5px}
+.mt th{font-size:10.5px;color:var(--muted);text-align:left;font-weight:600;padding:0 6px}
+.mt td{background:var(--paper);padding:5px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mt td:first-child{border-left:1px solid var(--line);border-radius:6px 0 0 6px}
+.mt td:last-child{border-right:1px solid var(--line);border-radius:0 6px 6px 0}
+.mt tr.nulo td{color:var(--muted);font-style:italic}
+.mt tr.mal td{background:var(--coral-soft);border-color:#f0c4b8}
+.mt tr.bien td{background:var(--teal-soft)}
+.mt tr.nueva td{animation:filaEntra .42s steps(6,end) both}
+@keyframes filaEntra{0%{transform:translateX(-18px);opacity:0}100%{transform:none;opacity:1}}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dos h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em}
+.resultado{margin-top:12px}
+.resultado h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em}
+.vacio{font-family:var(--mono);font-size:13px;color:var(--coral);padding:10px;border:1.5px dashed var(--coral);border-radius:8px;text-align:center;background:var(--paper)}
+.badge{display:inline-block;font-family:var(--pixel);font-size:9px;padding:5px 7px;background:var(--tq-panel);color:var(--tq-comal-claro);border:2px solid var(--tq-sombra);box-shadow:2px 2px 0 var(--tq-sombra);margin-top:10px}
+canvas.pix{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+.toggle input{width:22px;height:22px;accent-color:var(--teal)}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;min-height:40px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+/* carrera de motores */
+.carril{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.carril b{font-size:12.5px}
+.pista-c{position:relative;height:26px;background:var(--tq-noche);border:2px solid var(--tq-sombra);border-radius:4px;overflow:hidden}
+.pista-c i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 6px,var(--tq-comal-claro) 6px 12px)}
+.pista-c i.lento{background:repeating-linear-gradient(90deg,var(--tq-anil-gris) 0 6px,var(--tq-anil) 6px 12px)}
+.pista-c i.roto{background:repeating-linear-gradient(90deg,var(--tq-salsa) 0 6px,var(--tq-salsa-clara) 6px 12px)}
+.pista-c em{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--pixel);font-size:8px;color:var(--tq-crema);font-style:normal}
+.carril .t{font-family:var(--mono);font-size:12px;text-align:right;color:var(--muted)}
+@media (max-width:380px){.carril{grid-template-columns:80px minmax(0,1fr) 54px}.mt{font-size:11.5px}}
+
+.persona-b{position:relative;border:0;background:transparent;cursor:pointer;min-height:84px;display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 0}
+.persona-b .cab{display:block;width:14px;height:14px;background:var(--tq-piel);box-shadow:inset 0 4px 0 var(--tq-cafe-oscuro)}
+.persona-b .cue{display:block;width:22px;height:20px;background:var(--tq-anil-gris);box-shadow:inset -4px 0 0 rgba(0,0,0,.25)}
+.persona-b.vista .cue{background:var(--tq-anil)}
+.persona-b .tarjetas{display:flex;gap:2px;min-height:16px}
+.persona-b em{font-style:normal;font-family:var(--pixel);font-size:6.5px;padding:3px 2px;border:1px solid var(--tq-sombra)}
+.persona-b em.med{background:var(--tq-vidrio);color:var(--tq-tinta)}
+.persona-b em.den{background:var(--tq-crema);color:var(--tq-salsa)}
+.persona-b:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 5 · JOINs<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Módulo 5 · Bases de datos y SQL</p>
+    <h1>Nivel 5 · JOINs</h1>
+    <p class="lede">Tres casos reales con el final tapado. En cada uno, alguien juntó dos tablas para tomar una decisión. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril de 2027"><span class="when clase">CLASE 13</span><span class="what"><b>Sesión en vivo</b><span>Vie 9 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#anti"><span class="when despues">DESPUÉS</span><span class="what"><b>Semántica de JOIN y anti-join</b><span>Cheques para todos · 2020</span></span><span class="min" data-min="anti">~15 min</span></a>
+        <a href="#card"><span class="when despues">DESPUÉS</span><span class="what"><b>Cardinalidad de JOIN</b><span>Un nombre, dos lugares · 2023</span></span><span class="min" data-min="card">~15 min</span></a>
+        <a href="#explo"><span class="when despues">DESPUÉS</span><span class="what"><b>Explosión de filas</b><span>¿Cuántos inscritos hay? · 2014</span></span><span class="min" data-min="explo">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Haz esta lección después de la clase 13. Aquí practicas los JOINs con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · SEMÁNTICA DE JOIN Y ANTI-JOIN ============ -->
+  <article class="concepto" id="anti" aria-labelledby="t-anti">
+    <div class="escena" data-escena="cheques" data-modo="antes" data-alt="Washington, abril de 2020: una máquina imprime cheques que vuelan a todas las casas del barrio; al fondo, un archivero cerrado con candado"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 13</p>
+      <h2 id="t-anti">Cheques para todos</h2>
+      <p class="caso">Washington, abril de 2020</p>
+      <div class="chips"><span class="chip lime">Semántica de JOIN y anti-join</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué filas faltó quitar?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Marzo de 2020, inicio de la pandemia. El Congreso de Estados Unidos aprueba la ley <b>CARES</b>: un pago directo de <b>1,200 dólares</b> por adulto para casi todo el país.</p>
+        <p>El <b>Departamento del Tesoro</b> y el <b>IRS</b> (el servicio de impuestos) tienen que mandar el dinero en semanas. La lista de quién recibe sale de las declaraciones de impuestos de 2018 y 2019.</p>
+        <p>Entre una declaración y el pago puede pasar más de un año.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La lista sale de declaraciones de hace uno o dos años. ¿Qué tan limpia está?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en abril</h3>
+      <ol class="pistas">
+        <li>Cada pago usa la declaración más reciente: la de 2019 o, si no la había, la de 2018.</li>
+        <li>El IRS tiene acceso al archivo completo de defunciones del Seguro Social.</li>
+        <li>En pocas semanas salieron más de <b>130 millones</b> de pagos.</li>
+      </ol>
+      <p class="body">Pista 4: un pueblo simulado de 1,000 personas que declararon impuestos. Mueve cuántos meses pasaron desde su declaración y mira cuántas filas de la lista ya no describen a la persona: se mudó, cambió de banco o cambió su familia.</p>
+      <div class="viz">
+        <canvas class="pix" id="a-pueblo" width="200" height="100" role="img" aria-label="Mil declarantes simulados; se marcan los que cambiaron de domicilio, de banco o de familia desde su declaración"></canvas>
+        <label class="slider">Meses desde la declaración: <output id="a-mout">12</output><input type="range" id="a-meses" min="0" max="24" step="1" value="12"></label>
+        <div class="stats">
+          <div class="stat"><small>Cheques</small><span class="big" id="a-cheq">—</span></div>
+          <div class="stat"><small>Con datos viejos</small><span class="big" id="a-muertos">—</span></div>
+        </div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-oro)"></i>Se mudó</span><span><i class="fig" style="background:var(--tq-vidrio)"></i>Cambió de banco</span><span><i class="fig" style="background:var(--tq-rosa)"></i>Cambió su familia</span></div>
+        <span class="simu">Pueblo simulado: cada año se muda 1 de cada 10, cambia de banco 1 de cada 12 y cambia su familia 1 de cada 25. No son cifras de 2020.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Cada filtro cuesta días</h3>
+      <div class="body">
+        <p>Millones de familias perdieron su ingreso de un día para otro. El Congreso y la Casa Blanca quieren el dinero en las cuentas ya.</p>
+        <p>Cruzar la lista con otra base de datos exige permisos, pruebas y tiempo. Y cada día de retraso es un día más sin dinero para quien sí lo necesita.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Semántica de JOIN y anti-join</h3>
+      <div class="body">
+        <p>Un JOIN junta dos tablas por una llave. Lo que cambia según el tipo es <b>qué filas sobreviven</b>. INNER se queda con las que coinciden; LEFT, con todas las de la izquierda (y deja vacío lo que no encontró); el <b>anti-join</b> se queda con las de la izquierda que <b>no</b> encontraron pareja.</p>
+        <p>Pruébalo con otro caso: un gimnasio quiere mandar una promoción a sus socios, pero no a los que ya se dieron de baja. Elige la consulta.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Tipo de JOIN">
+          <button type="button" data-jm="inner" aria-pressed="false">INNER</button>
+          <button type="button" data-jm="left" aria-pressed="false">LEFT</button>
+          <button type="button" data-jm="anti" aria-pressed="true">Anti-join</button>
+          <button type="button" data-jm="notin" aria-pressed="false">NOT IN</button>
+        </div>
+        <svg id="a-join" viewBox="0 0 360 228" role="img" aria-label="Socios a la izquierda, bajas a la derecha y las líneas que los unen"></svg>
+        <ol class="lineas" id="a-sql"></ol>
+        <div class="stats">
+          <div class="stat"><small>Filas</small><span class="big" id="a-filas">—</span></div>
+          <div class="stat"><small>Correos a bajas</small><span class="big" id="a-malos">—</span></div>
+        </div>
+        <p class="fine" id="a-nota"></p>
+        <span class="simu">Gimnasio inventado: 8 socios, 3 bajas. Con NOT IN, la tabla de bajas trae además una fila con el id vacío (NULL).</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Llave</dt><dd>La columna que dice qué fila de una tabla va con qué fila de la otra (aquí, el id del socio).</dd>
+        <dt>INNER JOIN</dt><dd>Solo las filas que encontraron pareja en las dos tablas.</dd>
+        <dt>LEFT JOIN</dt><dd>Todas las filas de la tabla izquierda; si no hay pareja, las columnas de la derecha quedan en NULL.</dd>
+        <dt>Anti-join</dt><dd>Las filas de la izquierda sin pareja a la derecha. En SQL: LEFT JOIN … WHERE derecha.id IS NULL, o NOT EXISTS.</dd>
+        <dt>NULL</dt><dd>Valor vacío o desconocido. Compararlo con algo no da «verdadero» ni «falso»: da desconocido. Por eso NOT IN con un NULL devuelve cero filas.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="anti" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres responsable de los pagos. ¿Cómo sale la primera tanda?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Ya, sin cruce</button>
+        <button type="button" data-dec aria-pressed="false">Ya, con anti-join</button>
+        <button type="button" data-dec aria-pressed="false">Esperar a cruzar todo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de pagar a una lista…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-anti">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Cheques a nombre de difuntos</h3>
+      <div class="escena" data-escena="cheques" data-modo="despues" data-alt="El mismo barrio: algunos cheques caen en casas con una veladora en la ventana y el contador de pagos a fallecidos sube hasta 1.1 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="anti">—</b>. Las tres primeras tandas salieron <b>sin quitar a los fallecidos</b>. El 25 de junio de 2020, la Oficina de Rendición de Cuentas del Gobierno (GAO) informó:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Pagos a fallecidos</small><span class="big" data-hud="1.1 millones">—</span></div>
+        <div class="stat"><small>Dinero</small><span class="big" data-hud="1,400 mdd">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Para el 31 de mayo se habían hecho 160.4 millones de pagos. La mayoría de los cheques a fallecidos vino del retraso entre la declaración y el pago. El IRS pidió a los familiares devolverlos; al 28 de febrero de 2021 se había recuperado cerca del 57 % de lo enviado en la primera ronda.</p>
+        <p>Después, el Congreso obligó al Seguro Social a compartir su archivo completo de defunciones con el sistema «Do Not Pay» del Tesoro durante tres años.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Tener la tabla de defunciones no es usarla. Según la GAO, el IRS no aplicó los registros de defunción para bloquear pagos en las tres primeras tandas, por la interpretación legal con la que trabajaba. El anti-join que faltaba era una sola línea.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="anti"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 13.</b> Un JOIN normal busca lo que coincide. El anti-join hace la pregunta al revés: no «¿quién coincide?», sino «¿quién falta?». Muchas decisiones dependen de esa segunda pregunta.</span></div>
+      <p class="frase">Antes de actuar sobre una lista, pregunta qué filas tenías que quitar.</p>
+      <p class="src">Fuentes: <a href="https://www.gao.gov/products/gao-20-625">GAO-20-625, «COVID-19: Opportunities to Improve Federal Response and Recovery Efforts»</a> (25 de junio de 2020); <a href="https://www.pbs.org/newshour/politics/u-s-sent-1-4-billion-in-virus-relief-payments-to-dead-people">PBS NewsHour (AP), «U.S. sent $1.4 billion in virus relief payments to dead people»</a>; <a href="https://abc7news.com/stimulus-check-next-date-2-trump/6267327/">ABC7, «Treasury paid $1.4B in stimulus checks to 1.1M deceased Americans»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-anti">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Un cupón para los que no volvieron</h3>
+      <p class="body">Tacos Don Juan tiene la tabla <code>clientes</code> y la tabla <code>pedidos</code>. Don Juan quiere mandar un cupón a quienes compraron en 2026 pero no han pedido nada en enero. ¿Qué consulta le recomiendas a Paco?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="anti" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · CARDINALIDAD ============ -->
+  <article class="concepto" id="card" aria-labelledby="t-card">
+    <div class="escena" data-escena="radar" data-modo="antes" data-alt="Sala de control aéreo: tiras de planes de vuelo entran a una máquina que busca cada punto de la ruta en un mapa; al final, dos puntos lejanos con el mismo nombre se encienden"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 13</p>
+      <h2 id="t-card">Un nombre, dos lugares</h2>
+      <p class="caso">Reino Unido, 28 de agosto de 2023</p>
+      <div class="chips"><span class="chip lime">Cardinalidad de JOIN</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cuántas filas trae cada llave?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Lunes feriado de fin de verano en el Reino Unido. <b>NATS</b>, el servicio de control de tránsito aéreo, recibe miles de planes de vuelo. Un programa llamado <b>FPRSA-R</b> (de la empresa Frequentis, en uso desde 2018) toma cada plan y recorta el tramo que pasa por el espacio aéreo británico, para que los controladores lo vean.</p>
+        <p>Para recortarlo, el programa <b>busca cada punto de la ruta por su nombre</b> en otra versión del plan, como quien junta dos tablas por una llave.</p>
+        <p>A las 8:32 de la mañana llega el plan de un vuelo de once horas que cruzará el país.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>El programa busca cada punto por su nombre. ¿Qué tan seguro es eso?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en el plan</h3>
+      <ol class="pistas">
+        <li>Los nombres de los puntos de ruta son códigos cortos, y no son únicos en el mundo: dos puntos muy lejanos pueden llamarse igual.</li>
+        <li>El programa había procesado más de <b>15 millones</b> de planes de vuelo sin perder nunca al mismo tiempo su equipo principal y el de respaldo.</li>
+        <li>Este plan traía dos puntos con el mismo nombre, uno cerca del inicio y otro cerca del final, a unas 4,000 millas náuticas de distancia.</li>
+      </ol>
+      <p class="body">Pista 4: una ruta simulada y un catálogo de puntos. Busca cada punto de la ruta por su nombre y cuenta cuántas filas encuentra.</p>
+      <div class="viz">
+        <svg id="c-ruta" viewBox="0 0 360 210" role="img" aria-label="Puntos de una ruta a la izquierda, catálogo de puntos a la derecha y las líneas de cada búsqueda"></svg>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="c-buscar">Buscar por nombre</button></div>
+        <div class="stats">
+          <div class="stat"><small>Puntos buscados</small><span class="big" id="c-pts">—</span></div>
+          <div class="stat"><small>Filas halladas</small><span class="big" id="c-hall">—</span></div>
+        </div>
+        <span class="simu">Ruta y catálogo inventados; los nombres no son los del incidente.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un dato dudoso no puede pasar</h3>
+      <div class="body">
+        <p>Si un tramo mal recortado llega a la pantalla de un controlador, un avión podría ser guiado con una ruta equivocada. La regla de oro es no dejar pasar datos dudosos.</p>
+        <p>Pero es feriado, hay unos 5,500 vuelos programados y cada minuto sin procesamiento automático se acumula.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Cardinalidad de JOIN</h3>
+      <div class="body">
+        <p>Antes de juntar dos tablas, pregunta <b>cuántas filas trae cada llave en cada lado</b>: uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M). Si crees que una llave es única y no lo es, el JOIN devuelve filas de más sin dar ningún error.</p>
+        <p>Pruébalo con otro caso: una tienda de bicis tiene una meta por vendedor y mes, y una venta por fila. Elige cómo juntarlas.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo juntar">
+          <button type="button" data-cm="tal" aria-pressed="true">Unir tal cual</button>
+          <button type="button" data-cm="rep" aria-pressed="false">Por nombre</button>
+          <button type="button" data-cm="sum" aria-pressed="false">Sumar y unir</button>
+        </div>
+        <span class="badge" id="c-badge">1:N</span>
+        <svg id="c-tool" viewBox="0 0 360 230" role="img" aria-label="Metas mensuales y ventas, y cómo se juntan"></svg>
+        <ol class="lineas" id="c-sql"></ol>
+        <div class="stats">
+          <div class="stat"><small>Filas</small><span class="big" id="c-filas">—</span></div>
+          <div class="stat" id="c-st2"><small>Suma de metas</small><span class="big" id="c-meta">—</span></div>
+        </div>
+        <p class="fine" id="c-nota"></p>
+        <span class="simu">Tienda inventada: Rosa tiene meta de 300 y Tomás de 200 en enero; en la sucursal Norte trabaja otra Rosa, con meta de 250.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Cardinalidad</dt><dd>Cuántas filas de una tabla pueden ir con una fila de la otra: 1:1, 1:N o N:M.</dd>
+        <dt>Llave única</dt><dd>Una columna que no se repite en su tabla, como un id. Un nombre casi nunca lo es.</dd>
+        <dt>Grano</dt><dd>Qué representa una fila: una persona, una persona por mes, una venta. Dos tablas se comparan bien al mismo grano.</dd>
+        <dt>Prueba de unicidad</dt><dd>Contar cuántas veces aparece cada llave antes de juntar: GROUP BY llave HAVING COUNT(*) &gt; 1.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="card" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Diseñas la regla para un nombre que aparece dos veces. ¿Qué hace el programa?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Tomar la primera</button>
+        <button type="button" data-dec aria-pressed="false">Detener todo</button>
+        <button type="button" data-dec aria-pressed="false">Apartar ese plan</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de buscar por una llave…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-card">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Principal y respaldo, detenidos</h3>
+      <div class="escena" data-escena="radar" data-modo="despues" data-alt="La misma sala: la máquina principal se detiene, la de respaldo recibe el mismo plan y también se detiene; el tablero de salidas se llena de vuelos cancelados"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="card">—</b>. Al buscar el punto de salida del Reino Unido, el programa encontró el nombre repetido y no pudo armar un tramo válido. Su lógica de seguridad bloqueó el dato y el equipo principal <b>se suspendió</b>. El de respaldo recibió el mismo plan, aplicó la misma lógica y también se suspendió. Los controladores pasaron a procesar los planes a mano, con mucha menos capacidad.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Vuelos cancelados</small><span class="big" data-hud="≈1,500">—</span></div>
+        <div class="stat"><small>Pasajeros afectados</small><span class="big" data-hud="+700,000">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>NATS y la autoridad de aviación (CAA) dijeron que la seguridad nunca estuvo en riesgo. Una revisión independiente presidida por Jeff Halliwell publicó su informe final el 14 de noviembre de 2024, con 34 recomendaciones. El fabricante preparó un cambio de software para que esto no se repitiera.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> 15 millones de planes sin fallar decían que el caso era raro, no imposible. La llave nunca fue única: solo faltaba que dos nombres iguales cayeran en el mismo plan. Y el respaldo no protegía de nada, porque repetía la misma búsqueda.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="card"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 13.</b> Todo JOIN supone cuántas filas trae cada llave. Si nadie lo comprueba antes, el sistema lo descubre en producción, el peor día posible.</span></div>
+      <p class="frase">Antes de buscar por una llave, comprueba que no se repite.</p>
+      <p class="src">Fuentes: <a href="https://flightglobal.com/safety/coincidentally-identical-waypoint-names-foxed-uk-air-traffic-control-system/154824.article">FlightGlobal, «Coincidentally-identical waypoint names foxed UK air traffic control system»</a>; <a href="https://www.caa.co.uk/newsroom/news/aviation-regulator-publishes-independent-review-into-august-2023-nats-flight-planning-system-failure/">CAA, «Aviation regulator publishes independent review into August 2023 NATS flight planning system failure»</a> (14 de noviembre de 2024); <a href="https://www.caa.co.uk/commercial-industry/airspace/air-traffic-management-and-air-navigational-services/air-navigation-services/nats-august-2023-failure-review/">CAA, página de la revisión</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-card">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Dos suaderos en el catálogo</h3>
+      <p class="body">Paco unió la tabla <code>tickets</code> con el catálogo de precios usando el nombre del producto. En el catálogo, «Suadero» aparece dos veces: el taco (25 pesos) y la torta (60 pesos). Las ventas del día salieron muy por encima de lo que había en la caja. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="card" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · EXPLOSIÓN DE FILAS ============ -->
+  <article class="concepto" id="explo" aria-labelledby="t-explo">
+    <div class="escena" data-escena="inscritos" data-modo="antes" data-alt="Washington, 2014: personas pasan por una ventanilla, reciben tarjetas de seguro y cada tarjeta que cae en la urna hace subir el tablero de inscritos"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 13</p>
+      <h2 id="t-explo">¿Cuántos inscritos hay?</h2>
+      <p class="caso">Washington, septiembre de 2014</p>
+      <div class="chips"><span class="chip lime">Explosión de filas en un JOIN</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué cuenta cada fila?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>En Estados Unidos, la reforma de salud de Obama abrió mercados de seguros: <b>HealthCare.gov</b> y los portales de los estados. El primer periodo de inscripción cerró a finales de marzo de 2014.</p>
+        <p>La cifra de inscritos se volvió una prueba pública del programa. El <b>Departamento de Salud (HHS)</b> la reporta con una consulta que junta la tabla de personas con la de planes contratados.</p>
+        <p>En septiembre toca dar el número oficial de personas inscritas que ya pagaron.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>La cifra sale de unir personas con planes. ¿Qué tan bien cuenta personas?</h3>
+      <div class="mc" data-mc="e1"></div>
+    </div>
+
+    <div class="paso locked" data-after="e1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en septiembre</h3>
+      <ol class="pistas">
+        <li>A finales de marzo, unas <b>1.1 millones</b> de personas habían contratado un plan dental por separado.</li>
+        <li>La cifra ya venía «depurada»: solo contaba a quienes habían pagado su primera mensualidad.</li>
+        <li>La meta pública era llegar a <b>7 millones</b> de inscritos.</li>
+      </ol>
+      <p class="body">Pista 4: diez personas simuladas en un mercado de seguros. Algunas cambiaron de plan a mitad de año, y cada contrato queda en su propia fila. Toca a cada una para ver sus contratos.</p>
+      <div class="viz">
+        <div class="barrio" id="e-gente" role="group" aria-label="Diez personas simuladas" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+        <div class="stats">
+          <div class="stat"><small>Personas</small><span class="big" id="e-per">0</span></div>
+          <div class="stat"><small>Contratos</small><span class="big" id="e-pla">0</span></div>
+        </div>
+        <span class="simu">Diez personas inventadas; algunas cambiaron de plan en julio.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="e1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>La consulta ya funciona</h3>
+      <div class="body">
+        <p>La consulta corre cada mes y nadie se ha quejado. Revisarla línea por línea en plena discusión en el Congreso significa retrasar una cifra que todos esperan.</p>
+        <p>Y la cifra no es neutra: arriba o abajo de 7 millones cambia el titular del día siguiente.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="e1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Explosión de filas</h3>
+      <div class="body">
+        <p>Cuando la llave se repite del otro lado, el JOIN <b>copia</b> la fila una vez por cada pareja. Un alumno con tres talleres sale tres veces. Si juntas otra tabla que también repite (sus dos tutores), las copias se <b>multiplican</b>: 3 × 2 = 6 filas para un solo alumno.</p>
+        <p>COUNT(*) cuenta filas, no alumnos. Para contar alumnos: COUNT(DISTINCT alumno_id). Pruébalo con una escuela inventada.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Talleres por alumno (promedio): <output id="e-tout">1.5</output><input type="range" id="e-tal" min="1" max="3" step="0.5" value="1.5"></label>
+        <label class="toggle"><input type="checkbox" id="e-tut"> Unir también con tutores</label>
+        <svg id="e-tool" viewBox="0 0 360 200" role="img" aria-label="Doce alumnos y las filas que genera cada uno al hacer el JOIN"></svg>
+        <ol class="lineas" id="e-sql"></ol>
+        <div class="stats">
+          <div class="stat"><small>COUNT(*)</small><span class="big" id="e-filas">—</span></div>
+          <div class="stat"><small>Alumnos</small><span class="big" id="e-alum">—</span></div>
+          <div class="stat"><small>Inflado</small><span class="big" id="e-inf">—</span></div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="e-otra">Otra escuela</button></div>
+        <span class="simu">Escuela inventada de 12 alumnos. Cada columna es un alumno; cada cuadrito, una fila del resultado.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Explosión de filas</dt><dd>Cuando un JOIN devuelve muchas más filas de las esperadas porque la llave se repite en uno o en los dos lados.</dd>
+        <dt>COUNT(*)</dt><dd>Cuenta filas del resultado, sean o no de la misma persona.</dd>
+        <dt>COUNT(DISTINCT x)</dt><dd>Cuenta valores distintos de x: personas, pedidos, alumnos.</dd>
+        <dt>Prueba de grano</dt><dd>Comparar el número de filas antes y después del JOIN. Si crece sin que lo esperes, algo se repite.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="e1" data-firma-paso="explo" data-apuesta="e1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres analista de HHS. ¿Qué cifra entregas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Las filas del cruce</button>
+        <button type="button" data-dec aria-pressed="false">Personas distintas</button>
+        <button type="button" data-dec aria-pressed="false">Las dos, explicadas</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de reportar un conteo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-explo">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Planes dentales en la cuenta</h3>
+      <div class="escena" data-escena="inscritos" data-modo="despues" data-alt="La misma ventanilla: un segundo tablero cuenta personas y no tarjetas; las tarjetas dentales se separan y el número baja de 7.1 a 6.7 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="explo">—</b>. En septiembre de 2014 el gobierno reportó <b>7.3 millones</b> de inscritos; en noviembre, <b>7.1 millones</b>. Ninguna de las dos cifras aclaraba que incluía planes dentales.</p>
+        <p>El 20 de noviembre, tras una auditoría del Comité de Supervisión de la Cámara de Representantes (que Bloomberg publicó primero), el gobierno reconoció el error: las personas con plan médico y plan dental por separado se habían contado dos veces.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Reportado</small><span class="big" data-hud="7.1 millones">—</span></div>
+        <div class="stat"><small>Personas</small><span class="big" data-hud="6.7 millones">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Casi 400,000 inscritos de más, y la cifra real quedó por debajo de la meta de 7 millones. La secretaria de Salud, Sylvia Burwell, dijo: «Este error fue inaceptable». Desde entonces solo cuentan quienes tienen seguro médico.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «Solo los que pagaron» quitaba a quien no pagó, pero no a quien pagó dos planes. Un filtro limpia una cosa; las copias del JOIN seguían ahí.</p>
+      <p class="veredicto" data-veredicto="e1"></p>
+      <p class="veredicto" data-eco-frase="explo"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 13.</b> Contar después de un JOIN parece trivial. Aquí el conteo era de filas, no de personas. La prueba más barata: contar filas antes y después de cada JOIN.</span></div>
+      <p class="frase">Antes de reportar un conteo, pregunta qué representa cada fila.</p>
+      <p class="src">Fuentes: <a href="https://money.cnn.com/2014/11/20/news/economy/obamacare-enrollment-fudged/index.html">CNN Money, «Obamacare enrollment numbers fudged»</a> (20 de noviembre de 2014); <a href="https://www.npr.org/sections/thetwo-way/2014/11/20/365516704/white-house-acknowledges-over-count-of-obamacare-signups">NPR, «White House Acknowledges Over-Counting Obamacare Signups»</a>; <a href="https://oversight.house.gov/release/issa-obama-administration-must-explain-padded-obamacare-enrollment-figures/">Comité de Supervisión de la Cámara, comunicado</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-explo">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>¿Cuántos pedidos hubo?</h3>
+      <p class="body">Paco unió <code>pedidos</code> con <code>pedido_items</code> (una fila por cada taco o bebida del pedido) y contó con COUNT(*): le salieron 3,400 pedidos en una semana. Don Juan duda: la caja registró unos 900. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="e2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="explo" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 5 · JOINs</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+
+  const MC = {
+    a1: { a: 1, opts: [
+      "Limpia: quien declaró impuestos sigue en la misma situación",
+      "Con huecos: en un año muchas filas dejan de ser ciertas",
+      "Muy sucia: la mayoría serán cuentas falsas de estafadores",
+      "Tan limpia como el refri compartido de la oficina" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Nadie ha reclamado el tupper de marzo. " + REGISTRADA] },
+    a2: { a: 3, opts: [
+      "INNER JOIN de clientes con los pedidos de enero",
+      "NOT IN contra una lista de ids que puede traer vacíos",
+      "Que lo resuelva el grupo de WhatsApp de la familia",
+      "LEFT JOIN a pedidos de enero y quedarse con los NULL" ],
+      fb: ["INNER se queda justo con los que sí pidieron en enero: el cupón les llega a los que no lo necesitan.", "Si la lista trae un solo id vacío (NULL), NOT IN devuelve cero filas y nadie recibe cupón.", "Llevan 214 mensajes y ya van en la receta del pozole. Los clientes siguen sin cupón.", "Eso es un anti-join: todos los clientes, y te quedas con los que no encontraron pedido en enero."] },
+    c1: { a: 2, opts: [
+      "Seguro: cada punto de ruta tiene un nombre único",
+      "Inseguro: los planes casi siempre llegan con errores",
+      "Frágil: un mismo nombre puede salir dos veces",
+      "Tan seguro como la contraseña Admin123 del piso" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Sistemas ya la cambió a Admin1234. " + REGISTRADA] },
+    c2: { a: 0, opts: [
+      "Unir por una clave única y probar que no se repita",
+      "Quitar la torta del catálogo para que el JOIN cuadre",
+      "Cambiar a LEFT JOIN para que no se dupliquen filas",
+      "Votar en la fila cuál suadero se queda en el catálogo" ],
+      fb: ["Eso: una llave que no se repite (taco_suadero, torta_suadero) y un GROUP BY … HAVING COUNT(*) > 1 antes de cada JOIN.", "Cuadra hoy y descompone las ventas de tortas mañana. El problema es la llave, no la torta.", "LEFT también devuelve dos filas por cada suadero vendido: la llave sigue repetida.", "Ganó la torta por un voto. El taco pidió recuento."] },
+    e1: { a: 3, opts: [
+      "Exacto: cada plan pagado tiene una persona detrás",
+      "De menos: muchas familias comparten un solo plan",
+      "Lo sabrá el becario cuando vuelva de vacaciones",
+      "De más: una persona puede salir en varias filas" ],
+      fb: [REGISTRADA, REGISTRADA, "El becario volvió, pero sin la contraseña. " + REGISTRADA, REGISTRADA] },
+    e2: { a: 1, opts: [
+      "Confiar en la consulta: seguro la caja no registró todo",
+      "Usar COUNT(DISTINCT pedido_id): cada taco es una fila",
+      "Quitar el JOIN y contar las filas de pedido_items",
+      "Pedirle al sobrino que cuente los tickets a mano" ],
+      fb: ["La consulta cuenta filas de items, no pedidos: un pedido con cuatro tacos sale cuatro veces.", "Eso. El JOIN copia el pedido una vez por item; COUNT(DISTINCT) cuenta cada pedido una sola vez.", "Así cuentas items (tacos y bebidas), no pedidos: sigue saliendo de más.", "El sobrino va en 212 y ya perdió la cuenta dos veces."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // utilidades del nivel 5
+  const lineas = (ol, filas) => { ol.replaceChildren(); filas.forEach(([c, e, on], i) => { const li = document.createElement("li"); if (on) li.className = "on"; li.innerHTML = `<code>${c}</code><span>${e}</span>`; ol.appendChild(li); if (!REDUCIR && li.animate) li.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 70, easing: "steps(5,end)", fill: "backwards" }); }); };
+  const popSvg = (els, paso = 30) => { if (REDUCIR) return; els.forEach((r, i) => { r.style.transformBox = "fill-box"; r.style.transformOrigin = "50% 100%"; r.animate([{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300, delay: i * paso, easing: "steps(6,end)", fill: "backwards" }); }); };
+  const segmento = (sel, fn) => $$(sel).forEach((b) => (b.onclick = () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+  const limpiarHud = (el) => { el.textContent = "—"; delete el.dataset.v; };
+
+
+  // ---------- 1 · pista 4: pueblo de 1,000 declarantes ----------
+  // Cada persona simulada tiene un mes en que cambia algún dato: se muda, cambia de banco o cambia su familia.
+  const TASAS = [[0.10, "--tq-oro"], [1 / 12, "--tq-vidrio"], [0.04, "--tq-rosa"]];
+  const cambio = Array.from({ length: 1000 }, () => { let mejor = Infinity, tipo = 0; TASAS.forEach(([t], k) => { const d = -Math.log(1 - Math.random()) / (t / 12); if (d < mejor) { mejor = d; tipo = k; } }); return [mejor, tipo]; });
+  function pueblo() {
+    const m = +$("#a-meses").value; $("#a-mout").textContent = m === 1 ? "1 mes" : m + " meses";
+    const cv = $("#a-pueblo"), x = cv.getContext("2d"); x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 200, 100);
+    let n = 0;
+    cambio.forEach(([d, k], i) => { const c = i % 40, r = Math.floor(i / 40), cambio = d < m; if (cambio) n++; x.fillStyle = cambio ? css(TASAS[k][1]) : (r + c) % 2 ? css("--tq-anil-gris") : css("--tq-anil"); x.fillRect(c * 5, r * 4, 4, 3); });
+    hud($("#a-cheq"), "1,000"); hud($("#a-muertos"), String(n));
+  }
+  $("#a-meses").addEventListener("input", pueblo); pueblo();
+
+  // ---------- 1 · herramienta: el gimnasio ----------
+  const SOCIOS = [[101, "Ana"], [102, "Beto"], [103, "Caro"], [104, "Dani"], [105, "Eli"], [106, "Fer"], [107, "Gabo"], [108, "Hugo"]];
+  const BAJAS = [103, 106, 108];
+  const res = document.createElement("div"); res.className = "resultado"; $("#a-join").after(res);
+  const SQLJ = {
+    inner: [["SELECT s.id, s.nombre", "Las columnas que quieres ver."], ["FROM socios s", "Empiezas por la tabla de socios."], ["<b>JOIN</b> bajas b ON b.id = s.id", "Solo sobreviven los socios que SÍ están en bajas: justo los que no querías.", 1]],
+    left: [["SELECT s.id, s.nombre, b.id AS baja", "Agregas la columna de la baja."], ["FROM socios s", "Empiezas por la tabla de socios."], ["<b>LEFT JOIN</b> bajas b ON b.id = s.id", "Sobreviven todos; a quien no tiene baja le queda NULL. Todavía no filtraste.", 1]],
+    anti: [["SELECT s.id, s.nombre", "Las columnas que quieres ver."], ["FROM socios s", "Empiezas por la tabla de socios."], ["LEFT JOIN bajas b ON b.id = s.id", "Todos los socios, con la baja si la tienen."], ["<b>WHERE b.id IS NULL</b>", "Te quedas con los que no encontraron baja: el anti-join.", 1]],
+    notin: [["SELECT s.id, s.nombre", "Las columnas que quieres ver."], ["FROM socios s", "Empiezas por la tabla de socios."], ["<b>WHERE s.id NOT IN</b> (SELECT id FROM bajas)", "Con un NULL en bajas, «101 ≠ NULL» no es verdadero ni falso: nadie pasa.", 1], ["-- mejor: WHERE NOT EXISTS (SELECT 1 FROM bajas b WHERE b.id = s.id)", "NOT EXISTS ignora el NULL y da el anti-join correcto."]],
+  };
+  function gimnasio(modo) {
+    const svg = $("#a-join"); svg.replaceChildren();
+    const bajas = modo === "notin" ? [...BAJAS, null] : BAJAS, H = 22, y0 = 30;
+    txt(svg, 70, 16, "socios", { "font-weight": 700, fill: css("--ink") }); txt(svg, 290, 16, "bajas", { "font-weight": 700, fill: css("--ink") });
+    const esBaja = (id) => BAJAS.includes(id);
+    const queda = (id) => modo === "inner" ? esBaja(id) : modo === "left" ? true : modo === "anti" ? !esBaja(id) : false;
+    // líneas primero, para que queden debajo
+    const lin = [];
+    SOCIOS.forEach(([id], i) => { const j = bajas.indexOf(id); if (j >= 0) lin.push(sv("path", { d: `M140 ${y0 + i * H + 9} C200 ${y0 + i * H + 9} 200 ${y0 + j * H + 9} 236 ${y0 + j * H + 9}`, fill: "none", stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg)); });
+    const filas = [];
+    SOCIOS.forEach(([id, nom], i) => {
+      const y = y0 + i * H, ok = queda(id);
+      filas.push(sv("rect", { x: 10, y, width: 130, height: 18, rx: 4, fill: ok ? css("--teal-soft") : css("--paper"), stroke: ok ? css("--teal") : css("--line"), "stroke-width": 1.5 }, svg));
+      txt(svg, 20, y + 13, `${id}  ${nom}`, { "text-anchor": "start", fill: ok ? css("--ink") : css("--muted"), "font-family": "JetBrains Mono", "font-size": 11 });
+      if (esBaja(id)) txt(svg, 132, y + 13, "baja", { "text-anchor": "end", fill: css("--coral"), "font-size": 9.5, "font-weight": 700 });
+    });
+    bajas.forEach((id, j) => {
+      const y = y0 + j * H;
+      sv("rect", { x: 236, y, width: 110, height: 18, rx: 4, fill: id == null ? css("--amber-soft") : css("--coral-soft"), stroke: id == null ? css("--amber") : css("--coral"), "stroke-width": 1.5 }, svg);
+      txt(svg, 291, y + 13, id == null ? "NULL" : String(id), { fill: id == null ? css("--amber") : css("--coral"), "font-family": "JetBrains Mono", "font-size": 11, "font-weight": 700 });
+    });
+    if (!REDUCIR) lin.forEach((p) => { const L = p.getTotalLength ? p.getTotalLength() : 100; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500, easing: "steps(8,end)" }); });
+    popSvg(filas, 25);
+    // resultado
+    const r = SOCIOS.filter(([id]) => queda(id));
+    res.innerHTML = `<h4>Resultado</h4>` + (r.length ? `<table class="mt"><thead><tr><th>id</th><th>nombre</th>${modo === "left" ? "<th>baja</th>" : ""}</tr></thead><tbody>${r.map(([id, nom], k) => `<tr class="nueva ${esBaja(id) ? "mal" : "bien"}" style="animation-delay:${k * 60}ms"><td>${id}</td><td>${nom}</td>${modo === "left" ? `<td>${esBaja(id) ? id : "<i>NULL</i>"}</td>` : ""}</tr>`).join("")}</tbody></table>` : `<p class="vacio">0 filas: nadie recibe la promoción</p>`);
+    lineas($("#a-sql"), SQLJ[modo]);
+    hud($("#a-filas"), String(r.length)); hud($("#a-malos"), String(r.filter(([id]) => esBaja(id)).length));
+    $("#a-nota").textContent = { inner: "INNER respondió «¿quién coincide?». La pregunta era «¿quién falta?».", left: "LEFT conserva a todos: falta el filtro que quita a los que sí encontraron baja.", anti: "Anti-join: los 5 socios activos, ninguna baja.", notin: "Un solo NULL en la tabla de bajas y la consulta devuelve cero filas, sin ningún error." }[modo];
+  }
+  segmento("[data-jm]", (b) => gimnasio(b.dataset.jm)); gimnasio("anti");
+
+  // ---------- 2 · pista 4: buscar puntos por nombre ----------
+  const RUTA = ["ORIVA", "BELMO", "TUSKA", "RAPEX", "LIRON"];
+  const CATALOGO = [["ADUNO", "Europa"], ["BELMO", "Europa"], ["CERIX", "Atlántico"], ["LIRON", "Europa"], ["MOKAT", "Asia"], ["ORIVA", "Atlántico"], ["PELAS", "África"], ["RAPEX", "Europa"], ["SIDRA", "Asia"], ["TUSKA", "Europa"], ["BELMO", "América"], ["ZOVEN", "América"]];
+  let buscando = false;
+  function ruta(buscar) {
+    const svg = $("#c-ruta"); svg.replaceChildren();
+    txt(svg, 62, 12, "ruta del plan", { "font-weight": 700, fill: css("--ink") }); txt(svg, 290, 12, "catálogo de puntos", { "font-weight": 700, fill: css("--ink") });
+    const yR = (i) => 26 + i * 34, yC = (j) => 20 + j * 15.5;
+    const lineasG = sv("g", {}, svg);
+    RUTA.forEach((n, i) => { sv("rect", { x: 10, y: yR(i), width: 104, height: 20, rx: 4, fill: css("--paper"), stroke: css("--ink"), "stroke-width": 1.5 }, svg); txt(svg, 62, yR(i) + 14, n, { "font-family": "JetBrains Mono", "font-size": 11.5, fill: css("--ink") }); });
+    CATALOGO.forEach(([n, r], j) => { sv("rect", { x: 236, y: yC(j), width: 116, height: 13, rx: 3, fill: css("--paper"), stroke: css("--line"), "stroke-width": 1, class: "cat-" + j }, svg); txt(svg, 242, yC(j) + 10, `${n} · ${r}`, { "text-anchor": "start", "font-family": "JetBrains Mono", "font-size": 9.5, fill: css("--ink") }); });
+    if (!buscar) { $("#c-pts").textContent = "—"; delete $("#c-pts").dataset.v; $("#c-hall").textContent = "—"; delete $("#c-hall").dataset.v; return; }
+    buscando = true; $("#c-buscar").disabled = true;
+    let hall = 0;
+    RUTA.forEach((n, i) => setTimeout(() => {
+      const js = CATALOGO.map(([m], j) => (m === n ? j : -1)).filter((j) => j >= 0), rep = js.length > 1;
+      js.forEach((j) => {
+        const pth = sv("path", { d: `M114 ${yR(i) + 10} C175 ${yR(i) + 10} 175 ${yC(j) + 6.5} 236 ${yC(j) + 6.5}`, fill: "none", stroke: rep ? css("--coral") : css("--teal"), "stroke-width": rep ? 2.5 : 1.8 }, lineasG);
+        const r = svg.querySelector(".cat-" + j); r.setAttribute("fill", rep ? css("--coral-soft") : css("--teal-soft")); r.setAttribute("stroke", rep ? css("--coral") : css("--teal"));
+        if (!REDUCIR) { const L = pth.getTotalLength(); pth.style.strokeDasharray = L; pth.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 380, easing: "steps(8,end)", fill: "forwards" }); }
+      });
+      hall += js.length; hud($("#c-pts"), String(i + 1)); hud($("#c-hall"), String(hall));
+      if (i === RUTA.length - 1) { buscando = false; $("#c-buscar").disabled = false; }
+    }, REDUCIR ? 0 : i * 450));
+  }
+  $("#c-buscar").onclick = () => { if (!buscando) ruta(true); }; ruta(false);
+
+  // ---------- 2 · herramienta: la tienda de bicis ----------
+  const VENTAS = { Rosa: [[3, 80], [9, 60], [9, 90], [17, 70], [28, 50]], "Tomás": [[5, 90], [12, 40], [26, 60]] }, METAS = { Rosa: 300, "Tomás": 200 };
+  const SQLC = {
+    tal: [["SELECT v.vendedor, v.monto, m.meta", "Cada venta con la meta de su vendedor."], ["FROM ventas v", "Una fila por venta (grano fino)."], ["<b>JOIN metas m</b> ON m.vendedor = v.vendedor AND m.mes = v.mes", "1:N: la meta del mes se copia en cada venta.", 1], ["-- SUM(m.meta) suma la misma meta 5 veces", "Cualquier suma de la columna gruesa sale inflada."]],
+    rep: [["SELECT nombre, COUNT(*) FROM metas GROUP BY nombre HAVING COUNT(*) &gt; 1", "Prueba de unicidad: devuelve «Rosa · 2». La llave no es única.", 1], ["SELECT v.nombre, v.monto, m.meta", "Aun así, juntas por nombre…"], ["FROM ventas v <b>JOIN metas m ON m.nombre = v.nombre</b>", "N:M: cada venta de una Rosa se pega a las dos metas de Rosa.", 1], ["-- usa vendedor_id, que sí es único", "Con una llave única, cada venta encuentra una sola meta."]],
+    sum: [["WITH vm AS (SELECT vendedor, mes, SUM(monto) AS vendido", "Primero subes las ventas al grano de las metas…", 1], ["            FROM ventas GROUP BY vendedor, mes)", "…una fila por vendedor y mes."], ["SELECT vm.vendedor, vm.vendido, m.meta", "Lo vendido contra la meta."], ["FROM vm JOIN metas m USING (vendedor, mes)", "1:1: cada meta encuentra una sola fila."]],
+  };
+  function tienda(modo) {
+    const svg = $("#c-tool"); svg.replaceChildren();
+    $("#c-badge").textContent = { tal: "1:N · LA META SE COPIA", rep: "N:M · NOMBRE REPETIDO", sum: "1:1 · LLAVE ÚNICA" }[modo];
+    const nuevos = [];
+    if (modo === "rep") {
+      const MN = [["Rosa", "Centro", 300], ["Tomás", "Centro", 200], ["Rosa", "Norte", 250]];
+      const VN = [...VENTAS.Rosa.map(([d, m]) => ["Rosa", `Rosa C · día ${d} · ${m}`]), ...VENTAS["Tomás"].map(([d, m]) => ["Tomás", `Tomás · día ${d} · ${m}`]), ["Rosa", "Rosa N · día 6 · 120"], ["Rosa", "Rosa N · día 20 · 90"]];
+      const y0 = 24, H = 20, yM = [y0 + 2 * H, y0 + 6 * H, y0 + 8.5 * H];
+      txt(svg, 70, 14, "metas por nombre", { "font-weight": 700, fill: css("--ink"), "font-size": 10.5 }); txt(svg, 287, 14, "ventas", { "font-weight": 700, fill: css("--ink"), "font-size": 10.5 });
+      let filas = 0, suma = 0;
+      VN.forEach(([n], j) => MN.forEach(([m, , meta], k) => { if (m !== n) return; filas++; suma += meta; const y1 = yM[k] + 9, y2 = y0 + j * H + 8; nuevos.push(sv("path", { d: `M142 ${y1} C190 ${y1} 190 ${y2} 222 ${y2}`, fill: "none", stroke: n === "Rosa" ? css("--coral") : css("--amber"), "stroke-width": 1.8 }, svg)); }));
+      MN.forEach(([n, suc, meta], k) => { sv("rect", { x: 10, y: yM[k], width: 132, height: 18, rx: 4, fill: n === "Rosa" ? css("--coral-soft") : css("--paper"), stroke: n === "Rosa" ? css("--coral") : css("--ink"), "stroke-width": 1.5 }, svg); txt(svg, 18, yM[k] + 13, `${n} (${suc}) · ${meta}`, { "text-anchor": "start", "font-family": "JetBrains Mono", "font-size": 10, fill: css("--ink") }); });
+      VN.forEach(([, s2], j) => { const y = y0 + j * H; nuevos.push(sv("rect", { x: 222, y, width: 132, height: 16, rx: 4, fill: css("--paper"), stroke: css("--line"), "stroke-width": 1.5 }, svg)); txt(svg, 288, y + 11.5, s2, { "font-family": "JetBrains Mono", "font-size": 9.5, fill: css("--ink") }); });
+      popSvg(nuevos.filter((e) => e.tagName === "rect"), 40);
+      if (!REDUCIR) nuevos.filter((e) => e.tagName === "path").forEach((p) => { const Lp = p.getTotalLength(); p.style.strokeDasharray = Lp; p.animate([{ strokeDashoffset: Lp }, { strokeDashoffset: 0 }], { duration: 450, easing: "steps(8,end)" }); });
+      $("#c-st2 small").textContent = "Suma de metas"; hud($("#c-filas"), String(filas)); hud($("#c-meta"), fmt(suma));
+      $("#c-nota").textContent = `Hay dos Rosa. Cada venta de una Rosa se pegó a las dos metas: ${VN.length} ventas se volvieron ${filas} filas, sin ningún error. Las metas reales suman 750.`;
+    } else {
+      const izq = Object.keys(METAS), y0 = 34, H = 22;
+      txt(svg, 70, 18, "metas (vendedor, mes)", { "font-weight": 700, fill: css("--ink"), "font-size": 10.5 }); txt(svg, 285, 18, modo === "tal" ? "ventas (una por fila)" : "ventas sumadas por mes", { "font-weight": 700, fill: css("--ink"), "font-size": 10.5 });
+      const der = modo === "tal" ? izq.flatMap((v) => VENTAS[v].map(([d, m]) => [v, `${v} · día ${d} · ${m}`])) : izq.map((v) => [v, `${v} · enero · ${VENTAS[v].reduce((a, x) => a + x[1], 0)}`]);
+      const posIzq = { Rosa: modo === "tal" ? y0 + 2 * H : y0, "Tomás": modo === "tal" ? y0 + 6 * H : y0 + H };
+      der.forEach(([v], j) => { const y1 = posIzq[v] + 9, y2 = y0 + j * H + 9; nuevos.push(sv("path", { d: `M142 ${y1} C190 ${y1} 190 ${y2} 222 ${y2}`, fill: "none", stroke: v === "Rosa" ? css("--teal") : css("--amber"), "stroke-width": 2 }, svg)); });
+      izq.forEach((v) => { const y = posIzq[v]; sv("rect", { x: 10, y, width: 132, height: 18, rx: 4, fill: css("--paper"), stroke: css("--ink"), "stroke-width": 1.5 }, svg); txt(svg, 18, y + 13, `${v} · ene · ${METAS[v]}`, { "text-anchor": "start", "font-family": "JetBrains Mono", "font-size": 10.5, fill: css("--ink") }); });
+      der.forEach(([v, s], j) => { const y = y0 + j * H; nuevos.push(sv("rect", { x: 222, y, width: 130, height: 18, rx: 4, fill: modo === "tal" ? css("--coral-soft") : css("--teal-soft"), stroke: modo === "tal" ? css("--coral") : css("--teal"), "stroke-width": 1.5 }, svg)); txt(svg, 287, y + 13, s, { "font-family": "JetBrains Mono", "font-size": 10, fill: css("--ink") }); if (modo === "tal") txt(svg, 216, y + 13, `+${METAS[v]}`, { "text-anchor": "end", "font-size": 9, fill: css("--coral"), "font-weight": 700 }); });
+      popSvg(nuevos.filter((e) => e.tagName === "rect"), 50);
+      if (!REDUCIR) nuevos.filter((e) => e.tagName === "path").forEach((p) => { const Lp = p.getTotalLength(); p.style.strokeDasharray = Lp; p.animate([{ strokeDashoffset: Lp }, { strokeDashoffset: 0 }], { duration: 450, easing: "steps(8,end)" }); });
+      const filas = der.length, suma = modo === "tal" ? izq.reduce((a, v) => a + METAS[v] * VENTAS[v].length, 0) : 500;
+      $("#c-st2 small").textContent = "Suma de metas"; hud($("#c-filas"), String(filas)); hud($("#c-meta"), fmt(suma));
+      $("#c-nota").textContent = modo === "tal" ? "La meta de Rosa se copió en sus 5 ventas. Si sumas la columna meta salen 2,100, cuando las metas reales suman 500." : "Mismo grano en los dos lados: una meta, una fila. Rosa cumplió (350 de 300) y Tomás no (190 de 200).";
+    }
+    lineas($("#c-sql"), SQLC[modo]);
+  }
+  segmento("[data-cm]", (b) => tienda(b.dataset.cm)); tienda("tal");
+
+  // ---------- 3 · pista 4: diez personas y sus planes ----------
+  const PLANES = [1, 1, 2, 1, 1, 2, 1, 1, 2, 1]; // 2 = plan de enero + plan nuevo de julio (simulado)
+  let vistos = 0, planes = 0;
+  PLANES.forEach((k, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "persona-b"; b.setAttribute("aria-label", `Persona ${i + 1}: toca para ver sus contratos`);
+    b.innerHTML = `<i class="cab"></i><i class="cue"></i><span class="tarjetas"></span>`;
+    b.onclick = () => {
+      if (b.classList.contains("vista")) return; b.classList.add("vista"); vistos++; planes += k;
+      b.querySelector(".tarjetas").innerHTML = `<em class="med">ENE</em>${k === 2 ? '<em class="den">JUL</em>' : ""}`;
+      b.setAttribute("aria-label", `Persona ${i + 1}: ${k === 2 ? "un contrato de enero y otro de julio" : "un contrato de enero"}`);
+      if (!REDUCIR && b.animate) b.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" });
+      hud($("#e-per"), String(vistos)); hud($("#e-pla"), String(planes));
+    };
+    $("#e-gente").appendChild(b);
+  });
+
+  // ---------- 3 · herramienta: la escuela ----------
+  let escuela = [];
+  const nuevaEscuela = () => { escuela = Array.from({ length: 12 }, () => ({ u: [Math.random(), Math.random()], t: Math.random() < 0.5 ? 2 : 1 })); };
+  function explota() {
+    const m = +$("#e-tal").value, tut = $("#e-tut").checked; $("#e-tout").textContent = num(m, 1);
+    const p = (m - 1) / 2; // talleres = 1 + Binomial(2, p): promedio m
+    const svg = $("#e-tool"); svg.replaceChildren();
+    const W = 360, H = 200, L = 14, cw = (W - 2 * L) / 12, s = 12, base = H - 24;
+    sv("line", { x1: L, x2: W - L, y1: base + 1, y2: base + 1, stroke: css("--ink") }, svg);
+    let filas = 0; const nuevos = [];
+    escuela.forEach((a, i) => {
+      const k = 1 + (a.u[0] < p ? 1 : 0) + (a.u[1] < p ? 1 : 0), n = k * (tut ? a.t : 1); filas += n;
+      for (let j = 0; j < n; j++) nuevos.push(sv("rect", { x: L + i * cw + (cw - s) / 2, y: base - (j + 1) * (s + 2), width: s, height: s, fill: j === 0 ? css("--teal") : css("--coral") }, svg));
+      txt(svg, L + i * cw + cw / 2, H - 8, "A" + (i + 1), { "font-size": 9.5 });
+    });
+    txt(svg, L, 12, "Filas por alumno después del JOIN", { "text-anchor": "start", "font-size": 10.5, fill: css("--ink"), "font-weight": 700 });
+    popSvg(nuevos, 8);
+    hud($("#e-filas"), String(filas)); hud($("#e-alum"), "12"); hud($("#e-inf"), "×" + num(filas / 12, 1));
+    lineas($("#e-sql"), [["SELECT COUNT(*) AS filas, COUNT(DISTINCT a.id) AS alumnos", "Las dos cuentas, lado a lado: si difieren, el JOIN copió filas.", 1], ["FROM alumnos a", "12 filas, una por alumno."], ["JOIN inscripciones i ON i.alumno_id = a.id", "1:N: cada alumno sale una vez por taller."], ...(tut ? [["JOIN tutores t ON t.alumno_id = a.id", "Otra 1:N sobre la misma llave: talleres × tutores.", 1]] : [])]);
+  }
+  $("#e-tal").addEventListener("input", explota); $("#e-tut").addEventListener("change", explota);
+  $("#e-otra").onclick = () => { nuevaEscuela(); explota(); };
+  nuevaEscuela(); explota();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

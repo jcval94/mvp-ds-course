@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 14 · Entrega responsable</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: cuatro casos reales sobre fichas de modelo (model cards), bitácoras de auditoría, runbooks y el retiro de un modelo, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee código explicado línea por línea y firma una decisión. Estilo arcade de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N12 · Integración y entrega continua, estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+</style>
+
+<style>
+/* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:#ffffff2e}
+.codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
+.codigo .lns{display:grid;gap:1px;overflow-x:auto}
+.codigo .ln{display:grid;grid-template-columns:26px max-content;width:100%;text-align:left;background:transparent;border:0;color:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre}
+.codigo .ln .no{color:#6f8399;user-select:none}
+.codigo .ln .cm{color:#8aa0b4}
+.codigo .ln:hover{background:#ffffff12}
+.codigo .ln[aria-pressed="true"]{background:#ffffff24;outline:1px solid var(--lime)}
+.codigo .ln.corre{background:var(--teal-dark)}
+.codigo .exp{margin-top:8px;background:#ffffff14;border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45;font-family:var(--font);color:#dfe7ee}
+.codigo .exp b{color:var(--lime)}
+.codigo .term{margin-top:8px;background:#05080d;border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;color:var(--lime);min-height:2.8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.codigo .term .err{color:#ff8a80}
+.codigo .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.bitacora{display:grid;gap:4px;font-family:var(--mono);font-size:12.5px;background:var(--tq-noche);padding:10px;border-radius:8px;color:var(--tq-crema)}
+.bitacora button{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;text-align:left;background:var(--tq-panel);border:1px solid var(--tq-pared);color:inherit;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit}
+.bitacora button .cod{font-weight:700;text-align:right}
+.bitacora button.ok .cod{color:var(--lime)}
+.bitacora button.c4 .cod{color:var(--tq-comal-claro)}
+.bitacora button.c5 .cod{color:#ff8a80}
+.bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
+.rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
+.rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
+.rejilla i.ok{background:var(--teal)}
+.rejilla i.mal{background:var(--tq-salsa)}
+.rejilla i.aviso{background:var(--tq-comal)}
+.rejilla i.off{background:var(--tq-pared);opacity:.5}
+.pila{display:grid;gap:4px;max-width:360px;margin:8px auto 0}
+.pila span{display:block;font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:4px;background:var(--tq-panel);color:var(--tq-crema);border-left:6px solid var(--tq-anil)}
+.pila span.mal{border-left-color:var(--tq-salsa);background:#3a1820}
+.pila span.nuevo{border-left-color:var(--lime)}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
+.caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+.caja.ok{border-color:var(--teal)}
+.caja.mal{border-color:var(--tq-salsa);background:#3a1820}
+.caja.aviso{border-color:var(--tq-comal)}
+.caja.off{opacity:.45}
+.json{margin-top:8px;background:#05080d;color:#dfe7ee;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.json .k{color:var(--tq-vidrio)}.json .s{color:var(--tq-comal-claro)}.json .x{background:#5a1a24;color:#ffd0d0}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}
+.flujo span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:6px;background:var(--paper);border:1.5px solid var(--line)}
+.flujo span.ok{border-color:var(--teal);background:var(--teal-soft)}
+.flujo span.mal{border-color:var(--coral);background:var(--coral-soft)}
+.flujo span.gris{opacity:.45}
+.flujo i{font-style:normal;color:var(--muted)}
+</style>
+
+<style>
+
+/* ===== código en receta: contrato arriba, cada línea con su traducción, paso a paso (modelo N12) ===== */
+pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.chk-tbl code,.celda,.celda code,.lineas-sec,.lineas-sec button{font-size:14px}
+.chk-tbl .tr-l{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+.chk-tbl .tr-l::before{content:"→ ";color:var(--teal-dark)}
+.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.rc .st-tit{font-family:var(--mono);font-size:14px;color:var(--lime);font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.rc .expl b{color:var(--lime)}
+.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:22px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-family:var(--mono);font-size:15px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris)}
+.rc-opc .seg.largas{display:grid;gap:6px}
+.rc-opc .seg.largas button{font-family:inherit;font-size:14px;text-align:left;border-radius:10px;width:100%}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;overflow-wrap:anywhere}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px 6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:14px;color:#6f8398;text-align:right;padding-top:1px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * 1.6ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * 1.6ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px}
+.rc-res[hidden]{display:none}
+.rc-res h4{margin:0 0 8px;font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);letter-spacing:.04em}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+.cajas{display:flex;flex-wrap:wrap;gap:6px}
+.cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
+.cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
+.cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
+.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
+.cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
+.cx.gris{background:var(--tq-vacio);color:#cfd8e0}
+.cx.falta{background:transparent;border:3px solid var(--tq-salsa-clara);color:var(--tq-salsa-clara)}
+.cx.chica{width:16px;height:16px;font-size:7px}
+.bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
+.bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
+.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
+.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.rc-msg{margin-top:8px;font-size:15px;font-weight:700}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.warn{color:var(--tq-comal-claro)}
+.rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
+.rc-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.rc-lista li::before{content:"✓ ";color:var(--lime);font-weight:700}
+.rc-lista li.mal::before{content:"✗ ";color:var(--tq-salsa-clara)}
+.rc-lista li.nada{color:#9fb0c0}
+.rc-lista li.nada::before{content:"· ";color:#6f8398}
+.rc-lista code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.simu code,#tr-traza code{font-size:14px}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 14 · Entrega responsable<br><span id="avance">0 de 4</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 14 · Operar con responsabilidad</p>
+    <h1>Nivel 14 · Entrega responsable</h1>
+    <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo de 2027"><span class="when clase">CLASE 21</span><span class="what"><b>Clase 21</b><span>Vie 7 may 2027</span></span><span class="min"></span></a><a href="#card"><span class="when despues">DESPUÉS</span><span class="what"><b>Model card</b><span>Una prueba con 535 caras · 2018</span></span><span class="min" data-min="card">~15 min</span></a><a href="#audit"><span class="when despues">DESPUÉS</span><span class="what"><b>Audit log</b><span>Una filtración en UCLA · 2008</span></span><span class="min" data-min="audit">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#runbook"><span class="when despues">DESPUÉS</span><span class="what"><b>Runbook</b><span>Un script de limpieza · 2022</span></span><span class="min" data-min="runbook">~15 min</span></a><a href="#retiro"><span class="when libre">LIBRE</span><span class="what"><b>Retiro</b><span>Un servicio que lee caras · 2022</span></span><span class="min" data-min="retiro">~15 min</span></a></div>
+      <p class="fine" id="nota-clases">Las dos primeras van después de la clase 21; la tercera, después de la clase 22; la cuarta es práctica libre, cuando quieras. Entregar un modelo o un tablero no termina cuando funciona: hay que decir para qué sirve, dejar rastro de quién lo usa, escribir cómo se repara y planear cómo se apaga. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · MODEL CARD ============ -->
+  <article class="concepto" id="card" aria-labelledby="t-card">
+    <div class="escena" data-escena="caras" data-modo="antes" data-alt="Una pared de fotos de arresto y una fila de retratos; un haz de escaneo recorre los retratos"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 4 · Después de la clase 21</p>
+      <h2 id="t-card">Una prueba con 535 caras</h2>
+      <p class="caso">ACLU del norte de California, San Francisco, julio de 2018</p>
+      <div class="chips"><span class="chip lime">Model card</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿para qué uso se midió?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Amazon Rekognition</b> es un servicio en la nube que compara rostros: le das una foto y te dice a quién se parece en tu base de datos, con un porcentaje de similitud. Amazon lo ofrece a empresas y también a policías.</p>
+        <p>En julio de 2018, la <b>ACLU</b> (una organización de derechos civiles) hace una prueba: arma una base con miles de fotos públicas de personas arrestadas y compara contra ellas las fotos oficiales de los 535 miembros del Congreso de EE. UU. Usa la configuración que el servicio trae por defecto.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Cuántos miembros del Congreso coincidirán con una foto de arresto?</h3>
+      <div class="mc" data-mc="c1"></div>
+    </div>
+
+    <div class="paso locked" data-after="c1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía antes de correr la prueba</h3>
+      <ol class="pistas">
+        <li>Una oficina del sheriff en Oregon ya usaba Rekognition para buscar rostros de sospechosos en sus fotos de arresto.</li>
+        <li>El umbral de similitud por defecto viene puesto de fábrica en el servicio, listo para usarse.</li>
+        <li>Ese mismo año, un estudio (Gender Shades) había encontrado que varios sistemas comerciales de análisis facial se equivocaban mucho más con mujeres de piel oscura.</li>
+      </ol>
+      <p class="body">Pista 4: un detector inventado de billetes falsos revisa dos lotes de billetes buenos: nuevos y muy usados. Mueve el umbral y mira cuántos billetes buenos (de cada 1,000) marca como falsos en cada lote.</p>
+      <div class="viz">
+        <label class="slider">Umbral de alarma: <output id="c-uout">60</output><input type="range" id="c-umbral" min="40" max="95" step="5" value="60"></label>
+        <svg id="c-hist" viewBox="0 0 360 160" role="img" aria-label="Dos histogramas de rareza de billetes buenos y la línea del umbral"></svg>
+        <div class="stats">
+          <div class="stat"><small>Nuevos: alarmas</small><span class="big" id="c-fa">—</span></div>
+          <div class="stat"><small>Usados: alarmas</small><span class="big" id="c-fb">—</span></div>
+        </div>
+        <span class="simu">Detector inventado: 1,000 billetes buenos por lote.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="c1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Un servicio, muchos usos</h3>
+      <div class="body">
+        <p>El mismo servicio sirve para etiquetar fotos de un catálogo, encontrar celebridades en un video o buscar sospechosos. Un umbral alto pierde coincidencias reales; uno bajo da más resultados. Escribir y medir un umbral distinto para cada uso cuesta, y la gente casi nunca cambia lo que viene por defecto.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="c1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Model card</h3>
+      <div class="body">
+        <p>Una <b>model card</b> (Mitchell y colegas, 2019) es una ficha corta que acompaña a un modelo: para qué uso está pensado y para cuáles no, con qué datos se evaluó, qué tan bien funciona <b>por grupo</b> (no solo en promedio), qué umbral se recomienda para cada uso y qué limitaciones se conocen.</p>
+        <p>Prueba con un modelo inventado que marca compras sospechosas en una tienda en línea. Mueve el umbral y compara lo que dice la exactitud global con lo que dice la ficha por grupo.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué publicas">
+          <button type="button" data-cv="0" aria-pressed="true">Solo exactitud global</button>
+          <button type="button" data-cv="1" aria-pressed="false">Ficha con grupos</button>
+        </div>
+        <label class="slider">Umbral: <output id="c-tout">0.50</output><input type="range" id="c-t" min="30" max="90" step="5" value="50"></label>
+        <div id="c-ficha"></div>
+        <div class="stats">
+          <div class="stat"><small>Exactitud global</small><span class="big" id="c-exa">—</span></div>
+          <div class="stat"><small>Bloqueos injustos</small><span class="big" id="c-iny">—</span></div>
+        </div>
+        <span class="simu">Tienda inventada: 9,000 compras de clientes frecuentes y 1,000 de clientes nuevos.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve una ficha de modelo, recortada, cada línea con su traducción. Elige para qué lo quieres usar y avanza paso a paso.</p>
+      <div data-receta="ficha"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Ficha del modelo (model card)</dt><dd>Ficha que documenta uso previsto, usos fuera de alcance, evaluación, métricas por grupo y limitaciones de un modelo.</dd>
+        <dt>Umbral</dt><dd>El valor de puntaje a partir del cual el modelo dice «sí»; cambia los errores que comete.</dd>
+        <dt>Falso positivo</dt><dd>El modelo dice «sí» cuando la respuesta real es «no»: una alarma sin motivo.</dd>
+        <dt>Evaluación desagregada</dt><dd>Medir el desempeño por separado en cada grupo relevante.</dd>
+        <dt>Valor por defecto</dt><dd>La configuración que trae el sistema si nadie la cambia; suele quedarse así.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="c1" data-firma-paso="card" data-apuesta="c1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Tú escribes la documentación del servicio. ¿Qué pones sobre el umbral?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Un solo valor por defecto para todo</button>
+        <button type="button" data-dec aria-pressed="false">Umbral por uso y errores por grupo</button>
+        <button type="button" data-dec aria-pressed="false">Sin umbral: que cada cliente decida</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-card" maxlength="160" placeholder="Una ficha de modelo debe decir…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-card">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>28 coincidencias falsas</h3>
+      <div class="escena" data-escena="caras" data-modo="despues" data-alt="La misma fila de retratos: 28 se marcan en rojo como si fueran personas arrestadas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="card">—</b>. Rekognition emparejó a <b>28 miembros del Congreso</b> con fotos de personas arrestadas. Ninguno era la misma persona. Las personas de color eran cerca del 20 % del Congreso, pero fueron el <b>39 %</b> de las coincidencias falsas.</p>
+        <p>Amazon respondió que la ACLU usó el umbral por defecto de 80 %, que dijo aceptable para fotos de «hot dogs, sillas, animales», y que a la policía le recomienda 95 % o más. El punto de la ACLU: ese umbral para policía no venía puesto, y no había nada que obligara a usarlo. Unos meses después, Mitchell y su equipo publicaron la propuesta de las model cards, con usos previstos y métricas por grupo.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Coincidencias falsas</small><span class="big" data-hud="28 de 535">—</span></div>
+        <div class="stat"><small>Personas de color</small><span class="big" data-hud="39 % vs 20 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «Viene de fábrica» sonaba a «está probado para todo». Pero un valor por defecto se elige para un uso promedio; si nadie documenta para qué uso se midió y cómo falla por grupo, el uso más delicado hereda el umbral del más trivial.</p>
+      <p class="veredicto" data-veredicto="c1"></p>
+      <p class="veredicto" data-eco-frase="card"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando entregues un modelo, pídele a Codex un <code>MODEL_CARD.md</code> con uso previsto, usos que no recomiendas, umbral y métricas por grupo. Luego revisa tú cada número contra tu notebook.</span></div>
+      <p class="frase">Un modelo sin ficha hereda el uso de quien lo encuentre.</p>
+      <p class="src">Fuentes: <a href="https://www.aclu.org/news/privacy-technology/amazons-face-recognition-falsely-matched-28">ACLU, «Amazon's Face Recognition Falsely Matched 28 Members of Congress With Mugshots»</a> (26 jul 2018); <a href="https://www.npr.org/2018/07/26/632724239/facial-recognition-software-wrongly-identifies-28-lawmakers-as-crime-suspects">NPR, 26 jul 2018</a>; <a href="https://arxiv.org/abs/1810.03993">Mitchell et al., «Model Cards for Model Reporting»</a> (FAT* 2019).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-card">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El modelo de pedidos</h3>
+      <p class="body">Paco entrenó un modelo que predice cuántos tacos de pastor se venden por día en la sucursal del centro. Don Juan quiere usarlo también en la nueva sucursal junto a la universidad. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="c2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="card" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · AUDIT LOG ============ -->
+  <article class="concepto" id="audit" aria-labelledby="t-aud">
+    <div class="escena" data-escena="expediente" data-modo="antes" data-alt="Un archivo de expedientes médicos de hospital; una figura abre un expediente y afuera aparece un periódico"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 4 · Después de la clase 21</p>
+      <h2 id="t-aud">Una filtración en UCLA</h2>
+      <p class="caso">Centro Médico de UCLA, Los Ángeles, 2007–2008</p>
+      <div class="chips"><span class="chip lime">Audit log</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién lo revisa?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La actriz <b>Farrah Fawcett</b> se atiende de cáncer en el centro médico de UCLA. Detalles de su tratamiento empiezan a salir en el tabloide <i>National Enquirer</i>, a veces antes de que ella misma se los cuente a su familia. Sospecha que la filtración viene del hospital.</p>
+        <p>En UCLA, miles de empleados pueden abrir el expediente electrónico de cualquier paciente: en un hospital, quien atiende una urgencia no puede esperar permisos. La pregunta es si se puede saber quién abrió el suyo.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Miles de personas pueden abrir su expediente. ¿Puede el hospital averiguar quién lo filtró?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había en UCLA</h3>
+      <ol class="pistas">
+        <li>El sistema de expedientes anota cada vez que alguien abre uno: con qué usuario, cuándo y qué expediente.</li>
+        <li>Todo el personal firmó un compromiso de confidencialidad y tomó una capacitación de privacidad.</li>
+        <li>Fawcett le contó una noticia de su salud solo a su médico; días después, salió publicada.</li>
+      </ol>
+      <p class="body">Pista 4: de la caja de una tiendita inventada faltan 500 pesos. La caja registra cada vez que se abre. Compara qué sabes si todos usan la misma contraseña o si cada quien tiene la suya.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo se abre la caja">
+          <button type="button" data-ak="0" aria-pressed="true">Una contraseña para todos</button>
+          <button type="button" data-ak="1" aria-pressed="false">Usuario por persona</button>
+        </div>
+        <div class="bitacora" id="a-caja"></div>
+        <div class="stats">
+          <div class="stat"><small>Tras el corte</small><span class="big" id="a-aper">—</span></div>
+          <div class="stat"><small>Sospechosos</small><span class="big" id="a-sos">—</span></div>
+        </div>
+        <span class="simu">Tiendita inventada: 6 empleados; el corte de las 18:30 cuadraba y a las 19:00 faltaban 500 pesos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Nadie lee millones de renglones</h3>
+      <div class="body">
+        <p>Un hospital grande genera millones de accesos al mes. Revisarlos a mano es imposible, y casi todos son legítimos. Restringir el acceso pondría en riesgo a pacientes en urgencias. Lo cómodo es guardar la bitácora «por si acaso» y mirarla solo cuando alguien se queja.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Audit log</h3>
+      <div class="body">
+        <p>Un <b>audit log</b> (bitácora de auditoría) registra quién hizo qué, sobre qué dato y cuándo. Sirve solo si cumple tres cosas: cada renglón tiene una <b>identidad individual</b>, nadie lo puede <b>editar</b> ni borrar, y alguien lo <b>revisa</b> con reglas automáticas, no solo después de un escándalo.</p>
+        <p>Prueba con la bitácora inventada de una base de datos escolar con calificaciones. Activa reglas y mira qué accesos salen a la luz.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Reglas">
+          <button type="button" data-ar="0" aria-pressed="true">Sin reglas</button>
+          <button type="button" data-ar="1" aria-pressed="false">No es su grupo</button>
+          <button type="button" data-ar="2" aria-pressed="false">+ Fuera de horario</button>
+        </div>
+        <div class="bitacora" id="a-log"></div>
+        <div class="stats">
+          <div class="stat"><small>Alertas</small><span class="big" id="a-al">—</span></div>
+          <div class="stat"><small>Indebidos</small><span class="big" id="a-ind">—</span></div>
+        </div>
+        <span class="simu">Escuela inventada: 12 accesos de un día; 3 son indebidos.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se buscan accesos sin razón (en SQL), cada línea con su traducción. Mueve la hora de fin y avanza paso a paso.</p>
+      <div data-receta="accesos"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Registro de accesos (audit log)</dt><dd>Registro de quién accedió o cambió qué dato y cuándo.</dd>
+        <dt>Identidad individual</dt><dd>Cada persona entra con su propio usuario; nada de cuentas compartidas.</dd>
+        <dt>Inmutable</dt><dd>Que no se puede editar ni borrar, ni siquiera quien administra el sistema.</dd>
+        <dt>Relación de atención</dt><dd>En salud, el vínculo que justifica abrir un expediente: tratar, cobrar, auditar.</dd>
+        <dt>Regla de alerta</dt><dd>Condición que marca automáticamente un acceso para que una persona lo revise.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="audit" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres responsable de privacidad del hospital en 2007. ¿Qué haces con la bitácora?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Revisarla solo si hay una queja</button>
+        <button type="button" data-dec aria-pressed="false">Alertas y revisión periódica</button>
+        <button type="button" data-dec aria-pressed="false">Cerrar el acceso a casi todos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-audit" maxlength="160" placeholder="Una bitácora sirve si…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-audit">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>La bitácora la encontró, años tarde</h3>
+      <div class="escena" data-escena="expediente" data-modo="despues" data-alt="El mismo archivo: una cinta de bitácora corre y se ilumina un usuario; cae un sello con la multa"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="audit">—</b>. Fawcett le tendió una trampa a la filtración: contó una noticia solo a su médico, y apareció en el <i>Enquirer</i>. Con la bitácora de accesos, UCLA identificó a una empleada administrativa que había abierto su expediente y el de otros pacientes famosos, y la despidió en 2007. En 2008, la fiscalía federal la acusó de vender la información al tabloide y se declaró culpable.</p>
+        <p>En marzo de 2008, UCLA anunció el despido de al menos 13 empleados por curiosear el expediente de Britney Spears. En julio de 2011, el gobierno federal anunció que UCLA pagaría <b>865,500 dólares</b>: según el Departamento de Salud, entre 2005 y 2008 empleados sin autorización vieron una y otra vez expedientes de pacientes famosos y de muchos otros. UCLA se comprometió a vigilar los accesos y sancionar a quien rompiera las reglas.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Años de curioseo</small><span class="big" data-hud="2005–2008">—</span></div>
+        <div class="stat"><small>Acuerdo federal</small><span class="big" data-hud="865,500 USD">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Firmas y cursos daban la sensación de estar protegidos, pero no detectan nada. Lo que permitió encontrar a la responsable fue la pista 1: cada acceso anotado con un usuario. Y lo que faltó durante años fue que alguien revisara esa bitácora antes de que estallara el escándalo.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="audit"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Si tu proyecto toca datos personales en Supabase, cada persona entra con su usuario (nunca una llave compartida), y una tabla de bitácora anota quién consultó qué. Pídele a Codex una consulta semanal que te avise de accesos raros.</span></div>
+      <p class="frase">Una bitácora que nadie lee solo sirve para explicar el escándalo.</p>
+      <p class="src">Fuentes: <a href="https://www.hhs.gov/ocr/privacy/hipaa/enforcement/examples/uclaagreement.html">HHS, acuerdo de resolución con UCLA Health System</a> (jul 2011); <a href="https://www.propublica.org/article/ucla-health-system-pays-865000-to-settle-celebrity-privacy-allegations">ProPublica, 7 jul 2011</a>; <a href="https://www.abajournal.com/news/article/farrah_fawcett_sting_put_spotlight_on_national_enquirer">ABA Journal, sobre la trampa de Fawcett</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-audit">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La hoja de clientes frecuentes</h3>
+      <p class="body">La hoja de clientes frecuentes (con teléfonos y cumpleaños) está en Drive y todos la abren con la cuenta de la taquería. Alguien le mandó la lista a una competencia. ¿Qué le recomiendas a Don Juan?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="audit" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · RUNBOOK ============ -->
+  <article class="concepto" id="runbook" aria-labelledby="t-run">
+    <div class="escena" data-escena="sitios" data-modo="antes" data-alt="Una cuadrícula de sitios en la nube; un script en pergamino avanza hacia ellos"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 4 · Después de la clase 22</p>
+      <h2 id="t-run">Un script de limpieza</h2>
+      <p class="caso">Atlassian, en línea, 5 de abril de 2022</p>
+      <div class="chips"><span class="chip lime">Runbook</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿lo probamos a esta escala?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Atlassian</b> ofrece en la nube Jira y Confluence, donde miles de empresas organizan su trabajo. Cada cliente tiene su «sitio». Una app vieja, Insight, ya venía integrada en Jira, así que un equipo pidió borrar la app de los sitios que aún la tenían.</p>
+        <p>El 5 de abril de 2022, a las 07:38 (hora universal), corre el script de limpieza. Pero recibió los identificadores de los <b>sitios completos</b>, no de la app, y la API aceptó ambos sin avisar. En 23 minutos se borran <b>883 sitios de 775 clientes</b>. Atlassian tiene respaldos de todo. Ahora hay que restaurar.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Hay respaldos de todo. ¿Cuánto tardará restaurar 883 sitios?</h3>
+      <div class="mc" data-mc="r1"></div>
+    </div>
+
+    <div class="paso locked" data-after="r1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que había el 5 de abril</h3>
+      <ol class="pistas">
+        <li>Atlassian guarda respaldos que permiten volver a un punto en el tiempo, minutos antes del borrado.</li>
+        <li>Restaurar un sitio borrado por error es una tarea que Atlassian ya hacía y tenía documentada.</li>
+        <li>Cada sitio vive repartido en muchos servicios (productos, usuarios, permisos, apps) que hay que restaurar en orden. Y el script borró también los datos de contacto de los administradores de cada sitio.</li>
+      </ol>
+      <p class="body">Pista 4: una pastelería inventada tiene una receta probada para un pastel: un horno, 50 minutos, y una persona decora en 15. Le piden 80 pasteles para mañana. Compara seguir la receta de uno con un plan escrito para lotes.</p>
+      <div class="viz">
+        <label class="slider">Pasteles: <output id="r-pout">80</output><input type="range" id="r-past" min="1" max="80" step="1" value="80"></label>
+        <div class="seg" role="group" aria-label="Plan">
+          <button type="button" data-rp="0" aria-pressed="true">Receta de uno, repetida</button>
+          <button type="button" data-rp="1" aria-pressed="false">Plan para lotes</button>
+        </div>
+        <div class="filas" id="r-barras"></div>
+        <div class="stats">
+          <div class="stat"><small>Horas</small><span class="big" id="r-horas">—</span></div>
+          <div class="stat"><small>¿Llega a mañana?</small><span class="big" id="r-llega">—</span></div>
+        </div>
+        <span class="simu">Pastelería inventada: el plan para lotes usa 4 hornos prestados y 3 personas decorando.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="r1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Escribir en medio del incendio</h3>
+      <div class="body">
+        <p>Los clientes no pueden trabajar y cada hora cuenta. Detenerse a diseñar y probar un procedimiento nuevo se siente como perder tiempo, cuando ya existe uno que funciona sitio por sitio. Y como los contactos se borraron, ni siquiera es fácil avisar a quién.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="r1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Runbook</h3>
+      <div class="body">
+        <p>Un <b>runbook</b> es un procedimiento escrito para una situación que ya imaginaste: condiciones para usarlo, pasos con comandos exactos, cómo verificar cada paso, cómo regresar y quién es responsable. Vale lo que su última prueba: si nunca se ensayó a la escala real, es una suposición.</p>
+        <p>Prueba restaurando tableros de un sistema escolar inventado. Compara pasos manuales con un runbook probado y automatizado por lotes.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Método">
+          <button type="button" data-rm="0" aria-pressed="true">Manual, uno por uno</button>
+          <button type="button" data-rm="1" aria-pressed="false">Runbook por lotes</button>
+        </div>
+        <label class="slider">Tableros a restaurar: <output id="r-nout">50</output><input type="range" id="r-n" min="1" max="200" step="1" value="50"></label>
+        <div class="flujo" id="r-pasos"></div>
+        <div class="stats">
+          <div class="stat"><small>Horas</small><span class="big" id="r-h2">—</span></div>
+          <div class="stat"><small>Errores esperados</small><span class="big" id="r-err">—</span></div>
+        </div>
+        <span class="simu">Sistema inventado: a mano, 40 min y 2 % de error por tablero; por lotes, 20 tableros cada 45 min.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve un runbook, recortado, cada línea con su traducción. Elige cuántos tableros se borraron y avanza paso a paso.</p>
+      <div data-receta="runbook"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Procedimiento paso a paso (runbook)</dt><dd>Procedimiento escrito, paso a paso, para operar o reparar un sistema en una situación conocida.</dd>
+        <dt>Tiempo máximo para volver (RTO)</dt><dd>Objetivo de tiempo de recuperación: cuánto puede tardar volver a funcionar.</dd>
+        <dt>Datos que puedes perder (RPO)</dt><dd>Objetivo de punto de recuperación: cuántos datos recientes puedes perder.</dd>
+        <dt>Borrado suave</dt><dd>Marcar algo como borrado y esperar antes de eliminarlo de verdad, para poder deshacer.</dd>
+        <dt>Simulacro</dt><dd>Ensayar el runbook en condiciones parecidas a las reales antes de necesitarlo.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="r1" data-firma-paso="runbook" data-apuesta="r1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Es la mañana del 5 de abril. ¿Cómo organizas la restauración?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Uno por uno, con el método conocido</button>
+        <button type="button" data-dec aria-pressed="false">Armar y probar un método por lotes</button>
+        <button type="button" data-dec aria-pressed="false">Pedir a clientes que recapturen</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-runbook" maxlength="160" placeholder="Un procedimiento probado para uno…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-runbook">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Hasta 14 días sin su sitio</h3>
+      <div class="escena" data-escena="sitios" data-modo="despues" data-alt="La misma cuadrícula: los sitios desaparecen en minutos y vuelven poco a poco mientras un contador avanza de día 1 a día 14"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="runbook">—</b>. Atlassian tenía respaldos y procedimientos para restaurar sitios uno a la vez, pero, según su propio reporte, <b>no tenía runbooks para un borrado de esta escala</b>, ni forma de restaurar muchos clientes juntos sin afectar a los demás. Los primeros sitios volvieron el 8 de abril.</p>
+        <p>El primer método tardaba unas 48 horas por lote y cubrió 112 sitios. A mitad de la crisis, el equipo armó un segundo método, unas 12 horas por sitio y en paralelo, que devolvió los otros 771. Todo quedó restaurado el 18 de abril. Ningún cliente perdió más de cinco minutos de datos: se cumplió el RPO, no el RTO. Las acciones: borrado suave, restauración automatizada de muchos sitios y simulacros periódicos.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Sitios borrados</small><span class="big" data-hud="883">—</span></div>
+        <div class="stat"><small>Máximo sin servicio</small><span class="big" data-hud="14 días">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Restaurar un sitio era rutina, y eso hacía pensar que 883 serían 883 rutinas. Pero un procedimiento probado para uno no dice nada de cómo se comporta a 800: la pista 3 (muchos servicios, en orden, y sin contactos) multiplicó el trabajo.</p>
+      <p class="veredicto" data-veredicto="r1"></p>
+      <p class="veredicto" data-eco-frase="runbook"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Escribe un <code>RUNBOOK.md</code> para lo más probable de tu proyecto («se borró la tabla», «se venció la llave») con los comandos exactos, y ensáyalo una vez en una copia. Si no lo has corrido, no es runbook.</span></div>
+      <p class="frase">Un procedimiento vale lo que su último ensayo a la escala real.</p>
+      <p class="src">Fuentes: <a href="https://www.atlassian.com/engineering/post-incident-review-april-2022-outage">Atlassian, «Post-Incident Review on the Atlassian April 2022 outage»</a> (29 abr 2022); <a href="https://www.theregister.com/2022/04/14/atlassian_ongoing_outage/">The Register, 14 abr 2022</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-runbook">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Si se cae la terminal</h3>
+      <p class="body">Paco escribió en una hoja qué hacer si la terminal de cobro se cae: «reiniciar y cobrar en efectivo». Nadie lo ha intentado. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="r2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="runbook" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 4 · RETIRO ============ -->
+  <article class="concepto" id="retiro" aria-labelledby="t-ret">
+    <div class="escena" data-escena="taquilla" data-modo="antes" data-alt="Una taquilla de servicio en la nube con un ícono de cara; llegan peticiones de muchos clientes"></div>
+    <div class="c-head">
+      <p class="eyebrow">4 de 4 · Práctica libre</p>
+      <h2 id="t-ret">Un servicio que lee caras</h2>
+      <p class="caso">Microsoft, Redmond (Washington), junio de 2022</p>
+      <div class="chips"><span class="chip lime">Retiro</span><span class="chip libre">Libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién depende de esto?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Azure Face</b> es un servicio de Microsoft que analiza fotos de rostros. Además de detectar caras, ofrece funciones que <b>infieren</b> el estado emocional de una persona y atributos como género, edad, sonrisa, vello facial, cabello y maquillaje. Muchas empresas las usan dentro de sus propias apps.</p>
+        <p>En 2022, Microsoft revisa sus servicios de IA con un estándar interno nuevo de IA responsable, encabezado por Sarah Bird y Natasha Crampton. Le toca decidir qué hacer con esas funciones.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Clientes que pagan y la usan a diario. ¿Qué hará Microsoft con la inferencia de emociones?</h3>
+      <div class="mc" data-mc="t1"></div>
+    </div>
+
+    <div class="paso locked" data-after="t1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que pesaba en junio de 2022</h3>
+      <ol class="pistas">
+        <li>No hay consenso científico sobre cómo definir una emoción, ni sobre si una cara la muestra de forma confiable.</li>
+        <li>Técnicamente, el servicio detecta muy bien gestos como una sonrisa o un ceño fruncido.</li>
+        <li>Microsoft tiene una app para personas ciegas, Seeing AI, que describe a las personas que aparecen frente a la cámara.</li>
+      </ol>
+      <p class="body">Pista 4: una biblioteca inventada va a retirar su viejo mapa en papel de la ciudad: está desactualizado. 60 lectores lo piden cada mes. Compara retirarlo de golpe con retirarlo por fases.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Cómo lo retiras">
+          <button type="button" data-tm="0" aria-pressed="true">De golpe</button>
+          <button type="button" data-tm="1" aria-pressed="false">Por fases</button>
+        </div>
+        <label class="slider">Mes: <output id="t-mout">0</output><input type="range" id="t-mes" min="0" max="12" step="1" value="0"></label>
+        <div class="rejilla" id="t-lect" style="grid-template-columns:repeat(15,minmax(0,1fr))" role="img" aria-label="60 lectores: verdes con el mapa, azules ya con el sustituto, rojos que se quedaron sin nada"></div>
+        <div class="stats">
+          <div class="stat"><small>Sin nada</small><span class="big" id="t-sin">—</span></div>
+          <div class="stat"><small>Fase</small><span class="big" id="t-fase">—</span></div>
+        </div>
+        <span class="simu">Biblioteca inventada: el sustituto es un mapa digital actualizado.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="t1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Retirar rompe cosas ajenas</h3>
+      <div class="body">
+        <p>Quitar una función de un servicio en la nube rompe las apps de los clientes que la usan, y algunos pagan por ella. Hacer una excepción para un uso abre la puerta a que todos pidan la suya. Dejarla con una advertencia sería lo más fácil.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="t1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Retiro</h3>
+      <div class="body">
+        <p><b>Retirar</b> un modelo o servicio también se diseña: anuncio con fecha, cierre a usuarios nuevos, plazo para los que ya lo usan, una alternativa, excepciones revisadas una por una y, al final, archivar o borrar artefactos y datos. Un retiro de golpe rompe a quien depende; uno sin fecha nunca termina.</p>
+        <p>Prueba retirando un modelo inventado que predice qué estudiantes podrían abandonar la escuela, usado por 40 escuelas.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Plan de retiro">
+          <button type="button" data-tp="0" aria-pressed="true">Apagar hoy</button>
+          <button type="button" data-tp="1" aria-pressed="false">Por fases</button>
+          <button type="button" data-tp="2" aria-pressed="false">Sin fecha</button>
+        </div>
+        <div class="seg" role="group" aria-label="Excepción">
+          <button type="button" data-tx="0" aria-pressed="true">Sin excepciones</button>
+          <button type="button" data-tx="1" aria-pressed="false">Una excepción revisada</button>
+        </div>
+        <label class="slider">Mes: <output id="t-pout">0</output><input type="range" id="t-pm" min="0" max="12" step="1" value="0"></label>
+        <div class="rejilla" id="t-esc" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 escuelas: verdes con el modelo viejo, azules ya migradas, rojas rotas"></div>
+        <div class="stats">
+          <div class="stat"><small>Escuelas rotas</small><span class="big" id="t-rotas">—</span></div>
+          <div class="stat"><small>Aún con el viejo</small><span class="big" id="t-viejo">—</span></div>
+        </div>
+        <span class="simu">Modelo inventado: 40 escuelas; con aviso, unas 4 migran cada mes.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se retira un servicio por fases, cada línea con su traducción. Elige quién llama y cuándo, y avanza paso a paso.</p>
+      <div data-receta="retiro"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Retiro (deprecation)</dt><dd>Anunciar que algo dejará de existir y en qué fecha.</dd>
+        <dt>Fin de vida (sunset)</dt><dd>La fecha en que el servicio deja de responder.</dd>
+        <dt>Acceso limitado</dt><dd>Un servicio que solo se da a quien lo solicita y es aprobado para un uso concreto.</dd>
+        <dt>Excepción revisada</dt><dd>Un uso que se mantiene por una razón documentada y con controles.</dd>
+        <dt>Inferir</dt><dd>Sacar una conclusión que no está en el dato, como una emoción a partir de un gesto.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="t1" data-firma-paso="retiro" data-apuesta="t1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Te toca decidir sobre la inferencia de emociones. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Mantenerla y publicar sus límites</button>
+        <button type="button" data-dec aria-pressed="false">Retirarla por fases, con excepción</button>
+        <button type="button" data-dec aria-pressed="false">Apagarla hoy para todos</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input id="f-retiro" maxlength="160" placeholder="Retiro un modelo cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-retiro">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Cerrado hoy a nuevos, en un año a todos</h3>
+      <div class="escena" data-escena="taquilla" data-modo="despues" data-alt="La misma taquilla: aparece un letrero de cerrado a nuevos, un calendario avanza hasta el 30 de junio de 2023 y solo queda abierta una ventanilla de accesibilidad"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="retiro">—</b>. El 21 de junio de 2022, Microsoft anunció que <b>retiraba</b> las funciones que infieren estados emocionales y atributos como género, edad, sonrisa, vello facial, cabello y maquillaje. Los clientes nuevos perdieron el acceso ese mismo día; los que ya las usaban tuvieron hasta el <b>30 de junio de 2023</b> para dejar de hacerlo.</p>
+        <p>Las razones: la falta de consenso sobre qué es una «emoción», preocupaciones de privacidad y lo fácil que es usar mal la predicción de atributos sensibles. La excepción: seguirían usándolas en escenarios controlados de accesibilidad, como Seeing AI. Además, el reconocimiento facial pasó a acceso limitado: solo con solicitud aprobada para un uso concreto.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Clientes nuevos</small><span class="big" data-hud="0 días">—</span></div>
+        <div class="stat"><small>Clientes actuales</small><span class="big" data-hud="~1 año">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Detectar bien una sonrisa no es lo mismo que saber qué siente alguien. La precisión técnica medía el gesto; la promesa del producto era la emoción, y eso es lo que no tenía sustento (pista 1). Por eso se retiró, y la pista 3 explica la única excepción.</p>
+      <p class="veredicto" data-veredicto="t1"></p>
+      <p class="veredicto" data-eco-frase="retiro"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con Codex.</b> Cuando reemplaces un modelo o una tabla, no la borres el mismo día: avisa a quien la usa, pon una fecha, deja una nota en el README y borra solo cuando nadie la consulte.</span></div>
+      <p class="frase">Apagar un modelo también se diseña: con fecha, aviso y salida.</p>
+      <p class="src">Fuentes: <a href="https://azure.microsoft.com/en-us/blog/responsible-ai-investments-and-safeguards-for-facial-recognition/">Sarah Bird, «Responsible AI investments and safeguards for facial recognition», Azure Blog</a> (21 jun 2022); <a href="https://www.engadget.com/microsoft-retires-facial-recognition-ai-emotion-detection-183010078.html">Engadget, 21 jun 2022</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-retiro">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Adiós al modelo de pedidos</h3>
+      <p class="body">El modelo que predice cuántos tacos vender ya no sirve desde que abrió la universidad, y Lupe hizo uno nuevo. Tres sucursales leen todavía el viejo cada mañana. ¿Qué le recomiendas a Paco?</p>
+      <div class="mc" data-mc="t2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="retiro" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 14 · Entrega responsable</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+  const limpiar = (...sel) => sel.forEach((s) => { const e = $(s); e.textContent = "—"; delete e.dataset.v; });
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+
+  const MC = {
+    c1: { a: 2, opts: [
+      "Ninguno: no están en esas fotos de arresto",
+      "Ninguno: el servicio es de una empresa grande",
+      "Varios, y no repartidos al azar entre grupos",
+      "Los que no contestaron la encuesta de clima laboral" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Recursos Humanos ya mandó el recordatorio número seis. " + REGISTRADA] },
+    c2: { a: 0, opts: [
+      "Probarlo con datos de la sucursal nueva",
+      "Usarlo tal cual: tacos son tacos",
+      "Multiplicar lo que predice por dos",
+      "Preguntarle al modelo si se siente listo" ],
+      fb: ["Eso. El modelo se midió con la clientela del centro. Una ficha que diga «medido en el centro, entre semana» te avisa que en la universidad hay que medir de nuevo.", "Los estudiantes no comen al mismo ritmo que las oficinas: vacaciones, exámenes, horarios nocturnos.", "Un ajuste a ojo no reemplaza medir. Podrías quedarte corto o tirar carne.", "El modelo contestó «sí» con 0.97 de confianza. No ayudó."] },
+    a1: { a: 1, opts: [
+      "No: con miles de accesos no hay forma de saber",
+      "Sí, si cada acceso quedó con su usuario",
+      "No: abrir un expediente no deja huella",
+      "Sí: basta ver quién pidió vacaciones esa semana" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Media área pidió vacaciones esa semana. " + REGISTRADA] },
+    a2: { a: 3, opts: [
+      "Pedir a todos que firmen que no fueron",
+      "Borrar la hoja y empezar otra desde cero",
+      "Cambiar la contraseña y seguir igual",
+      "Una cuenta por persona y ver el historial" ],
+      fb: ["Una firma no dice quién fue ni evita que vuelva a pasar.", "Se pierden los datos de los clientes y el problema sigue: todos entrarían igual a la nueva.", "Con una sola cuenta compartida, el historial de Drive dice «la taquería» en cada renglón.", "Eso. Con una cuenta por persona, el historial de Drive dice quién abrió y descargó la hoja, y puedes quitar el acceso a quien no lo necesita."] },
+    r1: { a: 3, opts: [
+      "Horas: con respaldos, es apretar un botón",
+      "Días: con todo el equipo, sale en un fin de semana",
+      "Nada: los respaldos se cargan solos",
+      "Semanas: restaurar 883 a la vez era otra cosa" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, REGISTRADA] },
+    r2: { a: 1, opts: [
+      "Dejar la hoja así: se entiende sola",
+      "Ensayarla una tarde tranquila",
+      "Pegarla junto a la terminal y listo",
+      "Enmicarla para que dure muchos años" ],
+      fb: ["¿Reiniciar cómo? ¿Y si no prende? ¿Quién lleva la cuenta del efectivo? Hasta que no lo ensayes, no lo sabes.", "Eso. Un ensayo de 15 minutos descubre lo que falta: el cable de repuesto, el cambio en la caja, cómo anotar los cobros para luego cuadrar.", "Una hoja que nadie ha probado es una promesa, no un procedimiento.", "Ya está enmicada. Sigue diciendo solo «reiniciar»."] },
+    t1: { a: 0, opts: [
+      "Retirarla con fecha y alguna excepción",
+      "Mantenerla: los clientes ya pagan por ella",
+      "Mantenerla con una advertencia en letra chica",
+      "Cambiarle el nombre y esperar a que pase" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Mercadotecnia ya tiene tres nombres en una presentación. " + REGISTRADA] },
+    t2: { a: 2, opts: [
+      "Borrar el viejo hoy: ya hay uno mejor",
+      "Dejar los dos corriendo para siempre",
+      "Avisar, fijar fecha y migrar una por una",
+      "Esconder el viejo en una carpeta llamada «no»" ],
+      fb: ["Mañana tres sucursales amanecen sin pronóstico, y nadie sabe por qué.", "Sin fecha, el modelo viejo sigue tomando decisiones con datos que ya no le corresponden.", "Eso. Aviso, fecha, migración y comprobar que nadie lo lee antes de apagarlo.", "La carpeta «no» ya tiene catorce archivos. Nadie la abre, salvo las tres sucursales."] },
+  };
+  const CODIGO = {};
+
+  // ---------- opción múltiple ----------
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código explicado línea por línea, con una corrida simulada ----------
+  // CODIGO[id] = { titulo, lineas: [[texto, explicación]], corrida: [[índice de línea, salida]] }
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  $$("[data-codigo]").forEach((box) => {
+    const c = CODIGO[box.dataset.codigo];
+    box.classList.add("codigo");
+    box.innerHTML = `<div class="cab"><span>${esc(c.titulo)} · toca una línea</span><button class="btn" type="button">▶ ${c.boton || "Ejecutar"}</button></div><div class="lns"></div><p class="exp" aria-live="polite">Toca cualquier línea para ver qué hace.</p><div class="term" aria-live="polite" aria-label="Salida"></div>`;
+    const lns = $(".lns", box), exp = $(".exp", box), term = $(".term", box), go = $(".cab .btn", box);
+    const botones = c.lineas.map(([t, e], i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ln"; b.setAttribute("aria-pressed", "false");
+      const k = t.search(/(^|\s)#/); const cod = k >= 0 ? esc(t.slice(0, k)) + `<span class="cm">${esc(t.slice(k))}</span>` : esc(t);
+      b.innerHTML = `<span class="no">${i + 1}</span><span>${cod || " "}</span>`;
+      b.onclick = () => { botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); exp.innerHTML = `<b>Línea ${i + 1}.</b> ${e}`; };
+      lns.appendChild(b); return b;
+    });
+    term.textContent = c.vacio || "$ _";
+    go.onclick = async () => {
+      go.disabled = true; term.textContent = "";
+      for (const [i, out] of c.corrida) {
+        botones.forEach((x) => x.classList.toggle("corre", x === botones[i]));
+        if (out) { const s = document.createElement("div"); if (out.startsWith("!")) { s.className = "err"; s.textContent = out.slice(1); } else s.textContent = out; term.appendChild(s); }
+        await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 520));
+      }
+      botones.forEach((x) => x.classList.remove("corre")); go.disabled = false;
+    };
+  });
+
+  const seg = (attr, fn) => $$(`[data-${attr}]`).forEach((b) => (b.onclick = () => { $$(`[data-${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.getAttribute(`data-${attr}`)); }));
+  const cola = (x, m, s) => { const z = (x - m) / (s * Math.SQRT2), t = 1 / (1 + 0.3275911 * Math.abs(z)); const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z); return 0.5 * (1 - (z >= 0 ? e : -e)); };
+
+  // ---------- 1 · Model card: el detector inventado de billetes ----------
+  const LOTES = [["nuevos", 35, 9, "--teal"], ["usados", 52, 11, "--tq-comal"]];
+  function billetes() {
+    const u = +$("#c-umbral").value; $("#c-uout").textContent = u;
+    const svg = $("#c-hist"); svg.replaceChildren();
+    sv("rect", { x: 0, y: 0, width: 360, height: 160, fill: css("--tq-noche"), rx: 6 }, svg);
+    const X = (v) => 20 + (v - 10) * 3.8;
+    LOTES.forEach(([n, m, s, c], k) => {
+      for (let v = 10; v < 90; v += 4) {
+        const p = cola(v, m, s) - cola(v + 4, m, s), h = p * 330;
+        sv("rect", { x: X(v) + k * 7, y: 135 - h, width: 7, height: h, fill: css(c), opacity: v >= u ? 1 : 0.45 }, svg);
+      }
+      txt(svg, k ? 300 : 70, 18, `Lote ${n}`, { fill: css(c), "font-size": 11, "font-weight": 700 });
+    });
+    sv("line", { x1: X(u), x2: X(u), y1: 24, y2: 138, stroke: css("--tq-salsa-clara"), "stroke-width": 2 }, svg);
+    txt(svg, X(u), 152, "umbral", { fill: css("--tq-crema"), "font-size": 10 });
+    txt(svg, 20, 152, "menos raro", { fill: css("--tq-crema"), "font-size": 9, "text-anchor": "start" }); txt(svg, 340, 152, "más raro", { fill: css("--tq-crema"), "font-size": 9, "text-anchor": "end" });
+    hud($("#c-fa"), fmt(cola(u, 35, 9) * 1000)); hud($("#c-fb"), fmt(cola(u, 52, 11) * 1000));
+  }
+  $("#c-umbral").addEventListener("input", billetes); billetes();
+
+  // Herramienta: ficha del modelo inventado de compras sospechosas.
+  let cv = 0;
+  const G = [["Clientes frecuentes", 8910, 90, 1], ["Clientes nuevos", 950, 50, 4.5]];
+  function ficha() {
+    const t = +$("#c-t").value / 100; $("#c-tout").textContent = t.toFixed(2);
+    const fpBase = 0.12 * ((0.9 - t) / 0.6) ** 2 + 0.004, tpr = 1 - 0.55 * ((t - 0.3) / 0.6);
+    let bien = 0, fpTot = 0;
+    const filas = G.map(([n, leg, fr, k]) => { const fp = Math.min(0.6, fpBase * k), FP = leg * fp, TP = fr * tpr; bien += leg - FP + TP; fpTot += FP; return [n, fp, tpr, FP]; });
+    hud($("#c-exa"), pct(bien / 10000)); hud($("#c-iny"), fmt(fpTot));
+    $("#c-ficha").innerHTML = cv ? `<table class="tbl"><thead><tr><th>Grupo</th><th>Buenas marcadas</th><th>Fraudes detectados</th></tr></thead><tbody>${filas.map(([n, fp, tp, FP]) => `<tr><td>${n}</td><td class="n">${pct(fp)} (${fmt(FP)})</td><td class="n">${pct(tp, 0)}</td></tr>`).join("")}</tbody></table><p class="fine">Uso previsto: marcar para revisión humana. Umbral medido para ese uso: 0.70. No usar para bloquear cuentas en automático.</p>`
+      : `<p class="fine" style="text-align:center">Ficha publicada: «Exactitud: ${pct(bien / 10000)}». Nada más.</p>`;
+  }
+  seg("cv", (v) => { cv = v; ficha(); }); $("#c-t").addEventListener("input", ficha); ficha();
+
+  // ---------- 2 · Audit log: la caja inventada ----------
+  let ak = 0;
+  const CAJA = [["17:05", "Ana"], ["17:40", "Caro"], ["18:10", "Eli"], ["18:40", "Dani"], ["18:55", "Beto"]];
+  function caja() {
+    $("#a-caja").innerHTML = `<button type="button" disabled><span>18:30</span><span>Corte: cuadra</span><span class="cod">ok</span></button>` + CAJA.map(([h, u]) => { const tarde = h > "18:30"; return `<button type="button" class="${tarde ? "c4" : "ok"}"><span>${h}</span><span>Abre caja · ${ak ? u : "usuario: caja"}</span><span class="cod">${tarde ? "?" : "ok"}</span></button>`; }).join("") + `<button type="button" disabled class="c5"><span>19:00</span><span>Corte: faltan $500</span><span class="cod">✗</span></button>`;
+    hud($("#a-aper"), "2"); hud($("#a-sos"), ak ? "2" : "6");
+  }
+  seg("ak", (v) => { ak = v; caja(); }); caja();
+
+  // Herramienta: bitácora de la base escolar inventada.
+  let ar = 0;
+  const LOG = [ // hora, usuario, grupo, ¿es su grupo?, indebido
+    ["08:02", "prof.luna", "2A", 1, 0], ["08:15", "orientacion", "3B", 1, 0], ["09:30", "prof.ruiz", "1C", 1, 0], ["10:44", "prof.luna", "2A", 1, 0],
+    ["11:20", "direccion", "3A", 1, 0], ["13:05", "prof.ramos", "3B", 0, 1], ["14:10", "prof.ruiz", "1C", 1, 0], ["16:30", "orientacion", "2B", 1, 0],
+    ["17:55", "prof.ramos", "1A", 1, 0], ["21:10", "prof.luna", "2A", 1, 0], ["22:17", "admin3", "3A", 1, 1], ["23:41", "prof.ramos", "3B", 0, 1],
+  ];
+  function bita() {
+    let al = 0, ind = 0;
+    $("#a-log").innerHTML = LOG.map(([h, u, g, suyo, mal]) => {
+      const tarde = +h.slice(0, 2) >= 21 || +h.slice(0, 2) < 7;
+      const alerta = (ar >= 1 && !suyo) || (ar >= 2 && tarde);
+      if (alerta) { al++; if (mal) ind++; }
+      return `<button type="button" class="${alerta ? "c5" : "ok"}"><span>${h}</span><span>${u} · ${g}</span><span class="cod">${alerta ? "ALERTA" : "·"}</span></button>`;
+    }).join("");
+    hud($("#a-al"), String(al)); hud($("#a-ind"), `${ind} de 3`);
+  }
+  seg("ar", (v) => { ar = v; bita(); }); bita();
+
+  // ---------- 3 · Runbook: la pastelería inventada ----------
+  let rp = 0;
+  function pasteles() {
+    const n = +$("#r-past").value; $("#r-pout").textContent = n;
+    const horno = rp ? Math.ceil(n / 5) * 50 : n * 50, deco = rp ? n * 15 / 3 : n * 15;
+    const total = Math.max(horno + 15, rp ? deco : deco + 50) / 60;
+    const esc = 70 * 60;
+    $("#r-barras").innerHTML = [["Hornos", horno], ["Decorado", deco]].map(([t, m]) => `<div class="fila" style="grid-template-columns:80px minmax(0,1fr) 64px"><b>${t}</b><div style="height:14px;background:var(--line);border-radius:4px"><div style="height:100%;width:${Math.min(100, m / esc * 100)}%;background:var(--teal);border-radius:4px"></div></div><span class="n">${num(m / 60)} h</span></div>`).join("");
+    hud($("#r-horas"), num(total)); hud($("#r-llega"), total <= 16 ? "Sí" : "No");
+  }
+  seg("rp", (v) => { rp = v; pasteles(); }); $("#r-past").addEventListener("input", pasteles); pasteles();
+
+  // Herramienta: restaurar tableros a mano o con runbook por lotes.
+  let rm = 0;
+  function restaurar() {
+    const n = +$("#r-n").value; $("#r-nout").textContent = n;
+    const h = rm ? Math.ceil(n / 20) * 45 / 60 : n * 40 / 60;
+    hud($("#r-h2"), num(h)); hud($("#r-err"), rm ? "0" : fmt(n * 0.02));
+    $("#r-pasos").innerHTML = (rm ? [["pausar limpieza", "ok"], ["listar afectados", "ok"], [`${Math.ceil(n / 20)} lotes de 20`, "ok"], ["verificar al azar", "ok"], ["avisar", "ok"]] : [["abrir respaldo", ""], ["copiar a mano", ""], ["revisar", ""], [`repetir ×${n}`, "mal"]]).map(([t, k]) => `<span class="${k}">${t}</span>`).join("<i>→</i>");
+  }
+  seg("rm", (v) => { rm = v; restaurar(); }); $("#r-n").addEventListener("input", restaurar); restaurar();
+
+  // ---------- 4 · Retiro: la biblioteca inventada ----------
+  let tm = 0;
+  const lect = $("#t-lect"); for (let i = 0; i < 60; i++) lect.appendChild(document.createElement("i"));
+  function biblioteca() {
+    const m = +$("#t-mes").value; $("#t-mout").textContent = m;
+    let migrados, sin, fase;
+    if (tm === 0) { migrados = m === 0 ? 0 : Math.min(60, 10 * (m - 1)); sin = m === 0 ? 0 : 60 - migrados; fase = m === 0 ? "Aún está" : "Retirado"; }
+    else { migrados = Math.min(60, 10 * m); sin = 0; fase = m === 0 ? "Aviso" : m < 3 ? "Aviso" : m < 6 ? "Cierre" : "Retirado"; }
+    [...lect.children].forEach((c, i) => (c.className = i < migrados ? "aviso" : i < migrados + sin ? "mal" : "ok"));
+    [...lect.children].forEach((c, i) => { if (i < migrados) c.style.background = "var(--tq-anil)"; else c.style.background = ""; });
+    hud($("#t-sin"), String(sin)); hud($("#t-fase"), fase);
+  }
+  seg("tm", (v) => { tm = v; biblioteca(); }); $("#t-mes").addEventListener("input", biblioteca); biblioteca();
+
+  // Herramienta: retirar el modelo inventado de abandono escolar.
+  let tp = 0, tx = 0;
+  const escs = $("#t-esc"); for (let i = 0; i < 40; i++) escs.appendChild(document.createElement("i"));
+  function retiro() {
+    const m = +$("#t-pm").value; $("#t-pout").textContent = m;
+    const exc = tx ? 1 : 0;
+    let migradas, rotas, viejo;
+    if (tp === 0) { migradas = Math.min(40 - exc, 6 * m); rotas = 40 - exc - migradas; viejo = exc; }
+    else if (tp === 1) { migradas = Math.min(40 - exc, 5 * m); rotas = 0; viejo = 40 - migradas; }
+    else { migradas = Math.min(40 - exc, m); rotas = 0; viejo = 40 - migradas; }
+    [...escs.children].forEach((c, i) => { c.className = i < migradas ? "" : i < migradas + rotas ? "mal" : "ok"; c.style.background = i < migradas ? "var(--tq-anil)" : ""; if (exc && i === 39) c.style.outline = "2px solid var(--tq-crema)"; else c.style.outline = ""; });
+    hud($("#t-rotas"), String(rotas)); hud($("#t-viejo"), String(viejo));
+  }
+  seg("tp", (v) => { tp = v; retiro(); }); seg("tx", (v) => { tx = v; retiro(); }); $("#t-pm").addEventListener("input", retiro); retiro();
+
+
+  // ---------- código en receta: contrato arriba, cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato: [[qué, texto]], lineas: [[código, traducción]], control: { tipo: "num" | "opc", etiqueta, … }, toggle?, pista?,
+  //            correr(valor, sinRevision) → { pasos: [{ l: línea, msg }], res }, pinta(res, valor, sinRevision) → dibujo en html }
+  (() => {
+    const sg = (n) => String(n).replace("-", "−");
+    const cx = (cls, t = "") => `<i class="cx ${cls}">${t}</i>`;
+    const fila = (n, cls, t = "") => cx(cls, t).repeat(Math.max(0, n));
+    const barra = (lbl, v, max, cls, t) => `<div class="bpx"><span>${lbl}</span><i class="${cls || ""}" style="--w:${Math.max(1, Math.min(100, (v / max) * 100))}%"></i><b>${t}</b></div>`;
+    const sello = (t, cls) => `<p class="sello ${cls}">${t}</p>`;
+    const aviso = (t, cls) => `<p class="rc-msg ${cls}">${t}</p>`;
+    const lista = (xs) => `<ul class="rc-lista">${xs.map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul>`;
+    const titulo = (t) => `<h4>${t}</h4>`;
+
+    const ACCESOS = [["07:40", 1, 0], ["08:15", 1, 0], ["09:30", 1, 0], ["11:02", 1, 0], ["13:05", 0, 1], ["15:20", 1, 0], ["17:45", 1, 0], ["19:30", 1, 0], ["20:10", 1, 0], ["20:50", 1, 0], ["22:17", 0, 1], ["23:41", 0, 1]];
+    const RC = {
+      ficha: {
+        tit: "ficha_modelo.yaml · la ficha del modelo",
+        contrato: [["Recibe", "el uso que alguien quiere darle al modelo"], ["Devuelve", "si la ficha lo respalda y qué errores esperar"], ["Si falla", "si el uso no está en la ficha, nadie midió cómo le va"]],
+        lineas: [
+          ["modelo: compras_sospechosas v1.2", "Nombre y versión exacta."],
+          ["uso_previsto: marcar compras para revisión humana", "Para qué sirve."],
+          ["fuera_de_alcance: bloquear cuentas sin revisión", "Para qué no, por escrito."],
+          ["falsos_positivos:", "Compras buenas marcadas por error, por grupo:"],
+          ["  frecuentes: 0.02", "En clientes frecuentes, 2 de cada 100."],
+          ["  nuevos: 0.09", "En clientes nuevos, 9 de cada 100."],
+        ],
+        control: { tipo: "opc", etiqueta: "Lo quieres usar para", largas: true, opciones: ["revisar compras de clientes frecuentes", "revisar compras de clientes nuevos", "bloquear cuentas sin revisión"], inicial: "revisar compras de clientes frecuentes" },
+        pista: "Prueba los tres usos. ¿Cuál no respalda la ficha?",
+        correr(v) {
+          const bloq = v.startsWith("bloquear"), nuevos = v.includes("nuevos");
+          const p = [{ l: 0, msg: "Ficha de <b>compras_sospechosas v1.2</b>." }, { l: 1, msg: bloq ? "¿Es para revisión humana? <b>No</b>." : "¿Es para revisión humana? <b>Sí</b>." }];
+          if (bloq) { p.push({ l: 2, msg: "Está en <b>fuera de alcance</b>: la ficha dice que no." }); return { pasos: p, res: { bloq } }; }
+          p.push({ l: 3, msg: "¿Cuántas compras buenas marcará por error?" }, nuevos ? { l: 5, msg: "Clientes nuevos: <b>9 de cada 100</b>." } : { l: 4, msg: "Clientes frecuentes: <b>2 de cada 100</b>." });
+          return { pasos: p, res: { bloq, fp: nuevos ? 9 : 2 } };
+        },
+        pinta(x) {
+          if (x.bloq) return sello("FUERA DE ALCANCE", "mal") + aviso("La ficha no respalda este uso. Si lo haces, va por tu cuenta.", "mal");
+          return titulo("100 COMPRAS BUENAS") + `<div class="cajas">${fila(x.fp, "mal chica")}${fila(100 - x.fp, "ok chica")}</div>` + aviso(`${x.fp} de cada 100 irán a revisión sin motivo${x.fp > 2 ? ": 4.5 veces más que con clientes frecuentes. Planea esa revisión." : "."}`, x.fp > 2 ? "warn" : "ok");
+        },
+      },
+      accesos: {
+        tit: "accesos.sql · accesos sin razón",
+        contrato: [["Recibe", "los 12 accesos de un día a expedientes de alumnos"], ["Devuelve", "la lista de accesos sospechosos, para que una persona la revise"], ["Si falla", "con un horario muy amplio se escapan accesos; muy estrecho, llueven falsas alarmas"]],
+        lineas: [
+          ["SELECT usuario, alumno, hora", "Quién vio a qué alumno y a qué hora."],
+          ["FROM accesos", "De la bitácora de accesos."],
+          ["WHERE grupo <> grupo_asignado", "Sin razón: el maestro no da clase a ese grupo…"],
+          ["   OR hora NOT BETWEEN 7 AND :fin", "…o a deshoras: fuera de 7 a la hora de fin que elijas."],
+          ["ORDER BY hora;", "En orden, para que alguien lo revise."],
+        ],
+        control: { tipo: "num", etiqueta: "Horario permitido hasta las (horas)", min: 18, max: 23, inicial: 20, menos: "Una hora antes", mas: "Una hora después", llamada: (v) => `:fin = ${v}` },
+        pista: "Hay 3 accesos indebidos. Mueve la hora de fin: ¿cuántas falsas alarmas aparecen?",
+        correr(f) {
+          let al = 0, ind = 0, falsas = 0;
+          const marca = ACCESOS.map(([h, ok, malo]) => { const hr = +h.slice(0, 2), a = !ok || hr < 7 || hr > f; if (a) { al++; if (malo) ind++; else falsas++; } return { h, a, malo }; });
+          return { pasos: [
+            { l: 0, msg: "Toma quién, a qué alumno y a qué hora." },
+            { l: 1, msg: "Lee los <b>12 accesos</b> del día." },
+            { l: 2, msg: "Marca los que no son de su grupo: <b>1</b> (13:05)." },
+            { l: 3, msg: `Marca los que pasan de las ${f}:59: ahora van <b>${al}</b> en total.` },
+            { l: 4, msg: `Los ordena por hora: <b>${al} alertas</b> para revisar.` },
+          ], res: { marca, al, ind, falsas } };
+        },
+        pinta(x) {
+          return titulo("LOS 12 ACCESOS DEL DÍA") + `<div class="cajas">${x.marca.map((m) => cx(m.a ? (m.malo ? "mal" : "warn") : m.malo ? "falta" : "gris", m.a ? "!" : "")).join("")}</div>`
+            + aviso(`${x.ind} de 3 indebidos atrapados · ${x.falsas} ${x.falsas === 1 ? "falsa alarma" : "falsas alarmas"}.`, x.ind === 3 && x.falsas === 0 ? "ok" : "warn")
+            + `<p class="mini" style="color:#9fb0c0">Rojo: indebido atrapado. Ámbar: falsa alarma. Borde rojo: indebido que se escapó.</p>`;
+        },
+      },
+      runbook: {
+        tit: "RUNBOOK.md · restaurar tableros borrados",
+        contrato: [["Recibe", "cuántos tableros se borraron por error"], ["Devuelve", "los tableros de vuelta y cuánto tardó"], ["Si falla", "si un paso no funciona en el ensayo, se corrige el runbook antes de necesitarlo"]],
+        lineas: [
+          ["Cuándo: tableros borrados por error (1 a 200)", "Para qué situación es, y hasta qué escala se ensayó."],
+          ["1. Pausar el script que borró: `pausar limpieza`", "Primero, que no siga el daño."],
+          ["2. Restaurar por lotes de 20: `restaurar --lote 20`", "Comando exacto, copiable. Cada lote tarda unos 45 min."],
+          ["3. Verificar: abrir 3 tableros al azar por lote", "Cómo sabes que funcionó."],
+          ["Último ensayo: 2 mar 2027 · 200 tableros · 7 h 30 min", "Cuándo se ensayó y a qué escala."],
+        ],
+        control: { tipo: "opc", etiqueta: "Tableros borrados", opciones: ["20", "100", "200"], inicial: "100" },
+        pista: "Prueba 20, 100 y 200. ¿Cuánto tarda cada uno?",
+        correr(v) {
+          const n = +v, lotes = n / 20, min = lotes * 45;
+          return { pasos: [
+            { l: 0, msg: `${n} tableros: está dentro de lo ensayado (1 a 200).` },
+            { l: 1, msg: "Pausa el script. El daño se detiene." },
+            { l: 2, msg: `Restaura <b>${lotes} ${lotes === 1 ? "lote" : "lotes"}</b> de 20.` },
+            { l: 3, msg: `Abre 3 tableros por lote: <b>${lotes * 3}</b> revisados.` },
+            { l: 4, msg: `Tiempo: ${lotes} × 45 min = <b>${Math.floor(min / 60)} h ${min % 60} min</b>.` },
+          ], res: { lotes, min } };
+        },
+        pinta(x) {
+          return titulo("LOTES RESTAURADOS") + `<div class="cajas">${fila(x.lotes, "ok", "✓")}</div>` + barra("Horas", x.min, 450, "ok", `${Math.floor(x.min / 60)} h ${x.min % 60} min`)
+            + aviso("Dentro de lo ensayado: el runbook dice exactamente qué hacer.", "ok");
+        },
+      },
+      retiro: {
+        tit: "predecir.py · retirar un servicio por fases",
+        contrato: [["Recibe", "una escuela y la fecha de la llamada"], ["Devuelve", "la predicción con un aviso de retiro, o «ya no existe» (410)"], ["Si falla", "después de la fecha solo responde a excepciones revisadas"]],
+        lineas: [
+          ["RETIRO = date(2027, 9, 30)", "Fecha de fin, anunciada a todos."],
+          ["def predecir(escuela, hoy):", "Se llama cada mañana."],
+          ["    if hoy > RETIRO and escuela not in EXCEPCIONES:", "¿Ya pasó la fecha y no es una excepción revisada?"],
+          ["        return Respuesta(410)", "Responde «ya no existe» en lugar de algo viejo y silencioso."],
+          ["    respuesta = modelo_viejo(escuela)", "Mientras tanto, sigue funcionando…"],
+          ["    return avisar_retiro(respuesta, RETIRO)", "…pero cada respuesta avisa la fecha de retiro."],
+        ],
+        control: { tipo: "opc", etiqueta: "Quién llama y cuándo", largas: true, opciones: ["Escuela 12 · julio de 2027", "Escuela 12 · octubre de 2027", "Escuela 7, excepción revisada · octubre de 2027"], inicial: "Escuela 12 · julio de 2027" },
+        pista: "Prueba las tres llamadas: antes de la fecha, después y una excepción.",
+        correr(v) {
+          const desp = v.includes("octubre"), exc = v.includes("excepción");
+          const p = [{ l: 0, msg: "La fecha de retiro es el <b>30 de septiembre de 2027</b>." }, { l: 1, msg: `Llama la ${v.split(" · ")[0].replace(", excepción revisada", "")} en ${v.split(" · ")[1]}.` }];
+          p.push({ l: 2, msg: desp ? (exc ? "¿Ya pasó la fecha? Sí. ¿Es excepción? <b>Sí</b>: sigue." : "¿Ya pasó la fecha? <b>Sí</b>. ¿Es excepción? No.") : "¿Ya pasó la fecha? No." });
+          if (desp && !exc) { p.push({ l: 3, msg: "Responde <b>410: ya no existe</b>." }); return { pasos: p, res: { r: "410" } }; }
+          p.push({ l: 4, msg: "Calcula la predicción con el modelo viejo." }, { l: 5, msg: exc ? "La entrega, con el aviso de retiro." : "La entrega con un aviso: <b>«se retira el 30 sep 2027: quedan 2 meses»</b>." });
+          return { pasos: p, res: { r: exc ? "exc" : "aviso" } };
+        },
+        pinta(x) {
+          if (x.r === "410") return sello("410 · YA NO EXISTE", "warn") + aviso("La escuela se entera de inmediato y migra; nada viejo responde en silencio.", "ok");
+          return sello("200 · RESPONDE", "ok") + aviso(x.r === "exc" ? "Excepción revisada: sigue, con controles y su razón por escrito." : "Responde, y cada respuesta recuerda la fecha de retiro.", "ok");
+        },
+      },
+    };
+
+    function receta(box) {
+      const d = RC[box.dataset.receta], ctl = d.control;
+      let val = ctl.inicial, sin = false, k = -1, run;
+      box.classList.add("rc");
+      const lineasHTML = d.lineas.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length / 4;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      const ctlHTML = ctl.tipo === "num"
+        ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Uno menos"}">−</button><output aria-live="polite">${sg(val)}</output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Uno más"}">+</button></div>`
+        : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg${ctl.largas ? " largas" : ""}" role="group" aria-label="${ctl.etiqueta}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+      box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+        + (d.contrato ? `<dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+        + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+        + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+        + `<ol class="rc-cod">${lineasHTML}</ol>`
+        + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+        + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+        + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+      const lis = $$(".rc-cod li", box), expl = $(".expl", box), res = $(".rc-res", box);
+      function recalcular() {
+        run = d.correr(val, sin); k = -1;
+        if (ctl.tipo === "num") $("output", box).textContent = sg(val);
+        else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+        const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val, sin);
+        pintar();
+      }
+      function pintar() {
+        const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+        const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+        lis.forEach((li, i) => {
+          li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+        });
+        expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+        res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+        res.hidden = !fin;
+        $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+        if (actual >= 0) brinca(lis[actual]);
+      }
+      $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (ctl.paso || 1) * +b.dataset.d)); recalcular(); }));
+      $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+      const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+      $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+      $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+      recalcular();
+    }
+    $$("[data-receta]").forEach(receta);
+  })();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+  }));
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

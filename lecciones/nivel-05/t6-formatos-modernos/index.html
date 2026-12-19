@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 5 · Formatos modernos</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre formatos y motores modernos: CSV frente a Parquet, APIs paginadas, DuckDB y Polars. Tres casos reales con el final oculto, herramientas jugables y escenas de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+/* ===== agregados del Nivel 5 ===== */
+.when.libre{background:var(--coral-soft);color:var(--coral)}
+.chip.libre{background:var(--coral);color:#fff}
+/* consultas explicadas línea por línea */
+.lineas{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;background:var(--navy);border-radius:12px;overflow:hidden}
+.lineas li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 12px;border-top:1px solid #ffffff14}
+.lineas li:first-child{border-top:0}
+.lineas code{font-family:var(--mono);font-size:13px;color:#e6edf3;white-space:pre-wrap;word-break:break-word}
+.lineas code b{color:var(--lime);font-weight:600}
+.lineas span{font-size:12.5px;color:#9fb0c0;line-height:1.4}
+.lineas li.on{background:#ffffff12}
+.lineas li.on code{color:#fff}
+/* tablas chiquitas estilo HUD */
+.mt{width:100%;border-collapse:separate;border-spacing:0 3px;font-family:var(--mono);font-size:12.5px}
+.mt th{font-size:10.5px;color:var(--muted);text-align:left;font-weight:600;padding:0 6px}
+.mt td{background:var(--paper);padding:5px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mt td:first-child{border-left:1px solid var(--line);border-radius:6px 0 0 6px}
+.mt td:last-child{border-right:1px solid var(--line);border-radius:0 6px 6px 0}
+.mt tr.nulo td{color:var(--muted);font-style:italic}
+.mt tr.mal td{background:var(--coral-soft);border-color:#f0c4b8}
+.mt tr.bien td{background:var(--teal-soft)}
+.mt tr.nueva td{animation:filaEntra .42s steps(6,end) both}
+@keyframes filaEntra{0%{transform:translateX(-18px);opacity:0}100%{transform:none;opacity:1}}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dos h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em}
+.resultado{margin-top:12px}
+.resultado h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em}
+.vacio{font-family:var(--mono);font-size:13px;color:var(--coral);padding:10px;border:1.5px dashed var(--coral);border-radius:8px;text-align:center;background:var(--paper)}
+.badge{display:inline-block;font-family:var(--pixel);font-size:9px;padding:5px 7px;background:var(--tq-panel);color:var(--tq-comal-claro);border:2px solid var(--tq-sombra);box-shadow:2px 2px 0 var(--tq-sombra);margin-top:10px}
+canvas.pix{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+.toggle input{width:22px;height:22px;accent-color:var(--teal)}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;min-height:40px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+/* carrera de motores */
+.carril{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.carril b{font-size:12.5px}
+.pista-c{position:relative;height:26px;background:var(--tq-noche);border:2px solid var(--tq-sombra);border-radius:4px;overflow:hidden}
+.pista-c i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 6px,var(--tq-comal-claro) 6px 12px)}
+.pista-c i.lento{background:repeating-linear-gradient(90deg,var(--tq-anil-gris) 0 6px,var(--tq-anil) 6px 12px)}
+.pista-c i.roto{background:repeating-linear-gradient(90deg,var(--tq-salsa) 0 6px,var(--tq-salsa-clara) 6px 12px)}
+.pista-c em{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--pixel);font-size:8px;color:var(--tq-crema);font-style:normal}
+.carril .t{font-family:var(--mono);font-size:12px;text-align:right;color:var(--muted)}
+@media (max-width:380px){.carril{grid-template-columns:80px minmax(0,1fr) 54px}.mt{font-size:11.5px}}
+
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 5 · Formatos modernos<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 5 · Datos que viajan bien</p>
+    <h1>Nivel 5 · Formatos modernos</h1>
+    <p class="lede">Tres casos reales con el final tapado. En cada uno, la forma de guardar, pedir o procesar los datos decidió el resultado tanto como el análisis. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Clase 12</b><span>Sáb 3 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#csv"><span class="when despues">DESPUÉS</span><span class="what"><b>CSV frente a Parquet</b><span>SEPT1 en una hoja · 2020</span></span><span class="min" data-min="csv">~15 min</span></a>
+        <a href="#api"><span class="when libre">LIBRE</span><span class="what"><b>API paginada</b><span>Cada comentario público · 2015</span></span><span class="min" data-min="api">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril de 2027"><span class="when clase">CLASE 13</span><span class="what"><b>Clase 13</b><span>Vie 9 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#duck"><span class="when despues">DESPUÉS</span><span class="what"><b>DuckDB y Polars</b><span>La factura de cada día · 2024</span></span><span class="min" data-min="duck">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">CSV y Parquet va después de la clase 12; DuckDB y Polars, después de la 13. La API paginada es práctica libre: hazla cuando quieras. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · CSV FRENTE A PARQUET ============ -->
+  <article class="concepto" id="csv" aria-labelledby="t-csv">
+    <div class="escena" data-escena="laboratorio" data-modo="antes" data-alt="Un laboratorio de genética: una investigadora abre una lista de genes en la computadora y algunas celdas se convierten en fechas"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 12</p>
+      <h2 id="t-csv">SEPT1 en una hoja</h2>
+      <p class="caso">Reino Unido, 2020</p>
+      <div class="chips"><span class="chip lime">CSV frente a Parquet</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién decide el tipo de cada columna?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>Cada gen humano tiene un símbolo oficial que asigna el <b>HGNC</b> (Comité de Nomenclatura Genética de HUGO), coordinado por <b>Elspeth Bruford</b>. Por ejemplo, <code>SEPT1</code> (septina 1) y <code>MARCH1</code>.</p>
+        <p>Los laboratorios comparten listas de genes como archivos de texto (CSV) y las abren en hojas de cálculo. Desde 2004 se sabe que, al abrirlos, la hoja convierte algunos símbolos en fechas: <code>SEPT1</code> se vuelve «1-sep».</p>
+        <p>En 2020 el comité está revisando sus reglas para nombrar genes y tiene que decidir qué hacer con este problema.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>¿Dónde está el error: en el archivo o en quien lo abre?</h3>
+      <div class="mc" data-mc="v1"></div>
+    </div>
+
+    <div class="paso locked" data-after="v1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en 2020</h3>
+      <ol class="pistas">
+        <li>Un CSV es solo texto separado por comas: no dice si una columna es texto, número o fecha.</li>
+        <li>La hoja de cálculo permite importar una columna como texto si se lo indicas al abrir el archivo.</li>
+        <li>En 2016, un estudio revisó las listas de genes de <b>3,597 artículos</b> publicados: cerca de uno de cada cinco traía nombres convertidos.</li>
+      </ol>
+      <p class="body">Pista 4: una lista de ejemplo. Compara el texto del archivo con lo que muestra una hoja que adivina tipos.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Qué mostrar">
+          <button type="button" data-gv="txt" aria-pressed="false">Texto del archivo</button>
+          <button type="button" data-gv="hoja" aria-pressed="true">Abierto en la hoja</button>
+        </div>
+        <div id="g-lista" class="resultado"></div>
+        <div class="stats">
+          <div class="stat"><small>Alterados</small><span class="big" id="g-alt">—</span></div>
+          <div class="stat"><small>Intactos</small><span class="big" id="g-rec">—</span></div>
+        </div>
+        <span class="simu">Lista de ejemplo de ocho símbolos. Las conversiones imitan a una hoja con su configuración por omisión.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="v1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Nadie va a dejar la hoja</h3>
+      <div class="body">
+        <p>La hoja de cálculo está en casi todas las computadoras de los laboratorios, y el comité no controla ese programa. Pedirle a todo el mundo que cambie de herramienta no va a pasar.</p>
+        <p>Y los nombres viejos ya están en miles de bases de datos y artículos. Cambiar un nombre también tiene costo.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="v1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>CSV frente a Parquet</h3>
+      <div class="body">
+        <p>Un <b>CSV</b> es texto por filas: no guarda tipos, así que cada programa que lo abre <b>adivina</b>, y para leer una columna tiene que recorrer todo. <b>Parquet</b> es un archivo por columnas que guarda el <b>esquema</b> (el tipo de cada columna), viene comprimido y deja leer solo las columnas que necesitas.</p>
+        <p>Pruébalo con otro caso: el catálogo de proveedores de una tienda de bicis. Haz el viaje de ida y vuelta con cada formato.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Formato">
+          <button type="button" data-fv="csv" aria-pressed="true">Guardar en CSV</button>
+          <button type="button" data-fv="parquet" aria-pressed="false">Guardar en Parquet</button>
+        </div>
+        <div id="f-tabla" class="resultado"></div>
+        <p class="fine" id="f-nota"></p>
+        <h4 style="margin:16px 0 0;font-size:14px">¿Cuánto lees para tu pregunta?</h4>
+        <div class="chk" role="group" aria-label="Columnas que necesitas" id="f-cols"></div>
+        <div class="carril"><b>CSV</b><div class="pista-c"><i class="lento" id="f-bcsv"></i><em id="f-tcsv"></em></div><span class="t" id="f-scsv">—</span></div>
+        <div class="carril"><b>Parquet</b><div class="pista-c"><i id="f-bpq"></i><em id="f-tpq"></em></div><span class="t" id="f-spq">—</span></div>
+        <ol class="lineas" id="f-code"></ol>
+        <span class="simu">Catálogo inventado. Tamaños simulados para una tabla de 10 millones de filas y 8 columnas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>CSV</dt><dd>Valores separados por comas: texto plano, una fila por línea, sin tipos.</dd>
+        <dt>Parquet</dt><dd>Formato binario por columnas, con esquema, comprimido y con estadísticas por bloque.</dd>
+        <dt>Esquema</dt><dd>La lista de columnas con su tipo: texto, entero, decimal, fecha.</dd>
+        <dt>Inferencia de tipos</dt><dd>Cuando el programa adivina el tipo a partir de cómo se ve el valor. «01020» parece número; «MAR1», fecha.</dd>
+        <dt>Columnar</dt><dd>Guardar juntos los valores de cada columna, para leer solo las que pides.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="v1" data-firma-paso="csv" data-apuesta="v1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el comité de nombres en 2020. ¿Qué decides?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Renombrar los genes</button>
+        <button type="button" data-dec aria-pressed="false">Exigir otro formato</button>
+        <button type="button" data-dec aria-pressed="false">Pedir cambios al programa</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de compartir una tabla…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-csv">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>SEPTIN1 y MARCHF1</h3>
+      <div class="escena" data-escena="laboratorio" data-modo="despues" data-alt="El mismo laboratorio: en el pizarrón, SEPT1 se cambia por SEPTIN1 y MARCH1 por MARCHF1, y las celdas ya no se vuelven fechas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="csv">—</b>. El HGNC decidió <b>cambiar los nombres de los genes</b>. En agosto de 2020 publicó sus nuevas reglas, y en los doce meses previos había renombrado unos 27 genes cuyos símbolos se volvían fechas: <code>SEPT1</code> pasó a <code>SEPTIN1</code> y <code>MARCH1</code> a <code>MARCHF1</code>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Genes renombrados</small><span class="big" data-hud="≈27">—</span></div>
+        <div class="stat"><small>Artículos (2016)</small><span class="big" data-hud="1 de 5">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>El estudio de 2016 (Ziemann, Eren y El-Osta, en Genome Biology) había encontrado errores en cerca de una quinta parte de los artículos con listas de genes en hojas de cálculo. Bruford explicó el criterio del comité para nombrar genes: «Siempre tenemos que imaginar a un médico que tiene que explicarle a un padre o a una madre que su hijo tiene una mutación en un gen en particular».</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> La opción de importar como texto existía, pero hay que acordarse de usarla cada vez, en cada computadora. Mientras el archivo no lleve los tipos consigo, cada persona que lo abre vuelve a adivinar.</p>
+      <p class="veredicto" data-veredicto="v1"></p>
+      <p class="veredicto" data-eco-frase="csv"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 12.</b> Cada vez que lees un CSV, alguien decide los tipos. Si no lo decides tú (o un formato con esquema), lo decide el programa.</span></div>
+      <p class="frase">Antes de compartir una tabla, decide quién fija el tipo de cada columna.</p>
+      <p class="src">Fuentes: <a href="https://www.vice.com/en/article/scientists-rename-human-genes-so-microsoft-excel-spreadsheets-dont-get-confused">Vice, «Scientists rename human genes to stop Microsoft Excel from misreading them as dates»</a> (7 de agosto de 2020); <a href="https://genomebiology.biomedcentral.com/articles/10.1186/s13059-016-1044-7">Ziemann, Eren y El-Osta, «Gene name errors are widespread in the scientific literature», Genome Biology (2016)</a>; <a href="https://theprint.in/science/27-genes-in-your-body-now-have-a-new-name-because-microsoft-excel-confused-them-for-dates/477398">ThePrint, «27 genes in your body now have a new name»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-csv">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los códigos postales de los proveedores</h3>
+      <p class="body">Don Juan guarda su lista de proveedores en CSV. Cada vez que Paco la abre, el código postal 01020 de la tortillería aparece como 1020 y el sistema de envíos lo rechaza. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="v2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="csv" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · API PAGINADA ============ -->
+  <article class="concepto" id="api" aria-labelledby="t-api">
+    <div class="escena" data-escena="lotes" data-modo="antes" data-alt="Un servidor entrega paquetes de cien comentarios que llenan un anaquel; de vez en cuando un paquete se pierde en el camino"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Práctica libre</p>
+      <h2 id="t-api">Cada comentario público</h2>
+      <p class="caso">Internet, julio de 2015</p>
+      <div class="chips"><span class="chip lime">API paginada</span><span class="chip libre">Práctica libre</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué páginas no llegaron?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>El 2 de julio de 2015, <b>Jason Baumgartner</b> publicó un conjunto de datos anunciado como «cada comentario público de Reddit». Lo armó pidiéndole a Reddit los objetos en <b>lotes de 100 identificadores</b>, uno tras otro y en paralelo.</p>
+        <p>Muchos investigadores lo adoptaron para estudiar redes sociales, migración entre comunidades y discurso de odio.</p>
+        <p>En 2017, <b>Devin Gaffney</b> y <b>J. Nathan Matias</b> quieren usarlo también. Antes tienen que decidir si confían en ese «cada».</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Pedir lotes de 100 identificadores, millones de veces. ¿Qué tan completo queda?</h3>
+      <div class="mc" data-mc="p1"></div>
+    </div>
+
+    <div class="paso locked" data-after="p1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del método</h3>
+      <ol class="pistas">
+        <li>Para cada lote, Reddit devolvía solo los objetos públicos que encontraba en ese momento.</li>
+        <li>Los comentarios borrados no desaparecen: llegan como un «talón» que avisa que fueron borrados.</li>
+        <li>En 2015 hubo un «apagón» en Reddit: muchas comunidades se volvieron privadas por un tiempo como protesta.</li>
+      </ol>
+      <p class="body">Pista 4: un servidor simulado con 40 lotes de 100. Descárgalos y mira qué llega.</p>
+      <div class="viz">
+        <canvas class="pix" id="l-lotes" width="200" height="50" role="img" aria-label="Cuarenta lotes: los que llegaron completos y los que fallaron"></canvas>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="l-bajar">Descargar</button></div>
+        <div class="stats">
+          <div class="stat"><small>Lotes completos</small><span class="big" id="l-ok">—</span></div>
+          <div class="stat"><small>Fallaron</small><span class="big" id="l-mal">—</span></div>
+        </div>
+        <span class="simu">Servidor simulado: falla poco, salvo en unos días en que falla mucho.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="p1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Volver a pedir todo cuesta</h3>
+      <div class="body">
+        <p>Son cientos de millones de objetos. Volver a pedirlos todos toma semanas, y el servidor limita cuántas peticiones aceptas por minuto.</p>
+        <p>Mientras tanto, otros equipos ya publican con el conjunto tal como está.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="p1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>API paginada</h3>
+      <div class="body">
+        <p>Una API casi nunca te da todo de una vez: te lo da en <b>páginas</b>. Con <b>offset</b> pides «a partir de la fila 200»; con <b>cursor</b>, «después del último que me diste». Dos trampas: si llegan datos nuevos mientras bajas, el offset se recorre y repite filas; y si una página falla y no la reintentas, se pierde sin avisar.</p>
+        <p>Pruébalo con una API inventada de 230 reseñas de una app de bicis.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Método">
+          <button type="button" data-am="offset" aria-pressed="true">Offset</button>
+          <button type="button" data-am="cursor" aria-pressed="false">Cursor</button>
+        </div>
+        <div class="seg" role="group" aria-label="Tamaño de página">
+          <button type="button" data-ap="25" aria-pressed="false">25 por página</button>
+          <button type="button" data-ap="50" aria-pressed="true">50</button>
+          <button type="button" data-ap="100" aria-pressed="false">100</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="a-nuevas" checked> Llegan reseñas nuevas mientras bajas</label>
+        <label class="toggle"><input type="checkbox" id="a-reint"> Reintentar si una página falla</label>
+        <canvas class="pix" id="a-tira" width="230" height="40" role="img" aria-label="Las 230 reseñas: recibidas una vez, repetidas o faltantes"></canvas>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-anil)"></i>Una vez</span><span><i class="fig" style="background:var(--tq-comal)"></i>Repetida</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Faltante</span></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="a-bajar">Descargar</button></div>
+        <div class="stats">
+          <div class="stat"><small>Páginas</small><span class="big" id="a-pag">—</span></div>
+          <div class="stat"><small>Repetidas</small><span class="big" id="a-rep">—</span></div>
+          <div class="stat"><small>Faltantes</small><span class="big" id="a-fal">—</span></div>
+        </div>
+        <ol class="lineas" id="a-code"></ol>
+        <span class="simu">API inventada: 230 reseñas, de la más nueva a la más vieja; falla 1 de cada 8 páginas.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>API</dt><dd>Una puerta para que un programa pida datos a otro sistema.</dd>
+        <dt>Paginación</dt><dd>Entregar los resultados por partes (páginas) de tamaño fijo.</dd>
+        <dt>Offset</dt><dd>Pedir «desde la posición n». Si la lista cambia mientras bajas, las posiciones se recorren.</dd>
+        <dt>Cursor</dt><dd>Un marcador del último elemento recibido. Pides «lo que sigue después de este», y no depende de posiciones.</dd>
+        <dt>Límite de peticiones</dt><dd>Cuántas peticiones por minuto acepta el servidor. Si te pasas, responde con error.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="p1" data-firma-paso="api" data-apuesta="p1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres del equipo de investigación en 2017. ¿Qué haces con el conjunto?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Usarlo tal cual</button>
+        <button type="button" data-dec aria-pressed="false">Medir los huecos primero</button>
+        <button type="button" data-dec aria-pressed="false">Bajar todo de nuevo</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de llamar «completo» a lo que bajé…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-api">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Huecos en ráfagas</h3>
+      <div class="escena" data-escena="lotes" data-modo="despues" data-alt="El mismo anaquel: una lupa recorre los lotes y encuentra huecos agrupados en ciertos tramos"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="api">—</b>. Gaffney y Matias midieron los huecos antes de usar el conjunto. Revisaron qué identificadores faltaban y qué comentarios apuntaban a publicaciones que no estaban. Lo publicaron en PLOS ONE el 6 de julio de 2018.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Comentarios</small><span class="big" data-hud="35.8 M">—</span></div>
+        <div class="stat"><small>Publicaciones</small><span class="big" data-hud="27.8 M">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Son identificadores que posiblemente faltaban hasta junio de 2017 (una cota superior). En el conjunto original, hasta febrero de 2016, el hueco era chico en proporción (0.043 % de los comentarios y 0.65 % de las publicaciones), pero no estaba repartido parejo: se juntaba en ciertos periodos, como las protestas contra SOPA/PIPA y los meses antes del apagón, y en 78 comunidades faltaba al menos el 20 % de los comentarios.</p>
+        <p>Los autores advirtieron que el mayor riesgo era para los estudios de historiales de usuarios y de redes. Baumgartner volvió a procesar los lotes afectados y rellenó lo que se pudo.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Que los borrados lleguen como talón hacía pensar que no faltaba nada. Pero los huecos eran otra cosa: objetos que el servidor no devolvió en el momento de la petición, por errores o porque eran privados. Un lote que no llega no deja talón.</p>
+      <p class="veredicto" data-veredicto="p1"></p>
+      <p class="veredicto" data-eco-frase="api"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Práctica libre.</b> Cuando bajes datos de una API, guarda un registro de cada página pedida y de su respuesta. Contar al final no basta: hay que saber dónde faltan.</span></div>
+      <p class="frase">Antes de llamar «completo» a lo que bajaste, pregunta qué páginas no llegaron.</p>
+      <p class="src">Fuentes: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6034852">Gaffney y Matias, «Caveat emptor, computational social science: Large-scale missing data in a widely-published Reddit corpus», PLOS ONE (2018)</a>; <a href="https://ar5iv.arxiv.org/html/1803.05046">versión en arXiv 1803.05046</a>; <a href="https://dspace.mit.edu/handle/1721.1/123458">repositorio del MIT</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-api">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Los pedidos de la app</h3>
+      <p class="body">Tacos Don Juan baja sus pedidos de la app de reparto con su API, 100 por página. Anoche la página 37 dio error y el programa de Paco siguió con la 38. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="p2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="api" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · DUCKDB Y POLARS ============ -->
+  <article class="concepto" id="duck" aria-labelledby="t-duck">
+    <div class="escena" data-escena="almacen" data-modo="antes" data-alt="Miles de archivos pequeños caen por una banda hacia un almacén de datos gigante, que escupe monedas con cada archivo"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 13</p>
+      <h2 id="t-duck">La factura de cada día</h2>
+      <p class="caso">Okta, Estados Unidos, 2024</p>
+      <div class="chips"><span class="chip lime">DuckDB y Polars</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿contra qué lo comparo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Okta</b> vende servicios de inicio de sesión para empresas. Su equipo de defensa cibernética procesa registros de seguridad: en un día normal, de 50 mil a 60 mil millones de filas.</p>
+        <p>Cargar solo los registros de tráfico de red a su almacén de datos en la nube (Snowflake) costaba unos <b>2,000 dólares diarios</b>, cerca de 800,000 al año.</p>
+        <p><b>Jake Thomas</b>, gerente de Data Foundations, tiene que decidir qué hacer con esa factura.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Decenas de miles de millones de filas al día. ¿Qué tamaño de máquina hace falta?</h3>
+      <div class="mc" data-mc="k1"></div>
+    </div>
+
+    <div class="paso locked" data-after="k1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de los datos</h3>
+      <ol class="pistas">
+        <li>Los datos llegan en cientos de millones de archivos, no en uno gigante.</li>
+        <li>En el día más pesado llegaron unos 50 TB.</li>
+        <li>La mayoría de las fuentes deja archivos de un par de cientos de MB o menos.</li>
+      </ol>
+      <p class="body">Pista 4: tamaños de archivo simulados que llegan en una hora. Compara un día normal con un día pico.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Día">
+          <button type="button" data-kd="normal" aria-pressed="true">Día normal</button>
+          <button type="button" data-kd="pico" aria-pressed="false">Día pico</button>
+        </div>
+        <svg id="k-hist" viewBox="0 0 360 170" role="img" aria-label="Histograma de tamaños de archivo"></svg>
+        <div class="stats">
+          <div class="stat"><small>Archivos</small><span class="big" id="k-n">—</span></div>
+          <div class="stat"><small>Percentil 95</small><span class="big" id="k-p95">—</span></div>
+        </div>
+        <span class="simu">Tamaños simulados, no son los de Okta.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="k1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Seguridad no puede apagar los ojos</h3>
+      <div class="body">
+        <p>Dejar de cargar esos registros ahorra dinero, pero deja puntos ciegos para detectar ataques.</p>
+        <p>Montar un clúster propio exige un equipo que lo opere de día y de noche. Y la factura sigue llegando cada mañana.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="k1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>DuckDB y Polars</h3>
+      <div class="body">
+        <p><b>DuckDB</b> (habla SQL) y <b>Polars</b> (tablas en Python) son motores para <b>una sola máquina</b>, como tu laptop. Leen Parquet y CSV directo del disco, procesan por columnas, usan todos los núcleos y van por partes, así que no necesitan cargar todo en memoria.</p>
+        <p>Pruébalo con otro caso: 100 millones de viajes en bicicleta, y la pregunta «viajes por estación». Elige el formato y corre la carrera.</p>
+      </div>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Formato">
+          <button type="button" data-kf="csv" aria-pressed="false">CSV (12 GB)</button>
+          <button type="button" data-kf="parquet" aria-pressed="true">Parquet (2.4 GB)</button>
+        </div>
+        <label class="slider">Memoria de la máquina: <output id="k-rout">16 GB</output><input type="range" id="k-ram" min="0" max="3" step="1" value="2"></label>
+        <div class="carril"><b>pandas</b><div class="pista-c"><i class="lento" id="k-b0"></i><em id="k-e0"></em></div><span class="t" id="k-t0">—</span></div>
+        <div class="carril"><b>DuckDB</b><div class="pista-c"><i id="k-b1"></i><em id="k-e1"></em></div><span class="t" id="k-t1">—</span></div>
+        <div class="carril"><b>Polars</b><div class="pista-c"><i id="k-b2"></i><em id="k-e2"></em></div><span class="t" id="k-t2">—</span></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="k-correr">Correr</button></div>
+        <ol class="lineas" id="k-code"></ol>
+        <span class="simu">Carrera simulada con un modelo simple de lectura y memoria; los tiempos reales dependen de la máquina.</span>
+      </div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>DuckDB</dt><dd>Base de datos analítica que corre dentro de tu programa, sin instalar un servidor aparte. Le hablas en SQL.</dd>
+        <dt>Polars</dt><dd>Biblioteca de tablas (DataFrames) para Python, escrita en Rust. Su modo «lazy» planea la consulta antes de leer.</dd>
+        <dt>pandas</dt><dd>La biblioteca clásica de tablas en Python. Carga todo en memoria y usa un núcleo para la mayoría de las operaciones.</dd>
+        <dt>Procesar por partes</dt><dd>Leer y resumir en trozos en vez de cargar toda la tabla de una vez.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="k1" data-firma-paso="duck" data-apuesta="k1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Jake Thomas. ¿Qué haces con los registros?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Seguir pagando</button>
+        <button type="button" data-dec aria-pressed="false">Procesar antes en chico</button>
+        <button type="button" data-dec aria-pressed="false">Montar un clúster</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de rentar una máquina grande…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-duck">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Miles de patos chiquitos</h3>
+      <div class="escena" data-escena="almacen" data-modo="despues" data-alt="La misma banda: patitos atrapan cada archivo, lo procesan y mandan al almacén solo un bloque compacto; salen muchas menos monedas"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="duck">—</b>. Okta apagó la carga de esos registros a Snowflake y movió el preprocesamiento antes del almacén: <b>DuckDB dentro de funciones sin servidor</b> (AWS Lambda: la nube las enciende solo mientras trabajan y cobra por segundo), una por archivo, con miles corriendo al mismo tiempo. Thomas lo presentó en Data Council, en abril de 2024:</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Registros en 6 meses</small><span class="big" data-hud="7.5 billones">—</span></div>
+        <div class="stat"><small>Archivos</small><span class="big" data-hud="130 millones">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>7.5 billones son 7.5 millones de millones de registros. El sistema hacía alrededor de un millón de invocaciones de DuckDB al día, de 1.5 TB a 50 TB diarios, sin cambiar la infraestructura en los picos. Lo ya procesado sigue llegando a Snowflake: no lo reemplazó, le quitó el trabajo pesado y repetitivo.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> 50 TB suenan a clúster, pero llegaban repartidos en muchísimos archivos chicos. Cada archivo cabía de sobra en una máquina pequeña: el problema era de muchos pedazos, no de un pedazo gigante.</p>
+      <p class="veredicto" data-veredicto="k1"></p>
+      <p class="veredicto" data-eco-frase="duck"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 13.</b> Las consultas que escribes en SQL corren igual en DuckDB, en tu laptop, sobre un archivo Parquet. Antes de pedir un clúster, prueba en una máquina.</span></div>
+      <p class="frase">Antes de rentar una máquina grande, mide cuánto pesa cada pedazo.</p>
+      <p class="src">Fuentes: <a href="https://duckdb.org/library/processing-trillions-of-records-at-okta-with-mini-serverless-databases/">DuckDB, «Processing Trillions of Records at Okta with Mini Serverless Databases»</a> (Data Council, 18 de abril de 2024); <a href="https://www.aicouncil.com/talks/processing-trillions-of-records-at-okta-with-mini-serverless-databases">página y video de la charla de Jake Thomas</a>; <a href="https://juhache.substack.com/p/oktas-multi-engine-data-stack">Julien Hurault, «Okta's Multi-Engine Data Stack»</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-duck">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>Cinco años de tickets</h3>
+      <p class="body">Tacos Don Juan tiene 8 millones de tickets de cinco años en archivos Parquet. Paco propone rentar un clúster en la nube para sacar las ventas por sucursal y mes. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="k2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="duck" disabled>Terminar · +20 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 5 · Formatos modernos</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+
+  const MC = {
+    v1: { a: 2, opts: [
+      "En el archivo: el CSV guarda mal los nombres",
+      "En los científicos: que revisen cada lista a mano",
+      "En quien lo abre: el CSV no dice los tipos",
+      "En la impresora del tercer piso, como siempre" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La impresora tiene una hoja atorada desde 2019. " + REGISTRADA] },
+    v2: { a: 3, opts: [
+      "Pedir que el sistema de envíos acepte códigos de cuatro dígitos",
+      "Agregar un apóstrofo a mano antes de cada código postal",
+      "Pegar un post-it en el monitor de Paco que diga «ojo»",
+      "Leer el código postal como texto o guardar la lista en Parquet" ],
+      fb: ["Los códigos postales de México tienen cinco dígitos: el error está en cómo se lee, no en el sistema de envíos.", "Funciona hasta que alguien lo olvida o el archivo pasa a otra persona.", "El post-it se cayó detrás del escritorio ese mismo día.", "Así el tipo lo decides tú (texto), o viaja con el archivo en su esquema. Nadie vuelve a adivinar."] },
+    p1: { a: 1, opts: [
+      "Completo: si pediste todos los números, tienes todo",
+      "Casi completo, con huecos juntos en ciertas fechas",
+      "Muy incompleto: las API solo devuelven una muestra",
+      "Lo que diga el ticket de soporte que abrimos en 2015" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El ticket sigue «en revisión». " + REGISTRADA] },
+    p2: { a: 0, opts: [
+      "Reintentar la 37 y cuadrar contra el total",
+      "Nada: una página de 100 entre miles no se nota",
+      "Bajar todo otra vez cada noche, por si acaso",
+      "Imprimir los pedidos y contarlos a mano en la bodega" ],
+      fb: ["Eso: un registro de páginas pedidas, reintento de las que fallaron y una cuenta final contra el total que reporta la app.", "Puede notarse mucho: si la página 37 era la noche del sábado, falta justo la hora pico.", "Cuesta más y no garantiza nada: la página también puede fallar mañana.", "Van tres cajas de hojas y Paco ya perdió la cuenta. La página 37 sigue sin bajar."] },
+    k1: { a: 1, opts: [
+      "Un clúster grande: es un volumen enorme de datos",
+      "Una chica, si el trabajo se reparte en pedazos",
+      "Ninguna: lo único barato es dejar de guardarlos",
+      "La que gane la rifa del intercambio de fin de año" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "Salió un termo con el logo de la empresa. " + REGISTRADA] },
+    k2: { a: 2, opts: [
+      "Rentar el clúster: 8 millones no caben en una laptop",
+      "Pasar los Parquet a CSV para que abran más rápido",
+      "Probar DuckDB o Polars en la laptop primero",
+      "Preguntarle al de sistemas cuando vuelva de vacaciones" ],
+      fb: ["8 millones de filas en Parquet caben de sobra en una laptop con un motor columnar.", "Al revés: el CSV pesa más, pierde tipos y obliga a leer todas las columnas.", "Eso. Lees solo sucursal, fecha y monto; DuckDB o Polars resuelven la suma en segundos.", "El de sistemas vuelve en enero. Las ventas siguen sin sumarse."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // utilidades del nivel 5
+  const lineas = (ol, filas) => { ol.replaceChildren(); filas.forEach(([c, e, on], i) => { const li = document.createElement("li"); if (on) li.className = "on"; li.innerHTML = `<code>${c}</code><span>${e}</span>`; ol.appendChild(li); if (!REDUCIR && li.animate) li.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 70, easing: "steps(5,end)", fill: "backwards" }); }); };
+  const popSvg = (els, paso = 30) => { if (REDUCIR) return; els.forEach((r, i) => { r.style.transformBox = "fill-box"; r.style.transformOrigin = "50% 100%"; r.animate([{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300, delay: i * paso, easing: "steps(6,end)", fill: "backwards" }); }); };
+  const segmento = (sel, fn) => $$(sel).forEach((b) => (b.onclick = () => { $$(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b); }));
+  const limpiarHud = (el) => { el.textContent = "—"; delete el.dataset.v; };
+
+
+  // ---------- 1 · pista 4: la lista de genes ----------
+  const GENES = [["SEPT1", "1-sep"], ["TP53", null], ["MARCH1", "1-mar"], ["BRCA1", null], ["DEC1", "1-dic"], ["EGFR", null], ["SEPT9", "9-sep"], ["MARCH5", "5-mar"]];
+  function genes(modo) {
+    const hoja = modo === "hoja";
+    $("#g-lista").innerHTML = `<table class="mt"><thead><tr><th>fila</th><th>${hoja ? "en la hoja" : "en el archivo .csv"}</th></tr></thead><tbody>${GENES.map(([g, f], i) => `<tr class="nueva ${hoja && f ? "mal" : ""}" style="animation-delay:${i * 50}ms"><td>${i + 1}</td><td>${hoja && f ? f : g}</td></tr>`).join("")}</tbody></table>`;
+    const alt = hoja ? GENES.filter(([, f]) => f).length : 0;
+    hud($("#g-alt"), `${alt} de 8`); hud($("#g-rec"), `${8 - alt} de 8`);
+  }
+  segmento("[data-gv]", (b) => genes(b.dataset.gv)); genes("hoja");
+
+  // ---------- 1 · herramienta: ida y vuelta, y cuánto lees ----------
+  const PROV = [["codigo_postal", "01020", "1020", "texto"], ["sku", "MAR1", "01-mar", "texto"], ["lote", "1E5", "100000", "texto"], ["fecha", "03/04/2026", "04/03/2026", "fecha"], ["precio", "1250.50", "1250.5", "decimal"]];
+  function idaVuelta(f) {
+    const csv = f === "csv";
+    $("#f-tabla").innerHTML = `<h4>Al reabrir</h4><table class="mt"><thead><tr><th>columna</th><th>reabierto</th><th>tipo</th></tr></thead><tbody>${PROV.map(([c, o, m, t], i) => { const cambia = csv && m !== o; return `<tr class="nueva ${cambia ? "mal" : "bien"}" style="animation-delay:${i * 70}ms"><td>${c}</td><td>${cambia ? `${m}<br><small style="color:var(--muted)">era ${o}</small>` : o}</td><td>${csv ? "adivinado" : t}</td></tr>`; }).join("")}</tbody></table>`;
+    $("#f-nota").textContent = csv ? "El CSV no llevaba tipos: el programa adivinó. Se perdió el cero, el SKU se volvió fecha, el lote se volvió número y el día y el mes se cruzaron." : "Parquet guardó el esquema junto con los datos: cada columna regresa con su tipo, sin adivinar.";
+  }
+  segmento("[data-fv]", (b) => idaVuelta(b.dataset.fv)); idaVuelta("csv");
+  const COLS = [["codigo_postal", 20], ["sku", 30], ["lote", 25], ["fecha", 15], ["precio", 30], ["cantidad", 15], ["proveedor", 40], ["notas", 60]];
+  const CSV_MB = 800;
+  COLS.forEach(([c], i) => { const l = document.createElement("label"); l.innerHTML = `<input type="checkbox" data-fc="${i}" ${c === "proveedor" || c === "precio" ? "checked" : ""}> ${c}`; $("#f-cols").appendChild(l); });
+  function cuanto() {
+    const sel = $$("[data-fc]").filter((c) => c.checked).map((c) => +c.dataset.fc);
+    const pq = sel.reduce((a, i) => a + COLS[i][1], 0);
+    $("#f-bcsv").style.transition = $("#f-bpq").style.transition = REDUCIR ? "none" : "width .7s steps(10,end)";
+    $("#f-bcsv").style.width = "100%"; $("#f-bpq").style.width = Math.max(1, pq / CSV_MB * 100) + "%";
+    $("#f-tcsv").textContent = CSV_MB + " MB"; $("#f-tpq").textContent = pq ? pq + " MB" : "";
+    $("#f-scsv").textContent = "8 de 8"; $("#f-spq").textContent = sel.length + " de 8";
+    const nombres = sel.map((i) => `"${COLS[i][0]}"`).join(", ") || "…";
+    lineas($("#f-code"), [
+      ["df = pd.read_csv(\"proveedores.csv\", <b>dtype=str</b>)", "Si te quedas en CSV, dile que todo es texto y conviertes tú lo que haga falta."],
+      ["df.to_parquet(\"proveedores.parquet\")", "Guarda los datos con su esquema, por columnas y comprimidos.", 1],
+      [`pd.read_parquet("proveedores.parquet", <b>columns=[${nombres}]</b>)`, "Lee solo las columnas que pide tu pregunta."],
+    ]);
+  }
+  $$("[data-fc]").forEach((c) => c.addEventListener("change", cuanto)); cuanto();
+
+  // ---------- 2 · pista 4: cuarenta lotes ----------
+  function lotes() {
+    const btn = $("#l-bajar"); btn.disabled = true;
+    const cv = $("#l-lotes"), x = cv.getContext("2d"); x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 200, 50);
+    let ok = 0, mal = 0, i = 0;
+    const tic = () => {
+      const falla = Math.random() < (i >= 22 && i <= 28 ? 0.6 : 0.04), cx = (i % 20) * 10, cy = Math.floor(i / 20) * 25;
+      if (falla) { mal++; x.strokeStyle = css("--tq-salsa"); x.lineWidth = 1; x.strokeRect(cx + 1.5, cy + 3.5, 7, 18); x.fillStyle = css("--tq-salsa"); x.fillRect(cx + 4, cy + 11, 2, 2); }
+      else { ok++; x.fillStyle = css("--tq-comal"); x.fillRect(cx + 1, cy + 3, 8, 19); x.fillStyle = css("--tq-comal-claro"); x.fillRect(cx + 1, cy + 3, 8, 2); x.fillStyle = css("--tq-cafe"); x.fillRect(cx + 4, cy + 10, 2, 4); }
+      hud($("#l-ok"), String(ok)); hud($("#l-mal"), String(mal));
+      i++; if (i < 40) setTimeout(tic, REDUCIR ? 0 : 70); else btn.disabled = false;
+    };
+    tic();
+  }
+  $("#l-bajar").onclick = lotes;
+  (() => { const x = $("#l-lotes").getContext("2d"); x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 200, 50); for (let i = 0; i < 40; i++) { x.fillStyle = css("--tq-vacio"); x.fillRect((i % 20) * 10 + 1, Math.floor(i / 20) * 25 + 3, 8, 19); } })();
+
+  // ---------- 2 · herramienta: la API de reseñas ----------
+  let am = "offset", ap = 50, bajando = false;
+  function dibujaTira(cuenta) {
+    const x = $("#a-tira").getContext("2d"); x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 230, 40);
+    for (let k = 0; k < 230; k++) { const id = 230 - k, c = cuenta[id] || 0, cx = (k % 23) * 10, cy = Math.floor(k / 23) * 4; x.fillStyle = c === 0 ? (cuenta.terminado ? css("--tq-salsa") : css("--tq-vacio")) : c === 1 ? css("--tq-anil") : css("--tq-comal"); x.fillRect(cx + 1, cy + 0.5, 8, 3); }
+  }
+  function codigoApi() {
+    const reint = $("#a-reint").checked;
+    lineas($("#a-code"), am === "offset" ? [
+      ["offset = 0", "Empiezas en la posición 0."],
+      ["while True:", ""],
+      [`    r = pedir("/resenas", limit=${ap}, offset=offset)`, "Pides una página por posición.", 1],
+      [reint ? "    if r.error: r = reintentar(r)   # hasta 3 veces" : "    if r.error: offset += " + ap + "; continue", reint ? "Si falla, la vuelves a pedir." : "Si falla, sigues con la siguiente: esa página se pierde sin aviso."],
+      ["    guardar(r.datos); offset += " + ap, "Si llegaron reseñas nuevas, todo se recorrió hacia abajo: la próxima página repite filas."],
+      ["    if len(r.datos) &lt; " + ap + ": break", "Paras cuando la página llega incompleta."],
+    ] : [
+      ["cursor = None", "Todavía no tienes marcador."],
+      ["while True:", ""],
+      [`    r = pedir("/resenas", limit=${ap}, despues_de=cursor)`, "Pides «lo que sigue después de la última que recibí».", 1],
+      [reint ? "    if r.error: r = reintentar(r)   # hasta 3 veces" : "    if r.error: break", reint ? "Si falla, la vuelves a pedir con el mismo cursor." : "Sin reintento no tienes el siguiente cursor: la descarga se corta ahí."],
+      ["    guardar(r.datos); cursor = r.siguiente", "El marcador no depende de posiciones: las nuevas no recorren nada."],
+      ["    if cursor is None: break", "Paras cuando ya no hay siguiente."],
+    ]);
+  }
+  async function bajarApi() {
+    if (bajando) return; bajando = true; $("#a-bajar").disabled = true;
+    const nuevas = $("#a-nuevas").checked, reint = $("#a-reint").checked;
+    let lista = Array.from({ length: 230 }, (_, k) => 230 - k), sig = 231, pag = 0;
+    const cuenta = {}; dibujaTira(cuenta);
+    const falla = () => Math.random() < 0.125;
+    const pedir = () => { let f = falla(); if (f && reint) { for (let k = 0; k < 3 && f; k++) f = falla(); } return !f; };
+    let off = 0, cursor = Infinity, nota = "";
+    while (true) {
+      if (nuevas && pag > 0) for (let k = 0; k < 3; k++) lista.unshift(sig++);
+      pag++; const llego = pedir();
+      let datos;
+      if (am === "offset") {
+        datos = lista.slice(off, off + ap); off += ap;
+        if (llego) datos.forEach((id) => (cuenta[id] = (cuenta[id] || 0) + 1));
+        if (datos.length < ap || off >= lista.length) break;
+      } else {
+        datos = lista.filter((id) => id < cursor).slice(0, ap);
+        if (!llego) { nota = `La página ${pag} falló y, sin cursor siguiente, la descarga se cortó ahí.`; break; }
+        datos.forEach((id) => (cuenta[id] = (cuenta[id] || 0) + 1));
+        if (datos.length < ap) break; cursor = datos[datos.length - 1];
+      }
+      dibujaTira(cuenta); hud($("#a-pag"), String(pag));
+      await new Promise((r) => setTimeout(r, REDUCIR ? 0 : 140));
+    }
+    cuenta.terminado = true; dibujaTira(cuenta);
+    let rep = 0, fal = 0; for (let id = 1; id <= 230; id++) { const c = cuenta[id] || 0; if (!c) fal++; if (c > 1) rep += c - 1; }
+    hud($("#a-pag"), String(pag)); hud($("#a-rep"), String(rep)); hud($("#a-fal"), String(fal));
+    if (!REDUCIR && $("#a-tira").animate) $("#a-tira").animate([{ filter: "brightness(1.8)" }, { filter: "none" }], { duration: 320, easing: "steps(4,end)" });
+    if (nota) { const li = document.createElement("li"); li.className = "on"; li.innerHTML = `<code># resultado</code><span>${nota}</span>`; $("#a-code").appendChild(li); }
+    bajando = false; $("#a-bajar").disabled = false;
+  }
+  segmento("[data-am]", (b) => { am = b.dataset.am; codigoApi(); });
+  segmento("[data-ap]", (b) => { ap = +b.dataset.ap; codigoApi(); });
+  $("#a-reint").addEventListener("change", codigoApi);
+  $("#a-bajar").onclick = bajarApi; dibujaTira({}); codigoApi();
+
+  // ---------- 3 · pista 4: tamaños de archivo ----------
+  const logn = (mu, s) => Math.exp(Math.log(mu) + s * gauss());
+  function hist(dia) {
+    const n = dia === "pico" ? 3000 : 2000, mu = dia === "pico" ? 12 : 1.2;
+    const xs = Array.from({ length: n }, () => logn(mu, 1)).sort((a, b) => a - b), p95 = xs[Math.floor(n * 0.95)];
+    const svg = $("#k-hist"); svg.replaceChildren();
+    const W = 360, H = 170, L = 14, Rr = 14, T = 16, B = 26, X = (v) => L + (Math.log10(v) + 2) / 6 * (W - L - Rr);
+    const bins = Array(30).fill(0); xs.forEach((v) => { const k = Math.floor((Math.log10(v) + 2) / 6 * 30); if (k >= 0 && k < 30) bins[k]++; });
+    const mx = Math.max(...bins), bw = (W - L - Rr) / 30, Y = (c) => T + (1 - c / mx) * (H - T - B);
+    const rs = bins.map((c, k) => sv("rect", { x: L + k * bw + 1, y: Y(c), width: bw - 2, height: Y(0) - Y(c), fill: css("--teal") }, svg));
+    [[0.01, "10 KB"], [1, "1 MB"], [100, "100 MB"], [10000, "10 GB"]].forEach(([v, s], k) => txt(svg, X(v), H - 8, s, { "font-size": 10, "text-anchor": k === 0 ? "start" : k === 3 ? "end" : "middle" }));
+    sv("line", { x1: X(p95), x2: X(p95), y1: T - 4, y2: Y(0), stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+    txt(svg, X(p95) + 4, T + 6, "95 %", { "text-anchor": "start", fill: css("--coral"), "font-weight": 700, "font-size": 10 });
+    sv("rect", { x: X(16000) - 3, y: T - 4, width: 3, height: Y(0) - T + 4, fill: css("--amber") }, svg);
+    txt(svg, X(16000) - 6, T + 20, "memoria de una laptop", { "text-anchor": "end", fill: css("--amber"), "font-weight": 700, "font-size": 9.5 });
+    popSvg(rs, 12);
+    hud($("#k-n"), fmt(n)); hud($("#k-p95"), num(p95, p95 < 10 ? 1 : 0) + " MB");
+  }
+  segmento("[data-kd]", (b) => hist(b.dataset.kd)); hist("normal");
+
+  // ---------- 3 · herramienta: la carrera ----------
+  const RAMS = [4, 8, 16, 32];
+  let kf = "parquet";
+  // modelo simple: segundos y GB de memoria que necesita cada motor
+  const MOTORES = {
+    csv: [{ t: 100, mem: 15 }, { t: 10, mem: 1 }, { t: 12, mem: 1.2 }],
+    parquet: [{ t: 13, mem: 10 }, { t: 0.8, mem: 0.5 }, { t: 0.9, mem: 0.6 }],
+  };
+  function codigoK() {
+    const f = kf === "csv" ? "viajes.csv" : "viajes.parquet";
+    lineas($("#k-code"), [
+      [`duckdb.sql("SELECT estacion, COUNT(*) FROM '${f}' GROUP BY estacion")`, "DuckDB: SQL directo sobre el archivo, sin cargarlo antes.", 1],
+      [`pl.${kf === "csv" ? "scan_csv" : "scan_parquet"}("${f}").group_by("estacion").len().collect()`, "Polars lazy: arma el plan, lee solo la columna estación y calcula al final."],
+      [`pd.${kf === "csv" ? "read_csv" : "read_parquet"}("${f}").groupby("estacion").size()`, "pandas: primero carga la tabla completa en memoria, luego agrupa."],
+    ]);
+  }
+  let corriendo = false;
+  function carrera() {
+    if (corriendo) return; corriendo = true; $("#k-correr").disabled = true;
+    const ram = RAMS[+$("#k-ram").value], ms = MOTORES[kf], maxT = Math.max(...ms.map((m) => m.t)), DUR = REDUCIR ? 0 : 3200;
+    const fin = ms.map((m) => ({ roto: m.mem > ram, frac: m.mem > ram ? 0.55 : 1, dur: m.mem > ram ? DUR * 0.4 : Math.max(250, DUR * Math.sqrt(m.t / maxT)) }));
+    [0, 1, 2].forEach((k) => { const b = $("#k-b" + k); b.classList.toggle("roto", false); b.style.width = "0"; $("#k-e" + k).textContent = ""; $("#k-t" + k).textContent = "…"; });
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      let vivos = 0;
+      fin.forEach((f, k) => {
+        const p = Math.min(1, (ahora - t0) / (f.dur || 1)), b = $("#k-b" + k);
+        b.style.width = Math.round(Math.floor(p * 12) / 12 * f.frac * 100) + "%";
+        if (p < 1) vivos++;
+        else if (!b.dataset.ok) { b.dataset.ok = 1; if (f.roto) { b.classList.add("roto"); $("#k-e" + k).textContent = "SIN MEMORIA"; $("#k-t" + k).textContent = "✗"; if (!REDUCIR && b.parentElement.animate) b.parentElement.animate([0, 1, 2, 3, 4].map((i) => ({ transform: `translateX(${(i % 2 ? 1 : -1) * 3 * (1 - i / 4)}px)` })), { duration: 220, easing: "steps(5,end)" }); } else { $("#k-e" + k).textContent = "META"; $("#k-t" + k).textContent = "≈" + (ms[k].t < 1 ? num(ms[k].t, 1) : fmt(ms[k].t)) + " s"; } }
+      });
+      if (vivos) requestAnimationFrame(paso); else { [0, 1, 2].forEach((k) => delete $("#k-b" + k).dataset.ok); corriendo = false; $("#k-correr").disabled = false; }
+    };
+    requestAnimationFrame(paso);
+  }
+  segmento("[data-kf]", (b) => { kf = b.dataset.kf; codigoK(); });
+  $("#k-ram").addEventListener("input", () => { $("#k-rout").textContent = RAMS[+$("#k-ram").value] + " GB"; });
+  $("#k-correr").onclick = carrera; codigoK();
+
+  // ---------- avance ----------
+  const terminados = new Set();
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

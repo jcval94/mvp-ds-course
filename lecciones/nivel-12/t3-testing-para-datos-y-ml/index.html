@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 12 · Testing para datos y ML</title>
+<meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre pruebas unitarias y de integración, pruebas de regresión con casos dorados y de falla, y fixtures con pruebas de schema. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Nivel 12 · Testing para datos y ML: estilo v2 con reglas de la auditoría. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 4: código paso a paso y visuales de ingeniería ===== */
+.stepper{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px;color:#e6edf3}
+.stepper .st-tit{font-family:var(--mono);font-size:12px;color:var(--lime);font-weight:600;margin-bottom:8px}
+.stepper ol.cod{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:13px;line-height:1.5;overflow-x:auto}
+.stepper ol.cod li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:2px 6px;border-radius:6px;white-space:pre;cursor:pointer}
+.stepper ol.cod li span.n{color:#6f8398;text-align:right;user-select:none}
+.stepper ol.cod li.hecha{color:#b8c6d4}
+.stepper ol.cod li.actual{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--lime)}
+.stepper ol.cod li.pend{color:#6f8398}
+.stepper .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper .expl b{color:var(--lime)}
+.stepper .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:520px){.stepper .paneles{grid-template-columns:1fr}}
+.stepper .panel{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:6px;padding:8px;min-height:74px}
+.stepper .panel h4{margin:0 0 6px;font-family:var(--pixel);font-size:8px;color:var(--tq-comal-claro);letter-spacing:.04em}
+.stepper .mem{display:flex;flex-wrap:wrap;gap:6px}
+.stepper .var{font-family:var(--mono);font-size:12px;background:var(--tq-tinta);border:1px solid var(--tq-gris);border-radius:4px;padding:3px 6px;max-width:100%;overflow-wrap:anywhere}
+.stepper .var b{color:var(--tq-comal-claro);font-weight:600}
+.stepper .var.nueva{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.stepper .var.mal{border-color:var(--tq-salsa);box-shadow:0 0 0 1px var(--tq-salsa)}
+.stepper .out{font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--tq-crema);overflow-wrap:anywhere}
+.stepper .out .err{color:var(--tq-salsa-clara)}
+.stepper .out .ok{color:var(--lime)}
+.stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
+.grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
+.grid-px i.v{background:var(--teal)}
+.grid-px i.r{background:var(--tq-salsa)}
+.grid-px i.a{background:var(--tq-comal)}
+.grid-px i.g{background:var(--tq-anil)}
+.toggles{display:grid;gap:6px;margin-top:6px}
+.toggles label{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.toggles input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.toggles label>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){.stepper ol.cod{font-size:12px}}
+.celdas{display:grid;gap:6px;margin-top:10px}
+.celda{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12.5px}
+.celda .cnt{color:var(--muted)}
+.celda .est{font-weight:700;font-size:12px;white-space:nowrap}
+.celda.ok{border-color:var(--teal);background:var(--teal-soft)}
+.celda.ok .est{color:var(--teal-dark)}
+.celda.mal{border-color:var(--coral);background:var(--coral-soft)}
+.celda.mal .est{color:var(--coral)}
+.celda code{white-space:pre-wrap;overflow-wrap:anywhere}
+.chk-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.chk-tbl th,.chk-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.chk-tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.chk-tbl td.res{font-weight:700;white-space:nowrap}
+.chk-tbl td.res.ok{color:var(--teal-dark)}
+.chk-tbl td.res.mal{color:var(--coral)}
+.chk-tbl code{font-size:12px;overflow-wrap:anywhere}
+.lineas-sec{display:grid;gap:4px;margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.lineas-sec button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px;min-height:40px}
+.lineas-sec button.si{border-color:var(--coral);background:var(--coral-soft)}
+.lineas-sec button.no{border-color:var(--teal);background:var(--teal-soft)}
+.mini{font-size:13px;color:var(--muted);margin-top:8px}
+.tag-ok{color:var(--teal-dark);font-weight:700}
+.tag-mal{color:var(--coral);font-weight:700}
+
+/* ===== código en receta: cada línea con su traducción (modelo N12) ===== */
+.stepper.rc{margin-top:14px;background:var(--navy);border-radius:14px;padding:12px 10px;color:#e6edf3}
+.stepper.rc .st-tit{font-family:var(--mono);font-size:13px;color:var(--lime);font-weight:600;margin:0 0 8px;overflow-wrap:anywhere}
+.stepper.rc .expl{margin-top:10px;background:#ffffff12;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#e6edf3;min-height:3.2em}
+.stepper.rc .expl b{color:var(--lime)}
+.stepper.rc .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-ctit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-crema-suave);margin:0 0 6px}
+.rc-contrato{display:grid;gap:6px;margin:0 0 12px}
+.rc-contrato div{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr);gap:8px;background:#ffffff10;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rc-contrato dt{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--tq-comal-claro);padding-top:2px}
+.rc-contrato dd{margin:0;color:#e6edf3}
+.rc-ctl{background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-ctl .lbl{font-size:14px;font-weight:700;color:var(--tq-crema)}
+.rc-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-num .lbl{flex:1 1 100%}
+.rc-num .btn.ghost{width:52px;min-height:48px;font-size:24px;line-height:1;padding:0;background:transparent;color:var(--lime);border-color:var(--lime)}
+.rc-num output{font-family:var(--pixel);font-size:20px;min-width:3ch;text-align:center;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra)}
+.rc-uni{font-size:14px;color:#c7d2dc}
+.rc-opc{display:grid;gap:6px}
+.rc-opc .seg button{min-width:56px;font-size:14px;background:transparent;color:#e6edf3;border-color:var(--tq-anil-gris);text-align:left}
+.rc-opc .seg button[aria-pressed="true"]{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.rc-call{font-size:14px;color:#c7d2dc;margin:0}
+.rc-call code{font-family:var(--mono);font-size:15px;color:var(--lime);font-weight:600;overflow-wrap:anywhere}
+.rc-tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;background:#ffffff10;border:1px dashed var(--tq-salsa-clara);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;color:#f5d6cd}
+.rc-tog input{width:20px;height:20px;accent-color:var(--tq-salsa);flex:none}
+.rc-cod{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.rc-cod li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:6px;border-radius:8px;border:1px solid transparent;transition:background .2s,opacity .2s}
+.rc-cod li .n{font-family:var(--mono);font-size:12px;color:#6f8398;text-align:right;padding-top:2px}
+.rc-cod .cl{display:block;font-family:var(--mono);font-size:14px;line-height:1.45;color:#e6edf3;background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--ind) * .8ch + 1.6ch);text-indent:-1.6ch}
+.rc-cod .tr{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#9fb0c0;padding-left:calc(var(--ind,0) * .8ch)}
+.rc-cod .tr::before{content:"→ ";color:var(--lime)}
+.rc-cod li.actual{background:#ffffff1f;border-color:var(--lime);box-shadow:inset 4px 0 0 var(--lime)}
+.rc-cod li.actual .cl{color:#fff;font-weight:600}
+.rc-cod li.actual .tr{color:#fff}
+.rc-cod li.hecha .n{color:var(--lime);font-weight:600}
+.rc-cod li.saltada{opacity:.4}
+.rc-cod li.saltada .tr::after{content:" (se salta)";font-style:italic}
+.rc-cod li.fuera{opacity:.35}
+.rc-cod li.fuera .cl{text-decoration:line-through}
+.rc-cod li.fuera .tr::after{content:" (quitada)";font-style:italic}
+.rc-res{margin-top:10px;background:var(--tq-panel);border:2px solid var(--tq-anil-gris);border-radius:8px;padding:10px;display:grid;gap:8px}
+.rc-res[hidden]{display:none}
+.rc-msg{margin:0;font-size:15px;font-weight:700;line-height:1.4}
+.rc-msg.ok{color:var(--lime)}
+.rc-msg.mal{color:var(--tq-salsa-clara)}
+.rc-msg.aviso{color:var(--tq-comal-claro)}
+.rc-pista{margin-top:10px;font-size:14px;color:#c7d2dc;border-top:1px dashed #ffffff30;padding-top:8px}
+/* piezas de dibujo para los resultados */
+.dz-fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dz-t{width:26px;height:26px;display:inline-grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:9px;border-radius:2px;background:var(--tq-vacio);color:var(--tq-crema);box-shadow:inset -3px -3px 0 #00000040}
+.dz-t.ok{background:var(--lime);color:var(--navy)}
+.dz-t.mal{background:var(--tq-salsa);color:#fff}
+.dz-t.oro{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-t.azul{background:var(--tq-anil);color:#fff}
+.dz-t.gris{background:var(--tq-gris);color:var(--tq-crema)}
+.dz-t.hueco{background:transparent;border:2px dashed var(--tq-gris);box-shadow:none}
+.dz-t.chico{width:12px;height:12px;box-shadow:none}
+.dz-letrero{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:10px;line-height:1.5;padding:7px 10px;border:3px solid var(--tq-sombra);box-shadow:3px 3px 0 var(--tq-sombra);background:var(--tq-vacio);color:var(--tq-crema)}
+.dz-letrero.ok{background:var(--lime);color:var(--navy)}
+.dz-letrero.mal{background:var(--tq-salsa);color:#fff}
+.dz-letrero.aviso{background:var(--tq-comal);color:var(--tq-comal-texto)}
+.dz-letrero.azul{background:var(--tq-anil);color:#fff}
+.dz-carril{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.dz-et{flex:1 1 0;min-width:64px;display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;line-height:1.25;color:var(--tq-crema);background:var(--tq-tinta);border:2px solid var(--tq-anil-gris);border-radius:4px;padding:8px 4px}
+.dz-et b{font-family:var(--pixel);font-size:14px;line-height:1}
+.dz-et.ok{border-color:var(--lime)}.dz-et.ok b{color:var(--lime)}
+.dz-et.mal{border-color:var(--tq-salsa)}.dz-et.mal b{color:var(--tq-salsa-clara)}
+.dz-et.gris{opacity:.45}
+.dz-et.aviso{border-color:var(--tq-comal)}.dz-et.aviso b{color:var(--tq-comal-claro)}
+.dz-flecha{align-self:center;color:var(--tq-gris);font-family:var(--pixel);font-size:10px}
+.dz-barra{display:flex;height:24px;border:2px solid var(--tq-sombra);background:var(--tq-tinta)}
+.dz-barra i{display:block;height:100%;min-width:0}
+.dz-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#c7d2dc}
+.dz-ley span{display:inline-flex;align-items:center;gap:5px}
+.dz-ley i{width:10px;height:10px;display:inline-block}
+.dz-ficha{background:var(--tq-crema);color:var(--ink);border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.dz-ficha .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dashed #00000025;padding:2px 0}
+.dz-ficha .r:last-child{border-bottom:0}
+.dz-ficha .r span{overflow-wrap:anywhere}
+.dz-ficha .r.oculto{background:repeating-linear-gradient(45deg,#00000010 0 4px,transparent 4px 8px)}
+.dz-ficha .r.malo{color:#9b2d20;font-weight:700}
+.dz-ficha .tit{font-family:var(--pixel);font-size:9px;line-height:1.5;color:var(--muted)}
+.dz-chat{display:grid;gap:6px}
+.dz-burb{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.dz-burb.cli{justify-self:end;background:var(--tq-crema);color:var(--ink);border-bottom-right-radius:2px}
+.dz-burb.bot{justify-self:start;background:var(--tq-anil);color:#fff;border-bottom-left-radius:2px}
+.dz-burb.tachado{opacity:.55;text-decoration:line-through}
+.dz-burb small{display:block;font-family:var(--pixel);font-size:8px;line-height:1.5;opacity:.85;margin-bottom:2px;text-decoration:none}
+.dz-rejilla{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.dz-rejilla i{aspect-ratio:1;background:var(--tq-vacio)}
+.dz-rejilla i.ok{background:var(--lime)}.dz-rejilla i.mal{background:var(--tq-salsa)}
+.dz-tabla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--tq-sombra);box-shadow:4px 4px 0 var(--tq-sombra);background:var(--tq-crema);color:var(--ink);font-size:13px}
+.dz-tabla span{padding:4px 6px;border:1px solid #00000020;overflow-wrap:anywhere}
+.dz-tabla .h{font-weight:700;background:#0000000d}
+.dz-tabla .malo{background:var(--tq-salsa);color:#fff;font-weight:700}
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 12 · Testing para datos y ML<br><span id="avance">0 de 3</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 12 · Código que otros pueden usar</p>
+    <h1>Nivel 12 · Testing para datos y ML</h1>
+    <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 5, viernes 5 de marzo de 2027"><span class="when clase">CLASE 5</span><span class="what"><b>Clase 5</b><span>Vie 5 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#unitarias"><span class="when despues">DESPUÉS</span><span class="what"><b>Unit e integration tests</b><span>Un error en Tyler · 1986</span></span><span class="min" data-min="unitarias">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo de 2027"><span class="when clase">CLASE 6</span><span class="what"><b>Clase 6</b><span>Sáb 6 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#regresion"><span class="when despues">DESPUÉS</span><span class="what"><b>Regression, golden y failure cases</b><span>Primos gemelos en Lynchburg · 1994</span></span><span class="min" data-min="regresion">~15 min</span></a>
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Clase 12</b><span>Sáb 3 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#schema"><span class="when despues">DESPUÉS</span><span class="what"><b>Fixtures y tests de schema</b><span>Un archivo de madrugada · 2024</span></span><span class="min" data-min="schema">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Estos tres temas son vocabulario del taller con IA: cuando Codex te entrega código, las pruebas son tu forma de verificarlo antes de firmarlo. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · UNIT E INTEGRATION TESTS ============ -->
+  <article class="concepto" id="unitarias" aria-labelledby="t-un">
+    <div class="escena" data-escena="consola" data-modo="antes" data-alt="Sala de radioterapia en Tyler, Texas: la operadora teclea en la consola y corrige el modo de tratamiento; la pantalla dice listo para disparar"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 3 · Después de la clase 5</p>
+      <h2 id="t-un">Un error en Tyler</h2>
+      <p class="caso">Tyler, Texas, marzo y abril de 1986</p>
+      <div class="chips"><span class="chip lime">Unit e integration tests</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿probé cómo se juntan las piezas?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>21 de marzo de 1986, East Texas Cancer Center, en Tyler. Un paciente llega a su novena sesión de radioterapia en el <b>Therac-25</b>, un acelerador médico de la empresa canadiense AECL controlado por computadora. La operadora teclea «x» (rayos X), se da cuenta de que el tratamiento es con «e» (electrones), lo corrige rápido con las flechas y dispara.</p>
+        <p>La máquina se detiene con el mensaje <b>«Malfunction 54»</b> y marca una dosis baja. El paciente dice que sintió un golpe, como una descarga. Al día siguiente, AECL revisa la máquina, no logra repetir el error y responde que una sobredosis es imposible. Una empresa independiente revisa la parte eléctrica: todo en orden. El físico del hospital, <b>Fritz Hager</b>, tiene que decidir si la máquina vuelve a dar tratamientos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Partes del software llevaban años funcionando en máquinas anteriores. ¿Dónde es más probable que esté el problema?</h3>
+      <div class="mc" data-mc="u1"></div>
+    </div>
+
+    <div class="paso locked" data-after="u1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía de la máquina</h3>
+      <ol class="pistas">
+        <li>Las pruebas del software se hicieron casi todas con la máquina completa; las de cada pieza por separado fueron mínimas.</li>
+        <li>Parte del código venía del Therac-20, un modelo anterior que llevaba años en hospitales.</li>
+        <li>El Therac-25 no repitió todos los seguros físicos del modelo anterior: confiaba más en el software para esas funciones.</li>
+      </ol>
+      <p class="body">Pista 4: una caja registradora simulada con dos piezas. <code>tomar_pedido()</code> guarda lo que pide la mesa y <code>cobrar()</code> arma el ticket. Cada una pasa su propia prueba. Ahora júntalas: corrige el pedido y presiona Cobrar con distintos tiempos.</p>
+      <div class="viz">
+        <label class="slider">Segundos entre corregir el pedido y cobrar: <output id="u-sout">4</output><input type="range" id="u-seg" min="0.5" max="6" step="0.5" value="4"></label>
+        <svg id="u-linea" viewBox="0 0 360 150" role="img" aria-label="Línea de tiempo de la caja: cuándo se corrige el pedido y cuándo lo lee el cobro"></svg>
+        <div class="stats">
+          <div class="stat"><small>Ticket</small><span class="big" id="u-tic">—</span></div>
+          <div class="stat"><small>Pedido real</small><span class="big" id="u-real">—</span></div>
+        </div>
+        <span class="simu">Caja simulada: la caja actualiza su copia del pedido 2 segundos después de cada corrección, y cobrar() usa esa copia. No es el Therac-25.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="u1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Nadie lo puede repetir</h3>
+      <div class="body">
+        <p>Cada pieza, sola, hace lo que debe. El error solo aparece con una combinación: cierta tecla, cierta velocidad, cierto momento. Los técnicos del fabricante no teclean tan rápido como una operadora con experiencia, y en sus pruebas todo sale bien.</p>
+        <p>El hospital tiene pacientes esperando tratamiento, y el fabricante dice que la máquina es segura.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="u1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Unit e integration tests</h3>
+      <div class="body">
+        <p>Un <b>unit test</b> prueba una pieza sola, con entradas conocidas y el resultado esperado. Un <b>integration test</b> prueba varias piezas juntas, en el orden y las condiciones reales. Se necesitan los dos: el primero dice <i>qué</i> pieza falla; el segundo encuentra lo que solo falla cuando se juntan.</p>
+        <p>Abajo, un sistema inventado de taquería tiene cinco errores escondidos. Elige qué pruebas escribes y córrelas.</p>
+      </div>
+      <div class="viz">
+        <div class="toggles">
+          <label><input type="checkbox" data-ut="u_precio"> <span>Unit: <code>precio()</code> con 0, 1 y 10 tacos</span></label>
+          <label><input type="checkbox" data-ut="u_desc"> <span>Unit: <code>descuento()</code> justo en 200 pesos</span></label>
+          <label><input type="checkbox" data-ut="i_flujo"> <span>Integration: pedido → descuento → cobro</span></label>
+          <label><input type="checkbox" data-ut="i_editar"> <span>Integration: corregir el pedido mientras se cobra</span></label>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Error escondido</th><th>¿Lo atrapan?</th></tr></thead><tbody id="u-bugs"></tbody></table>
+        <div class="stats"><div class="stat"><small>Atrapados</small><span class="big" id="u-atr">—</span></div></div>
+        <span class="simu">Sistema de taquería inventado; los cinco errores son de ejemplo.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se ve en código. No necesitas leer código: cada línea trae su traducción. Esconde un error en la caja y avanza paso a paso.</p>
+      <div data-receta="caja"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Prueba de una pieza (unit test)</dt><dd>Prueba una sola función con entradas fijas y compara con el resultado esperado.</dd>
+        <dt>Prueba de piezas juntas (integration test)</dt><dd>Prueba varias piezas juntas, como las usa el sistema real.</dd>
+        <dt>Revisar que algo sea cierto (assert y pytest)</dt><dd>Una línea que dice «esto debe ser cierto». Si no lo es, la prueba se pone en rojo. pytest es el programa que corre todas tus pruebas y te dice cuáles fallaron.</dd>
+        <dt>Condición de carrera</dt><dd>Un error que depende del orden o la velocidad con que pasan las cosas: aparece solo con cierto tiempo entre dos acciones.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="u1" data-firma-paso="unitarias" data-apuesta="u1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres Fritz Hager, principios de abril de 1986. El fabricante dice que es imposible y la revisión eléctrica salió bien. ¿Qué haces?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Reanudo los tratamientos</button>
+        <button type="button" data-dec aria-pressed="false">No sin repetir el Malfunction 54</button>
+        <button type="button" data-dec aria-pressed="false">Reanudo, pero que tecleen despacio</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un sistema está probado cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-unitarias">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Malfunction 54, otra vez</h3>
+      <div class="escena" data-escena="consola" data-modo="despues" data-alt="La misma sala: tras la corrección rápida, la pantalla parpadea en rojo con MALFUNCTION 54 y aparece el letrero seis accidentes"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="unitarias">—</b>. La máquina volvió a dar tratamientos el 7 de abril de 1986. El 11 de abril, con la misma operadora y la misma corrección rápida, otro paciente recibió una sobredosis masiva. Murió el 1 de mayo. El primer paciente murió unos cinco meses después de su accidente, por las complicaciones.</p>
+        <p>Hager sacó la máquina de servicio y, junto con la operadora, practicó hasta repetir el error a voluntad: aparecía solo cuando los datos se editaban rápido. Midió más de 4,000 rads. Entre 1985 y 1987 hubo seis accidentes conocidos con sobredosis masivas en máquinas Therac-25.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Medido por Hager</small><span class="big" data-hud="4,000+ rads">—</span></div>
+        <div class="stat"><small>Accidentes</small><span class="big" data-hud="6">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La investigación de Nancy Leveson y Clark Turner (1993) encontró que el software lo escribió una sola persona y que las pruebas de cada pieza fueron mínimas: casi todo se probó con el sistema completo. El Therac-20 tenía un defecto parecido, pero sus seguros físicos impedían que el haz se encendiera: ahí era solo una molestia.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El código del Therac-20 «funcionaba» porque sus seguros físicos tapaban el error. Probar una pieza en otra máquina no prueba la pieza en la máquina nueva, donde se junta con otras cosas.</p>
+      <p class="veredicto" data-veredicto="u1"></p>
+      <p class="veredicto" data-eco-frase="unitarias"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 5, Semmelweis comparó dos salas para encontrar qué las hacía distintas. Hager hizo algo parecido: repitió las condiciones, una por una, hasta que el error apareció cuando él quería.</span></div>
+      <p class="frase">Probar cada pieza no basta: prueba también cómo se juntan.</p>
+      <p class="src">Fuentes: Nancy Leveson y Clark Turner, «An Investigation of the Therac-25 Accidents», IEEE Computer (1993): <a href="https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_2.html">accidentes de Tyler</a> y <a href="https://web.mit.edu/6.033/2004/wwwdocs/papers/Side_bar_1.html">desarrollo y pruebas del software</a>; <a href="https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_1.html">introducción y antecedentes</a>.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-unitarias">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El descuento doble</h3>
+      <p class="body">Beto probó <code>precio()</code> y <code>descuento()</code> por separado, y las dos pruebas pasan. En la caja, el ticket sale con el descuento aplicado dos veces. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="u2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="unitarias" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · REGRESSION, GOLDEN Y FAILURE CASES ============ -->
+  <article class="concepto" id="regresion" aria-labelledby="t-re">
+    <div class="escena" data-escena="division" data-modo="antes" data-alt="Oficina de Lynchburg College: dos computadoras, una vieja y una con el nuevo Pentium, dividen los mismos números y comparan"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 3 · Después de la clase 6</p>
+      <h2 id="t-re">Primos gemelos en Lynchburg</h2>
+      <p class="caso">Virginia, Estados Unidos, 1994</p>
+      <div class="chips"><span class="chip lime">Regression, golden y failure cases</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿lo que servía sigue sirviendo?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>Thomas Nicely</b>, profesor de matemáticas en Lynchburg College, Virginia, calcula una suma muy larga con los recíprocos de los primos gemelos (parejas como 11 y 13). Usa varias computadoras y compara sus resultados. Cuando agrega una con el nuevo <b>Pentium</b> de Intel, los números dejan de cuadrar con los de las máquinas anteriores.</p>
+        <p>Revisa su programa y su compilador. No son ellos. En octubre de 1994 escribe a otros colegas: el Pentium divide mal ciertos números. La noticia corre por internet y llega a la prensa. Intel tiene millones de chips vendidos.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un chip nuevo, más rápido, da distinto que los viejos en unas pocas divisiones. ¿Qué tan en serio hay que tomarlo?</h3>
+      <div class="mc" data-mc="g1"></div>
+    </div>
+
+    <div class="paso locked" data-after="g1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía en noviembre</h3>
+      <ol class="pistas">
+        <li>Nicely no confió en una sola máquina: comparaba cada cálculo con computadoras de chips anteriores, cuyos resultados conocía.</li>
+        <li>Intel calculó que una división al azar fallaría una vez en 9,000 millones.</li>
+        <li>Las divisiones que fallaban no eran al azar: eran ciertos números, y siempre los mismos.</li>
+      </ol>
+      <p class="body">Pista 4: una calculadora de propinas simulada con 1,000 combinaciones posibles de cuenta y porcentaje. Cuatro dan un resultado equivocado. Pruébala al azar o compárala completa contra la versión anterior.</p>
+      <div class="viz">
+        <div class="grid-px" id="g-grid" style="grid-template-columns:repeat(40,minmax(0,1fr));gap:1px" role="img" aria-label="1,000 combinaciones de la calculadora"></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="g-azar">Probar 20 al azar</button><button class="btn ghost" type="button" id="g-dorado">Comparar las 1,000 con la versión anterior</button></div>
+        <div class="stats">
+          <div class="stat"><small>Probadas</small><span class="big" id="g-int">—</span></div>
+          <div class="stat"><small>Errores hallados</small><span class="big" id="g-hal">—</span></div>
+        </div>
+        <span class="simu">Calculadora simulada: 4 errores en 1,000 combinaciones, siempre en las mismas. No es el Pentium.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="g1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Raro para uno, seguro para alguien</h3>
+      <div class="body">
+        <p>Para un usuario cualquiera, el error parece casi imposible de encontrar. Pero ya circula una división concreta que cualquiera puede escribir en su computadora y ver fallar.</p>
+        <p>Intel tiene que decidir qué hace con los chips vendidos, con un cálculo que dice que casi nadie se va a topar con el error.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="g1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Regression, golden y failure cases</h3>
+      <div class="body">
+        <p><b>Casos dorados</b> (golden): entradas cuya respuesta correcta ya conoces, de la versión anterior o calculada a mano. Una <b>prueba de regresión</b> corre esos casos cada vez que cambias el código, para ver que lo que funcionaba siga funcionando. Un <b>caso de falla</b> (failure case) es cada error que encuentras: lo agregas a las pruebas y nunca lo borras.</p>
+        <p>Lupe reescribió una calculadora de propinas para que sea más rápida. Corre la regresión contra la versión anterior y agrega el caso que reportó un cliente.</p>
+      </div>
+      <div class="viz">
+        <table class="chk-tbl"><thead><tr><th>Cuenta</th><th>Dorado</th><th>Nueva</th><th></th></tr></thead><tbody id="g-tabla"></tbody></table>
+        <div class="row"><button class="btn" type="button" id="g-correr">Correr regresión</button><button class="btn ghost" type="button" id="g-falla">Agregar el caso del cliente</button></div>
+        <div class="stats"><div class="stat"><small>Casos que pasan</small><span class="big" id="g-pasan">—</span></div></div>
+        <span class="simu">Calculadora inventada: propina del 15 % redondeada al peso.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Así se ve la regresión en código, con su traducción línea por línea. Elige qué versión de la calculadora corre y avanza paso a paso.</p>
+      <div data-receta="propinas"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Caso dorado (golden)</dt><dd>Una entrada con su resultado correcto ya verificado, guardada para comparar.</dd>
+        <dt>Prueba de regresión</dt><dd>Volver a correr los casos que ya pasaban, después de cada cambio, para detectar lo que se rompió.</dd>
+        <dt>Caso de falla</dt><dd>La entrada exacta que provocó un error, convertida en prueba permanente.</dd>
+        <dt>Una prueba, muchos casos (parametrizar)</dt><dd>Escribir la prueba una vez y correrla con cada caso de una lista.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="g1" data-firma-paso="regresion" data-apuesta="g1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres la dirección de Intel, noviembre de 1994. ¿Qué haces con los chips vendidos?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Cambio el chip solo a quien lo necesite</button>
+        <button type="button" data-dec aria-pressed="false">Cambio el chip a quien lo pida</button>
+        <button type="button" data-dec aria-pressed="false">No cambio nada</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Un error raro importa cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-regresion">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>475 millones de dólares</h3>
+      <div class="escena" data-escena="division" data-modo="despues" data-alt="La misma oficina: las dos computadoras dividen 4,195,835 entre 3,145,727; la vieja da 1.333820 y el Pentium 1.333739; aparece el letrero 475 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="regresion">—</b>. Intel conocía el error desde mayo de 1994 por sus propias pruebas. Primero lo llamó «un problema técnico extremadamente menor» y ofreció cambiar el chip solo a quien convenciera a un ingeniero de Intel de que necesitaba esa precisión. Publicó que un usuario típico se toparía con el error una vez cada 27,000 años.</p>
+        <p>El 12 de diciembre, IBM detuvo la venta de sus computadoras con Pentium. Una semana después, Intel aceptó cambiar el chip a cualquiera que lo pidiera. Le costó <b>475 millones de dólares</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Según Intel</small><span class="big" data-hud="1 en 9,000 M">—</span></div>
+        <div class="stat"><small>Costo</small><span class="big" data-hud="475 M USD">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>La causa: el chip usaba una tabla de valores para dividir más rápido, y le faltaban unas entradas (cinco, según Intel, por un error en el programa que cargó la tabla). Una división que se hizo famosa: 4,195,835 ÷ 3,145,727 da 1.333820…; el Pentium daba 1.333739…</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> El «1 en 9,000 millones» suponía divisiones al azar. Pero los errores caían siempre en los mismos números, y una vez publicado uno, cualquiera podía repetirlo. Un caso de falla concreto pesa más que un promedio.</p>
+      <p class="veredicto" data-veredicto="g1"></p>
+      <p class="veredicto" data-eco-frase="regresion"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Ya lo viste en clase.</b> En la clase 6, con el vuelo 447 y Fukushima, viste sistemas que fallaron en condiciones raras. Un caso raro, una vez encontrado, deja de ser raro para tus pruebas: se guarda y se vuelve a correr siempre.</span></div>
+      <p class="frase">Cada error que encuentres se vuelve una prueba que nunca borras.</p>
+      <p class="src">Fuentes: Ken Shirriff, <a href="https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html">«Intel's $475 million error: the silicon behind the Pentium division bug»</a> (2024); Cleve Moler, <a href="https://blogs.mathworks.com/cleve/?p=589">«Pentium Division Bug Revisited»</a>, MathWorks; <a href="https://tomshardware.com/pc-components/cpus/its-been-30-years-since-intels-infamous-pentium-fdiv-bug-reared-its-ugly-head-a-math-bug-caused-intels-first-cpu-recall">Tom's Hardware</a> (2024).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-regresion">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El conteo de tortillas</h3>
+      <p class="body">Rosa cambió la función que pasa los kilos de tortilla comprados a piezas para el inventario, para que lea la báscula nueva. ¿Cómo sabe que los conteos siguen bien?</p>
+      <div class="mc" data-mc="g2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="regresion" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 3 · FIXTURES Y TESTS DE SCHEMA ============ -->
+  <article class="concepto" id="schema" aria-labelledby="t-sc">
+    <div class="escena" data-escena="pantallas" data-modo="antes" data-alt="Sala de un aeropuerto de madrugada: computadoras funcionando y un tablero de salidas; una barra descarga un archivo nuevo"></div>
+    <div class="c-head">
+      <p class="eyebrow">3 de 3 · Después de la clase 12</p>
+      <h2 id="t-sc">Un archivo de madrugada</h2>
+      <p class="caso">CrowdStrike, 19 de julio de 2024</p>
+      <div class="chips"><span class="chip lime">Fixtures y tests de schema</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿mis datos de prueba se parecen a los reales?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p><b>CrowdStrike</b>, empresa de ciberseguridad, tiene un programa llamado Falcon instalado en millones de computadoras con Windows de empresas, aeropuertos, bancos y hospitales. Corre dentro del sistema operativo, con los permisos más altos, para detectar ataques.</p>
+        <p>Para responder rápido a ataques nuevos, CrowdStrike no siempre actualiza el programa: le manda <b>archivos de contenido</b>, datos con reglas que el programa lee. El viernes 19 de julio de 2024, a las 04:09 UTC (las 10:09 de la noche del jueves en Ciudad de México), está listo un archivo nuevo de ese tipo: el «Channel File 291». Pasó el validador automático.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Un archivo de datos, no de código, que pasó el validador. ¿Qué tan riesgoso es mandarlo a todas las computadoras a la vez?</h3>
+      <div class="mc" data-mc="f1"></div>
+    </div>
+
+    <div class="paso locked" data-after="f1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía esa noche</h3>
+      <ol class="pistas">
+        <li>El tipo de plantilla de este archivo se creó en febrero de 2024; sus pruebas usaron archivos de ejemplo hechos por el mismo equipo.</li>
+        <li>Entre marzo y abril se habían publicado cuatro archivos de este mismo tipo, sin problemas.</li>
+        <li>Este tipo de archivo se mandaba a todas las computadoras al mismo tiempo, sin un grupo de prueba primero.</li>
+      </ol>
+      <p class="body">Pista 4: la impresora de tickets simulada de una taquería. Antes de instalarla, la pruebas con pedidos de ejemplo. Elige con qué pedidos la pruebas y luego déjala trabajar una noche con 30 pedidos reales.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Pedidos de prueba">
+          <button type="button" data-ff="bonitos" aria-pressed="true">Pedidos de ejemplo bonitos</button>
+          <button type="button" data-ff="raros" aria-pressed="false">Pedidos de ejemplo con casos raros</button>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Pedido de prueba</th><th>Resultado</th></tr></thead><tbody id="f-fix"></tbody></table>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="f-noche">Una noche con 30 pedidos reales</button></div>
+        <div class="grid-px" id="f-noche-grid" style="grid-template-columns:repeat(15,minmax(0,1fr))" role="img" aria-label="30 pedidos reales de una noche"></div>
+        <div class="stats">
+          <div class="stat"><small>Pasan</small><span class="big" id="f-pasan">—</span></div>
+          <div class="stat"><small>Truenan</small><span class="big" id="f-truenan">—</span></div>
+        </div>
+        <span class="simu">Impresora simulada; los pedidos son inventados. No es CrowdStrike.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="f1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Las pruebas pasaron</h3>
+      <div class="body">
+        <p>El archivo pasó el validador, y los cuatro anteriores salieron bien. Pero esas pruebas usaban ejemplos hechos por el mismo equipo que hizo la plantilla: prueban lo que el equipo imaginó, no lo que llega.</p>
+        <p>Y el programa que lee el archivo corre dentro de Windows, con los permisos más altos. Si truena, se lleva la computadora entera.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="f1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>Fixtures y tests de schema</h3>
+      <div class="body">
+        <p>Un <b>fixture</b> son los datos de ejemplo, fijos y reutilizables, con los que corren tus pruebas. Tienen que parecerse a los datos reales, incluidos los raros: vacíos, enormes, con una columna de más. Un <b>test de schema</b> revisa la forma de los datos antes de usarlos: columnas, tipos y rangos. Si no cumple, el archivo se rechaza antes de llegar al programa.</p>
+        <p>Abajo llegan cuatro archivos inventados de precios de un proveedor. Activa reglas del schema y valida.</p>
+      </div>
+      <div class="viz">
+        <div class="toggles">
+          <label><input type="checkbox" data-sr="cols"> <span>Exactamente las columnas <code>producto, precio, unidades</code></span></label>
+          <label><input type="checkbox" data-sr="tipo"> <span><code>unidades</code> es un número entero</span></label>
+          <label><input type="checkbox" data-sr="rango"> <span><code>precio</code> es mayor que 0</span></label>
+        </div>
+        <table class="chk-tbl"><thead><tr><th>Archivo que llega</th><th>Resultado</th></tr></thead><tbody id="f-arch"></tbody></table>
+        <div class="stats"><div class="stat"><small>Tableros caídos</small><span class="big" id="f-caidos">—</span></div></div>
+        <span class="simu">Archivos inventados de un proveedor de taquería.</span>
+      </div>
+      <p class="body" style="margin-top:14px">Y así se ve un test de schema: dos reglas en la puerta. Elige qué archivo llega y avanza paso a paso.</p>
+      <div data-receta="forma"></div>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Datos de prueba (fixture)</dt><dd>Datos de ejemplo, fijos y reutilizables, que cualquier prueba puede pedir por su nombre.</dd>
+        <dt>Forma de los datos (schema)</dt><dd>La forma que deben tener los datos: qué columnas, de qué tipo y en qué rangos.</dd>
+        <dt>Revisión de la forma (test de schema)</dt><dd>Una prueba que revisa esa forma antes de usar los datos, y rechaza el archivo que no cumple.</dd>
+        <dt>Despliegue escalonado</dt><dd>Publicar primero a un grupo pequeño (canario), esperar y luego al resto.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="f1" data-firma-paso="schema" data-apuesta="f1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres de CrowdStrike, madrugada del 19 de julio de 2024. El archivo pasó el validador. ¿Cómo lo publicas?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">A todas las computadoras a la vez</button>
+        <button type="button" data-dec aria-pressed="false">A un grupo pequeño y espero</button>
+        <button type="button" data-dec aria-pressed="false">Antes, en máquinas con Falcon real</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Unos datos están listos para salir cuando…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-schema">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>8.5 millones de pantallas azules</h3>
+      <div class="escena" data-escena="pantallas" data-modo="despues" data-alt="La misma sala: al terminar la descarga, las pantallas se vuelven azules una por una y el tablero de salidas marca CANCELADO; aparece el letrero 8.5 millones"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="schema">—</b>. El archivo salió a las 04:09 UTC a todas las computadoras con Windows conectadas. La plantilla definía <b>21 campos</b>, pero el programa solo le entregaba <b>20 valores</b>. Los archivos anteriores no usaban el campo 21, y en las pruebas ese campo llevaba un comodín que acepta cualquier cosa. Este archivo sí lo usó: el programa intentó leer un valor que no existía, leyó fuera de su memoria y Windows se cayó, en un ciclo de reinicios.</p>
+        <p>CrowdStrike retiró el archivo a las 05:27 UTC, 78 minutos después. Pero las computadoras caídas no podían recibir el arreglo: muchas hubo que repararlas a mano, una por una. Microsoft estimó <b>8.5 millones</b> de equipos afectados, menos del 1 % de los Windows del mundo. Aerolíneas, bancos y hospitales detuvieron operaciones.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Equipos caídos</small><span class="big" data-hud="8.5 M">—</span></div>
+        <div class="stat"><small>Campos</small><span class="big" data-hud="21 vs 20">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Entre sus cambios, CrowdStrike agregó una revisión de cuántos campos trae cada archivo, revisión de límites en el programa que lo lee, y publicación por anillos: primero grupos pequeños, luego el resto.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> Los cuatro archivos anteriores salieron bien porque ninguno usaba el campo 21, y las pruebas tampoco lo probaban de verdad. Que algo haya funcionado antes no prueba los casos que nunca se probaron.</p>
+      <p class="veredicto" data-veredicto="f1"></p>
+      <p class="veredicto" data-eco-frase="schema"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>En tu taller con IA.</b> Cuando le pidas a Codex que cargue un CSV, pídele primero un test de schema y un fixture con los casos raros: vacío, columna de más, texto donde va un número.</span></div>
+      <p class="frase">Tus datos de prueba deben parecerse a los peores datos reales, no a los mejores.</p>
+      <p class="src">Fuentes: CrowdStrike, <a href="https://www.crowdstrike.com/blog/falcon-content-update-preliminary-post-incident-report/">reporte preliminar del incidente</a> (julio de 2024) y <a href="https://crowdstrike.com/wp-content/uploads/2024/08/Executive-Summary_Root-Cause-Analysis_Channel-File-291.pdf">resumen del análisis de causa raíz</a> (6 de agosto de 2024); <a href="https://www.techtarget.com/cybersecurity/news/366602392/CrowdStrike-details-errors-that-led-to-mass-IT-outage">TechTarget</a> (agosto de 2024); <a href="https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/">Microsoft, «Helping our customers through the CrowdStrike outage»</a> (20 de julio de 2024).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-schema">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El CSV del proveedor</h3>
+      <p class="body">El proveedor manda cada noche un CSV con los precios. Hoy llegó con una columna de más y el tablero del local se quedó en blanco. ¿Qué le recomiendas a Paco?</p>
+      <div class="mc" data-mc="f2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="schema" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 12 · Testing para datos y ML</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 0) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const LETRA = "ABCDE";
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const brinca = (el) => { if (!REDUCIR && el && el.animate) el.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 240, easing: "steps(4,end)" }); };
+
+  const MC = {
+    u1: { a: 1, opts: [
+      "En el paciente: una reacción rara a un tratamiento normal",
+      "En cómo se juntan las piezas cuando la operadora va rápido",
+      "En una pieza vieja que se descompuso con tantos años de uso",
+      "En el manual, que sigue envuelto en plástico en el archivero" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El manual salió del archivero con una nota: «pendiente de leer». " + REGISTRADA] },
+    u2: { a: 3, opts: [
+      "Que agregue más casos a la prueba de precio() por si acaso",
+      "Que quite las pruebas: si pasan y aun así falla, no sirven",
+      "Que lo anote en el pizarrón de pendientes junto al garrafón",
+      "Que pruebe el flujo completo: pedido, descuento y cobro" ],
+      fb: ["precio() ya funciona sola. El error está en cómo se juntan las piezas, y una prueba de una pieza no lo ve.", "Las pruebas que pasan sí sirven: dicen que cada pieza está bien. Falta la que prueba el conjunto.", "El pendiente quedó debajo de otros 40 y de un dibujo de un gato.", "Un integration test recorre el camino real del ticket y encuentra dónde se aplica el descuento dos veces."] },
+    g1: { a: 2, opts: [
+      "Poco: si falla en casos tan raros, casi nadie lo notará",
+      "Poco: el chip nuevo es más preciso y los viejos se equivocan",
+      "Mucho: si el viejo daba bien y el nuevo no, algo se rompió",
+      "Lo que diga el boletín interno del viernes, en la sección de avisos" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El boletín del viernes salió el martes, con el menú del comedor. " + REGISTRADA] },
+    g2: { a: 0, opts: [
+      "Pasando los kilos de semanas pasadas y comparando sus conteos",
+      "Pesando hoy un par de bolsas y viendo que dé algo razonable",
+      "Preguntando en la encuesta de satisfacción del trimestre",
+      "Usándola una semana en la cocina y esperando a ver si faltan" ],
+      fb: ["Casos dorados y prueba de regresión: si algún conteo cambia, sabe exactamente cuál y lo revisa antes de confiar en él.", "Un par de bolsas casi nunca cae en el caso raro que se rompió, y «razonable» no es «igual al de antes».", "La encuesta tuvo 4 respuestas; una pregunta si hay pastel.", "Así el error aparece cuando ya faltan tortillas a media noche, y cada faltante cuesta ventas."] },
+    f1: { a: 0, opts: [
+      "Muy: si el programa no espera esa forma de datos, todo cae",
+      "Poco: unos datos no pueden romper un programa que ya funciona",
+      "Poco: si pasó el validador, el archivo ya está bien revisado",
+      "Lo que diga la cadena de aprobaciones por correo del viernes" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "La cadena va en el correo 31 y nadie sabe quién aprueba. " + REGISTRADA] },
+    f2: { a: 2, opts: [
+      "Que el tablero ignore cualquier columna que no reconozca",
+      "Que le pida al proveedor no cambiar nunca el archivo",
+      "Que un test revise columnas y tipos antes de cargarlo",
+      "Que lo platique en la reunión que pudo ser un correo" ],
+      fb: ["Ignorar en silencio puede esconder un cambio importante, como columnas que se movieron de lugar.", "El proveedor lo va a cambiar algún día; tu código tiene que detectarlo, no esperar que no pase.", "Un test de schema rechaza el archivo con un mensaje claro, y el tablero sigue con los precios de ayer.", "La reunión duró una hora. El tablero sigue en blanco."] },
+  };
+
+  const RC = {
+    caja: {
+      tit: "caja.py · probar una pieza y probar las piezas juntas",
+      contrato: [["Recibe", "cuántos tacos pide el cliente"], ["Devuelve", "cuánto se cobra: 25 pesos por taco y 10 % menos desde 200"], ["Si falla", "la prueba se pone en rojo y dice cuál fue"]],
+      lineas: (v) => [
+        v === "En el precio"
+          ? ["def precio(tacos): return tacos * 20", "Pieza 1, el precio. Aquí está el error: cobra 20 por taco, no 25."]
+          : ["def precio(tacos): return tacos * 25", "Pieza 1, el precio: 25 pesos por taco."],
+        ["def descuento(t): return t * 0.9 if t >= 200 else t", "Pieza 2, el descuento: si la cuenta (t) llega a 200, cobra el 90 %."],
+        v === "Al juntarlas"
+          ? ["def cobrar(tacos): return precio(descuento(tacos))", "La caja junta las piezas. Aquí está el error: descuenta antes de calcular el precio."]
+          : ["def cobrar(tacos): return descuento(precio(tacos))", "La caja junta las piezas: primero el precio, luego el descuento."],
+        ["assert precio(8) == 200", "Prueba de una pieza sola (unit test): 8 tacos deben costar 200."],
+        ["assert cobrar(8) == 180", "Prueba de las piezas juntas (integration test): cobrar 8 tacos debe dar 180."],
+      ],
+      control: { tipo: "opc", etiqueta: "¿Dónde escondes el error?", opciones: ["Ninguno", "En el precio", "Al juntarlas"], inicial: "Ninguno" },
+      pista: "Prueba «Al juntarlas»: la prueba de la pieza sola pasa y aun así la caja cobra mal.",
+      correr(v) {
+        const pu = v === "En el precio" ? 20 : 25, p8 = 8 * pu;
+        const cob = v === "Al juntarlas" ? p8 : (p8 >= 200 ? Math.round(p8 * 0.9) : p8);
+        const u = p8 === 200, i = cob === 180;
+        return { pasos: [
+          { l: 0, msg: `Guarda la pieza 1: cada taco cuesta <b>${pu}</b> pesos.` },
+          { l: 1, msg: "Guarda la pieza 2: el descuento desde 200 pesos." },
+          { l: 2, msg: v === "Al juntarlas" ? "Guarda la caja… con las piezas en el orden equivocado." : "Guarda la caja: primero el precio, luego el descuento." },
+          { l: 3, msg: `precio(8) da <b>${p8}</b>. ¿Es 200? ${u ? "Sí: prueba ✓." : "<b>No:</b> prueba ✗, y señala a la pieza del precio."}` },
+          { l: 4, msg: `cobrar(8) da <b>${cob}</b>. ¿Es 180? ${i ? "Sí: prueba ✓." : "<b>No:</b> prueba ✗."}` },
+        ], res: { u, i, cob } };
+      },
+      pinta(r, v) {
+        const msg = v === "Ninguno" ? '<p class="rc-msg ok">Las dos pruebas pasan: la caja cobra 180.</p>'
+          : v === "En el precio" ? '<p class="rc-msg mal">Fallan las dos, y la de la pieza sola te dice dónde buscar: en el precio.</p>'
+          : '<p class="rc-msg mal">Cada pieza está bien, pero juntas cobran 200 en vez de 180. Solo la prueba de las piezas juntas lo atrapa.</p>';
+        return `<div class="dz-fila">${dzT("oro", "T").repeat(8)}<span class="dz-flecha">▶</span>${dzL(r.i ? "ok" : "mal", "$" + r.cob)}</div>`
+          + `<div class="dz-carril"><div class="dz-et ${r.u ? "ok" : "mal"}"><b>${r.u ? "✓" : "✗"}</b>Pieza sola</div><div class="dz-et ${r.i ? "ok" : "mal"}"><b>${r.i ? "✓" : "✗"}</b>Piezas juntas</div></div>` + msg;
+      },
+    },
+    propinas: {
+      tit: "regresion.py · volver a correr los casos que ya pasaban",
+      contrato: [["Recibe", "la lista de cuentas con su propina correcta, ya verificada"], ["Devuelve", "las cuentas en las que la calculadora da otra cosa"], ["Si falla", "un caso: lo anota y sigue con los demás"]],
+      lineas: [
+        ["casos = [(100, 15), (150, 23), (0, 0)]", "Casos dorados: cuenta y propina correcta, verificadas con la versión anterior."],
+        ["casos.append((110, 17))", "Caso de falla: el ticket que reportó un cliente. Se queda para siempre."],
+        ["for cuenta, esperada in casos:", "Repite lo de abajo con cada caso de la lista."],
+        ["    if propina(cuenta) != esperada:", "¿La calculadora da algo distinto a lo guardado?"],
+        ["        print(\"Falla:\", cuenta)", "Si es así: anota esa cuenta."],
+      ],
+      control: { tipo: "opc", etiqueta: "Versión de la calculadora", opciones: ["Anterior", "Nueva, más rápida"], inicial: "Nueva, más rápida" },
+      toggle: { etiqueta: "Quitar el caso del cliente (línea 2)", lineas: [1] },
+      pista: "Corre la versión nueva con y sin el caso del cliente. ¿Cuántas fallas encuentra cada vez?",
+      correr(v, sin) {
+        const nueva = v !== "Anterior";
+        const prop = (c) => { const x = c * 15 / 100, f = Math.floor(x); if (!nueva) return Math.floor(x + 0.5); return x - f === 0.5 ? (f % 2 ? f + 1 : f) : Math.round(x); };
+        const casos = [[100, 15], [150, 23], [0, 0]].concat(sin ? [] : [[110, 17]]);
+        const p = [{ l: 0, msg: "Guarda los 3 casos dorados." }];
+        if (!sin) p.push({ l: 1, msg: "Agrega el caso del cliente: cuenta de 110, propina de 17." });
+        const filas = casos.map(([c, e]) => {
+          const d = prop(c), mal = d !== e;
+          p.push({ l: 2, msg: `Toma el caso: cuenta de <b>${c}</b>, propina guardada de <b>${e}</b>.` });
+          p.push({ l: 3, msg: `La calculadora da <b>${d}</b>. ¿Es distinta de ${e}? ${mal ? "<b>Sí.</b>" : "No: pasa al siguiente caso."}` });
+          if (mal) p.push({ l: 4, msg: `Anota: <b>Falla en ${c}</b>.` });
+          return { c, e, d, mal };
+        });
+        return { pasos: p, res: { filas } };
+      },
+      pinta(r, v) {
+        const n = r.filas.filter((f) => f.mal).length;
+        return `<div class="dz-carril">${r.filas.map((f) => `<div class="dz-et ${f.mal ? "mal" : "ok"}"><b>${f.mal ? "✗" : "✓"}</b>$${f.c}<br>${f.e} → ${f.d}</div>`).join("")}</div>`
+          + (n ? `<p class="rc-msg mal">${n} ${n === 1 ? "caso que funcionaba ya no funciona" : "casos que funcionaban ya no funcionan"}. La regresión lo atrapa antes de servirlo.</p>` : `<p class="rc-msg ok">Todos los casos dan lo mismo que antes.</p>`);
+      },
+    },
+    forma: {
+      tit: "revisar.py · revisar la forma de los datos en la puerta",
+      contrato: [["Recibe", "la tabla que mandó el proveedor"], ["Devuelve", "nada: si pasa, el archivo entra al tablero"], ["Si falla", "se detiene con un aviso y el archivo no entra"]],
+      lineas: [
+        ["COLUMNAS = [\"producto\", \"precio\", \"unidades\"]", "La forma esperada: estas tres columnas, en este orden."],
+        ["def revisar(tabla):", "Receta «revisar»: recibe la tabla que llegó."],
+        ["    if list(tabla.columns) != COLUMNAS:", "Regla 1: ¿sus columnas son distintas a las esperadas?"],
+        ["        raise ValueError(\"Columnas\")", "Si es así: se detiene y rechaza el archivo."],
+        ["    if (tabla[\"precio\"] <= 0).any():", "Regla 2: ¿algún precio es cero o menos?"],
+        ["        raise ValueError(\"Precio\")", "Si es así: se detiene y rechaza el archivo."],
+      ],
+      control: { tipo: "opc", etiqueta: "Archivo que llega", opciones: ["Normal", "Columna cambiada", "Precio en 0"], inicial: "Normal" },
+      toggle: { etiqueta: "Quitar las revisiones (líneas 3 a 6)", lineas: [2, 3, 4, 5] },
+      pista: "Manda la columna cambiada con y sin revisiones. ¿Dónde se detiene el problema?",
+      correr(v, sin) {
+        const p = [{ l: 0, msg: "Guarda la forma esperada." }, { l: 1, msg: "Llega el archivo del proveedor y entra a «revisar»." }];
+        const col = v === "Columna cambiada", pre = v === "Precio en 0";
+        if (!sin) {
+          p.push({ l: 2, msg: col ? "¿Columnas distintas? <b>Sí:</b> dice «piezas» donde se esperaba «unidades»." : "¿Columnas distintas? No: son las tres esperadas." });
+          if (col) { p.push({ l: 3, msg: "Se detiene y avisa <b>«Columnas»</b>. El archivo no entra." }); return { pasos: p, res: { tipo: "rech" } }; }
+          p.push({ l: 4, msg: pre ? "¿Algún precio en cero o menos? <b>Sí:</b> el suadero vale 0." : "¿Algún precio en cero o menos? No." });
+          if (pre) { p.push({ l: 5, msg: "Se detiene y avisa <b>«Precio»</b>. El archivo no entra." }); return { pasos: p, res: { tipo: "rech" } }; }
+          p[p.length - 1].msg += " Pasó las dos reglas: el archivo entra al tablero.";
+          return { pasos: p, res: { tipo: "ok" } };
+        }
+        p[1].msg += (col || pre) ? " Nadie lo revisa: entra tal cual, con el problema adentro." : " Nadie lo revisa, pero esta vez venía bien.";
+        return { pasos: p, res: { tipo: col || pre ? "caido" : "ok" } };
+      },
+      pinta(r, v) {
+        const col = v === "Columna cambiada", pre = v === "Precio en 0";
+        const celdas = ["producto", "precio", col ? "piezas" : "unidades"].map((h, i) => `<span class="h${col && i === 2 ? " malo" : ""}">${h}</span>`).join("")
+          + "<span>pastor</span><span>25</span><span>3</span>" + `<span>suadero</span><span${pre ? ' class="malo"' : ""}>${pre ? 0 : 28}</span><span>2</span>`;
+        const sello = r.tipo === "rech" ? dzL("aviso", "RECHAZADO EN LA PUERTA") : r.tipo === "caido" ? dzL("mal", "✗ TABLERO CAÍDO") : dzL("ok", "✓ ENTRA AL TABLERO");
+        const msg = r.tipo === "rech" ? '<p class="rc-msg ok">El problema se queda afuera y el tablero sigue funcionando.</p>'
+          : r.tipo === "caido" ? '<p class="rc-msg mal">Sin revisión en la puerta, el error aparece hasta adentro, donde ya rompió el tablero.</p>'
+          : '<p class="rc-msg ok">La forma es la esperada.</p>';
+        return `<div class="dz-tabla">${celdas}</div><div>${sello}</div>${msg}`;
+      },
+    },
+  };
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    if (!caja) return;
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  // ---------- código en receta: cada línea con su traducción, un valor que cambias y el paso que se ejecuta ----------
+  // RC[id] = { tit, contrato?: [[qué, texto]], lineas: [[código, traducción]] | (valor) => [...], control: { tipo: "num"|"opc", etiqueta, ... },
+  //            toggle?: { etiqueta, lineas: [índices] }, pista?, correr(valor, sinLineas) → { pasos: [{ l, msg }], res }, pinta(res, valor, sinLineas) → html }
+  function receta(box) {
+    const d = RC[box.dataset.receta]; if (!d) return;
+    const ctl = d.control;
+    let val = ctl.inicial, sin = false, k = -1, run, lis = [];
+    box.classList.add("stepper", "rc");
+    const ctlHTML = ctl.tipo === "num"
+      ? `<div class="rc-num"><span class="lbl">${ctl.etiqueta}</span><button type="button" class="btn ghost" data-d="-1" aria-label="${ctl.menos || "Menos"}">−</button><output aria-live="polite"></output><button type="button" class="btn ghost" data-d="1" aria-label="${ctl.mas || "Más"}">+</button>${ctl.unidad ? `<span class="rc-uni">${ctl.unidad}</span>` : ""}</div>`
+      : `<div class="rc-opc"><span class="lbl">${ctl.etiqueta}</span><div class="seg" role="group" aria-label="${esc(ctl.etiqueta)}">${ctl.opciones.map((o) => `<button type="button" data-o="${esc(o)}" aria-pressed="${o === val}">${esc(o)}</button>`).join("")}</div></div>`;
+    box.innerHTML = `<p class="st-tit">${esc(d.tit)}</p>`
+      + (d.contrato ? `<p class="rc-ctit">Antes del código, el trato:</p><dl class="rc-contrato">${d.contrato.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "")
+      + `<div class="rc-ctl">${ctlHTML}${ctl.llamada ? `<p class="rc-call">Llamada: <code></code></p>` : ""}</div>`
+      + (d.toggle ? `<label class="rc-tog"><input type="checkbox"> <span>${d.toggle.etiqueta}</span></label>` : "")
+      + `<ol class="rc-cod"></ol>`
+      + `<p class="expl" aria-live="polite"></p><div class="rc-res" aria-live="polite"></div>`
+      + `<div class="row"><button class="btn" type="button" data-s="1">Siguiente paso ▶</button><button class="btn ghost" type="button" data-s="9">Ver hasta el final</button></div>`
+      + (d.pista ? `<p class="rc-pista">${d.pista}</p>` : "");
+    const ol = $(".rc-cod", box), expl = $(".expl", box), res = $(".rc-res", box);
+    function pintarLineas() {
+      const ls = typeof d.lineas === "function" ? d.lineas(val) : d.lineas;
+      ol.innerHTML = ls.map(([c, t], i) => {
+        const ind = c.match(/^ */)[0].length;
+        return `<li><span class="n">${i + 1}</span><div style="--ind:${ind}"><code class="cl">${esc(c.trim())}</code><span class="tr">${t}</span></div></li>`;
+      }).join("");
+      lis = $$("li", ol);
+    }
+    function recalcular() {
+      run = d.correr(val, sin); k = -1;
+      if (ctl.tipo === "num") $("output", box).textContent = String(val).replace("-", "−");
+      else $$("[data-o]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.o === val)));
+      const call = $(".rc-call code", box); if (call) call.textContent = ctl.llamada(val);
+      pintarLineas(); pintar();
+    }
+    function pintar() {
+      const hechas = new Set(run.pasos.slice(0, k + 1).map((p) => p.l)), actual = k >= 0 ? run.pasos[k].l : -1, fin = k === run.pasos.length - 1;
+      const fuera = sin && d.toggle ? new Set(d.toggle.lineas) : new Set();
+      lis.forEach((li, i) => {
+        li.className = fuera.has(i) ? "fuera" : i === actual ? "actual" : hechas.has(i) ? "hecha" : (fin || i < actual) ? "saltada" : "pend";
+      });
+      expl.innerHTML = k < 0 ? "Toca <b>Siguiente paso</b>: la línea que se ejecuta se ilumina." : run.pasos[k].msg;
+      res.innerHTML = fin ? d.pinta(run.res, val, sin) : "";
+      res.hidden = !fin;
+      $('[data-s="1"]', box).textContent = fin ? "Otra vez ↺" : "Siguiente paso ▶"; $('[data-s="9"]', box).hidden = fin;
+      if (actual >= 0) brinca(lis[actual]);
+    }
+    $$("[data-d]", box).forEach((b) => (b.onclick = () => { val = Math.max(ctl.min, Math.min(ctl.max, val + (+b.dataset.d) * (ctl.paso || 1))); recalcular(); }));
+    $$("[data-o]", box).forEach((b) => (b.onclick = () => { val = b.dataset.o; recalcular(); }));
+    const tg = $(".rc-tog input", box); if (tg) tg.addEventListener("change", () => { sin = tg.checked; recalcular(); });
+    $('[data-s="1"]', box).onclick = () => { k = k === run.pasos.length - 1 ? -1 : k + 1; pintar(); };
+    $('[data-s="9"]', box).onclick = () => { k = run.pasos.length - 1; pintar(); };
+    recalcular();
+  }
+  // Piezas de dibujo para los resultados
+  const dzT = (cls, t = "") => `<i class="dz-t ${cls}">${t}</i>`;
+  const dzL = (cls, t) => `<span class="dz-letrero ${cls}">${t}</span>`;
+  $$("[data-receta]").forEach(receta);
+
+  // ---------- 1 · Unit e integration: la caja con dos piezas ----------
+  // Simulado: corrección de 3 a 5 tacos en t = 0; la copia de la caja se actualiza en t = 2 s; se cobra en t = s.
+  function caja() {
+    const s = +$("#u-seg").value; $("#u-sout").textContent = num(s, s % 1 ? 1 : 0);
+    const viejo = s < 2, svg = $("#u-linea"); svg.replaceChildren();
+    const L = 20, Rr = 340, X = (t) => L + t / 6 * (Rr - L);
+    sv("line", { x1: L, x2: Rr, y1: 112, y2: 112, stroke: css("--line"), "stroke-width": 2 }, svg);
+    [0, 1, 2, 3, 4, 5, 6].forEach((t) => { sv("line", { x1: X(t), x2: X(t), y1: 108, y2: 116, stroke: css("--muted") }, svg); txt(svg, X(t), 132, `${t} s`, { "font-size": 10 }); });
+    const marca = (t, y, s1, col) => { sv("line", { x1: X(t), x2: X(t), y1: y + 6, y2: 108, stroke: col, "stroke-width": 2, "stroke-dasharray": "3 2" }, svg); sv("circle", { cx: X(t), cy: 112, r: 5, fill: col }, svg); txt(svg, X(t) + (t < 1 ? -4 : t > 4.5 ? 4 : 0), y, s1, { "font-size": 10.5, fill: col, "font-weight": 700, "text-anchor": t < 1 ? "start" : t > 4.5 ? "end" : "middle" }); };
+    marca(0, 22, "Corriges: 3 → 5 tacos", css("--ink"));
+    marca(2, 52, "La caja copia el pedido", css("--teal"));
+    marca(s, 82, viejo ? "Cobrar (con la copia vieja)" : "Cobrar", viejo ? css("--coral") : css("--amber"));
+    hud($("#u-tic"), viejo ? "3 tacos" : "5 tacos"); hud($("#u-real"), "5 tacos");
+  }
+  $("#u-seg").addEventListener("input", caja); caja();
+
+  // Herramienta: qué pruebas atrapan qué errores
+  const UBUGS = [["precio() cobra 0 tacos como si fuera 1", ["u_precio"]], ["descuento() no se aplica justo en 200 pesos", ["u_desc"]], ["La caja aplica el descuento dos veces", ["i_flujo"]], ["El ticket imprime el total sin descuento", ["i_flujo"]], ["Corregir mientras se cobra deja el precio viejo", ["i_editar"]]];
+  function upruebas() {
+    const on = {}; $$("[data-ut]").forEach((x) => (on[x.dataset.ut] = x.checked));
+    let n = 0;
+    $("#u-bugs").innerHTML = UBUGS.map(([b, quien]) => { const si = quien.some((q) => on[q]); if (si) n++; return `<tr><td>${b}</td><td class="res ${si ? "ok" : "mal"}">${si ? (quien[0][0] === "u" ? "Sí, unit" : "Sí, integration") : "No"}</td></tr>`; }).join("");
+    hud($("#u-atr"), `${n} de 5`);
+  }
+  $$("[data-ut]").forEach((x) => x.addEventListener("change", upruebas)); upruebas();
+
+  // ---------- 2 · Regresión: 1,000 combinaciones, 4 errores fijos ----------
+  const MALAS = new Set([217, 218, 257, 611]);
+  const gg = $("#g-grid"); for (let i = 0; i < 1000; i++) gg.appendChild(document.createElement("i"));
+  let gInt = 0; const gHal = new Set();
+  const gPinta = (i) => { const c = gg.children[i]; c.className = MALAS.has(i) ? "r" : "a"; if (MALAS.has(i)) gHal.add(i); };
+  $("#g-azar").onclick = () => { for (let k = 0; k < 20; k++) gPinta(Math.floor(Math.random() * 1000)); gInt += 20; hud($("#g-int"), fmt(gInt)); hud($("#g-hal"), `${gHal.size} de 4`); };
+  $("#g-dorado").onclick = () => { for (let i = 0; i < 1000; i++) gPinta(i); hud($("#g-int"), "las 1,000"); hud($("#g-hal"), `${gHal.size} de 4`); brinca(gg); };
+
+  // Herramienta: regresión de la calculadora de propinas (15 %, redondeo al peso)
+  const arriba = (x) => Math.floor(x + 0.5 + 1e-9);                       // versión vieja: .5 hacia arriba
+  const alPar = (x) => { const f = Math.floor(x), d = x - f; if (Math.abs(d - 0.5) < 1e-9) return f % 2 ? f + 1 : f; return Math.round(x); }; // nueva: round() de Python
+  const CUENTAS = [100, 0, 150, 99.9, 48, 1000];
+  let gFalla = false, gCorrido = false;
+  function regresion() {
+    const lista = gFalla ? [...CUENTAS, 110] : CUENTAS; let pasan = 0;
+    $("#g-tabla").innerHTML = lista.map((c) => {
+      const dor = arriba(c * 15 / 100), nue = alPar(c * 15 / 100), ok = dor === nue; if (ok) pasan++;
+      const etiqueta = c === 110 ? " <small>(cliente)</small>" : "";
+      return `<tr><td>${num(c, c % 1 ? 1 : 0)}${etiqueta}</td><td>${dor}</td><td>${gCorrido ? nue : "?"}</td><td class="res ${gCorrido ? (ok ? "ok" : "mal") : ""}">${gCorrido ? (ok ? "✓" : "✗") : ""}</td></tr>`;
+    }).join("");
+    hud($("#g-pasan"), gCorrido ? `${pasan} de ${lista.length}` : "—");
+  }
+  $("#g-correr").onclick = () => { gCorrido = true; regresion(); brinca($("#g-tabla")); };
+  $("#g-falla").onclick = () => { gFalla = true; regresion(); };
+  regresion();
+
+  // ---------- 3 · Fixtures: la impresora de tickets ----------
+  const FIX = {
+    bonitos: [["3 tacos de pastor", 1], ["2 de suadero y 1 de bistec", 1], ["5 quesadillas", 1]],
+    raros: [["3 tacos de pastor", 1], ["Pedido vacío (0 productos)", 0], ["Nota de 300 letras: «sin cebolla, con…»", 0], ["Cantidad escrita: «tres»", 0]],
+  };
+  let ff = "bonitos";
+  function fixtures() {
+    const fx = FIX[ff];
+    $("#f-fix").innerHTML = fx.map(([p, ok]) => `<tr><td>${p}</td><td class="res ${ok ? "ok" : "mal"}" style="white-space:normal">${ok ? "Imprime" : "Truena en la prueba: se arregla antes"}</td></tr>`).join("");
+    const pasan = fx.filter((x) => x[1]).length;
+    hud($("#f-pasan"), `${pasan} de ${fx.length}`);
+    $$("i", $("#f-noche-grid")).forEach((c) => (c.className = "")); $("#f-truenan").textContent = "—"; delete $("#f-truenan").dataset.v;
+  }
+  const fn = $("#f-noche-grid"); for (let i = 0; i < 30; i++) fn.appendChild(document.createElement("i"));
+  $$("[data-ff]").forEach((b) => (b.onclick = () => { ff = b.dataset.ff; $$("[data-ff]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fixtures(); }));
+  $("#f-noche").onclick = async () => {
+    const raros = new Set([6, 17, 25]), celdas = $$("i", fn); let n = 0;
+    for (let i = 0; i < 30; i++) {
+      const truena = raros.has(i) && ff === "bonitos"; celdas[i].className = truena ? "r" : "v"; if (truena) { n++; brinca(celdas[i]); }
+      if (!REDUCIR) await new Promise((r) => setTimeout(r, 45));
+    }
+    hud($("#f-truenan"), `${n} de 30`);
+  };
+  fixtures();
+
+  // Herramienta: reglas del schema contra cuatro archivos
+  const ARCH = [
+    ["precios_lunes.csv · producto, precio, unidades", null],
+    ["precios_martes.csv · con una columna «promo» de más", "cols"],
+    ["precios_miércoles.csv · unidades = «tres»", "tipo"],
+    ["precios_jueves.csv · precio = −5", "rango"],
+  ];
+  const MOTIVO = { cols: "columnas distintas", tipo: "unidades no es entero", rango: "precio no es mayor que 0" };
+  function schema() {
+    const on = {}; $$("[data-sr]").forEach((x) => (on[x.dataset.sr] = x.checked));
+    let caidos = 0;
+    $("#f-arch").innerHTML = ARCH.map(([a, falla]) => {
+      let r, c;
+      if (!falla) { r = "Aceptado, tablero al día"; c = "ok"; }
+      else if (on[falla]) { r = `Rechazado: ${MOTIVO[falla]}. El tablero sigue con los precios de ayer`; c = "ok"; }
+      else { r = falla === "rango" ? "Cargado: el tablero muestra un precio negativo" : "Cargado: el tablero se cae"; c = "mal"; caidos++; }
+      return `<tr><td>${a}</td><td class="res ${c}" style="white-space:normal">${r}</td></tr>`;
+    }).join("");
+    hud($("#f-caidos"), `${caidos} de 4`);
+  }
+  $$("[data-sr]").forEach((x) => x.addEventListener("change", schema)); schema();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>

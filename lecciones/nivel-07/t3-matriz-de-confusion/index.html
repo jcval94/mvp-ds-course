@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivel 7 · Matriz de confusión</title>
+<meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre la matriz de confusión: verdaderos y falsos positivos, verdaderos y falsos negativos. Dos casos reales con el final oculto, herramientas jugables y escenas de 8 bits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
+:root{
+  --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
+  --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
+  --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:16px;
+  --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
+  --pixel:"Press Start 2P",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:grid;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand small{font-size:11px;color:var(--muted)}
+.crumb{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+
+/* encabezado del tema */
+.hero{padding:28px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--teal-dark);font-weight:600;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* línea de la clase */
+.clase{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.clase h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+.tl a:hover{border-color:var(--teal)}
+.tl .when{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.when.antes{background:var(--teal-soft);color:var(--teal-dark)}
+.when.clase5{background:var(--navy);color:var(--lime)}
+.when.despues{background:var(--amber-soft);color:var(--amber)}
+.tl .what b{display:block;font-size:15px}
+.tl .what span{font-size:13px;color:var(--muted)}
+.tl .min{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl .done{color:var(--teal);font-weight:700}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* concepto */
+.concepto{margin-top:32px;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-head{padding:18px 16px 14px;background:var(--navy);color:#fff}
+.c-head .eyebrow{color:var(--lime)}
+.c-head h2{font-size:clamp(24px,5.5vw,32px);font-weight:800;margin-top:6px}
+.c-head .caso{margin-top:8px;color:#c7d2dc;font-size:14px}
+.c-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#ffffff1a;color:#e8eef3;white-space:nowrap}
+.chip.lime{background:var(--lime);color:var(--navy)}
+.paso{padding:18px 16px;border-top:1px solid var(--line)}
+.paso:first-of-type{border-top:0}
+.paso-tag{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em}
+.paso-tag i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-size:11px}
+.paso h3{font-size:19px;font-weight:700;margin-top:8px}
+.paso p+p{margin-top:10px}
+.paso .body{margin-top:8px}
+.paso.gancho{background:var(--cream)}
+.paso.friccion{background:var(--coral-soft)}
+.paso.friccion .paso-tag{color:var(--coral)}
+.paso.friccion .paso-tag i{background:#fff;color:var(--coral)}
+.paso.herramienta{background:var(--teal-soft)}
+.paso.revela{background:var(--navy);color:#fff}
+.paso.revela .paso-tag{color:var(--lime)}
+.paso.revela .paso-tag i{background:#ffffff1f;color:var(--lime)}
+.quote{border-left:3px solid var(--teal);padding:2px 0 2px 12px;color:var(--ink);font-style:italic}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.revela .src{color:#9fb0c0}
+.src a{color:inherit}
+.locked{position:relative}
+.locked>.cover{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffcc,#ffffffee);display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;color:var(--muted);font-weight:600;border-radius:0}
+.revela.locked>.cover{background:linear-gradient(180deg,#101b28dd,#101b28f5);color:#c7d2dc}
+
+/* opción múltiple */
+.mc{display:grid;gap:8px;margin-top:12px}
+.mc button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.35}
+.mc button:hover{border-color:var(--teal)}
+.mc button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.mc.graded button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.mc.graded button.bad[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.mc.graded button{cursor:default}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.fb b{display:block}
+.fb.ok{background:var(--teal-soft)}
+.fb.bad{background:var(--coral-soft)}
+.razon{margin-top:10px;display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:600}
+.razon input,.firma input,.firma select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-weight:400;color:var(--ink);width:100%}
+
+/* botones */
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--paper);color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+
+/* visual */
+.viz{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}
+.dice:empty{min-height:0;display:none}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:64px}
+.die{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}
+.die.six{border-color:var(--teal);background:var(--teal-soft)}
+.die span{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.six span{background:var(--teal-dark)}
+.die.pair{width:44px;height:44px;padding:5px}
+.die.pair span{width:7px;height:7px}
+.big{font-family:var(--mono);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.stat{display:grid;gap:2px}
+.stat small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.slider{display:grid;gap:4px;margin-top:12px;font-size:14px;font-weight:600}
+.slider input{width:100%;accent-color:var(--teal)}
+.slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* verificar a la IA */
+.ia{margin-top:12px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px;background:var(--paper)}
+.ia .who{font-family:var(--mono);font-size:12px;color:var(--teal-dark);font-weight:600}
+.ia ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ia li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:13.5px;line-height:1.4}
+.ia li button:hover{border-color:var(--teal)}
+.ia li button.ok{border-color:var(--teal);background:var(--teal-soft)}
+.ia li button.bad{border-color:var(--coral);background:var(--coral-soft)}
+
+/* código */
+pre{margin:12px 0 0;background:var(--navy);color:#e6edf3;border-radius:12px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+pre .c{color:#8aa0b4}
+
+/* términos */
+details.terms{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.terms summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--teal-dark);list-style:none}
+details.terms summary::before{content:"＋ ";}
+details.terms[open] summary::before{content:"－ ";}
+details.terms dl{margin:0;padding:0 12px 12px;display:grid;gap:8px;font-size:14px}
+details.terms dt{font-weight:700}
+details.terms dd{margin:0;color:var(--muted)}
+
+/* firma */
+.firma{display:grid;gap:10px;margin-top:12px}
+.firma label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.frase{margin-top:12px;font-size:18px;font-weight:700;color:var(--lime)}
+.puente{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;color:#dfe7ee}
+.puente b{color:#fff}
+
+footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
+
+
+/* ===== capa arcade ===== */
+.escena{position:relative;aspect-ratio:16/9;background:var(--tq-noche);overflow:hidden}
+.escena svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px)}
+/* cifras en marco de HUD: bisel, remaches, cartucho y scanlines */
+.stats{gap:10px}
+.stat{position:relative;background:var(--tq-panel);color:var(--tq-crema);padding:22px 12px 12px;border:3px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:4px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);min-width:0}
+.stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
+.stat::before{left:5px}.stat::after{right:5px}
+.stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+.stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
+.stats{margin-top:22px}
+.od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
+.od .tira{display:block;transition:transform .75s cubic-bezier(.2,.9,.3,1.15)}
+.od .tira i{display:block;height:1em;font-style:normal}
+/* pantalla VS */
+.vs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;min-height:132px;border:3px solid var(--tq-sombra);border-radius:6px;overflow:hidden;background:var(--tq-sombra)}
+.vs .lado{position:relative;padding:14px 12px 16px;display:grid;align-content:center;gap:8px;color:var(--tq-crema)}
+.vs .l{background:var(--tq-anil-gris);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding-right:22%}
+.vs .r{background:var(--tq-salsa);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:22%;text-align:right}
+.vs .lado small{font-family:var(--pixel);font-size:9px;letter-spacing:.02em}
+.vs .lado .big{font-family:var(--pixel);font-size:clamp(16px,5vw,26px);line-height:1;text-shadow:2px 2px 0 var(--tq-sombra);white-space:nowrap}
+.vs .lado .gana{font-family:var(--pixel);font-size:9px;background:var(--tq-crema);color:var(--tq-tinta);padding:4px 6px;width:max-content;opacity:0;box-shadow:2px 2px 0 var(--tq-sombra)}
+.vs .r .gana{justify-self:end}
+.vs .lado.win .gana{opacity:1}
+.vs .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:20px;color:var(--tq-comal-claro);text-shadow:2px 2px 0 var(--tq-sombra),-1px -1px 0 var(--tq-sombra);background:var(--tq-tinta);padding:10px 8px;border:3px solid var(--tq-comal);z-index:2}
+.vs .vsx span{display:block}
+/* dados que caen */
+.die.tumble{animation:tumble .62s steps(9,end) both}
+@keyframes tumble{0%{transform:translateY(-46px) rotate(-120deg) scale(.85);opacity:0}20%{opacity:1}55%{transform:translateY(2px) rotate(8deg) scale(1.14,.8)}72%{transform:translateY(-7px) rotate(-3deg) scale(.96,1.05)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+/* mosaico de desbloqueo y sello */
+canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+.paso{position:relative}
+.sello{position:absolute;right:14px;top:14px;z-index:4;font-family:var(--pixel);font-size:11px;line-height:1.3;color:var(--tq-comal-claro);border:3px solid var(--tq-comal);padding:8px 10px;transform:rotate(-7deg);background:rgba(14,13,34,.65);box-shadow:3px 3px 0 var(--tq-sombra);pointer-events:none;white-space:nowrap}
+.sello .polvo{position:absolute;left:50%;bottom:-4px;width:4px;height:4px;background:var(--tq-crema)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:5}
+.legend i.fig{width:12px;height:12px;border-radius:0}
+#p-grid{display:block;margin:0 auto;image-rendering:pixelated;border-radius:6px}
+.paso.revela .stat{background-color:var(--tq-tinta)}
+
+@media (min-width:700px){
+  .paso,.c-head{padding-left:24px;padding-right:24px}
+  .tl a{grid-template-columns:110px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== agregados de la ola 2 ===== */
+.when.clase{background:var(--navy);color:var(--lime)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.simu{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:2px 8px;margin-top:8px}
+.filas{display:grid;gap:8px;margin-top:10px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.fila b{font-family:var(--mono);font-size:13px}
+.fila .n{font-family:var(--mono);text-align:right;color:var(--muted);white-space:nowrap}
+.casitas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:260px}
+.casitas i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .2s}
+.casitas i.si{background:var(--tq-comal)}
+.casitas i.no{background:var(--tq-pared)}
+.unico{display:grid;place-items:center;margin-top:12px}
+.unico .big{font-family:var(--pixel);font-size:40px;color:var(--tq-comal-claro);background:var(--tq-panel);border:3px solid var(--tq-sombra);border-radius:6px;padding:14px 20px;text-shadow:3px 3px 0 var(--tq-sombra);min-width:96px;text-align:center}
+.barrio{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;background:var(--tq-noche);padding:10px;border-radius:6px}
+.casa{position:relative;border:0;background:transparent;padding:0;min-height:40px;aspect-ratio:1;cursor:pointer;display:grid;grid-template-rows:42% 58%}
+.casa .techo{display:block;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--tq-ladrillo)}
+.casa .muro{display:block;margin:0 12%;background:var(--tq-pared);position:relative;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+.casa .muro::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:36%;background:var(--tq-sombra)}
+.casa.facil .muro::after{background:var(--tq-luz);box-shadow:0 0 6px var(--tq-luz)}
+.casa.dificil .techo{background:var(--tq-cafe-oscuro)}
+.casa.ret .muro{background:var(--tq-salsa)}
+.casa.pres .muro{background:var(--tq-anil)}
+.casa.revela{opacity:.55}
+.casa.hecha{outline:2px solid var(--tq-crema);outline-offset:1px;border-radius:2px}
+.casa:focus-visible{outline:3px solid var(--lime)}
+
+/* ===== prueba de suspenso ===== */
+.pistas{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px;counter-reset:pista}
+.pistas li{counter-increment:pista;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.pistas li::before{content:"Pista " counter(pista);display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.paso.firma-p{background:var(--amber-soft)}
+.paso.firma-p .paso-tag{color:var(--amber)}
+.paso.firma-p .paso-tag i{background:#fff;color:var(--amber)}
+.paso.firma-p .seg{margin-top:12px}
+.paso.firma-p .seg button:disabled{cursor:default;opacity:.7}
+.paso.firma-p .seg button[aria-pressed="true"]:disabled{opacity:1}
+.paso.revela h3{color:#fff;font-size:22px}
+.paso .escena{margin-top:12px;border-radius:10px}
+.paso.revela.locked>:not(.cover){visibility:hidden}
+.aclara{margin-top:14px;border-left:3px solid var(--lime);padding:8px 12px;background:#ffffff12;border-radius:0 10px 10px 0;font-size:15px;color:#dfe7ee}
+.aclara b{display:block;color:var(--lime)}
+.veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
+.veredicto:empty{display:none}
+
+/* ===== agregados de la ola 3 (Nivel 7) ===== */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px;margin:10px auto 0}
+.tile{position:relative;aspect-ratio:1;border-radius:4px;background:var(--tq-noche);border:2px solid var(--tq-sombra);overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tile b{position:absolute;right:2px;bottom:2px;font-family:var(--pixel);font-size:9px;padding:2px 3px;border-radius:2px;background:var(--tq-crema);color:var(--tq-tinta)}
+.tile b.ok{background:var(--lime);color:var(--navy)}
+.tile b.no{background:var(--tq-salsa);color:#fff}
+.tile i{position:absolute;left:2px;top:2px;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--tq-comal);color:var(--tq-comal-texto);padding:1px 3px;border-radius:2px}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.genes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:6px;border-radius:6px}
+.genes i{display:block;aspect-ratio:1;background:var(--tq-vacio);border-radius:1px;transition:background .2s}
+.genes i.on{background:var(--tq-comal-claro)}
+.genes i.v1{background:var(--tq-rosa-oscuro)}.genes i.v2{background:var(--tq-rosa)}.genes i.v3{background:var(--tq-naranja)}
+.genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
+.split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+.matriz{--c-tp:#c8f36a;--c-fp:#f4a63b;--c-fn:#e04b3a;--c-tn:#5b6fa8;display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr) minmax(0,1fr);gap:6px;margin:14px auto 0;max-width:420px;font-size:13px;align-items:stretch}
+.matriz .mx-x{grid-column:2/4;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark);white-space:nowrap}
+.matriz .mx-x::before,.matriz .mx-x::after{content:"";flex:1;height:2px;background:currentColor;opacity:.35}
+.matriz .mx-y{grid-row:2;align-self:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-dark);line-height:1.3;padding-bottom:4px}
+.matriz .h,.matriz .v{display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--ink);background:var(--soft);border-radius:6px;padding:5px 6px;line-height:1.2}
+.matriz .v{justify-items:start;text-align:left}
+.celda{border:0;border-radius:8px;padding:8px 6px 10px;text-align:center;cursor:pointer;min-height:84px;display:grid;align-content:center;justify-items:center;gap:4px;font:inherit;color:var(--tq-crema);background:var(--tq-panel);box-shadow:inset 0 0 0 2px var(--cc,var(--tq-anil-gris))}
+.celda .k{font-family:var(--pixel);font-size:9px;line-height:1;background:var(--cc);color:var(--tq-sombra);padding:4px 6px 3px;border-radius:3px;font-weight:700}
+.celda b{font-family:var(--pixel);font-size:clamp(13px,4vw,18px);line-height:1.2}
+.celda small{font-size:11px;font-weight:600;opacity:.85}
+.celda.tp{--cc:var(--c-tp)}.celda.fp{--cc:var(--c-fp)}.celda.fn{--cc:var(--c-fn)}.celda.tn{--cc:var(--c-tn)}
+.celda.tn .k{color:#fff}
+.celda[aria-pressed="true"]{background:var(--tq-tinta);outline:3px solid var(--tq-crema);outline-offset:-7px}
+.revela .matriz .mx-x,.revela .matriz .mx-y{color:var(--lime)}
+.revela .matriz .h,.revela .matriz .v{background:#ffffff17;color:#fff}
+.leyenda-m.m2{display:grid;grid-template-columns:repeat(2,max-content);gap:6px 12px;justify-content:center;margin:10px auto 0}
+.leyenda-m.m2 span{white-space:nowrap}
+canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
+.leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
+.maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
+.maleta.amenaza.visto{background:var(--tq-salsa)}
+.maleta.alarma{outline:2px solid var(--tq-comal-claro);outline-offset:1px}
+.maleta.visto::after{content:attr(data-c);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:7px;color:var(--tq-crema)}
+
+/* ===== separador de casos (patrón reutilizable: portada · cierre · indicador) ===== */
+html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.casos-nav{background:var(--tq-noche);color:var(--tq-crema);border-top:2px solid var(--tq-sombra)}
+.casos-nav .wrap{display:flex;align-items:center;gap:10px;min-height:38px}
+.casos-nav .lbl{font-family:var(--pixel);font-size:9px;line-height:1;color:var(--tq-comal-claro);white-space:nowrap}
+.casos-nav ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.casos-nav a{display:grid;place-items:center;width:26px;height:26px;font-family:var(--pixel);font-size:9px;color:var(--tq-crema-suave);text-decoration:none;background:var(--tq-panel);border:2px solid var(--tq-gris);box-shadow:2px 2px 0 var(--tq-sombra)}
+.casos-nav a.hecho{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.casos-nav a.actual{background:var(--tq-comal);border-color:var(--tq-comal-claro);color:var(--tq-comal-texto);transform:translateY(-1px)}
+.casos-nav .tit{flex:1;min-width:0;font-size:12px;color:var(--tq-crema-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concepto{margin-top:96px;border:3px solid var(--tq-sombra);box-shadow:6px 6px 0 var(--tq-sombra)}
+.caso-portada{position:relative;background:var(--tq-noche);color:var(--tq-crema);padding:34px 16px 24px;text-align:center;border-bottom:4px solid var(--tq-comal);
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
+.caso-portada::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--tq-comal) 0 10px,var(--tq-sombra) 10px 20px)}
+.caso-portada .num{font-family:var(--pixel);font-size:clamp(20px,6.4vw,30px);line-height:1.25;color:var(--tq-comal-claro);text-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada .cuadros{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.caso-portada .cuadros i{width:14px;height:14px;background:var(--tq-vacio);box-shadow:2px 2px 0 var(--tq-sombra)}
+.caso-portada .cuadros i.on{background:var(--tq-comal)}
+.caso-portada .concepto-n{display:inline-block;margin-top:18px;font-family:var(--pixel);font-size:10px;line-height:1.5;background:var(--lime);color:var(--navy);padding:6px 10px;box-shadow:3px 3px 0 var(--tq-sombra)}
+.caso-portada h2{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.01em;margin-top:14px;color:#fff}
+.caso-cierre{margin-top:22px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.caso-cierre .lbl{font-family:var(--pixel);font-size:11px;line-height:1.5;color:var(--muted)}
+.caso-cierre.cerrado .lbl{color:var(--teal-dark)}
+.caso-cierre .idea{margin-top:10px;font-size:17px;font-weight:700;line-height:1.4}
+.caso-cierre .idea.pend{font-size:14px;font-weight:500;color:var(--muted)}
+.caso-cierre a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:700px){.caso-portada{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>The Agentic Data Scientist</b><small>Augmented Learning Labs</small></div>
+    <div class="crumb">Nivel 7 · Matriz de confusión<br><span id="avance">0 de 2</span></div>
+  </div>
+  <div class="progress"><i id="barra"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Nivel 7 · Medir un modelo sin hacerte trampa</p>
+    <h1>Nivel 7 · Matriz de confusión</h1>
+    <p class="lede">Dos casos reales con el final tapado, uno por cada lado de la matriz. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
+
+    <div class="clase" aria-labelledby="claseT">
+      <h2 id="claseT">Tu clase y esta lección</h2>
+      <div class="tl">
+        <a href="#nota-clases" aria-label="Clase 16, sábado 17 de abril de 2027"><span class="when clase">CLASE 16</span><span class="what"><b>Clase 16</b><span>Sáb 17 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#positivos"><span class="when despues">DESPUÉS</span><span class="what"><b>TP y FP</b><span>Un curso para ginecólogos · 2007</span></span><span class="min" data-min="positivos">~15 min</span></a>
+        <a href="#negativos"><span class="when despues">DESPUÉS</span><span class="what"><b>TN y FN</b><span>El examen secreto del aeropuerto · 2015</span></span><span class="min" data-min="negativos">~15 min</span></a>
+      </div>
+      <p class="fine" id="nota-clases">Los dos conceptos van después de la clase 16. Entre los dos recorren las cuatro celdas: TP, FP, TN y FN. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+    </div>
+  </section>
+
+  <!-- ============ 1 · TP Y FP ============ -->
+  <article class="concepto" id="positivos" aria-labelledby="t-pos">
+    <div class="escena" data-escena="consultorio" data-modo="antes" data-alt="Un salón de curso para médicos en 2007: un profesor junto a un pizarrón con una mamografía positiva y un signo de interrogación"></div>
+    <div class="c-head">
+      <p class="eyebrow">1 de 2 · Después de la clase 16</p>
+      <h2 id="t-pos">Un curso para ginecólogos</h2>
+      <p class="caso">Alemania, educación médica continua, 2007</p>
+      <div class="chips"><span class="chip lime">TP y FP</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿quién paga el error?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>2007. El psicólogo <b>Gerd Gigerenzer</b>, del Instituto Max Planck de Berlín, empieza en Alemania una sesión de educación continua con <b>160 ginecólogos</b>. Antes de enseñar nada, les da los datos de la mamografía de detección en una región:</p>
+        <p>1 % de las mujeres del grupo tiene cáncer de mama. Si una mujer tiene cáncer, la mamografía sale positiva 90 % de las veces. Si no lo tiene, sale positiva 9 % de las veces.</p>
+        <p>Una paciente acaba de recibir una mamografía positiva. Está asustada y pregunta: «¿Tengo cáncer? ¿Qué tan seguro es?».</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>De cada 10 mujeres con mamografía positiva, ¿cuántas tienen cáncer?</h3>
+      <div class="mc" data-mc="g1"></div>
+    </div>
+
+    <div class="paso locked" data-after="g1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que hay en la hoja</h3>
+      <ol class="pistas">
+        <li>Solo 1 de cada 100 mujeres del grupo tiene cáncer: 99 de cada 100 no.</li>
+        <li>La mamografía detecta 9 de cada 10 cánceres.</li>
+        <li>De las que no tienen cáncer, unas 9 de cada 100 salen positivas de todos modos.</li>
+      </ol>
+      <p class="body">Pista 4: otra prueba inventada, para otra enfermedad. Hazla a 1,000 personas simuladas y luego mira solo a las que salieron positivas.</p>
+      <div class="viz">
+        <canvas class="puntos" id="g-pista" width="400" height="250" role="img" aria-label="1,000 personas simuladas coloreadas según su resultado"></canvas>
+        <div class="leyenda-m m2"><span><i style="background:#c8f36a"></i><b>TP</b> enferma, positiva</span><span><i style="background:#f4a63b"></i><b>FP</b> sana, positiva</span><span><i style="background:#e04b3a"></i><b>FN</b> enferma, negativa</span><span><i style="background:#5b6fa8"></i><b>TN</b> sana, negativa</span></div>
+        <div class="seg" role="group" aria-label="Qué ver" style="justify-content:center">
+          <button type="button" data-gv="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-gv="pos" aria-pressed="false">Solo positivas</button>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="g-hacer">Hacer la prueba a 1,000</button></div>
+        <div class="stats">
+          <div class="stat"><small>Positivas</small><span class="big" id="g-pos">—</span></div>
+          <div class="stat"><small>Enfermas</small><span class="big" id="g-tp">—</span></div>
+        </div>
+        <span class="simu">Prueba inventada: 2 % enfermos, detecta 80 % de ellos y da positivo a 10 % de los sanos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="g1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>Muchas sanas, pocos enfermos</h3>
+      <div class="body">
+        <p>Entre las positivas de la prueba inventada, las anaranjadas (sanas con positivo) superan a las verdes (enfermas con positivo). Son pocas de cada 100 sanas, pero las sanas son casi todas.</p>
+        <p>Y la paciente está enfrente, esperando un número. «La prueba acierta 90 %» suena a respuesta, y es la que está en la hoja.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="g1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>TP y FP</h3>
+      <div class="body">
+        <p>La <b>matriz de confusión</b> cruza lo que dice la prueba con lo que es verdad. Del lado de los positivos hay dos celdas: <b>TP</b> (verdadero positivo: dijo «sí» y era sí) y <b>FP</b> (falso positivo: dijo «sí» y era no). Lo que la paciente necesita es TP ÷ (TP + FP): de los positivos, cuántos son de verdad. Se llama <b>precisión</b> o valor predictivo positivo.</p>
+        <p>Mueve los controles de esta prueba simulada. Toca una celda para marcarla en la nube de puntos.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Personas con la enfermedad: <output id="g-pout">5 %</output><input type="range" id="g-prev" min="0.5" max="50" step="0.5" value="5"></label>
+        <label class="slider">De los enfermos, la prueba detecta: <output id="g-sout">85 %</output><input type="range" id="g-sens" min="50" max="100" step="1" value="85"></label>
+        <label class="slider">De los sanos, salen positivos: <output id="g-fout">5 %</output><input type="range" id="g-fpr" min="0" max="20" step="0.5" value="5"></label>
+        <div class="matriz" id="g-matriz"></div>
+        <canvas class="puntos" id="g-nube" width="400" height="250" role="img" aria-label="1,000 personas según la celda de la matriz"></canvas>
+        <div class="stats">
+          <div class="stat"><small>Precisión</small><span class="big" id="g-prec">—</span></div>
+          <div class="stat"><small>De 10 positivos</small><span class="big" id="g-diez">—</span></div>
+        </div>
+        <span class="simu">Simulación: 1,000 personas de una prueba inventada.</span>
+      </div>
+<pre><span class="c"># Delegas la matriz; tú verificas cuántos positivos son de verdad.</span>
+from sklearn.metrics import confusion_matrix
+tn, fp, fn, tp = confusion_matrix(y_real, y_pred).ravel()
+print("precisión:", tp / (tp + fp))   <span class="c"># la pregunta de la paciente</span>
+print("sensibilidad:", tp / (tp + fn)) <span class="c"># la pregunta del laboratorio</span></pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>Matriz de confusión</dt><dd>Tabla de 2 × 2 que cruza la predicción (positivo o negativo) con la realidad.</dd>
+        <dt>TP y FP</dt><dd>Verdadero positivo: la prueba dice «sí» y es sí. Falso positivo: dice «sí» y es no.</dd>
+        <dt>Sensibilidad</dt><dd>TP ÷ (TP + FN): de los que sí tienen la enfermedad, cuántos detecta.</dd>
+        <dt>Precisión (valor predictivo positivo)</dt><dd>TP ÷ (TP + FP): de los positivos, cuántos son de verdad. Depende mucho de qué tan común es la enfermedad.</dd>
+        <dt>Frecuencias naturales</dt><dd>Contar personas («de 1,000, 10 tienen…») en lugar de dar porcentajes condicionales.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="g1" data-firma-paso="positivos" data-apuesta="g1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el ginecólogo. ¿Qué le dices a la paciente?</h3>
+      <div class="seg" role="group" aria-label="Tu respuesta">
+        <button type="button" data-dec aria-pressed="false">Que lo más probable es que tenga cáncer</button>
+        <button type="button" data-dec aria-pressed="false">Que es poco probable y hay que confirmar</button>
+        <button type="button" data-dec aria-pressed="false">Que no hay por qué hacer más estudios</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Antes de creerle a un positivo…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-positivos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>Uno de cada diez</h3>
+      <div class="escena" data-escena="consultorio" data-modo="despues" data-alt="El mismo salón: el pizarrón se llena con 1,000 mujeres y al final quedan 98 positivas, de las que 9 tienen cáncer"></div>
+      <div class="body">
+        <p>Tu respuesta: <b data-eco-dec="positivos">—</b>. La mejor era «de cada 10 mujeres con mamografía positiva, alrededor de 1 tiene cáncer». Solo el <b>21 %</b> de los ginecólogos la escogió, un poco menos de lo que habrían atinado escogiendo al azar entre las cuatro opciones. La mayoría respondió 90 % u 81 %, y las respuestas iban de 1 % a 90 %.</p>
+      </div>
+      <div class="matriz" aria-label="Matriz de confusión de 1,000 mujeres: filas, lo que dice la mamografía; columnas, la realidad">
+        <span class="mx-y">Mamografía ↓</span><span class="mx-x">Realidad</span>
+        <span class="h">Tiene cáncer</span><span class="h">No tiene</span>
+        <span class="v">Positiva</span><div class="celda tp" tabindex="-1"><span class="k">TP</span><b>9</b><small>✓ acierto</small></div><div class="celda fp" tabindex="-1"><span class="k">FP</span><b>89</b><small>✗ error</small></div>
+        <span class="v">Negativa</span><div class="celda fn" tabindex="-1"><span class="k">FN</span><b>1</b><small>✗ error</small></div><div class="celda tn" tabindex="-1"><span class="k">TN</span><b>901</b><small>✓ acierto</small></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Con frecuencias naturales se ve: de 1,000 mujeres, 10 tienen cáncer y 9 de ellas salen positivas; de las 990 sin cáncer, unas 89 también salen positivas. De 98 positivas, 9 tienen cáncer. Después de una hora de entrenamiento con esta forma de contar, el 87 % entendió la respuesta.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Atinaron antes</small><span class="big" data-hud="21 %">—</span></div>
+        <div class="stat"><small>Después del curso</small><span class="big" data-hud="87 %">—</span></div>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> «Detecta 9 de cada 10 cánceres» es la sensibilidad: habla de las mujeres que sí tienen cáncer (TP contra FN). La paciente pregunta otra cosa: de las positivas, cuántas lo tienen (TP contra FP). Con 99 sanas por cada enferma, los FP inundan a los TP.</p>
+      <p class="veredicto" data-veredicto="g1"></p>
+      <p class="veredicto" data-eco-frase="positivos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 16.</b> Cuando un modelo diga «positivo», cuenta las dos celdas de esa fila. La que importa para quien recibe el aviso es TP ÷ (TP + FP).</span></div>
+      <p class="frase">Antes de creerle a un positivo, cuenta también los falsos positivos.</p>
+      <p class="src">Fuentes: Gigerenzer y colegas, <a href="https://www.stat.berkeley.edu/~aldous/157/Papers/health_stats.pdf">«Helping Doctors and Patients Make Sense of Health Statistics»</a>, Psychological Science in the Public Interest (2007); APS Observer, <a href="https://www.psychologicalscience.org/observer/helping-physicians-understand-screening-tests-will-improve-health-care">«Helping physicians understand screening tests will improve health care»</a>; Scientific American, <a href="https://www.scientificamerican.com/article/knowing-your-chances/">«Knowing Your Chances»</a>; Gigerenzer, <a href="https://abstracts.cochrane.org/2008-freiburg/helping-doctors-understand-screening-tests">«Helping doctors to understand screening tests»</a>, Coloquio Cochrane de Friburgo (2008), con médicos alemanes.</p>
+    </div>
+
+    <div class="paso locked" data-after="f-positivos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>La alarma del trompo</h3>
+      <p class="body">Don Juan instaló un sensor que avisa si un trompo de pastor se está quemando. Se quema 1 de cada 100. El sensor detecta 95 % de los que se queman, pero también suena con 10 % de los que están bien. Suena la alarma. ¿Qué le recomiendas?</p>
+      <div class="mc" data-mc="g2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="positivos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+
+  <!-- ============ 2 · TN Y FN ============ -->
+  <article class="concepto" id="negativos" aria-labelledby="t-neg">
+    <div class="escena" data-escena="aeropuerto" data-modo="antes" data-alt="Un filtro de seguridad de aeropuerto en 2015: maletas pasan por la banda y el arco detector, casi todas con una palomita verde"></div>
+    <div class="c-head">
+      <p class="eyebrow">2 de 2 · Después de la clase 16</p>
+      <h2 id="t-neg">El examen secreto del aeropuerto</h2>
+      <p class="caso">Estados Unidos, 2015</p>
+      <div class="chips"><span class="chip lime">TN y FN</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿cómo lo verifico?</span></div>
+    </div>
+
+    <div class="paso gancho">
+      <p class="paso-tag"><i>1</i>Gancho</p>
+      <div class="body">
+        <p>La <b>TSA</b>, la agencia de seguridad del transporte de Estados Unidos, revisa a cientos de millones de pasajeros al año en los filtros de los aeropuertos. En enero de 2015 anuncia un récord: encontró <b>2,212 armas de fuego</b> en equipaje de mano durante 2014, 22 % más que el año anterior.</p>
+        <p>Mientras tanto, la oficina del inspector general del Departamento de Seguridad Nacional manda a un «equipo rojo»: agentes que intentan pasar armas y explosivos falsos por los filtros, sin avisar. El secretario <b>Jeh Johnson</b> espera el resultado.</p>
+      </div>
+    </div>
+
+    <div class="paso">
+      <p class="paso-tag"><i>2</i>Apuesta</p>
+      <h3>Casi todos los pasajeros son inofensivos y el filtro los deja pasar. ¿Qué tan bien detecta lo peligroso?</h3>
+      <div class="mc" data-mc="a1"></div>
+    </div>
+
+    <div class="paso locked" data-after="a1">
+      <p class="paso-tag"><i>3</i>Pistas</p>
+      <h3>Lo que se sabía del filtro</h3>
+      <ol class="pistas">
+        <li>Casi todos los pasajeros revisados son inofensivos: los aciertos con ellos se cuentan por millones.</li>
+        <li>El récord de 2014: 2,212 armas de fuego encontradas, 83 % de ellas cargadas.</li>
+        <li>En las pruebas encubiertas, quien carga el objeto sabe que lo trae: cada intento es una amenaza segura.</li>
+      </ol>
+      <p class="body">Pista 4: un aeropuerto simulado con 10,000 pasajeros, de los que 10 traen algo peligroso. Compara dos detectores.</p>
+      <div class="viz">
+        <div class="seg" role="group" aria-label="Detector">
+          <button type="button" data-ad="normal" aria-pressed="true">Detector A</button>
+          <button type="button" data-ad="nunca" aria-pressed="false">Detector que nunca suena</button>
+        </div>
+        <div class="cinta" id="a-cinta" aria-label="Muestra de 40 maletas"></div>
+        <p class="mini">Muestra de 40 maletas. Borde amarillo: sonó la alarma. Rojo: traía algo peligroso.</p>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" id="a-revisar">Revisar 10,000 pasajeros</button></div>
+        <div class="stats">
+          <div class="stat"><small>Exactitud</small><span class="big" id="a-exac">—</span></div>
+          <div class="stat"><small>Halladas</small><span class="big" id="a-hall">—</span></div>
+        </div>
+        <span class="simu">Simulación: el detector A encuentra 30 % de las amenazas y suena con 2 % de los inofensivos.</span>
+      </div>
+    </div>
+
+    <div class="paso friccion locked" data-after="a1">
+      <p class="paso-tag"><i>4</i>Fricción</p>
+      <h3>El detector que nunca suena gana en exactitud</h3>
+      <div class="body">
+        <p>Un detector apagado acierta con 9,990 de 10,000 pasajeros: 99.9 %. Todos sus aciertos son verdaderos negativos, y deja pasar las 10 amenazas.</p>
+        <p>Y en un aeropuerto real nadie avisa qué maleta trae algo: las amenazas que se escapan no aparecen en ninguna estadística. Las armas encontradas sí.</p>
+      </div>
+    </div>
+
+    <div class="paso herramienta locked" data-after="a1">
+      <p class="paso-tag"><i>5</i>Herramienta</p>
+      <h3>TN y FN</h3>
+      <div class="body">
+        <p>Del lado de los negativos de la matriz hay dos celdas: <b>TN</b> (verdadero negativo: dijo «no» y era no) y <b>FN</b> (falso negativo: dijo «no» y era sí). Cuando casi todo es negativo, los TN se comen la <b>exactitud</b>. Para ver los FN mira la <b>sensibilidad</b>, TP ÷ (TP + FN), y para medirla necesitas casos positivos que sepas que están ahí.</p>
+        <p>Mueve los controles de este filtro simulado y mira qué pasa con la exactitud cuando la sensibilidad se desploma.</p>
+      </div>
+      <div class="viz">
+        <label class="slider">Amenazas por cada 10,000 pasajeros: <output id="a-aout">10</output><input type="range" id="a-am" min="1" max="200" step="1" value="10"></label>
+        <label class="slider">Amenazas que detecta: <output id="a-sout">50 %</output><input type="range" id="a-sens" min="0" max="100" step="1" value="50"></label>
+        <label class="slider">Inofensivos que hacen sonar la alarma: <output id="a-fout">2 %</output><input type="range" id="a-fpr" min="0" max="10" step="0.5" value="2"></label>
+        <div class="matriz" id="a-matriz"></div>
+        <div class="stats">
+          <div class="stat"><small>Exactitud</small><span class="big" id="a-ex2">—</span></div>
+          <div class="stat"><small>Sensibilidad</small><span class="big" id="a-se2">—</span></div>
+          <div class="stat"><small>Especificidad</small><span class="big" id="a-sp2">—</span></div>
+        </div>
+        <span class="simu">Simulación: 10,000 pasajeros de un filtro inventado.</span>
+      </div>
+<pre><span class="c"># Delegas el reporte; tú verificas que no venga solo la exactitud.</span>
+from sklearn.metrics import classification_report
+print(classification_report(y_real, y_pred))   <span class="c"># mira recall (sensibilidad) de la clase rara</span>
+print("FN:", ((y_real == 1) &amp; (y_pred == 0)).sum())</pre>
+      <details class="terms"><summary>Términos técnicos</summary><dl>
+        <dt>TN y FN</dt><dd>Verdadero negativo: la prueba dice «no» y es no. Falso negativo: dice «no» y es sí: el caso que se escapa.</dd>
+        <dt>Exactitud</dt><dd>(TP + TN) ÷ total. Engaña cuando una clase es rarísima: decir siempre «no» da una exactitud altísima.</dd>
+        <dt>Sensibilidad (recall)</dt><dd>TP ÷ (TP + FN): de los positivos reales, cuántos detectas.</dd>
+        <dt>Especificidad</dt><dd>TN ÷ (TN + FP): de los negativos reales, cuántos dejas pasar sin alarma.</dd>
+        <dt>Equipo rojo</dt><dd>Grupo que ataca a propósito un sistema para medir sus fallas, con positivos conocidos.</dd>
+      </dl></details>
+    </div>
+
+    <div class="paso firma-p locked" data-after="a1" data-firma-paso="negativos" data-apuesta="a1">
+      <p class="paso-tag"><i>6</i>Firma</p>
+      <h3>Eres el secretario. ¿Con qué número decides si los filtros funcionan?</h3>
+      <div class="seg" role="group" aria-label="Tu decisión">
+        <button type="button" data-dec aria-pressed="false">Las armas encontradas: récord en 2014</button>
+        <button type="button" data-dec aria-pressed="false">Las pruebas del equipo rojo</button>
+        <button type="button" data-dec aria-pressed="false">La exactitud con todos los pasajeros</button>
+      </div>
+      <div class="firma"><label>Tu criterio en una frase (opcional)<input maxlength="160" placeholder="Para saber qué se escapa…"></label></div>
+      <div class="row"><button class="btn" type="button" data-firmar disabled>Firmar</button></div>
+    </div>
+
+    <div class="paso revela locked" data-after="f-negativos">
+      <p class="paso-tag"><i>7</i>Revelación</p>
+      <h3>67 de 70</h3>
+      <div class="escena" data-escena="aeropuerto" data-modo="despues" data-alt="El mismo filtro: las maletas del equipo rojo pasan una tras otra sin alarma y el marcador llega a 67 de 70"></div>
+      <div class="body">
+        <p>Tu decisión: <b data-eco-dec="negativos">—</b>. El 1 de junio de 2015, ABC News reveló que en las pruebas encubiertas los filtros fallaron en <b>67 de 70</b>: los agentes pasaron armas o explosivos falsos sin ser detectados. En un caso, un agente con un explosivo falso pegado a la espalda hizo sonar el detector de metales, lo revisaron a mano… y no se lo encontraron.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Pruebas</small><span class="big" data-hud="70">—</span></div>
+        <div class="stat"><small>Falsos negativos</small><span class="big" data-hud="67">—</span></div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p>Johnson no confirmó las cifras porque los resultados eran clasificados, pero dijo que el departamento los tomaba «muy en serio»: el 1 de junio reasignó al administrador interino de la TSA, Melvin Carraway, y ordenó volver a entrenar a todos los agentes de revisión y cambiar procedimientos.</p>
+      </div>
+      <p class="aclara"><b>La pista engañosa (2).</b> 2,212 armas encontradas son verdaderos positivos. No dicen cuántas pasaron: los falsos negativos no se ven sin pruebas con amenazas conocidas, como las del equipo rojo.</p>
+      <p class="veredicto" data-veredicto="a1"></p>
+      <p class="veredicto" data-eco-frase="negativos"></p>
+      <div class="puente"><span aria-hidden="true">↺</span><span><b>Conéctalo con la clase 16.</b> Si la clase positiva es rara, no reportes la exactitud sola: pon la matriz completa y la sensibilidad. Y pregunta cómo se midieron los FN.</span></div>
+      <p class="frase">Una montaña de verdaderos negativos puede esconder casi todos los falsos negativos.</p>
+      <p class="src">Fuentes: NPR, <a href="https://www.npr.org/sections/thetwo-way/2015/06/02/411423341/head-of-tsa-reassigned-after-tests-reveal-security-failures">«Head Of TSA Reassigned After Tests Reveal Security Failures»</a> (2 jun 2015); CSO Online, <a href="https://www.csoonline.com/article/2929828/big-fat-fail-tsa-unable-to-find-red-teams-fake-bombs-and-weapons-67-of-70-times.html">«Big fat fail: TSA unable to find red team's fake bombs and weapons 67 of 70 times»</a>; TIME, <a href="https://time.com/3680751/tsa-seized-record-guns">nota sobre el récord de armas de 2014</a> (enero de 2015).</p>
+    </div>
+
+    <div class="paso locked" data-after="f-negativos">
+      <p class="paso-tag"><i>8</i>Taquería</p>
+      <h3>El checador de órdenes</h3>
+      <p class="body">Antes de que salga cada orden para llevar, Beto revisa que lleve todo. En un mes revisó 3,000 órdenes y solo marcó 5 como incompletas. Dice que su revisión tiene 99.8 % de exactitud. ¿Cómo sabe Don Juan si de verdad funciona?</p>
+      <div class="mc" data-mc="a2"></div>
+      <div class="row"><button class="btn" type="button" data-terminar="negativos" disabled>Terminar · +15 bits</button></div>
+    </div>
+  </article>
+</main>
+<footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 7 · Matriz de confusión</footer>
+
+<script src="arcade.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pct = (x, d = 1) => (x * 100).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const fmt = (n) => Math.round(n).toLocaleString("es-MX");
+  const num = (x, d = 1) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const REDUCIR = window.REDUCIR;
+  const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const erf = (x) => { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const LETRA = "ABCDE";
+
+
+  // ---------- opción múltiple ----------
+  // Las que terminan en 1 son apuestas: se registran sin corregir y se revisan en la revelación.
+  // Las que terminan en 2 son la taquería: se califican al momento y habilitan «Terminar».
+  const REGISTRADA = "Se revisa en la revelación, después de que firmes.";
+  const MC = {
+    g1: { a: 2, opts: [
+      "Unas 9: la prueba detecta 90 %",
+      "Unas 8: 90 % menos el 9 % de falsas alarmas",
+      "Una: hay muchas más sanas que enfermas",
+      "Las que diga el pasante que «ya lo googleó»" ],
+      fb: [REGISTRADA, REGISTRADA, REGISTRADA, "El pasante abrió 14 pestañas y cerró la buena. " + REGISTRADA] },
+    g2: { a: 0, opts: [
+      "Revisar el trompo: casi todas las alarmas serán falsas",
+      "Tirar la carne: el sensor detecta 95 % de las quemas",
+      "Desconectar el sensor: suena demasiado para servir",
+      "Preguntar en el grupo quién prendió la alarma" ],
+      fb: ["Eso. De 1,000 trompos, 10 se queman y el sensor avisa en unos 9 o 10 (TP); de los 990 buenos, suena en unos 99 (FP). Solo 1 de cada 11 alarmas es de verdad.", "El 95 % habla de los trompos que sí se queman. De las alarmas, casi 10 de cada 11 son FP.", "Detecta casi todos los que se queman: sirve para avisar que hay que revisar, no para tirar la carne sin ver.", "Respondieron 14 personas con «yo no fui». El trompo sigue sin revisarse."] },
+    a1: { a: 3, opts: [
+      "Muy bien: acierta con casi todos los pasajeros",
+      "Muy bien: este año encontró un récord de armas",
+      "Como el detector de humo: solo con pan tostado",
+      "Mucho peor de lo que dicen sus aciertos" ],
+      fb: [REGISTRADA, REGISTRADA, "El pan tostado quedó a salvo. " + REGISTRADA, REGISTRADA] },
+    a2: { a: 1, opts: [
+      "Con su exactitud: 99.8 % ya es casi perfecto",
+      "Colar órdenes incompletas y contar cuántas detecta",
+      "Por las 5 que marcó: si son pocas, todo va bien",
+      "Pedirle a Beto un informe ejecutivo de su revisión" ],
+      fb: ["Si casi todas las órdenes van completas, decir siempre «bien» ya da 99.8 %. Esa exactitud son puros TN.", "Eso. Con órdenes incompletas conocidas, como el equipo rojo, mides los FN: cuántas se le escapan.", "Las 5 marcadas son sus positivos. Las incompletas que dejó pasar no aparecen en ningún lado.", "El informe salió de tres páginas y con portada. Sigue sin medirse qué se le escapa."] },
+  };
+
+  const desbloqueados = new Set();
+  function pintarMC(id) {
+    const caja = $(`[data-mc="${id}"]`), d = MC[id];
+    d.opts.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.textContent = `${LETRA[i]}. ${t}`;
+      b.onclick = () => elegir(id, i);
+      caja.appendChild(b);
+    });
+    const fb = document.createElement("p"); fb.className = "fb"; fb.hidden = true; fb.setAttribute("aria-live", "polite"); caja.after(fb); d.fbEl = fb;
+  }
+  function elegir(id, i) {
+    const d = MC[id], caja = $(`[data-mc="${id}"]`);
+    if (caja.classList.contains("graded") || caja.classList.contains("cerrada")) return;
+    $$("button", caja).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    d.elegida = i;
+    if (/1$/.test(id)) {
+      d.fbEl.hidden = false; d.fbEl.className = "fb"; d.fbEl.innerHTML = `<b>Apuesta registrada.</b>${d.fb[i]}`;
+      desbloquear(id);
+    } else {
+      caja.classList.add("graded");
+      $$("button", caja).forEach((b, k) => { b.classList.toggle("ok", k === d.a); b.classList.toggle("bad", k === i && k !== d.a); });
+      const bien = i === d.a;
+      d.fbEl.hidden = false; d.fbEl.className = "fb " + (bien ? "ok" : "bad");
+      d.fbEl.innerHTML = `<b>${bien ? "Eso." : "No del todo."}</b>${d.fb[i]}`;
+      const fin = caja.closest(".paso").querySelector("[data-terminar]"); if (fin) fin.disabled = false;
+    }
+  }
+  function desbloquear(clave) {
+    if (desbloqueados.has(clave)) return;
+    desbloqueados.add(clave);
+    $$(`[data-after="${clave}"]`).forEach((p) => {
+      const c = $(".cover", p); const fondo = getComputedStyle(p).backgroundColor;
+      p.classList.remove("locked"); p.removeAttribute("aria-hidden"); p.removeAttribute("inert");
+      if (c) c.remove();
+      mosaico(p, fondo && fondo !== "rgba(0, 0, 0, 0)" ? fondo : "#ffffff");
+      // cifras de la revelación: ruedan en el odómetro al destaparse
+      $$("[data-hud]", p).forEach((el, k) => setTimeout(() => hud(el, el.dataset.hud), REDUCIR ? 0 : 450 + k * 250));
+    });
+  }
+  $$("[data-after]").forEach((p) => {
+    const c = document.createElement("div"); c.className = "cover";
+    c.textContent = p.dataset.after.startsWith("f-") ? "Primero firma tu decisión" : "Primero registra tu apuesta";
+    p.appendChild(c); p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", "");
+  });
+  Object.keys(MC).forEach(pintarMC);
+
+  // ---------- firma: decide, firma y destapa la revelación ----------
+  $$("[data-firma-paso]").forEach((paso) => {
+    const id = paso.dataset.firmaPaso, ap = paso.dataset.apuesta;
+    const btns = $$("[data-dec]", paso), go = $("[data-firmar]", paso), inp = $("input", paso);
+    let dec = null;
+    btns.forEach((b) => (b.onclick = () => { dec = b.textContent; btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); go.disabled = false; }));
+    go.onclick = () => {
+      if (!dec) return;
+      btns.forEach((x) => (x.disabled = true)); inp.disabled = true; go.disabled = true; go.textContent = "Firmado ✓";
+      $(`[data-mc="${ap}"]`).classList.add("cerrada");
+      $$(`[data-eco-dec="${id}"]`).forEach((e) => (e.textContent = dec));
+      const f = inp.value.trim();
+      $$(`[data-eco-frase="${id}"]`).forEach((e) => (e.textContent = f ? `Tu criterio firmado: «${f}».` : ""));
+      const d = MC[ap], mejor = `${LETRA[d.a]}. ${d.opts[d.a]}`;
+      $$(`[data-veredicto="${ap}"]`).forEach((e) => {
+        const tuya = d.elegida == null ? "" : `${LETRA[d.elegida]}. ${d.opts[d.elegida]}`;
+        e.textContent = `Tu apuesta: «${tuya}». La que resiste las pistas: «${mejor}».` + (d.elegida === d.a ? " Le atinaste." : "");
+      });
+      desbloquear("f-" + id);
+      const rev = $(`[data-after="f-${id}"]`);
+      if (rev && rev.scrollIntoView) setTimeout(() => rev.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth", block: "start" }), REDUCIR ? 0 : 450);
+    };
+  });
+
+  const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const COL = { tp: "#c8f36a", fn: "#e04b3a", fp: "#f4a63b", tn: "#5b6fa8" };
+  const NOMBRE = { tp: "TP · verdadero positivo", fp: "FP · falso positivo", fn: "FN · falso negativo", tn: "TN · verdadero negativo" };
+  // Nube de 1,000 puntos en un canvas de 40 x 25; «foco» atenúa lo que no está en las celdas elegidas.
+  function nube(cv, cats, foco) {
+    const x = cv.getContext("2d"); x.fillStyle = "#0e0d22"; x.fillRect(0, 0, cv.width, cv.height);
+    cats.forEach((c, i) => { x.globalAlpha = !foco || foco.includes(c) ? 1 : 0.12; x.fillStyle = COL[c]; x.fillRect((i % 40) * 10 + 1.5, Math.floor(i / 40) * 10 + 1.5, 7, 7); });
+    x.globalAlpha = 1;
+  }
+  // Matriz de 2 x 2: filas = lo que dice la prueba, columnas = la realidad.
+  function matriz(caja, n, etq, alElegir) {
+    caja.setAttribute("aria-label", `Matriz de confusión: filas, lo que dice ${etq[2]}; columnas, la realidad`);
+    caja.innerHTML = `<span class="mx-y">${etq[3]} ↓</span><span class="mx-x">Realidad</span><span class="h">${etq[0]}</span><span class="h">${etq[1]}</span>` +
+      `<span class="v">Positivo</span>${celda("tp", n.tp)}${celda("fp", n.fp)}<span class="v">Negativo</span>${celda("fn", n.fn)}${celda("tn", n.tn)}`;
+    if (alElegir) $$(".celda", caja).forEach((b) => (b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; $$(".celda", caja).forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", String(on)); alElegir(on ? b.dataset.c : null); }));
+  }
+  const celda = (c, v) => `<button type="button" class="celda ${c}" data-c="${c}" aria-pressed="false" aria-label="${NOMBRE[c]}: ${fmt(v)}"><span class="k">${c.toUpperCase()}</span><b>${fmt(v)}</b><small>${c === "tp" || c === "tn" ? "✓ acierto" : "✗ error"}</small></button>`;
+
+  // ---------- 1 · TP y FP ----------
+  // Pista 4: prueba inventada (2 % enfermos, detecta 80 %, 10 % de falsos positivos).
+  let catP = null, verP = "todas";
+  const pintarPista = () => { if (catP) nube($("#g-pista"), catP, verP === "pos" ? ["tp", "fp"] : null); };
+  $("#g-hacer").onclick = () => {
+    catP = Array.from({ length: 1000 }, () => { const s = Math.random() < 0.02; const p = s ? Math.random() < 0.8 : Math.random() < 0.1; return s ? (p ? "tp" : "fn") : (p ? "fp" : "tn"); });
+    pintarPista();
+    const tp = catP.filter((c) => c === "tp").length, fp = catP.filter((c) => c === "fp").length;
+    hud($("#g-pos"), fmt(tp + fp)); hud($("#g-tp"), fmt(tp));
+  };
+  $$("[data-gv]").forEach((b) => (b.onclick = () => { verP = b.dataset.gv; $$("[data-gv]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarPista(); }));
+  nube($("#g-pista"), Array(1000).fill("tn"), ["ninguna"]);
+
+  // Herramienta: matriz con controles
+  const rango = barajar([...Array(1000).keys()]);
+  let focoG = null;
+  function herrG() {
+    const prev = +$("#g-prev").value / 100, sens = +$("#g-sens").value / 100, fpr = +$("#g-fpr").value / 100;
+    $("#g-pout").textContent = `${num(prev * 100, prev * 100 % 1 ? 1 : 0)} %`; $("#g-sout").textContent = `${Math.round(sens * 100)} %`; $("#g-fout").textContent = `${num(fpr * 100, fpr * 100 % 1 ? 1 : 0)} %`;
+    const enf = Math.round(1000 * prev), tp = Math.round(enf * sens), fn = enf - tp, fp = Math.round((1000 - enf) * fpr), tn = 1000 - enf - fp;
+    const n = { tp, fn, fp, tn };
+    matriz($("#g-matriz"), n, ["Enfermo", "Sano", "la prueba", "Prueba"], (c) => { focoG = c ? [c] : null; herrG(); });
+    if (focoG) $$(`#g-matriz .celda.${focoG[0]}`).forEach((b) => b.setAttribute("aria-pressed", "true"));
+    const cats = new Array(1000); let k = 0;
+    [["tp", tp], ["fn", fn], ["fp", fp], ["tn", tn]].forEach(([c, m]) => { for (let i = 0; i < m; i++) cats[rango[k++]] = c; });
+    nube($("#g-nube"), cats, focoG);
+    const prec = tp + fp ? tp / (tp + fp) : 0;
+    hud($("#g-prec"), pct(prec, 0)); hud($("#g-diez"), `${num(prec * 10, 1)} de 10`);
+  }
+  ["#g-prev", "#g-sens", "#g-fpr"].forEach((s) => $(s).addEventListener("input", herrG));
+  herrG();
+
+  // ---------- 2 · TN y FN ----------
+  // Pista 4: aeropuerto simulado de 10,000 pasajeros con 10 amenazas.
+  let det = "normal";
+  const cinta = $("#a-cinta");
+  function armarCinta() {
+    const am = new Set(barajar([...Array(40).keys()]).slice(0, 2));
+    cinta.innerHTML = Array.from({ length: 40 }, (_, i) => `<button type="button" class="maleta${am.has(i) ? " amenaza" : ""}" data-c="${am.has(i) ? "!" : ""}" aria-label="Maleta ${i + 1}"></button>`).join("");
+  }
+  $$("[data-ad]").forEach((b) => (b.onclick = () => { det = b.dataset.ad; $$("[data-ad]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); armarCinta(); ["#a-exac", "#a-hall"].forEach((s) => { $(s).textContent = "—"; delete $(s).dataset.v; }); }));
+  $("#a-revisar").onclick = () => {
+    const sens = det === "normal" ? 0.3 : 0, fpr = det === "normal" ? 0.02 : 0;
+    let tp = 0, tn = 0; for (let i = 0; i < 10000; i++) { const a = i < 10, s = Math.random() < (a ? sens : fpr); if (a && s) tp++; if (!a && !s) tn++; }
+    hud($("#a-exac"), pct((tp + tn) / 10000, 2)); hud($("#a-hall"), `${tp} de 10`);
+    $$(".maleta", cinta).forEach((m, i) => {
+      const a = m.classList.contains("amenaza"), s = Math.random() < (a ? sens : fpr);
+      m.classList.toggle("alarma", s); m.classList.add("visto");
+      m.setAttribute("aria-label", `Maleta ${i + 1}: ${a ? "traía algo peligroso" : "inofensiva"}, ${s ? "sonó la alarma" : "pasó sin alarma"}`);
+      if (!REDUCIR && m.animate) m.animate([{ transform: "translateX(-8px)", opacity: 0.3 }, { transform: "none", opacity: 1 }], { duration: 260, delay: i * 18, easing: "steps(4,end)", fill: "backwards" });
+    });
+  };
+  armarCinta();
+
+  // Herramienta: la exactitud cuando casi todo es negativo
+  function herrA() {
+    const am = +$("#a-am").value, sens = +$("#a-sens").value / 100, fpr = +$("#a-fpr").value / 100;
+    $("#a-aout").textContent = am; $("#a-sout").textContent = `${Math.round(sens * 100)} %`; $("#a-fout").textContent = `${num(fpr * 100, fpr * 100 % 1 ? 1 : 0)} %`;
+    const tp = Math.round(am * sens), fn = am - tp, fp = Math.round((10000 - am) * fpr), tn = 10000 - am - fp;
+    matriz($("#a-matriz"), { tp, fn, fp, tn }, ["Amenaza", "Inofensivo", "el filtro", "Filtro"]);
+    hud($("#a-ex2"), pct((tp + tn) / 10000, 1)); hud($("#a-se2"), pct(am ? tp / am : 0, 0)); hud($("#a-sp2"), pct(tn / (10000 - am), 1));
+  }
+  ["#a-am", "#a-sens", "#a-fpr"].forEach((s) => $(s).addEventListener("input", herrA));
+  herrA();
+
+  // ---------- avance ----------
+  const terminados = new Set(), TOTAL = $$("[data-terminar]").length;
+  $$("[data-terminar]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    b.textContent = "Terminado ✓"; b.disabled = true;
+    const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
+    $("#avance").textContent = `${terminados.size} de ${TOTAL}`; $("#barra").style.width = (terminados.size / TOTAL * 100) + "%";
+  }));
+
+})();
+</script>
+<script>
+/* ===== separador de casos: portada, cierre e indicador (reutilizable) =====
+   Requiere: <header class="top">, cada caso como <article class="concepto" id="…"> con
+   .c-head h2 (título), .c-head .chip.lime (concepto), .frase (idea clave) y [data-terminar]. */
+(() => {
+  const arts = [...document.querySelectorAll("article.concepto")], N = arts.length; if (!N) return;
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = document.createElement("nav"); nav.className = "casos-nav"; nav.setAttribute("aria-label", "Casos de esta lección");
+  nav.innerHTML = '<div class="wrap"><span class="lbl">CASOS</span><ol></ol><span class="tit"></span></div>';
+  const ol = nav.querySelector("ol"), lbl = nav.querySelector(".lbl"), tit = nav.querySelector(".tit");
+  document.querySelector(".top").appendChild(nav);
+  const casos = arts.map((art, i) => {
+    const h2 = art.querySelector(".c-head h2"), titulo = h2.textContent.trim();
+    const chip = art.querySelector(".c-head .chip.lime"), concepto = chip ? chip.textContent.trim() : "";
+    const p = document.createElement("header"); p.className = "caso-portada"; p.id = "caso-" + art.id;
+    p.innerHTML = `<p class="num">CASO ${i + 1} DE ${N}</p><div class="cuadros" aria-hidden="true">${arts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><p class="concepto-n"></p>`;
+    p.querySelector(".concepto-n").textContent = concepto;
+    p.appendChild(h2); art.prepend(p);
+    const eb = art.querySelector(".c-head .eyebrow"); if (eb) eb.textContent = eb.textContent.replace(/^\s*\d+\s+de\s+\d+\s*·\s*/, "");
+    const c = document.createElement("aside"); c.className = "caso-cierre"; c.setAttribute("aria-label", `Fin del caso ${i + 1}`);
+    c.innerHTML = `<p class="lbl">FIN DEL CASO ${i + 1} DE ${N}</p><p class="idea pend">La idea clave aparece cuando termines la taquería.</p><div class="row"></div>`;
+    const a = document.createElement("a"); a.className = "btn";
+    if (arts[i + 1]) { a.href = "#caso-" + arts[i + 1].id; a.textContent = `Siguiente caso: ${i + 2} de ${N} →`; }
+    else { a.href = "#"; a.textContent = "Volver al inicio ↑"; a.onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" }); }; }
+    c.querySelector(".row").appendChild(a); art.after(c);
+    const li = document.createElement("li"), n = document.createElement("a");
+    n.href = "#caso-" + art.id; n.textContent = i + 1; n.setAttribute("aria-label", `Caso ${i + 1}: ${titulo}`);
+    li.appendChild(n); ol.appendChild(li);
+    return { art, titulo, cierre: c, nav: n, frase: (art.querySelector(".frase") || {}).textContent || "" };
+  });
+  let actual = -2;
+  const marcar = () => {
+    const lim = nav.getBoundingClientRect().bottom + 24; let k = -1;
+    casos.forEach((c, i) => { if (c.art.getBoundingClientRect().top <= lim) k = i; });
+    if (k === actual) return; actual = k;
+    casos.forEach((c, i) => { c.nav.classList.toggle("actual", i === k); if (i === k) c.nav.setAttribute("aria-current", "step"); else c.nav.removeAttribute("aria-current"); });
+    lbl.textContent = k < 0 ? "CASOS" : `CASO ${k + 1}/${N}`; tit.textContent = k < 0 ? "" : casos[k].titulo;
+  };
+  let pend = false; addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; marcar(); }); } }, { passive: true });
+  addEventListener("resize", marcar); marcar();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-terminar]"); if (!b) return;
+    const c = casos.find((x) => x.art.contains(b)); if (!c || c.cierre.classList.contains("cerrado")) return;
+    c.cierre.classList.add("cerrado"); c.nav.classList.add("hecho");
+    c.cierre.querySelector(".lbl").textContent = `CASO CERRADO · ${casos.indexOf(c) + 1} DE ${N}`;
+    const idea = c.cierre.querySelector(".idea"); idea.classList.remove("pend"); idea.textContent = c.frase.trim();
+  });
+})();
+</script>
+</body>
+</html>
