@@ -26,6 +26,17 @@ HERRAMIENTA = {"1-1": ("faltantes", ["sesgo de supervivencia", "sesgo de sobrevi
                                   "extrapolar", "extrapolacion"]),
                "2-4": ("acumulado", ["suma acumulada", "grafico de control", "cusum", "observado menos esperado",
                                      "control estadistico", "linea de alarma"]),
+               "3-1": ("explicaciones", ["independencia", "probabilidad conjunta", "probabilidad condicional",
+                                         "razon de verosimilitud", "falacia del fiscal"]),
+               "3-3": ("nada", ["bayes", "actualizacion bayesiana", "probabilidad posterior", "probabilidad previa",
+                                "renormalizar", "a posteriori"]),
+               "3-9": ("arena", ["periodo de retorno", "periodos de retorno", "evento de cola", "eventos de cola", "extrapolar"]),
+               "6-2": ("grupos", ["confusor", "variable de confusion", "sesgo de la usuaria sana", "usuaria sana", "usuario sano",
+                                  "ensayo aleatorizado", "aleatorizado", "aleatorizacion"]),
+               "6-3": ("vecino", ["diferencias en diferencias", "diferencia en diferencias", "grupo de control", "contrafactual",
+                                  "experimento natural", "tendencias paralelas"]),
+               "4-9": ("corte", ["regresion discontinua", "discontinuidad", "comparar justo alrededor del corte",
+                                 "prueba placebo", "placebo"]),
                "13-11": ("kilos", ["factor de conversion", "factores de conversion", "validar rangos", "validar el rango",
                                    "validacion de rangos", "analisis dimensional", "unidades de medida"])}
 # Ids de secciones y de retos, en orden, tal como están registrados en la base del curso.
@@ -47,6 +58,23 @@ RECORRIDO = {"1-1": (["preparacion", "apuesta", "registro", "asistente", "faltan
                      ["reto_grafica_patron", "reto_vuelos_calidos", "reto_fuera_de_rango", "reto_error_sin_ceros"]),
              "2-4": (["preparacion", "apuesta", "esperado", "asistente", "acumulado", "firma", "revelacion", "cierre"],
                      ["reto_esperado_1984", "reto_error_reporte", "reto_acumulado_1985"]),
+             "3-1": (["preparacion", "apuesta", "cuenta", "segunda", "explicaciones", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_cada_cuantos_anios", "reto_segunda_muerte", "reto_dos_explicaciones", "reto_error_informe"]),
+             "3-3": (["preparacion", "apuesta", "mapa", "nada", "asistente", "balizas", "firma", "revelacion",
+                      "laboratorio", "cierre"],
+                     ["reto_mapa_centro", "reto_centro_actualizado", "reto_error_no_reparte", "reto_dos_balizas",
+                      "reto_taqueria_cocina"]),
+             "3-9": (["preparacion", "apuesta", "registro", "arena", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_lo_mas_alto", "reto_registro_400", "reto_ausencia", "reto_error_suma"]),
+             "6-2": (["preparacion", "apuesta", "resultados", "grupos", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_eventos_por_mil", "reto_fumadoras_puntos", "reto_ensayo_diferencia", "reto_por_que_difieren",
+                      "reto_error_columnas"]),
+             "6-3": (["preparacion", "apuesta", "antes_despues", "vecino", "asistente", "supuesto", "firma", "revelacion",
+                      "laboratorio", "cierre"],
+                     ["reto_cambio_nj", "reto_que_falta", "reto_cambio_pa", "reto_efecto", "reto_error_signo", "reto_dentro_nj",
+                      "reto_taqueria_sucursal"]),
+             "4-9": (["preparacion", "apuesta", "corte", "asistente", "placas", "firma", "revelacion", "cierre"],
+                     ["reto_ventana_cuatro", "reto_corte_falso", "reto_error_anios_enteros", "reto_que_mide_placas"]),
              "13-11": (["preparacion", "apuesta", "cuentas", "asistente", "kilos", "firma", "revelacion", "cierre"],
                        ["reto_litros_total", "reto_error_factor", "reto_kilos_reales"])}
 
@@ -253,3 +281,116 @@ def test_mi_avance_no_manda_a_colab_los_casos_de_la_pagina() -> None:
         assert '"%s"' % caso not in cuadernos, "El caso %s se resuelve en la página: no va en CUADERNOS" % caso
     # La intro va antes que el caso en cada tarjeta.
     assert js.index('"Ver la intro (1 min)"') < js.index('"Resolver el caso"') < js.index('"Abrir en Colab"')
+
+
+def _datos_js(carpeta: str) -> dict:
+    texto = (ROOT / f"site/casos/{carpeta}/datos.js").read_text(encoding="utf-8")
+    return json.loads(texto[texto.index("=") + 1: texto.rindex(";")])
+
+
+def test_clark_usa_las_cifras_reales() -> None:
+    import csv
+    d = _datos_js("3-1")
+    with (ROOT / "casos/data/sally-clark/cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    for k, v in d["cifras"].items():
+        assert float(v) == float(cifras[k]), k
+    caso = (ROOT / "site/casos/3-1/caso-escenas.js").read_text(encoding="utf-8")
+    texto = (ROOT / "site/casos/3-1/datos.js").read_text(encoding="utf-8")
+    for prohibido in ("104.3", "7.3"):
+        assert prohibido not in caso + texto, prohibido
+
+
+def test_af447_usa_los_datos() -> None:
+    import csv
+    texto = (ROOT / "site/casos/3-3/datos.js").read_text(encoding="utf-8")
+    d = _datos_js("3-3")
+    base = ROOT / "casos/data/af447-busqueda"
+    with (base / "mapa.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert [c["celda"] for c in d["celdas"]] == [r["celda"] for r in filas]
+    for c, r in zip(d["celdas"], filas):
+        for k in ("previo", "uniforme", "normal", "deriva"):
+            assert c[k] == float(r[k + "_pct"]), (r["celda"], k)
+        for k in ("acustica", "sonar_2009", "sonar_2010"):
+            assert c[k] == int(r[k]), (r["celda"], k)
+    assert round(sum(c["previo"] for c in d["celdas"]), 6) == 100
+    params = json.loads((base / "parametros.json").read_text(encoding="utf-8"))
+    assert d["pd"] == {b["id"]: b["pd"] for b in params["busquedas"]}
+    assert d["pesos"] == {k: params["previo"][k]["peso"] for k in ("uniforme", "normal", "deriva")}
+    for b in params["busquedas"]:
+        assert sorted(c["celda"] for c in d["celdas"] if c[b["id"]]) == sorted(b["celdas"]), b["id"]
+    caso = (ROOT / "site/casos/3-3/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("63.8", "8.18", "92.2", "92.16"):
+        assert prohibido not in caso + texto, prohibido
+    assert not re.search(r"(?<![\d.])8\.2(?![\d])", caso + texto)
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/3-3/escenas.js").read_text(encoding="utf-8")
+
+
+def test_fukushima_usa_las_cifras_reales() -> None:
+    import csv
+    datos = (ROOT / "site/casos/3-9/datos.js").read_text(encoding="utf-8")
+    cifras = _datos_js("3-9")
+    with (ROOT / "casos/data/fukushima-tsunami-2011/cifras.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert {r["id"]: {"valor": float(r["valor"]), "unidad": r["unidad"]} for r in filas} == cifras
+    caso = (ROOT / "site/casos/3-9/caso-escenas.js").read_text(encoding="utf-8")
+    for resuelta in ("32.9", "33.0", "33 %", "63.2", "9.5 %", "3.92", "39.4", "30.5"):
+        assert resuelta not in caso and resuelta not in datos, resuelta
+
+
+def test_terapia_hormonal_usa_los_datos_reales() -> None:
+    import csv
+    texto = (ROOT / "site/casos/6-2/datos.js").read_text(encoding="utf-8")
+    d = _datos_js("6-2")
+    base = ROOT / "casos/data/terapia-hormonal-whi"
+    with (base / "grupos.csv").open(encoding="utf-8", newline="") as f:
+        grupos = [{"estudio": r["estudio"], "rasgo": r["rasgo"], "unidad": r["unidad"], "con_terapia": float(r["con_terapia"]),
+                   "sin_terapia": float(r["sin_terapia"])} for r in csv.DictReader(f)]
+    assert d["grupos"] == grupos
+    with (base / "whi_desenlaces.csv").open(encoding="utf-8", newline="") as f:
+        whi = [(r["desenlace"], int(r["eventos_terapia"]), int(r["eventos_placebo"]), float(r["hr"])) for r in csv.DictReader(f)]
+    assert [(x["desenlace"], x["eventos_terapia"], x["eventos_placebo"], x["hr"]) for x in d["whi"]] == whi
+    with (base / "estudios.csv").open(encoding="utf-8", newline="") as f:
+        assert [(r["id"], float(r["valor"])) for r in csv.DictReader(f)] == [(x["id"], x["valor"]) for x in d["estudios"]]
+    caso = (ROOT / "site/casos/6-2/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("19.3", "5.8", "0.7 ", "0.7)", "0.7%"):
+        assert prohibido not in caso + texto, prohibido
+    assert "no es una recomendación sobre tratamientos" in caso.lower()
+
+
+def test_salario_minimo_usa_los_datos_reales() -> None:
+    import csv
+    texto = (ROOT / "site/casos/6-3/datos.js").read_text(encoding="utf-8")
+    d = _datos_js("6-3")
+    base = ROOT / "casos/data/salario-minimo-nj-1992"
+    with (base / "tabla3.csv").open(encoding="utf-8", newline="") as f:
+        tabla = {r["grupo"]: r for r in csv.DictReader(f)}
+    assert set(d["tiendas"]) == set(tabla) == {"pa", "nj", "nj_425", "nj_426_499", "nj_500"}
+    for k, v in d["tiendas"].items():
+        assert (v["antes"], v["despues"]) == (float(tabla[k]["fte_antes"]), float(tabla[k]["fte_despues"])), k
+        if tabla[k]["tiendas"]:
+            assert v["tiendas"] == int(tabla[k]["tiendas"]), k
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    for k, v in d["cifras"].items():
+        assert str(v) == cifras[k] or float(v) == float(cifras[k]), k
+    # Sin los cambios ni las diferencias: son las respuestas de los retos (las calcula el alumno).
+    caso = (ROOT / "site/casos/6-3/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("0.59", "2.16", "2.75", "2.76", "3.36"):
+        assert prohibido not in caso + texto + (base / "tabla3.csv").read_text(encoding="utf-8"), prohibido
+
+
+def test_hoy_no_circula_usa_los_mismos_datos() -> None:
+    import csv
+    d = _datos_js("4-9")
+    base = ROOT / "casos/data/hoy-no-circula"
+    with (base / "co_semanal.csv").open(encoding="utf-8", newline="") as f:
+        serie = [[r["semana"], float(r["co_ppm"])] for r in csv.DictReader(f)]
+    assert d["serie"] == serie and len(serie) == 417
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    assert set(d["cifras"]) == set(cifras)
+    for k, v in d["cifras"].items():
+        assert str(v) == cifras[k] or float(v) == float(cifras[k]), k
+    assert "ilustrativa" in (ROOT / "site/casos/4-9/caso-escenas.js").read_text(encoding="utf-8")

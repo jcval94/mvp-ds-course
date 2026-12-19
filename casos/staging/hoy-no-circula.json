@@ -2,47 +2,132 @@
   "schema_version": 1,
   "id": "hoy-no-circula",
   "title": "¿Funcionó el Hoy No Circula?",
-  "decision_question": "La Ciudad de México prohíbe circular un día a la semana según la placa. ¿Mejoró el aire?",
-  "naive_answer": "Sí: con un día sin auto por placa, circula alrededor de una quinta parte menos de autos.",
-  "ingenious_move": "Mirar cómo respondió la gente: más autos registrados (muchos usados) y viajes movidos a horas y días sin restricción.",
+  "decision_question": "Desde el 20 de noviembre de 1989, en la Ciudad de México cada vehículo descansa un día entre semana según el último dígito de su placa. Con las mediciones del aire en la mano, ¿dirías que el aire mejoró y recomendarías mantener o ampliar el programa?",
+  "naive_answer": "Suponer que, con uno de cada cinco vehículos parado cada día entre semana, la contaminación baja en esa proporción; o comparar el promedio de años enteros antes y después y leer la diferencia como el efecto del programa.",
+  "ingenious_move": "Comparar justo alrededor de la fecha de inicio, donde la temporada y la tendencia apenas cambian, y probar el mismo corte en un año sin programa; y preguntar qué mide realmente «uno de cada cinco autos parado»: la gente compró más vehículos (sobre todo usados, según el estudio) y movió viajes a la noche y al fin de semana.",
   "status": "candidate",
   "access": "public",
   "concepts": [
     "policy-evaluation",
     "regression-discontinuity",
-    "behavioral-response"
+    "placebo-test",
+    "seasonality",
+    "behavioral-response",
+    "metric-validity"
   ],
   "level_hint": 10,
   "verified_claims": [
     {
-      "claim": "El programa Hoy No Circula empezó el 20 de noviembre de 1989 en la Ciudad de México.",
+      "claim": "El programa Hoy No Circula empezó el 20 de noviembre de 1989 en la Ciudad de México: prohíbe a la mayoría de los conductores usar su vehículo un día entre semana según el último dígito de la placa (por ejemplo, las placas que terminan en 5 o 6 no circulan los lunes), de 5:00 a. m. a 10:00 p. m.",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101"
+      ]
+    },
+    {
+      "claim": "Al empezar, la restricción aplicaba a 2.3 millones de vehículos, unos 460,000 por día (una quinta parte: cálculo propio a partir de esas dos cifras). Taxis, autobuses, patrullas, ambulancias, bomberos y vehículos comerciales de gas LP o de perecederos quedaron exentos.",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101"
+      ]
+    },
+    {
+      "claim": "Según Davis (2008), el cumplimiento era casi universal: los vehículos infractores se retenían 48 horas y la multa equivalía a unos 200 dólares; el artículo nota que a veces se evitaba con sobornos.",
       "sources": [
         "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
       ]
     },
     {
-      "claim": "Lucas Davis (Journal of Political Economy, 2008) usó lecturas horarias de estaciones de monitoreo de cinco contaminantes y un diseño de regresión discontinua (1986–1993) y no encontró evidencia de que la restricción mejorara la calidad del aire.",
+      "claim": "La red automática de monitoreo de la ciudad empezó en 1986 y reporta medidas horarias de cinco contaminantes: monóxido de carbono, dióxido de nitrógeno, ozono, óxidos de nitrógeno y dióxido de azufre. En 1986 había 15 estaciones de monóxido de carbono y dióxido de azufre, nueve de ozono y cinco de dióxido de nitrógeno y óxidos de nitrógeno.",
       "sources": [
         "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
       ]
     },
     {
-      "claim": "El mismo estudio estima unos 325,000 vehículos registrados adicionales tras la restricción (intervalo aproximado de 51,000 a 597,000), en su mayoría usados según sus inferencias, y un aumento relativo de la contaminación en fines de semana y en la noche.",
+      "claim": "Lucas W. Davis (Journal of Political Economy 116(1), 38-81, 2008) estudió 1986-1993 con lecturas horarias de esas estaciones y un diseño de regresión discontinua: compara la contaminación justo antes y justo después del inicio, con controles de clima (temperatura, humedad y viento), de mes, día de la semana y hora, y una tendencia polinomial flexible (séptimo a noveno orden). Concluye que, en todas las especificaciones, no hay evidencia de que la restricción mejorara la calidad del aire.",
       "sources": [
         "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "Con tendencia de séptimo orden, la regresión discontinua estima para el monóxido de carbono +0.048 (error estándar 0.100) y para los cinco contaminantes juntos +0.037 (0.075), en logaritmos (tabla 3). Con mínimos cuadrados en 1986-1993, sin tendencia flexible, el monóxido sale +0.310 (0.048) (tabla 2); con 1989-1990, +0.296. Davis escribe que el coeficiente del monóxido, «tomado literalmente», implica un aumento de cerca de 30 % (lo dice de la ventana 1989-1990) y advierte que los mínimos cuadrados pueden estar sesgados por factores no observados que cambian con el tiempo.",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "La concentración media de monóxido de carbono en 1986-1993, sobre todas las horas y estaciones, fue de 4.78 ppm (tabla 1). La calidad del aire es peor en invierno por las inversiones térmicas (nota 10). El monóxido sube durante 1990 y baja en 1992 y 1993 (figura 3).",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "La contaminación en noches entre semana y fines de semana subió en relación con las horas pico, lo que el autor interpreta como viajes movidos a la noche y al fin de semana. (Revisión del 17 dic 2026: el texto dice «Of the 24 estimates, 23 are positive», pero las tablas 4 y 5 tienen 18 coeficientes cada una; el caso ya no cita el conteo.)",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "El estudio estima unos 325,000 vehículos registrados adicionales tras la restricción (intervalo de confianza al 95 % de 51,000 a 597,000), con datos de INEGI de 1980 a 2005. Las ventas de autos nuevos muestran solo evidencia débil de aumento (p = 0.12), por lo que el autor infiere que el aumento fue sobre todo de vehículos usados, traídos de otras partes de México o de Estados Unidos, que suelen contaminar más.",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "Las ventas de gasolina de la ciudad no muestran evidencia de disminución con el programa (regresión discontinua: +0.018, error estándar 0.025).",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "La agencia ambiental de la ciudad calculó la reducción de emisiones del programa suponiendo que bajaba 20 % las emisiones de los vehículos entre semana.",
+      "sources": [
+        "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf"
+      ]
+    },
+    {
+      "claim": "El 5 de julio de 2008 la restricción se amplió a los sábados, de 5:00 a. m. a 10:00 p. m. Davis (Scientific Reports 7, 41652, 2017, CC BY 4.0) concluye que la ampliación casi no tuvo efecto discernible en ocho contaminantes; para el monóxido de carbono estima −2.8 % en el promedio diario.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101"
+      ]
+    },
+    {
+      "claim": "Otras ciudades adoptaron restricciones por placa: Atenas (1982), Santiago (1990), São Paulo (1995), Bogotá (1998), Beijing (2008) y Delhi (2016), entre otras.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101"
       ]
     }
   ],
   "uncertainties": [
-    "El estudio infiere que los autos adicionales eran usados; no mide directamente su origen.",
-    "Los resultados son de 1989–1993; versiones posteriores del programa (verificación, hologramas) no están evaluadas en esta fuente."
+    "Las mediciones horarias de 1986-1993 existen (la RAMA opera desde 1986 y su sitio ofrece archivos por año), pero las páginas de aire.cdmx.gob.mx no declaran licencia de uso («Derechos reservados») y la descarga es por formulario. El caso usa una serie semanal ilustrativa (simulada) que respeta la media, el invierno peor, la forma de la tendencia y la ausencia de salto que publica Davis (2008); se avisa al alumno.",
+    "La amplitud de la temporada, el nivel de cada año y el ruido de la serie ilustrativa son supuestos; las cifras de los retos que salen de esa serie no son mediciones.",
+    "Que los vehículos adicionales fueran usados es una inferencia del estudio (ventas de autos nuevos), no una medición directa. El intervalo de 51,000 a 597,000 es amplio.",
+    "Los coeficientes están en logaritmos: +0.048 equivale a un cambio cercano a +5 %. El «cerca de 30 %» con mínimos cuadrados es la lectura literal que el propio Davis advierte no tomar como causal.",
+    "En la tabla del metro de Davis (2008) el signo del coeficiente no coincide con el texto (−0.080); el caso no usa esa cifra.",
+    "No se verificó qué dígitos descansaban cada día en 1989 aparte del ejemplo de Davis (5 y 6 los lunes), ni los colores de los engomados; el caso no los usa.",
+    "Los resultados son de 1989-1993 y de la ampliación sabatina de 2008; versiones posteriores (verificación, hologramas, exenciones por emisiones) no se evalúan en estas fuentes.",
+    "No se verificó la licencia de ninguna foto de época de la ciudad con contaminación: Wikimedia Commons no respondió desde este entorno."
   ],
   "myths_to_avoid": [
-    "El Hoy No Circula no sirvió para nada: el estudio mide calidad del aire, no otros posibles efectos."
+    "El Hoy No Circula no sirvió para nada: el estudio mide calidad del aire, gasolina y vehículos registrados; no evalúa otros posibles efectos ni las versiones posteriores del programa.",
+    "Davis demostró que el programa empeoró el aire: las estimaciones de la regresión discontinua son positivas pero no se distinguen de cero; la conclusión es que no hay evidencia de mejora.",
+    "Comparar años enteros antes y después basta para saber si funcionó: esa comparación mezcla la tendencia de varios años y todo lo demás que cambió.",
+    "Uno de cada cinco autos parado es una quinta parte menos de contaminación: ese número cuenta placas con restricción, no viajes ni emisiones, y no considera cómo responde la gente.",
+    "Los autos extra fueron nuevos: el estudio infiere que fueron sobre todo usados, porque el aumento de las ventas de autos nuevos (cerca de 15 %, evidencia débil) es muy chico para explicar tantos vehículos de más."
   ],
   "sources": [
     "https://faculty.haas.berkeley.edu/ldavis/Davis%20JPE%202008.pdf",
-    "https://ssir.org/articles/entry/a_lot_of_hot_air"
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5289101",
+    "https://www.aire.cdmx.gob.mx/rama.php",
+    "https://www.aire.cdmx.gob.mx/datos.php"
   ],
-  "dataset": null
+  "dataset": {
+    "kind": "synthetic",
+    "path": "casos/data/hoy-no-circula/co_semanal.csv",
+    "provenance": "Serie semanal ILUSTRATIVA de monóxido de carbono, 1986-1993, generada por casos/data/hoy-no-circula/generar.py (determinista, semilla 1989). Respeta la media de 4.78 ppm, el invierno peor, la subida de 1990, la bajada de 1992-1993 y la ausencia de salto el 20 nov 1989 que publica Davis (2008); no son mediciones. Las cifras reales del caso están en cifras.csv de la misma carpeta, con su página. Consultado el 17 dic 2026.",
+    "license": "CC0 1.0 (serie propia); cifras citadas de Davis 2008 y Davis 2017 (CC BY 4.0)",
+    "sha256": "1cf2acfac124462b8123ace8e12ff99f0cb7da8d65270849f6e3bbd126e5c2ca"
+  },
+  "story_bridge": "En la taquería: Don Juan pone una promoción el 1 de diciembre y compara las ventas de todo noviembre con las de todo diciembre; ¿mide la promoción o la temporada de fin de año?",
+  "analogy_limits": "En el caso real hay millones de personas, una política pública y una respuesta de la gente que cambia lo que mide la regla; la taquería solo conserva el mecanismo de comparar dos periodos que difieren en algo más que la promoción."
 }

@@ -1,0 +1,145 @@
+{
+ "schema_version": 1,
+ "id": "salario-minimo-nj-1992",
+ "title": "El salario mínimo en Nueva Jersey (1992)",
+ "decision_question": "El 1 de abril de 1992 el salario mínimo de Nueva Jersey sube de $4.25 a $5.05 la hora. Con dos rondas de llamadas a restaurantes de comida rápida, antes y después, ¿le costó empleos el aumento a la comida rápida de Nueva Jersey, y qué le recomiendas a un congreso que discute copiarlo?",
+ "naive_answer": "Restar el antes del después solo en Nueva Jersey (20.44 a 21.03 empleados equivalentes por tienda) y atribuirle al aumento todo el cambio; o comparar Nueva Jersey con Pensilvania solo después (21.03 contra 21.17) y concluir que el aumento costó empleos. Las dos comparaciones mezclan el aumento con todo lo demás que cambió en esos ocho meses o con lo distintos que ya eran los dos estados.",
+ "ingenious_move": "Buscar quién vivió los mismos ocho meses sin el aumento (las mismas cadenas en el este de Pensilvania, donde el mínimo se quedó en $4.25) y restar dos veces: el cambio de Nueva Jersey menos el cambio de Pensilvania. Eso es diferencias en diferencias; su supuesto (sin el aumento, Nueva Jersey habría cambiado como Pensilvania) se pone a prueba con otro grupo de comparación: las tiendas de Nueva Jersey que ya pagaban $5.00 o más.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "difference-in-differences",
+  "control-group",
+  "counterfactual",
+  "parallel-trends",
+  "natural-experiment"
+ ],
+ "level_hint": 10,
+ "verified_claims": [
+  {
+   "claim": "El 1 de abril de 1992 el salario mínimo de Nueva Jersey subió de $4.25 a $5.05 la hora; el de Pensilvania se quedó en $4.25.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+    "https://www.nber.org/papers/w4509",
+    "https://www.kva.se/app/uploads/2022/06/PostereconomyENG2021.pdf"
+   ]
+  },
+  {
+   "claim": "Card y Krueger encuestaron por teléfono restaurantes de Burger King, KFC, Wendy's y Roy Rogers en Nueva Jersey y el este de Pensilvania: ronda 1 del 15 de febrero al 4 de marzo de 1992 (410 tiendas: 331 en Nueva Jersey y 79 en Pensilvania) y ronda 2 del 5 de noviembre al 31 de diciembre de 1992 (399 tiendas: 321 y 78); seis tiendas cerraron.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+    "https://journalistsresource.org/wp-content/uploads/2013/02/njmin-aer.pdf"
+   ]
+  },
+  {
+   "claim": "El empleo equivalente de tiempo completo (FTE) cuenta a los empleados de tiempo completo, con los gerentes, más 0.5 por cada empleado de medio tiempo.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+    "https://journalistsresource.org/wp-content/uploads/2013/02/njmin-aer.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 3, empleo FTE promedio por tienda: Pensilvania 23.33 antes y 21.17 después; Nueva Jersey 20.44 antes y 21.03 después; diferencia Nueva Jersey menos Pensilvania de -2.89 antes, -0.14 después (los cambios y su diferencia se calculan en el caso; la cifra publicada está en el documento privado del backend).",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+    "https://www.nber.org/papers/w4509.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 3, Nueva Jersey por salario inicial en la ronda 1: $4.25 (101 tiendas) 19.56 antes y 20.88 después; $4.26 a $4.99 (140) 20.08 y 20.96; $5.00 o más (73) 22.25 y 20.21.",
+   "sources": [
+    "https://www.nber.org/papers/w4509.pdf",
+    "https://journalistsresource.org/wp-content/uploads/2013/02/njmin-aer.pdf"
+   ]
+  },
+  {
+   "claim": "Tabla 2: el salario inicial promedio fue de $4.61 en Nueva Jersey y $4.63 en Pensilvania en la ronda 1, y de $5.08 y $4.62 en la ronda 2; en la ronda 1 pagaban $4.25 el 30.5 % de las tiendas de Nueva Jersey y el 32.9 % de las de Pensilvania; en la ronda 2, el 85.2 % de las de Nueva Jersey pagaba $5.05.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf"
+   ]
+  },
+  {
+   "claim": "El aumento relativo del empleo en Nueva Jersey fue de casi 3 empleados FTE, o 13 %, con un estadístico t de 2.03; los autores no encontraron indicios de que el aumento redujera el empleo.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+    "https://journalistsresource.org/wp-content/uploads/2013/02/njmin-aer.pdf",
+    "https://www.nber.org/papers/w4509"
+   ]
+  },
+  {
+   "claim": "La ley del aumento a $5.05 se aprobó a principios de 1990; entre tanto la economía de Nueva Jersey entró en recesión; en marzo de 1992 una votación para escalonar el aumento no alcanzó a superar un veto. Los autores atribuyen la baja del empleo en las tiendas no afectadas al empeoramiento de las economías del Atlántico medio en 1992.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf"
+   ]
+  },
+  {
+   "claim": "Los autores argumentan que los patrones estacionales del empleo son parecidos en Nueva Jersey y el este de Pensilvania, y usan además las tiendas de Nueva Jersey que ya pagaban $5.00 o más como otro grupo de comparación.",
+   "sources": [
+    "https://fairmodel.econ.yale.edu/ec438/card1.pdf"
+   ]
+  },
+  {
+   "claim": "Neumark y Wascher (documento de trabajo NBER 5224, 1995; comentario publicado en la AER 90(5): 1362-1396, 2000) usaron registros de nómina de 230 restaurantes y estimaron una baja de 4.6 % del empleo en Nueva Jersey relativa a Pensilvania.",
+   "sources": [
+    "https://econpapers.repec.org/RePEc:nbr:nberwo:5224",
+    "https://nber.org/papers/w5224",
+    "https://ideas.repec.org/a/aea/aecrev/v90y2000i5p1362-1396.html"
+   ]
+  },
+  {
+   "claim": "Card y Krueger respondieron (documento de trabajo NBER 6386, 1998; respuesta en la AER 90(5): 1397-1420, 2000) con registros de nómina del BLS (ES-202): el empleo de la comida rápida en Nueva Jersey creció igual o un poco más que en el este de Pensilvania; atribuyeron la diferencia con la muestra de Neumark y Wascher a un grupo pequeño de restaurantes de un mismo franquiciatario.",
+   "sources": [
+    "https://www.nber.org/papers/w6386",
+    "https://ideas.repec.org/a/aea/aecrev/v90y2000i5p1397-1420.html"
+   ]
+  },
+  {
+   "claim": "En 2021, David Card recibió la mitad del Premio de Ciencias Económicas en memoria de Alfred Nobel «por sus contribuciones empíricas a la economía laboral»; la otra mitad fue para Joshua Angrist y Guido Imbens «por sus contribuciones metodológicas al análisis de relaciones causales». El póster de la Academia presenta el estudio de Nueva Jersey con el este de Pensilvania como grupo de control.",
+   "sources": [
+    "https://www.nobelprize.org/prizes/economic-sciences/2021/card/facts/",
+    "https://www.kva.se/app/uploads/2022/06/PostereconomyENG2021.pdf"
+   ]
+  },
+  {
+   "claim": "Alan Krueger, coautor del estudio, murió en 2019.",
+   "sources": [
+    "https://www.npr.org/sections/money/2021/10/12/1045152279/a-nobel-prize-for-a-revolution-in-economics"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Los microdatos (njmin.zip, en el sitio de David Card) no se pudieron descargar desde el entorno de trabajo y la página no declara licencia: el caso usa solo los promedios publicados de la tabla 3.",
+  "La tabla 3 se leyó en dos copias del artículo (fairmodel.econ.yale.edu y journalistsresource.org) y en el documento de trabajo NBER 4509, no en aeaweb.org; las cifras coinciden.",
+  "Con los niveles redondeados, las restas pueden diferir en 0.01 de los cambios impresos (el artículo resta promedios sin redondear).",
+  "El supuesto que sostiene la comparación (sin el aumento, Nueva Jersey habría cambiado como Pensilvania) no se puede comprobar; solo se hace creíble con otro grupo de comparación y con lo que se sabe de las dos regiones.",
+  "La discusión con Neumark y Wascher se resume con los resúmenes de los documentos de trabajo; no se leyeron los artículos completos de la AER de 2000.",
+  "El estudio mide un aumento, en un estado, en la comida rápida y en ocho meses: no dice qué pasa con aumentos más grandes, en otros negocios o en otros plazos."
+ ],
+ "myths_to_avoid": [
+  "«Card y Krueger demostraron que subir el salario mínimo nunca quita empleos.» Midieron un aumento, en un estado, en una industria y en ocho meses.",
+  "«El empleo de la comida rápida en Nueva Jersey subió 13 %.» Subió unos 0.6 empleados por tienda (cerca de 3 %); el 13 % es contra lo que marcaba Pensilvania.",
+  "«Card ganó el Nobel por defender el salario mínimo.» Lo ganó por sus contribuciones empíricas a la economía laboral, con experimentos naturales.",
+  "«El estudio cerró la discusión.» Neumark y Wascher, con registros de nómina, encontraron una baja de 4.6 %; Card y Krueger respondieron con datos del BLS. El debate siguió.",
+  "«Pensilvania prueba lo que habría pasado en Nueva Jersey.» Es una suposición razonable, no una observación."
+ ],
+ "sources": [
+  "https://fairmodel.econ.yale.edu/ec438/card1.pdf",
+  "https://journalistsresource.org/wp-content/uploads/2013/02/njmin-aer.pdf",
+  "https://www.nber.org/papers/w4509",
+  "https://www.nber.org/papers/w4509.pdf",
+  "https://davidcard.berkeley.edu/data_sets.html",
+  "https://nber.org/papers/w5224",
+  "https://www.nber.org/papers/w6386",
+  "https://www.nobelprize.org/prizes/economic-sciences/2021/card/facts/",
+  "https://www.kva.se/app/uploads/2022/06/PostereconomyENG2021.pdf"
+ ],
+ "dataset": {
+  "kind": "real",
+  "path": "casos/data/salario-minimo-nj-1992/tabla3.csv",
+  "provenance": "Tabla 3 de Card y Krueger (1994), AER 84(4): promedios publicados de empleo equivalente de tiempo completo por tienda, antes y después, con sus errores estándar. Detalle en casos/data/salario-minimo-nj-1992/README.md.",
+  "license": "CC0-1.0 (compilación de cifras publicadas)",
+  "sha256": "8b4ee0b3dab3e7254dc9b465a5d446c560536c78dee98ecc879ada6f2f6adc5c"
+ },
+ "story_bridge": "Don Juan abre una hora más temprano en la sucursal del centro y vende más: antes de creer que fue por el horario, mira cuánto cambió la sucursal del mercado, que no movió nada, y resta dos veces.",
+ "analogy_limits": "Las cifras del caso son reales (promedios publicados); las de la taquería son inventadas para practicar. El informe del asistente es una reconstrucción con esas cifras y un error plantado, avisado."
+}

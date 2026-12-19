@@ -160,13 +160,13 @@
         ctx.boton('CONTAR VUELOS DEL REGISTRO DE 66 °F O MAS', function () { anotar('calidos', 'El registro tiene ' + ca.length + ' vuelos de 66 °F o más.'); }, 'sec', f);
         ctx.boton('CONTAR LOS VUELOS QUE USO LA TABLA', function () { anotar('tabla', 'La tabla usa ' + CON_DANO.length + ' vuelos de los 23.'); }, 'sec', f);
         lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), null, 'Todavía no compruebas nada.');
+        var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_sin_ceros && !(ctx.S.datos._luego || {}).reto_error_sin_ceros && !ctx.S.respuestas.verificacion;
         ctx.reto({ id: 'reto_error_sin_ceros', titulo: '★★ RETO 4', dificultad: 2, tipo: 'opcion',
           pregunta: '¿Dónde está el error del resumen?',
           opciones: ['Solo cuenta los vuelos que tuvieron daño; deja fuera los vuelos sin daño', 'Suma mal las juntas dañadas de los vuelos fríos',
             'Pone el corte en 66 °F cuando debía ser 53 °F', 'No tiene ningún error'],
           pista: 'Compara cuántos vuelos usa la tabla con cuántos hay en el registro en cada grupo.',
           alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });
-        var verif = ctx.el('div'); verif.hidden = !ctx.S.retos.reto_error_sin_ceros && !(ctx.S.datos._luego || {}).reto_error_sin_ceros && !ctx.S.respuestas.verificacion;
         cuerpo.appendChild(verif);
         ctx.verificacion({ dentro: verif, texto: 'Escribe qué revisaste para confiar en lo que encontraste y qué encontraste. Busca dos comprobaciones distintas.' });
       } },
