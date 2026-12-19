@@ -340,7 +340,7 @@
           });
         },
         lineas: [
-          { t: 'Gran Bretaña, agosto de 2011. Una oficina del fisco, de noche.', al: function (g) { g.portada('2011', 'GRAN BRETANA', function () { g.archivo('encabezado-jpube-2017', { lado: 'der', ms: 4200 }); }); } },
+          { t: 'Reino Unido, agosto de 2011. Una oficina del fisco, de noche.', al: function (g) { g.portada('2011', 'REINO UNIDO', function () { g.archivo('encabezado-jpube-2017', { lado: 'der', ms: 4200 }); }); } },
           { t: 'Más de cien mil personas no pagaron su impuesto a tiempo.', al: function (g) { g.camara(24, 14, 112, 2600, g.E.sua); } },
           { t: 'Toca la pila de expedientes.', al: function (g) { g.sfx('pop'); } }
         ] },

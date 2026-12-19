@@ -274,13 +274,13 @@
         cuerpo.appendChild(ctx.tabla(['CARTA', 'EDAD', 'HOMBRES', 'DEUDA'], G.map(function (x) {
           return [NOMBRE[x.letra], ctx.fmt(x.edad, 1), ctx.fmt(x.hombres, 1) + ' %', '£' + ctx.fmt(Math.round(x.deuda_media))];
         }), { caja: 'Edad promedio, porcentaje de hombres y deuda promedio de cada montón' }));
-        ctx.p('Los autores del estudio sí hicieron el ajuste que pide el asistente: repitieron la comparación tomando en cuenta la edad y el sexo de cada persona. Usaron ' + ctx.fmt(CI.n_columna_2) + ' personas, porque a algunas les falta alguno de los dos datos. Puntos contra la carta de siempre, a 23 días:');
-        cuerpo.appendChild(ctx.tabla(['CARTA', 'TU RESTA', 'CON EDAD Y SEXO'], CARTAS.map(function (x) {
+        ctx.p('Los autores del estudio sí hicieron el ajuste que pide el asistente: repitieron la comparación tomando en cuenta la edad, el sexo y la deuda de cada persona. Usaron ' + ctx.fmt(CI.n_columna_2) + ' personas, porque a algunas les falta la edad o el sexo. Puntos contra la carta de siempre, a 23 días:');
+        cuerpo.appendChild(ctx.tabla(['CARTA', 'TU RESTA', 'AJUSTADA'], CARTAS.map(function (x) {
           return [NOMBRE[x.letra], conSigno(ctx, dif(x)), conSigno(ctx, x.ajustado)];
-        }), { caja: 'La diferencia de cada carta sin ajustar y ajustada por edad y sexo' }));
+        }), { caja: 'La diferencia de cada carta sin ajustar y ajustada por edad, sexo y deuda' }));
         var tarjeta = ctx.el('div'), verif = ctx.el('div'); verif.style.display = 'grid'; verif.style.gap = '14px';
         ctx.reto({ id: 'reto_cambia_decision', titulo: '★★★ RETO 5', dificultad: 3, tipo: 'opcion',
-          pregunta: 'Con el ajuste por edad y sexo, ¿cambia qué carta conviene mandar?',
+          pregunta: 'Con el ajuste por edad, sexo y deuda, ¿cambia qué carta conviene mandar?',
           opciones: ['No: la C sigue en primer lugar y ninguna otra la alcanza', 'Sí: sin ajustar no se podía saber cuál carta era mejor',
             'Sí: con el ajuste, otra carta pasa al primer lugar', 'No se sabe: faltaría ajustar también por la región'],
           pista: 'Ordena las cinco cartas con cada columna. ¿Cambia la primera? Y mira la tabla de arriba: ¿qué tan distintos eran los montones antes de ajustar?',
@@ -336,13 +336,14 @@
           ['23', ctx.fmt(CI.tasa_control_23d, 1) + ' %', conSigno(ctx, dif(C_))],
           ['48', ctx.fmt(CI.tasa_control_48d, 1) + ' %', conSigno(ctx, C_.d48)],
           ['70', ctx.fmt(CI.tasa_control_70d, 1) + ' %', conSigno(ctx, C_.d70)]], { caja: 'La ventaja de la carta C a 23, 48 y 70 días' }));
+        ctx.p('La fila de 23 días es tu resta. Las de 48 y 70 días son del artículo, que las calculó con las ' + ctx.fmt(CI.n_columna_2) + ' personas que tienen edad y sexo.', 'nota');
         ctx.verificado('HALLSWORTH, LIST, METCALFE Y VLAEV · VERIFICADO', [
           ['LO QUE SI PASO', 'El fisco británico (HMRC) mandó las seis cartas en agosto de 2011, con el Behavioural Insights Team del gobierno británico y cuatro investigadores: Michael Hallsworth, John List, Robert Metcalfe e Ivo Vlaev, que lo publicaron en 2017. Las cinco frases juntas subieron el pago a 23 días en ' + ctx.fmt(CI.efecto_conjunto_23d, 1) + ' puntos, y la de la pequeña minoría fue la que más movió. En esos 23 días, las frases adelantaron unos ' + ctx.fmt(CI.adelantado_exp1, 1) + ' millones de libras. Cambiar una frase no costó casi nada.'],
           ['GANAR O PERDER', 'Las cartas D y E dicen lo mismo, una como ganancia y otra como pérdida. Movieron casi lo mismo: la idea de que una pérdida asusta más y por eso funciona mejor no se sostuvo aquí.'],
           ['UN AÑO DESPUES', 'En agosto de 2012 repitieron la prueba con ' + ctx.fmt(CI.personas_exp2) + ' personas, la carta de siempre y ' + CI.frases_exp2 + ' frases. Con la carta de siempre pagó el ' + ctx.fmt(CI.tasa_control_exp2, 1) + ' % en 23 días. La frase de la pequeña minoría volvió a ganar: +' + ctx.fmt(CI.efecto_exp2_minoria, 1) + ' puntos; una que habla de la gente de tu zona y de quienes deben lo mismo que tú, +' + ctx.fmt(CI.efecto_exp2_local_deuda, 1) + '. Esa vez adelantaron unos ' + ctx.fmt(CI.adelantado_exp2, 1) + ' millones de libras.'],
           ['CON EL TIEMPO', 'A los 70 días, ocho de cada diez ya habían pagado con la carta de siempre y la ventaja de la C bajó a ' + ctx.fmt(C_.d70, 1) + ' punto. Los autores escriben que no está claro cuánto fue dinero nuevo y cuánto fue dinero que llegó antes.'],
-          ['EL NUMERO QUE CIRCULO', 'En febrero de 2012, un informe del gobierno británico contó que cartas de este tipo subieron el pago en unos ' + CI.bit_2012_puntos + ' puntos, en una prueba anterior con ' + ctx.fmt(CI.bit_2012_contribuyentes) + ' contribuyentes. El artículo revisado, con más de 200,000 personas en dos pruebas, midió como mucho unos 5 puntos por frase.'],
-          ['LO QUE NO SE SABE', 'Cuánto fue dinero nuevo y cuánto adelantado; si la frase funciona igual en otro país o si pierde fuerza cuando la gente la lee cada año; por qué el ajuste por edad y sexo sube tanto la cifra de la carta C (el artículo no lo explica).'],
+          ['EL NUMERO QUE CIRCULO', 'En febrero de 2012, un informe del gobierno británico contó que cartas de este tipo subieron el pago en unos ' + CI.bit_2012_puntos + ' puntos, en una prueba con ' + ctx.fmt(CI.bit_2012_contribuyentes) + ' contribuyentes; el informe no publica cuántas personas había en cada grupo. El artículo revisado, con más de 200,000 personas en dos pruebas, midió como mucho unos 5 puntos por frase.'],
+          ['LO QUE NO SE SABE', 'Cuánto fue dinero nuevo y cuánto adelantado; si la frase funciona igual en otro país o si pierde fuerza cuando la gente la lee cada año; por qué el ajuste por edad, sexo y deuda sube tanto la cifra de la carta C (el artículo no lo explica).'],
           ['MITOS', 'Una frase hizo pagar 15 puntos más (la prueba publicada midió como mucho unos 5) · La pérdida mueve más que la ganancia (aquí movieron igual) · La carta convenció a quien nunca iba a pagar (sobre todo adelantó pagos) · Hizo falta un modelo para saberlo (bastaron un sorteo y una resta)']]);
         var m = /^Le recomiendo a mi jefa: (.+?)\. Mi número/.exec(ctx.S.respuestas.firma || '');
         var tu = ctx.el('div', 'tarjeta'); tu.appendChild(ctx.el('h3', null, 'TU APUESTA Y TU FIRMA'));
@@ -366,7 +367,7 @@
         ctx.cierre({ codigo: '5.9', pregunta: 'Piensa en un cambio pequeño que podrías probar en tu trabajo o en tu vida: un mensaje, un botón, un horario, un letrero. <b>¿Alcanza con algo simple?</b> ¿Cómo lo repartirías por sorteo, contra qué lo compararías y cuántas personas necesitarías para que el azar no te engañe?',
           etiqueta: 'Mi decisión: el cambio, contra qué lo comparo y cuántas personas necesito',
           frase: '¿Alcanza con algo simple? Antes de pedir un modelo, prueba el cambio más barato contra la versión de siempre, repartido por sorteo, y mira si la diferencia es más grande que lo que mueve el azar.',
-          siguiente: ['../5-6/', 'Optimizely y el problema de espiar las pruebas'] });
+          siguiente: ['../5-6/', '36 contra 22'] });
         ctx.desplegable('Glosario', ['Prueba A/B: repartir por sorteo dos o más versiones que solo difieren en una cosa y comparar sus resultados.',
           'Grupo de control: el grupo que recibe la versión de siempre; contra él se mide cada cambio.',
           'Prueba A/A: dar lo mismo a dos grupos sorteados para ver cuánto los separa el azar y revisar que el reparto funciona.',
@@ -377,7 +378,7 @@
           ['https://doi.org/10.1016/j.jpubeco.2017.02.003', 'Hallsworth, M., List, J. A., Metcalfe, R. D. y Vlaev, I. (2017). The behavioralist as tax collector: Using natural field experiments to enhance tax compliance. Journal of Public Economics 148: 14-31.'],
           ['https://wrap.warwick.ac.uk/88777/', 'La versión aceptada del mismo artículo, en el repositorio de la Universidad de Warwick: tablas 1, 4 y 8 y las cifras de 2011 y 2012.'],
           ['https://www.nber.org/papers/w20007', 'NBER Working Paper 20007 (2014): la versión de trabajo, con cifras algo distintas; el caso usa la versión publicada.'],
-          ['https://www.gov.uk/government/publications/fraud-error-and-debt-behavioural-insights-team-paper', 'Cabinet Office y Behavioural Insights Team (6 de febrero de 2012): el informe con la cifra de unos 15 puntos en una prueba anterior.']
+          ['https://www.gov.uk/government/publications/fraud-error-and-debt-behavioural-insights-team-paper', 'Cabinet Office y Behavioural Insights Team (6 de febrero de 2012): el informe con la cifra de unos 15 puntos en una prueba con 140,000 contribuyentes.']
         ]);
       } }
     ]
