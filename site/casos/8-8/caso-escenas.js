@@ -77,7 +77,7 @@
       { id: 'preparacion', titulo: 'EL EXPEDIENTE', render: function (ctx) {
         ctx.aviso('<b>Aviso de contenido.</b> Este caso trata de miles de familias con hijos que perdieron un subsidio y quedaron con deudas por una decisión de su gobierno. En la revelación aparece, una sola vez, cuántas personas fueron reconocidas como afectadas. No mostramos a nadie: trabajamos con documentos públicos y con una muestra de ejemplo.');
         ctx.p('Países Bajos, 2018. El gobierno paga a las familias parte de la guardería de sus hijos con un subsidio. Lo administra la oficina de subsidios de la autoridad de impuestos, que recibe cientos de miles de solicitudes y quiere encontrar las que no tienen derecho.');
-        ctx.p('Para eso usa un modelo. Con decenas de indicadores, el modelo da a cada solicitud un <b>puntaje de riesgo entre 0 y 1</b>. Las solicitudes con puntaje de <b>0.8 o más</b> pasan a revisión a mano; las demás siguen su curso. Quien revisa no sabe por qué el sistema eligió cada caso.');
+        ctx.p('Para eso usa un modelo. Con decenas de indicadores, el modelo da a cada solicitud un <b>puntaje de riesgo entre 0 y 1</b>. Las solicitudes con puntaje de <b>más de 0.8</b> pasan a revisión a mano; las demás siguen su curso. Quien revisa no sabe por qué el sistema eligió cada caso.');
         ctx.p('<b>Tu encargo:</b> la dirección quiere saber si el modelo se puede seguir usando. Tú revisas sus errores.');
         ctx.desplegable('¿Qué pasa con una solicitud en revisión?', ['Revisión a mano: un empleado revisa la solicitud y los papeles de la familia. Mientras tanto, el pago puede detenerse; si encuentra un error, la oficina puede reclamar lo ya pagado.',
           'Con derecho: la familia cumplía las reglas del subsidio. Sin derecho: la solicitud pedía algo que no le tocaba.']);
@@ -157,7 +157,7 @@
           mover.appendChild(ctx.el('h3', null, 'MUEVE EL UMBRAL'));
           mover.appendChild(ctx.el('p', null, 'La dirección propone mover el umbral. Pruébalo: los puntos y las dos tablas cambian con él.'));
           var et = ctx.el('label', 'campo'), r = ctx.el('input'), span = ctx.el('span');
-          r.type = 'range'; r.min = 0.5; r.max = 0.95; r.step = 0.05; r.value = ctx.datos.umbral || 0.8; r.style.width = '100%';
+          r.type = 'range'; r.min = 0.5; r.max = 0.95; r.step = 0.05; r.value = ctx.datos.umbral || 0.8; r.style.width = '100%'; r.style.minHeight = '44px';
           et.appendChild(span); et.appendChild(r); mover.appendChild(et);
           function cambiar() {
             var v = Math.round(+r.value * 100) / 100; ctx.datos.umbral = v; ctx.guardar();
@@ -180,7 +180,7 @@
         function nombrar() {
           if (nom.childNodes.length) return;
           ctx.nombre(['Separaste las solicitudes por grupo y contaste, en cada uno, cuántas familias con derecho fueron a revisión de cada 100 familias con derecho. Ese número es la <b>tasa de falsos positivos</b>: un <b>falso positivo</b> es una familia con derecho que el modelo manda a revisión como si no lo tuviera. Las cuatro casillas de cada tabla (en revisión o no, con derecho o no) forman la <b>matriz de confusión</b>.',
-            'Comparar esa tasa entre grupos es revisar la <b>equidad de los errores</b>: quién paga cuando el modelo se equivoca. La exactitud de la sección anterior juntaba todo y lo escondía. Y el umbral decide cuántas familias van a revisión, no quién carga con los errores: si un indicador ya empuja hacia arriba a un grupo, ese grupo los carga en cualquier umbral.'],
+            'Comparar esa tasa entre grupos es revisar la <b>equidad de los errores</b>: quién carga con los errores del modelo. La exactitud de la sección anterior juntaba todo y lo escondía. Y el umbral decide cuántas familias van a revisión, no quién carga con los errores: si un indicador ya empuja hacia arriba a un grupo, ese grupo los carga en cualquier umbral.'],
             ['../../labs/level-7/matriz-confusion.html', 'Laboratorio: matriz de confusión'], nom);
         }
         function hecho(id) { return ctx.S.retos[id] || (ctx.S.datos._luego || {})[id]; }
@@ -287,7 +287,7 @@
           'El subsidio se llama kinderopvangtoeslag. Desde 2013, la oficina de subsidios usó un modelo de riesgo que aprendía de solicitudes pasadas. Según la autoridad neerlandesa de protección de datos (Autoriteit Persoonsgegevens), daba a cada solicitud un puntaje de 0 a 1, revisaba a mano las de más de 0.8 y las 100 más altas de cada mes, y quien revisaba no sabía por qué el sistema la había elegido.',
           'Uno de sus indicadores era «nacionalidad neerlandesa: sí o no». Estuvo en el modelo al menos de marzo de 2016 a octubre de 2018. En julio de 2020, esa autoridad lo calificó de discriminatorio y concluyó que el uso de la nacionalidad fue ilegal; en diciembre de 2021 multó a la autoridad de impuestos con ' + ctx.fmt(+F.multa_ap) + ' euros.',
           'En 2014, una señal sobre ' + F.arena_senal_min + ' a ' + F.arena_senal_max + ' personas llevó a una consulta que sacó la lista de las ' + ctx.fmt(+F.arena_consulta) + ' personas con nacionalidad ghanesa que habían pedido el subsidio. La propia autoridad de impuestos dijo después que esa consulta, que seleccionaba solo por nacionalidad, era desproporcionada.',
-          'Un error pequeño, como una firma faltante o una parte del pago propio sin cubrir, podía costar el subsidio de todo el año. De 2012 a 2019, entre ' + ctx.fmt(+F.ogs_min) + ' y ' + ctx.fmt(+F.ogs_max) + ' personas recibieron la calificación de «intención o negligencia grave»; con ella, cerca de dos de cada tres solicitudes de un plan de pagos se rechazaban.',
+          'Bastaba una falla pequeña, como una firma faltante o una parte del pago propio sin cubrir, para que la oficina reclamara todo lo pagado en el año. De 2012 a 2019, entre ' + ctx.fmt(+F.ogs_min) + ' y ' + ctx.fmt(+F.ogs_max) + ' personas recibieron la calificación de «intención o negligencia grave»; con ella, cerca de dos de cada tres solicitudes de un plan de pagos se rechazaban.',
           '17 de diciembre de 2020: la comisión de investigación del Parlamento concluyó que se violaron los principios básicos del Estado de derecho y que se marcó injustamente a padres como defraudadores intencionales.',
           '15 de enero de 2021: el gabinete completo renunció. El gobierno anunció un primer pago de ' + ctx.fmt(+F.primer_pago) + ' euros a cada familia afectada registrada. Al 1 de abril de 2022, la oficina de reparación tenía reconocidas a ' + ctx.fmt(+F.afectados_2022_04) + ' personas afectadas, con ' + ctx.fmt(+F.hijos_2022_04) + ' hijos registrados.']));
         ctx.h3('QUIEN CARGO CON EL DAÑO');
@@ -305,9 +305,9 @@
         ctx.p('Origen surinamés: 21 de cada 100 personas afectadas y 3 de cada 100 no afectadas, siete veces su peso. Hogares del quinto más pobre: 44 contra 11. CBS advierte que son comparaciones descriptivas: el origen, el ingreso y vivir en una ciudad grande se traslapan. Además, CBS mide el país de origen, no la nacionalidad que usaba el modelo.', 'nota');
         ctx.verificado('SUBSIDIOS EN PAISES BAJOS · VERIFICADO', [
           ['EL MODELO', 'Puntaje de 0 a 1, revisión a mano desde 0.8, decenas de indicadores y un indicador de nacionalidad neerlandesa sí o no, según el informe de la Autoriteit Persoonsgegevens (julio de 2020) y Amnistía Internacional (2021). Cuántos puntos sumaba ese indicador no es público.'],
-          ['MAS QUE UN MODELO', 'El modelo elegía qué solicitudes revisar. La calificación de intención o negligencia grave, la regla de todo o nada y las investigaciones a guarderías fueron otras partes del proceso. La comisión reparte la responsabilidad entre el gobierno y el Parlamento que hicieron las reglas, el ministerio que las aplicó y los tribunales que las confirmaron.'],
+          ['MAS QUE UN MODELO', 'El modelo elegía qué solicitudes revisar. La calificación de intención o negligencia grave, la regla de todo o nada y las investigaciones a guarderías fueron otras partes del proceso. La oficina además había recibido ' + ctx.fmt(+F.capacidad_extra) + ' euros para más supervisión, que cada año debía recuperar con menos pagos indebidos. La comisión reparte la responsabilidad entre el gobierno y el Parlamento que hicieron las reglas, el ministerio que las aplicó y los tribunales que las confirmaron.'],
           ['LA MUESTRA DEL 94', 'La comisión cita una muestra revisada con los criterios de hoy: en 94 de cada 100 casos, la calificación de intención o negligencia grave era injusta. Es una muestra, no un conteo de todas.'],
-          ['EL COSTO', 'Primer pago de ' + ctx.fmt(+F.primer_pago) + ' euros por familia registrada, un gabinete que renunció y una multa de ' + ctx.fmt(+F.multa_ap) + ' euros. Además, ' + ctx.fmt(+F.capacidad_extra) + ' euros al año para más supervisión, que debían recuperarse con menos pagos indebidos.'],
+          ['EL COSTO', 'Primer pago de ' + ctx.fmt(+F.primer_pago) + ' euros por familia registrada, un gabinete que renunció y una multa de ' + ctx.fmt(+F.multa_ap) + ' euros.'],
           ['LO QUE NO SE SABE', 'Los puntajes reales, cuántas familias con derecho mandó el modelo a revisión en cada grupo y qué parte del daño vino del modelo y qué parte del resto del proceso. Nada de eso es público.']]);
         var m = /^Decido: (.+?)\. Para la dirección/.exec(ctx.S.respuestas.firma || '');
         var tu = ctx.el('div', 'tarjeta'); tu.appendChild(ctx.el('h3', null, 'TU APUESTA Y TU FIRMA'));

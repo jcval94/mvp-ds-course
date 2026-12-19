@@ -35,6 +35,13 @@ reciba el balón cerca de su propia yarda 2. Se deduce de sus cifras de dos form
   da F = 1.51.
 - Con su valor de ir: 0.45 × 6.364 + 0.55 × F = 3.7 da F = 1.52.
 
+Las dos cuentas coinciden porque las cifras de Romer son coherentes entre sí; no son pruebas independientes, y por eso
+la raya «cerca de 18» que el alumno encuentra con 1.5 reproduce el 18 % de Romer por construcción (la revelación lo dice).
+Una pista aparte, del mismo artículo (p. 346): «The estimated value of a first and 10 on one's 1-yard line is 1.6
+points» (en el texto extraído no se lee el signo; por la frase que sigue, los valores suben desde la 1 hasta cero cerca
+de la 15, así que es en contra de quien tiene el balón). Un valor cercano a 1.5 a favor de quien falla en la yarda 2 es
+de ese orden; el caso no usa el 1.6.
+
 Es positiva porque el rival que arranca pegado a su propia portería suele terminar entregando puntos o buena posición
 (Romer, p. 346: los valores «rise fairly steeply from the 1, reaching zero at about the 15»). El caso la muestra como
 «cerca de 1.5» y dice que es una cuenta hecha con las cifras de Romer.
