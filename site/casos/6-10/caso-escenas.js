@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   /* Enlace del cuaderno de Colab cuando el autor lo publique en Drive. Vacío: la estafeta dice «Cuaderno en preparación». */
-  var CUADERNO = '';
+  var CUADERNO_URL = '';
   var D = window.DatosLibreta, CL = D.clientes, LIB = D.libreta;
   var visitas = CL.reduce(function (s, c) { return s + c.dias.length; }, 0);
   var hecho = function (ctx, id) { return !!(ctx.S.retos[id] || (ctx.S.datos._luego || {})[id]); };
@@ -149,8 +149,8 @@
           var e = ctx.el('div', 'tarjeta'); e.appendChild(ctx.el('h3', null, 'LA ESTAFETA: SIGUE EN COLAB'));
           e.appendChild(ctx.el('p', null, 'El caso termina en un cuaderno corto de Google Colab (unos 20 minutos). Ahí abres la libreta completa, le encargas a un asistente la consulta en SQL que hace esta cuenta con todos los pedidos, la verificas con las filas que entran y salen, firmas tu decisión para Don Juan y ves qué pasó de verdad.'));
           e.appendChild(ctx.el('p', null, 'Tu apuesta ya quedó anotada aquí: el cuaderno no te la vuelve a pedir.'));
-          if (CUADERNO) {
-            var a = ctx.el('a', 'btn grande', 'ABRIR EL CUADERNO EN COLAB'); a.href = CUADERNO; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          if (CUADERNO_URL) {
+            var a = ctx.el('a', 'btn grande', 'ABRIR EL CUADERNO EN COLAB'); a.href = CUADERNO_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
             a.addEventListener('click', function () { ctx.registrar('estafeta', { abierto: true }); });
             e.appendChild(a);
             var g = ctx.el('p', 'nota'); g.innerHTML = 'Se abre en otra pestaña. <a href="../../colab.html" target="_blank" rel="noopener noreferrer">Guía para empezar en Colab</a>.'; e.appendChild(g);
