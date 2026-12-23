@@ -28,6 +28,14 @@ window.TDD = {api, rpc: (name, body) => api('/rpc/' + name, {body: JSON.stringif
 """
 
 
+# Índice ficticio con la forma del que escribe el build (scripts/build_pages.py → lecciones.json).
+LECCIONES = {"schema_version": 1, "lecciones": [
+    {"nivel": 1, "nivel_titulo": "Nivel ficticio", "tema": 1, "titulo": "Lección ficticia uno", "href": "labs/level-1/lecciones/t1-ficticia/", "clases": [1]},
+    {"nivel": 1, "nivel_titulo": "Nivel ficticio", "tema": 2, "titulo": "Lección ficticia dos", "href": "labs/level-1/lecciones/t2-ficticia/", "clases": [2]},
+    {"nivel": 1, "nivel_titulo": "Nivel ficticio", "tema": 3, "titulo": "Lección ficticia sin clase", "href": "labs/level-1/lecciones/t3-ficticia/", "clases": []},
+    {"nivel": 3, "nivel_titulo": "Nivel de pago ficticio", "tema": 1, "titulo": "Lección ficticia tres", "href": "labs/level-3/lecciones/t1-ficticia/", "clases": [5]},
+]}
+
 def _iso(delta: timedelta) -> str:
     return (datetime.now(timezone.utc) + delta).isoformat()
 
@@ -81,6 +89,8 @@ def abrir(browser):
                 req.abort()
             elif path == "sesion.js":
                 req.fulfill(body=STUB, content_type="application/javascript")
+            elif path == "lecciones.json":
+                req.fulfill(body=json.dumps(LECCIONES), content_type="application/json")
             elif path in {"alumno-store.js", "tiempos.json"}:
                 req.fulfill(body="" if path.endswith(".js") else "{}", content_type="application/javascript" if path.endswith(".js") else "application/json")
             elif (ROOT / "site" / path).is_file():
@@ -171,3 +181,41 @@ def test_pestanas_y_menu_en_celular(abrir):
     expect(page.locator("#acceso-colab")).to_be_hidden()
     expect(page.locator("#vistaAvance")).to_be_hidden()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_lecciones_por_nivel_con_su_clase_y_acceso(abrir):
+    page = abrir({"width": 390, "height": 844})
+    seccion = page.locator("#lecciones")
+    expect(seccion).to_be_visible()
+    assert _antes(page, "#casos", "#lecciones") and _antes(page, "#lecciones", "#marcador")
+    niveles = seccion.locator(".lesson-level")
+    expect(niveles).to_have_count(2)
+    gratis, pago = niveles.nth(0), niveles.nth(1)
+    expect(gratis.locator("summary")).to_contain_text("Nivel 1 · Nivel ficticio")
+    expect(gratis.locator(".plan-badge")).to_have_text("Gratis")
+    expect(pago.locator(".plan-badge svg")).to_have_count(1)
+    expect(pago.locator(".plan-badge .sr-only")).to_have_text("Incluido en el curso en vivo y en Augmented Studio")
+    # La clase 2 está en vivo: el nivel con su lección llega abierto y los demás plegados.
+    expect(gratis).to_have_attribute("open", "")
+    expect(pago).not_to_have_attribute("open", "")
+    enlace = pago.locator("a.lesson-row")
+    expect(enlace).to_have_attribute("href", "labs/level-3/lecciones/t1-ficticia/")
+    expect(enlace).to_contain_text("Tema 1 · Lección ficticia tres")
+    expect(enlace).to_contain_text("Clase 5 ·")
+    filas = gratis.locator("a.lesson-row")
+    expect(filas).to_have_count(3)
+    expect(filas.nth(0)).to_contain_text("Clase 1 ·")
+    expect(filas.nth(1)).to_contain_text("Clase 2 ·")
+    expect(filas.nth(2).locator(".lesson-meta")).to_be_empty()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_lecciones_terminadas_en_este_navegador(abrir):
+    page = abrir({"width": 1440, "height": 900})
+    page.evaluate("localStorage.setItem('tads-lecciones-v1', JSON.stringify({v: 1, conceptos: {}, medallas: {tema: {'N1·T1': 1}, ojo: {}, nivel: {}}}))")
+    page.reload()
+    expect(page.locator("#vistaAvance")).to_be_visible()
+    gratis = page.locator("#lecciones .lesson-level").nth(0)
+    expect(gratis.locator(".lesson-count")).to_have_text("1 de 3 terminadas")
+    expect(gratis.locator("a.lesson-row.done")).to_have_count(1)
+    expect(gratis.locator("a.lesson-row.done")).to_contain_text("Terminada")

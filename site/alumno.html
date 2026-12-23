@@ -115,6 +115,24 @@
     .class-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
     .class-actions .btn { min-height: 44px; padding: 0 18px; }
     .case-class { color: var(--accent-text); font-weight: 600; }
+    /* Lecciones por nivel: un plegable por nivel, como el catálogo de la portada (gratis 1 y 2, candado desde el 3). */
+    .lessons { display: grid; gap: 12px; }
+    .lessons .cases-head { margin-top: 0; }
+    .lesson-levels { display: grid; gap: 10px; }
+    .lesson-level { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); padding: 0 22px; }
+    .lesson-level > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; padding: 16px 0; min-height: 44px; }
+    .lesson-level > summary h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+    .lesson-level > summary .plan-badge { margin-left: 8px; vertical-align: middle; }
+    .lesson-level.free > summary .plan-badge { background: var(--accent-soft); color: var(--accent-text); }
+    .lesson-level:not(.free) > summary .plan-badge { background: none; padding: 0; }
+    .lesson-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .lesson-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+    .lesson-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-alt); color: var(--text); text-decoration: none; }
+    .lesson-row:hover, .lesson-row:focus-visible { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .lesson-row b { font-size: 15px; }
+    .lesson-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--muted); font-size: 13px; }
+    .lesson-row.done { background: var(--accent-soft); }
+    .lesson-row .status { font-size: 11px; }
     .link-btn { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 860px) {
       .classes { grid-template-columns: 1fr; }
@@ -529,6 +547,13 @@
         <p class="case-count" id="casosConteo" role="status"></p>
       </div>
       <div class="cases" id="casos"></div>
+      <section class="lessons" id="lecciones" hidden aria-labelledby="leccionesTitulo">
+        <div class="cases-head">
+          <h2 id="leccionesTitulo">Lecciones</h2>
+          <p>Una lección por tema, agrupadas por nivel. Junto a cada una va la clase con la que se trabaja.</p>
+        </div>
+        <div class="lesson-levels" id="leccionesLista"></div>
+      </section>
       <section class="resume" id="practica" hidden aria-labelledby="practicaTitulo">
         <div>
           <p class="kicker-dark" id="practicaKicker">Práctica · 10 minutos</p>

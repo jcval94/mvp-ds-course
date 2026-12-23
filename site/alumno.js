@@ -278,6 +278,67 @@
     ir.hidden = !pasadas;
   }
 
+  // ---------- Lecciones por nivel ----------
+  // El índice lo escribe el build (scripts/build_pages.py → lecciones.json): título, enlace y los números de clase
+  // que la lección enlaza. La fecha sale de las clases de su grupo (mis_clases), no de un segundo calendario.
+  // Acceso igual que el catálogo de la portada (site/app.js): niveles 1 y 2 gratis; desde el 3, candado y la puerta
+  // de Cloudflare decide al abrir. «Terminada» es la medalla de tema que la celebración guarda en este navegador.
+  const NIVELES_GRATIS = [1, 2];
+  const LECCIONES_LOCAL = "tads-lecciones-v1";
+  const candado = () => {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "icon"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+    const r = document.createElementNS(ns, "rect"); [["width", 18], ["height", 11], ["x", 3], ["y", 11], ["rx", 2], ["ry", 2]].forEach(([k, v]) => r.setAttribute(k, v));
+    const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M7 11V7a5 5 0 0 1 10 0v4");
+    svg.append(r, p); return svg;
+  };
+  async function pintarLecciones(clases) {
+    const caja = $("#lecciones"), lista = $("#leccionesLista"); if (!caja || !lista) return;
+    let indice = null;
+    try { const r = await fetch("lecciones.json", { cache: "no-cache" }); if (r.ok) indice = await r.json(); } catch (_) { indice = null; }
+    const lecciones = indice && Array.isArray(indice.lecciones) ? indice.lecciones : [];
+    caja.hidden = !lecciones.length; if (!lecciones.length) return;
+    let hechas = {};
+    try { const a = JSON.parse(localStorage.getItem(LECCIONES_LOCAL) || "null"); hechas = (a && a.medallas && a.medallas.tema) || {}; } catch (_) { hechas = {}; }
+    const ahora = Date.now(), propias = Array.isArray(clases) ? clases : [];
+    const porNumero = new Map(propias.map((k) => [Number(k.numero), k]));
+    // De las clases que enlaza la lección, la próxima de su grupo; si ya pasaron todas, la última.
+    const claseDe = (l) => {
+      const suyas = (l.clases || []).map((n) => porNumero.get(Number(n))).filter(Boolean).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+      return suyas.find((k) => new Date(k.fin) > ahora) || suyas[suyas.length - 1] || null;
+    };
+    const proxima = propias.filter((k) => new Date(k.fin) > ahora).sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0] || null;
+    const niveles = new Map();
+    lecciones.forEach((l) => { const n = Number(l.nivel); if (!niveles.has(n)) niveles.set(n, []); niveles.get(n).push(l); });
+    lista.replaceChildren();
+    [...niveles.keys()].sort((a, b) => a - b).forEach((n) => {
+      const temas = niveles.get(n).slice().sort((a, b) => a.tema - b.tema), gratis = NIVELES_GRATIS.includes(n);
+      const grupo = el("details", gratis ? "lesson-level free" : "lesson-level"); grupo.dataset.nivel = String(n);
+      // Llega abierto el nivel que tiene lecciones de la próxima clase; los demás, plegados.
+      if (proxima && temas.some((l) => (l.clases || []).map(Number).includes(Number(proxima.numero)))) grupo.open = true;
+      const resumen = el("summary"), titulo = el("h3", null, `Nivel ${n}${temas[0].nivel_titulo ? ` · ${temas[0].nivel_titulo}` : ""}`);
+      const insignia = el("span", "plan-badge");
+      if (gratis) insignia.textContent = "Gratis";
+      else insignia.append(candado(), el("span", "sr-only", "Incluido en el curso en vivo y en Augmented Studio"));
+      titulo.append(insignia);
+      const terminadas = temas.filter((l) => hechas[`N${n}·T${l.tema}`]).length;
+      resumen.append(titulo, el("span", "lesson-count", terminadas ? `${terminadas} de ${temas.length} terminadas` : `${temas.length} ${temas.length === 1 ? "lección" : "lecciones"}`));
+      const ul = el("ul", "lesson-list");
+      temas.forEach((l) => {
+        const li = el("li"), a = el("a", "lesson-row"); a.href = l.href;
+        const hecha = !!hechas[`N${n}·T${l.tema}`]; if (hecha) a.classList.add("done");
+        const meta = el("span", "lesson-meta"), k = claseDe(l);
+        if (k) meta.append(el("span", null, `Clase ${k.numero} · ${diaCorto(k.inicio)}`));
+        if (hecha) meta.append(el("span", "status s-done", "Terminada"));
+        a.append(el("b", null, `Tema ${l.tema} · ${l.titulo}`), meta);
+        li.append(a); ul.append(li);
+      });
+      grupo.append(resumen, ul); lista.append(grupo);
+    });
+  }
+
   function pintarProxima() {
     const ahora = Date.now(), box = $("#claseProxima");
     const actual = C.lista.find((k) => new Date(k.inicio) - AVISO_MIN * MIN <= ahora && ahora < new Date(k.fin));
@@ -607,6 +668,7 @@
     // Mensajes: solo para alumnos inscritos (las cuentas del equipo responden desde su panel).
     if (perfil && !docente) await cargarMensajes(); else M.on = false;
     pintarClases(clases);
+    pintarLecciones(clases);
     pintarPago(inscripcion);
     pintarAccesoColab(usuario, perfil, docente, clases);
     pintarAvance({ usuario, perfil, casos, filas, eventos, retros });

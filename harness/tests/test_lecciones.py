@@ -57,3 +57,29 @@ def test_build_publica_lecciones_bajo_su_nivel(tmp_path, monkeypatch):
     assert "<style data-student-layout></style></head>" in pagina.read_text(encoding="utf-8")
     assert (pagina.parent / "celebracion.js").is_file()
     assert not (destino / "labs" / "level-3" / "lecciones" / "t3-muestreo" / "celebracion.js").exists()
+
+
+def test_build_escribe_el_indice_que_usa_mi_avance(tmp_path, monkeypatch):
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    build_pages = importlib.import_module("build_pages")
+    destino = tmp_path / "_site"
+    monkeypatch.setattr(build_pages, "BUILD", destino)
+    build_pages.publish_lessons({1: "Fundamentos", 3: "Probabilidad e inferencia"})
+    indice = json.loads((destino / "lecciones.json").read_text(encoding="utf-8"))
+    lecciones = indice["lecciones"]
+    assert len(lecciones) == 63
+    assert [(l["nivel"], l["tema"]) for l in lecciones] == sorted((l["nivel"], l["tema"]) for l in lecciones)
+    for leccion in lecciones:
+        # Cada enlace apunta a una página publicada, bajo su nivel (la puerta de pago la cubre).
+        assert leccion["href"].startswith(f"labs/level-{leccion['nivel']}/lecciones/")
+        assert (destino / leccion["href"] / "index.html").is_file()
+        assert set(leccion) == {"nivel", "nivel_titulo", "tema", "titulo", "href", "clases"}
+    primera = lecciones[0]
+    assert (primera["nivel"], primera["tema"], primera["nivel_titulo"]) == (1, 1, "Fundamentos")
+    # Los números de clase salen de la ruta de la propia lección; la fecha la pone Mi avance.
+    assert primera["clases"] == [1]
+    assert next(l for l in lecciones if l["href"].endswith("level-2/lecciones/t2-distribuciones/"))["clases"] == [2, 4]
+    assert next(l for l in lecciones if l["nivel"] == 2)["nivel_titulo"] is None

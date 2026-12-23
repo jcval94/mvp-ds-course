@@ -9,6 +9,7 @@ from html import escape
 from datetime import date
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 
@@ -212,17 +213,25 @@ def strip_catalog_hashes(value: object) -> None:
 
 LESSONS = ROOT / "lecciones"
 LESSON_STAMP = "<style data-student-layout></style>"
+# La ruta de cada lección enlaza sus clases en vivo como <a ... aria-label="Clase 4, sábado 27 de febrero">.
+LESSON_CLASS = re.compile(r'aria-label="Clase (\d+),')
 
 
-def publish_lessons() -> int:
+def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
     """Lecciones del formato nuevo: lecciones/nivel-NN/tK-*/ → labs/level-N/lecciones/tK-*/.
 
     Viven bajo labs/level-N para que la puerta de pago de Cloudflare (niveles 3+) las cubra
     igual que al resto del nivel. celebracion.js tiene una sola copia en lecciones/comun/ y
     se copia junto a cada lección que la carga, así la ruta relativa de la lección no cambia.
+
+    También escribe lecciones.json en la raíz del build: el índice público que Mi avance
+    (site/alumno.js) usa para enlazarlas por nivel. Solo lleva título, nivel, enlace y los
+    números de clase que la propia lección enlaza; la fecha la pone Mi avance con las clases
+    del grupo del alumno, así no hay un segundo calendario que mantener.
     """
     index = json.loads((LESSONS / "lecciones.json").read_text(encoding="utf-8"))
     shared = LESSONS / "comun" / "celebracion.js"
+    public: list[dict[str, object]] = []
     for lesson in index["lecciones"]:
         source = LESSONS / lesson["carpeta"]
         destination = BUILD / "labs" / f"level-{lesson['nivel']}" / "lecciones" / source.name
@@ -236,6 +245,20 @@ def publish_lessons() -> int:
         page.write_text(text.replace("</head>", f"{LESSON_STAMP}</head>", 1), encoding="utf-8")
         if lesson["celebracion"]:
             shutil.copy2(shared, destination / "celebracion.js")
+        level = int(lesson["nivel"])
+        public.append({
+            "nivel": level,
+            "nivel_titulo": (level_titles or {}).get(level),
+            "tema": int(lesson["tema"]),
+            "titulo": lesson["titulo"],
+            "href": f"labs/level-{level}/lecciones/{source.name}/",
+            "clases": sorted({int(n) for n in LESSON_CLASS.findall(text)}),
+        })
+    public.sort(key=lambda item: (item["nivel"], item["tema"]))
+    (BUILD / "lecciones.json").write_text(
+        json.dumps({"schema_version": 1, "lecciones": public}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     return len(index["lecciones"])
 
 
@@ -279,7 +302,7 @@ def main(*, docente: bool = False) -> None:
         levels.append(level)
         validations.append(validation)
 
-    publish_lessons()
+    publish_lessons({int(level["level"]): str(level["title"]) for level in levels})
 
     # Piloto UX: experiencia narrativa alternativa, sin reemplazar el Nivel 1 clásico.
     # Se publica como una ruta independiente tanto en Cloudflare como en GitHub Pages.
