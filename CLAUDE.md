@@ -28,6 +28,11 @@ niveles es la herramienta interna que produce esa biblioteca.
   Firmar.
 - Usa `docs/ESTRUCTURA_GENERACION_1.md` para saber qué caso va en cada clase.
 - Para intros y cuadernos, usa las skills `tads-*` disponibles.
+- Para revisar o potenciar la locución de una intro de caso, o el guion docente de una clase, usa también la skill
+  `guion` (`.claude/skills/guion/`, copia fijada desde harness-video; ver su `ORIGEN.md`):
+  `python .claude/skills/guion/scripts/guion.py importar site/casos/N-N/voz/indice.json -o /tmp/intro.md` y luego
+  `revisar /tmp/intro.md`. Solo revisa y propone: los textos visibles los decide el autor, y las reglas de este repo
+  (criterio primero, continuidad del curso, skills `tads-*`) mandan sobre ella.
 - Datos reales primero: simulados solo si no hay forma de llegar a los reales, y se avisa al inicio del ejercicio.
   Los hechos históricos llevan fuente. Escalas, prueba de ingenio y casos con víctimas: `docs/GUIA_CASOS.md`.
 
