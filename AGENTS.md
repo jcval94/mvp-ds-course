@@ -221,3 +221,17 @@ Cada respuesta final debe incluir:
 - riesgos relevantes;
 - resultado de validación contra evals;
 - próxima vertical slice recomendada.
+
+## Guiones de video
+
+Para intros de casos y guiones docentes, conserva el criterio del autor, la continuidad del curso
+y la prioridad de las skills `tads-*`. Solo propone cambios. Para una intro, importa primero
+`site/casos/N-N/voz/indice.json` con el comando `importar` de la skill.
+Al escribir, reescribir, potenciar, acortar, cronometrar o revisar un guion de video, lee y aplica
+[guion](.claude/skills/guion/SKILL.md) aunque el pedido diga solo libreto, escaleta, gancho, apertura,
+cierre, locución o teleprompter. Sigue el flujo de la skill según el encargo.
+Al responder preguntas, audita la evidencia antes de redactar. Para revisar un borrador completo,
+ejecuta por separado desde la raíz `python .claude/skills/guion/scripts/guion.py` con
+`revisar guion.md`, `auditar guion.md` y `curva guion.md` sobre el archivo correspondiente.
+Informa los tres resultados o qué no pudiste ejecutar. El GO de revisar no valida la evidencia.
+Interpreta la curva según el formato, sin exigir drama a un ensayo.
