@@ -113,3 +113,32 @@ def test_cinema_variance_mismatch_even_with_adjusted_hash(package):
     e["approval"]["data_sha256"]=e["sha256"]
     path.write_text(json.dumps(m))
     assert validate_gallery(root)
+
+def test_axes_requires_separate_approval(package):
+    root,path=package
+    m=json.loads(path.read_text())
+    e=next(e for e in m["entries"] if e["id"]=="ross-pca-12")
+    assert validate_gallery(root)==[]
+    assert e["sha256"]=="e3b4ca98203a02a4be0c622b31a03e1d375a12e973f878ec5bd3df6bd3132aa5"
+    e["approval"]=None;path.write_text(json.dumps(m))
+    assert validate_gallery(root)
+
+def test_axes_cannot_change_previously_approved_pc(package):
+    root,path=package
+    m=json.loads(path.read_text())
+    e=next(e for e in m["entries"] if e["id"]=="ross-pca-12")
+    f=path.parent/e["data"];p=json.loads(f.read_text())
+    p["scores"][0]["values"][0]+=.1
+    f.write_text(json.dumps(p));e["sha256"]=hashlib.sha256(f.read_bytes()).hexdigest()
+    e["approval"]["data_sha256"]=e["sha256"];path.write_text(json.dumps(m))
+    assert validate_gallery(root)
+
+def test_axes_requires_12_orthogonal_scores(package):
+    root,path=package
+    m=json.loads(path.read_text())
+    e=next(e for e in m["entries"] if e["id"]=="ross-pca-12")
+    f=path.parent/e["data"];p=json.loads(f.read_text())
+    p["scores"][0]["values"][7]+=1
+    f.write_text(json.dumps(p));e["sha256"]=hashlib.sha256(f.read_bytes()).hexdigest()
+    e["approval"]["data_sha256"]=e["sha256"];path.write_text(json.dumps(m))
+    assert validate_gallery(root)

@@ -12,7 +12,7 @@
   let points = [], angle = 0, best = 0, total = 0, radius = 1, cov = [];
   let entryIndex = 0, loadToken = 0;
   function eligible(e) {
-    return e && ["pca-rotation-v1","pca-cinema-v1"].includes(e.renderer) && /^data\/[a-z0-9-]+\.json$/.test(e.data) &&
+    return e && ["pca-rotation-v1","pca-cinema-v1","pca-axes-v1"].includes(e.renderer) && /^data\/[a-z0-9-]+\.json$/.test(e.data) &&
       (e.kind === "synthetic" && e.approval === null ||
        e.kind === "episode" && e.approval?.status === "PUBLICATION_APPROVED" &&
        e.approval?.data_sha256 === e.sha256 && e.approval?.research_commit === e.source?.revision &&
@@ -128,17 +128,17 @@
     try {
       const manifest=await readJson("catalog.json");
       if (manifest.version!==1 || !Array.isArray(manifest.entries)) throw new Error("Catálogo inválido");
-      const entries=manifest.entries.filter(eligible).sort((a,b)=>Number(b.renderer==="pca-cinema-v1")-Number(a.renderer==="pca-cinema-v1"));
+      const entries=manifest.entries.filter(eligible).sort((a,b)=>(["pca-cinema-v1","pca-axes-v1","pca-rotation-v1"].indexOf(a.renderer)-["pca-cinema-v1","pca-axes-v1","pca-rotation-v1"].indexOf(b.renderer)));
       if(!entries.length) {set("status","Todavía no hay visualizaciones disponibles.");return;}
       entries.forEach((e,i)=>{
-        const cinema=e.renderer==="pca-cinema-v1";
+        const cinema=e.renderer==="pca-cinema-v1"||e.renderer==="pca-axes-v1";
         const b=document.createElement(cinema?"a":"button");
-        b.className="gallery-card";if(cinema){b.href="cinema/";b.classList.add("gallery-featured");}else{b.type="button";b.setAttribute("aria-pressed","false");}
+        b.className="gallery-card";if(cinema){b.href=e.renderer==="pca-axes-v1"?"ejes/":"cinema/";b.classList.add("gallery-featured");}else{b.type="button";b.setAttribute("aria-pressed","false");}
         const title=document.createElement("strong"), desc=document.createElement("span");
         title.textContent=e.title;desc.textContent=e.kind==="synthetic"?"Demo sintética · "+e.concept:e.episode+" · "+e.concept;
-        b.append(title,desc);if(cinema){const cta=document.createElement("span");cta.className="gallery-cta";cta.textContent="Entrar al universo →";b.append(cta);}else b.addEventListener("click",()=>select(e,i));$("catalog").append(b);
+        b.append(title,desc);if(cinema){const cta=document.createElement("span");cta.className="gallery-cta";cta.textContent=e.renderer==="pca-axes-v1"?"Explorar los 12 componentes →":"Entrar al universo →";b.append(cta);}else b.addEventListener("click",()=>select(e,i));$("catalog").append(b);
       });
-      if(entries[0].renderer==="pca-cinema-v1")set("status","Episodio disponible · El universo multidimensional de Bob Ross");else await select(entries[0],0);
+      if(entries[0].renderer!=="pca-rotation-v1")set("status","Episodio disponible · El universo multidimensional de Bob Ross");else await select(entries[0],0);
     } catch (_) {set("status","No se pudo abrir el catálogo. Recarga la página para reintentar.");}
   }
   start();

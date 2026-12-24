@@ -56,6 +56,8 @@ def _targets(dist: Path) -> list[str]:
         targets.append("visualizaciones/")
         if (dist / "visualizaciones" / "cinema" / "index.html").is_file():
             targets.append("visualizaciones/cinema/")
+        if (dist / "visualizaciones" / "ejes" / "index.html").is_file():
+            targets.append("visualizaciones/ejes/")
     first_case = sorted((dist / "capsulas" / "cases").glob("*.html"))
     if first_case:
         targets.append(first_case[0].relative_to(dist).as_posix())
