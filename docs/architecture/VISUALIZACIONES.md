@@ -114,3 +114,38 @@ normalizar títulos con NFKD, minúsculas y eliminar caracteres fuera de
 `[a-z0-9]`; registrar `id_title` si coinciden y `id_only_title_differs`
 si no. Conservar `img_src` como URL externa sin descargarla. No copiar
 imágenes ni afirmar que una referencia tenga permiso de reutilización.
+
+## Tercer corte: PCm vs PCn, rotación de puntos y visor local
+
+[Autorización de JC, 10:28 CDMX](https://github.com/jcval94/mvp-ds-course/pull/136#issuecomment-8039486243)
+para la extensión exploratoria numérica: SHA-256
+`e3b4ca98203a02a4be0c622b31a03e1d375a12e973f878ec5bd3df6bd3132aa5`.
+Conserva el paquete PC1/PC2 previamente aprobado; no es aprobación científica
+del episodio, T19 ni permiso de las obras.
+
+- `/visualizaciones/ejes/`: PCm vs PCn para los 66 pares distintos (y orden
+  intercambiable). Ejes fijos, giro de coordenadas `x'=x cos θ + y sin θ`,
+  `y'=-x sin θ + y cos θ`. Varianza del eje horizontal
+  `r_m cos² θ+r_n sin² θ`; varianza total capturada por el plano
+  `r_m+r_n`. Escala común 12 PC; opción explícita de enfocar el plano.
+  La función de rotación conserva distancias en el plano.
+- Al cambiar de componentes se interpola solamente la representación visual.
+  Se etiqueta la transición, no se presenta como otra observación. La ficha,
+  imagen local y referencia externa conservan el mismo ID. Pausa y reanuda;
+  movimiento reducido salta al resultado final sin animación.
+- Reproducir `research/visualization/pca/review.py` de DataCollectionMov T29.
+  Seleccionar la variante `familias_estandarizado_381`, conservar orden de
+  IDs del paquete `ross-pca.json`, exportar los 12 scores por ficha y los
+  12 pesos/ratios con el mismo signo del origen. Se comprobó coincidencia
+  exacta de las primeras dos columnas, ortogonalidad, centrado y varianza.
+  No se entrenó un nuevo análisis ni cambiaron las decisiones de T25.
+- La fuente de imágenes [TwoInchBrush](https://twoinchbrush.com/terms-of-service)
+  se reserva los derechos de republicación y no autoriza framing. No se
+  incrustan obras del sitio. El visor permite vincular una imagen que el
+  visitante tiene derecho a usar a una ficha mediante File/Blob URL local:
+  no se transmite al servidor ni se conserva al salir, se revoca al quitarla.
+  La licencia de las imágenes de terceros se debe obtener por separado.
+- La extensión valida roster, datos y dos componentes contra base autorizada;
+  los scores están centrados y ortogonales y sus varianzas corresponden al
+  espectro. El cliente verifica ambas huellas antes de cargar. Se añade prueba
+  de rechazo sin aprobación, PC1 alterado y scores inconsistentes.

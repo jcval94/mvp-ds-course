@@ -15,6 +15,7 @@ SHA = re.compile(r"[a-f0-9]{64}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
 LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
 FILES = {"index.html", "gallery.css", "gallery.js", "catalog.json"}
+AXES_FILES = {"ejes/index.html","ejes/axes.css","ejes/axes.js","ejes/axes-core.js"}
 CINEMA_FILES = {"cinema/index.html", "cinema/cinema.js", "cinema/cinema.css", "cinema/links.json"}
 MOTIFS = {"arboles","montanas","lagos","rios","mar","nieve","cascadas","estructuras","nubes","rocas","sol","flores"}
 
@@ -54,6 +55,55 @@ def _cinema_payload(payload, e, base):
         if expected!=value["match"]:
             raise ValueError("estado de correspondencia de título inválido")
 
+def _axes_payload(payload, e, manifest, base):
+    fields={"status","variant","source_commit","dataset_sha256","base_package_sha256","components","scores"}
+    if set(payload)!=fields or payload["status"]!="MEASURED_PENDING_REVIEW" or payload["variant"]!="familias_estandarizado_381" or payload["source_commit"]!=e["source"]["revision"]:
+        raise ValueError("extensión PCA exploratoria inválida")
+    prior=next((x for x in manifest["entries"] if x["id"]=="ross-pca" and x["renderer"]=="pca-cinema-v1"),None)
+    if prior is None or prior["kind"]!="episode" or prior["approval"]["status"]!="PUBLICATION_APPROVED" or prior["sha256"]!=payload["base_package_sha256"] or prior["source"]["revision"]!=payload["source_commit"]:
+        raise ValueError("base de PCA no autorizada o no coincide")
+    if prior["data"]!="data/ross-pca.json":
+        raise ValueError("ruta base inválida")
+    raw=(base/prior["data"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=prior["sha256"]:
+        raise ValueError("hash base no coincide")
+    original=json.loads(raw)
+    if payload["dataset_sha256"]!=original["dataset_sha256"]:
+        raise ValueError("dataset base no coincide")
+    comps=payload["components"]
+    if len(comps)!=12 or [c["id"] for c in comps]!=[f"PC{i}" for i in range(1,13)] or comps[:2]!=original["components"]:
+        raise ValueError("componentes o base no coinciden")
+    for c in comps:
+        if set(c)!={"id","ratio","weights"} or type(c["ratio"]) not in (int,float) or not 0<c["ratio"]<1 or set(c["weights"])!=MOTIFS or any(type(v) not in (int,float) or not math.isfinite(v) for v in c["weights"].values()):
+            raise ValueError("componente inválido")
+    ratios=[c["ratio"] for c in comps]
+    if abs(sum(ratios)-1)>1e-8 or ratios!=sorted(ratios,reverse=True):
+        raise ValueError("espectro inválido")
+    for i,a in enumerate(comps):
+        for j,b in enumerate(comps):
+            dot=math.fsum(a["weights"][k]*b["weights"][k] for k in sorted(MOTIFS))
+            if abs(dot-(1 if i==j else 0))>1e-8:
+                raise ValueError("pesos no ortonormales")
+    original_by={p["id"]:p for p in original["points"]}
+    scores=payload["scores"]
+    if len(scores)!=381 or len({p["id"] for p in scores})!=381 or {p["id"] for p in scores}!=set(original_by):
+        raise ValueError("población no coincide")
+    for p in scores:
+        vals=p["values"]
+        if set(p)!={"id","values"} or len(vals)!=12 or any(type(x) not in (int,float) or not math.isfinite(x) or abs(x)>1e6 for x in vals) or vals[:2]!=[original_by[p["id"]]["x"],original_by[p["id"]]["y"]]:
+            raise ValueError("scores o plano base no coinciden")
+    cols=list(zip(*(p["values"] for p in scores)))
+    means=[math.fsum(c)/381 for c in cols]
+    if max(map(abs,means))>1e-8:
+        raise ValueError("scores sin centrar")
+    sq=[math.fsum(v*v for v in c) for c in cols];total=math.fsum(sq)
+    if not total>0 or any(abs(v/total-r)>1e-8 for v,r in zip(sq,ratios)):
+        raise ValueError("varianza no coincide")
+    for i,a in enumerate(cols):
+        for b in cols[i+1:]:
+            if abs(math.fsum(v*w for v,w in zip(a,b)))>1e-7:
+                raise ValueError("scores no ortogonales")
+
 def validate_gallery(root: Path = ROOT) -> list[str]:
     base = root / "site" / "visualizaciones"
     if not base.exists():
@@ -64,6 +114,7 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
             raise ValueError("catálogo inválido")
         ids, listed = set(), set()
         cinema = False
+        axes = False
         for e in manifest["entries"]:
             if set(e) != {"id","episode","title","concept","question","kind","renderer","data","sha256","source","limits","approval"}:
                 raise ValueError("campos del registro inválidos")
@@ -72,12 +123,16 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
             ids.add(e["id"])
             if e["data"] != f"data/{e['id']}.json" or not SHA.fullmatch(e["sha256"]):
                 raise ValueError("ruta o hash inválidos")
-            if not all(_text(e[k]) for k in ("episode","title","concept","question","limits")) or e["renderer"] not in {"pca-rotation-v1","pca-cinema-v1"}:
+            if not all(_text(e[k]) for k in ("episode","title","concept","question","limits")) or e["renderer"] not in {"pca-rotation-v1","pca-cinema-v1","pca-axes-v1"}:
                 raise ValueError("metadatos o renderer inválidos")
             if e["renderer"] == "pca-cinema-v1":
                 if e["id"] != "ross-pca" or e["kind"] != "episode" or cinema:
                     raise ValueError("renderer de Ross requiere episodio aprobado único")
                 cinema=True
+            if e["renderer"]=="pca-axes-v1":
+                if e["id"]!="ross-pca-12" or e["kind"]!="episode" or axes:
+                    raise ValueError("extensión de Ross requiere episodio aprobado único")
+                axes=True
             src = e["source"]
             if set(src) != {"description","license","revision","url"} or not _text(src["description"]) or src["license"] not in LICENSES:
                 raise ValueError("fuente/licencia inválida")
@@ -103,6 +158,10 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
             if len(raw) > 512_000 or hashlib.sha256(raw).hexdigest() != e["sha256"]:
                 raise ValueError("datos demasiado grandes o hash incorrecto")
             payload = json.loads(raw)
+            if e["renderer"]=="pca-axes-v1":
+                _axes_payload(payload,e,manifest,base)
+                listed.add(e["data"])
+                continue
             if (e["renderer"] == "pca-rotation-v1" and set(payload) != {"points"}) or not isinstance(payload["points"], list) or not 3 <= len(payload["points"]) <= 1000:
                 raise ValueError("puntos inválidos")
             records = payload["points"]
@@ -119,7 +178,7 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
                 _cinema_payload(payload,e,base)
             listed.add(e["data"])
         actual = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file() or p.is_symlink()}
-        if actual != FILES | listed | (CINEMA_FILES if cinema else set()) or any(p.is_symlink() for p in base.rglob("*")):
+        if actual != FILES | listed | (CINEMA_FILES if cinema else set()) | (AXES_FILES if axes else set()) or any(p.is_symlink() for p in base.rglob("*")):
             raise ValueError("archivos no registrados o faltantes en galería")
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as error:
         return [f"visualizaciones: {error}"]

@@ -25,7 +25,7 @@ def test_cinematic_map(tmp_path,width,prefix):
             p.on("pageerror",lambda e:errors.append(str(e)))
             p.on("request",lambda r:requests.append(r.url))
             p.goto(base+"visualizaciones/")
-            p.locator("a.gallery-featured").click()
+            p.locator('a[href="cinema/"]').click()
             p.locator("#experience").wait_for(state="visible")
             assert p.locator("#pick option").count()==381
             assert p.locator("#ratio").inner_text()=="20.91%"
