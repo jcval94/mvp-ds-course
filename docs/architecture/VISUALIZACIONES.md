@@ -241,3 +241,13 @@ El segmento reciente es luminoso y los anteriores son punteados. Al
 cambiar la pintura se recalcula el rastro histórico para esa pintura.
 El fondo sigue las mismas direcciones firmadas durante cada fotograma.
 No se cambian los datos ni se adquieren o publican cuadros.
+
+## Séptimo corte: leyendas de polos con geometría estable
+
+JC pidió que las leyendas no provoquen saltos mientras cambian los motivos
+dominantes. Cada polo tiene una tarjeta con encabezado y tres filas
+reservadas; los nombres y pesos cambian, pero el tamaño de la tarjeta no.
+Se reserva también el alto de los nombres de las direcciones, cifras y
+barra de avance mientras el mapa gira. La opción vertical/horizontal
+mantiene sus dos tarjetas, y apagar el arte oculta su leyenda como antes.
+No se modifica el cálculo, los datos, la rotación ni el rastro.

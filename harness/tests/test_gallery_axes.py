@@ -234,3 +234,44 @@ def test_all_plane_pairs_are_orthonormal(portal):
             assert result["maxError"]<1e-9
             b.close()
     finally:server.shutdown()
+
+@pytest.mark.parametrize("width",[320,390,1440])
+def test_pole_cards_and_chart_do_not_jump(portal,width):
+    server,base=_serve(portal,"/")
+    try:
+        with sync_playwright() as pw:
+            b=pw.chromium.launch()
+            p=b.new_page(viewport={"width":width,"height":900},reduced_motion="reduce")
+            p.goto(base+"visualizaciones/ejes/");p.locator("#experience").wait_for()
+            # All endpoint combinations: fixed cards and chart position, with no clipping.
+            result=p.evaluate("""async ()=>{
+              await document.fonts.ready;
+              const els=[document.querySelector('.map'),document.querySelector('#landscapeLegend'),...document.querySelectorAll('.pole-card')];
+              const box=e=>{const r=e.getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height]};
+              const initial=els.map(box);
+              let max=0,overflow=0;
+              for(let i=0;i<66;i++){
+                document.querySelector('#travel').click();
+                els.forEach((e,j)=>{const r=box(e);max=Math.max(max,...r.map((v,k)=>Math.abs(v-initial[j][k])))});
+                for(const e of document.querySelectorAll('.pole-card,.pole-row,.direction-legend>div')){
+                  if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)overflow++;
+                }
+              }
+              return {max,overflow};
+            }""")
+            assert result["max"]<=1 and result["overflow"]==0,result
+            # In a real animated journey, the reserved progress bar and direction
+            # names must not push the chart or the four pole cards down.
+            p.emulate_media(reduced_motion="no-preference")
+            p.reload();p.locator("#experience").wait_for();p.evaluate("document.fonts.ready")
+            p.evaluate("""()=>{window.layoutBoxes=()=>[...document.querySelectorAll('.map,#landscapeLegend,.pole-card')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height]});window.initialBoxes=layoutBoxes()}""")
+            p.locator("#travel").click()
+            p.wait_for_function("document.querySelector('#travelProgress').value>0")
+            while p.locator("#travel").is_disabled():
+                assert p.evaluate("()=>layoutBoxes().every((r,i)=>r.every((v,j)=>Math.abs(v-initialBoxes[i][j])<=1))")
+                p.wait_for_timeout(100)
+            assert p.locator("#landscapeLegend .pole-card").count()==4
+            assert p.locator("#landscapeLegend .pole-row").count()==12
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            b.close()
+    finally:server.shutdown()

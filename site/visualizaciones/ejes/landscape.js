@@ -68,7 +68,28 @@ function makeLandscape(svg,components){
   }
   art.append(group);return [side,{group,scenes}];
  }));
- const describe=side=>side.length?side.map(x=>labels[x.key]+" ("+(x.value>=0?"+":"")+x.value.toFixed(2)+")").join(" · "):"Sin motivo dominante";
+ // Allocate the same three rows in each pole once. Only text changes when
+ // coefficients pass the illustration threshold; the geometry stays fixed.
+ const cards=Object.fromEntries(["Negative","Positive","Bottom","Top"].map(key=>{
+  const card=document.getElementById("landscape"+key),title=document.createElement("strong");
+  title.className="pole-title";card.append(title);
+  const rows=Array.from({length:3},()=>{
+   const row=document.createElement("span"),name=document.createElement("span"),value=document.createElement("span");
+   row.className="pole-row";name.className="pole-name";value.className="pole-weight";row.append(name,value);card.append(row);
+   return {name,value};
+  });
+  return [key,{card,title,rows}];
+ }));
+ const writeText=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+ function describe(key,title,pole,visible=true){
+  const c=cards[key];c.card.hidden=!visible;
+  writeText(c.title,title);
+  c.rows.forEach(({name,value},i)=>{
+   const motif=pole[i];
+   writeText(name,motif?labels[motif.key]:i===0&&!pole.length?"Sin motivo dominante":"");
+   writeText(value,motif?"("+(motif.value>=0?"+":"")+motif.value.toFixed(2)+")":"");
+  });
+ }
  function render(basis){
   const h=landscapeDirections(components,basis[0]),v=landscapeDirections(components,basis[1]);
   const poles={left:h[0],right:h[1],bottom:v[0],top:v[1]},choice=mode.value,quad=choice==="cross";
@@ -93,11 +114,10 @@ function makeLandscape(svg,components){
    }
   }
  const vertical=choice==="vertical";
-  document.getElementById("landscapeNegative").textContent=(vertical?"Abajo":"Izquierda")+" · "+describe(vertical?v[0]:h[0]);
-  document.getElementById("landscapePositive").textContent=(vertical?"Arriba":"Derecha")+" · "+describe(vertical?v[1]:h[1]);
-  const bottom=document.getElementById("landscapeBottom"),top=document.getElementById("landscapeTop");
-  bottom.hidden=!quad;top.hidden=!quad;
-  bottom.textContent="Abajo · "+describe(v[0]);top.textContent="Arriba · "+describe(v[1]);
+  describe("Negative",vertical?"Abajo":"Izquierda",vertical?v[0]:h[0]);
+  describe("Positive",vertical?"Arriba":"Derecha",vertical?v[1]:h[1]);
+  describe("Bottom","Abajo",v[0],quad);
+  describe("Top","Arriba",v[1],quad);
   for(const [side,key] of Object.entries(keys))art.dataset[side]=key;
   art.dataset.negative=vertical?keys.bottom:keys.left;art.dataset.positive=vertical?keys.top:keys.right;
  }

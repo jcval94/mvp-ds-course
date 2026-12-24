@@ -3,7 +3,7 @@ body{background:var(--hero);color:var(--hero-text)}.axes-main{max-width:1360px;p
 
 #landscape{pointer-events:none;opacity:.72} .dot{opacity:.75;stroke:var(--hero);stroke-width:.55} .grid{opacity:.15} .axis-label{paint-order:stroke;stroke:var(--hero);stroke-width:3;stroke-linejoin:round} .landscape-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;padding:12px 0 4px} #landscapeLegend{display:grid;gap:5px;font-size:12px;color:var(--hero-text);line-height:1.45} #landscapeLegend[hidden]{display:none} .landscape-controls p{grid-column:1/-1;font-size:12px;color:var(--hero-soft);margin:0;line-height:1.5} @media(max-width:500px){.landscape-controls{grid-template-columns:1fr}}
 
-#landscapeLegend span[hidden]{display:none} #landscapeLegend span{border-inline-start:2px solid var(--glass-line);padding-inline-start:7px} #landscapeLegend span:nth-child(3),#landscapeLegend span:nth-child(4){border-inline-start-color:var(--accent)}
+
 
 .toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .toolbar #travel{border-color:var(--accent);color:var(--accent);font-weight:700}.toolbar #swap,.toolbar #travel{grid-column:auto}.direction-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 11px}.direction-legend>div{min-width:0;border:1px solid var(--glass-line);padding:10px;border-radius:12px}.direction-legend small,.direction-legend span{color:var(--hero-soft);font-size:11px;display:block;overflow-wrap:anywhere}.direction-legend b{font-size:clamp(13px,2vw,17px);display:block;color:var(--hero-text);margin:4px 0}.direction-legend span{font-family:var(--font-mono)}#travelProgress{width:100%;height:8px;accent-color:var(--accent);margin:0 0 10px}#travelProgress[hidden]{display:none}
 
@@ -13,3 +13,19 @@ body{background:var(--hero);color:var(--hero-text)}.axes-main{max-width:1360px;p
 .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar #travel{min-width:150px;flex:1;min-height:52px;background:var(--accent);color:var(--hero);font-weight:800;font-size:16px}.route-step{color:var(--hero-soft);font-size:13px;font-variant-numeric:tabular-nums}.trace{stroke:var(--hero-text);stroke-dasharray:3 5;stroke-width:1.2;opacity:.52;paint-order:stroke;stroke-linecap:round}.trace-active{stroke:var(--accent);stroke-width:2.3;stroke-dasharray:none;opacity:1;filter:url(#glow)}#trailNote{font-weight:700;color:var(--hero-text);margin:8px 0}
 
 .follow-painting{margin-bottom:12px}.follow-painting select{font-weight:400}
+
+/* Stable pole cards: three reserved rows, regardless of coefficient changes. */
+.landscape-controls{grid-template-columns:minmax(0,1fr);gap:10px}
+#landscapeLegend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pole-card{box-sizing:border-box;block-size:108px;min-width:0;display:grid;grid-template-rows:18px repeat(3,18px);gap:4px;padding:9px;border:1px solid var(--glass-line);border-radius:10px;background:var(--hero);overflow:hidden}
+.pole-card[hidden]{display:none}
+.pole-card:nth-child(n+3){border-color:var(--accent)}
+.pole-title{font-size:12px;color:var(--hero-text);font-weight:750}
+.pole-row{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;font-size:12px;line-height:1.2}
+.pole-name{min-width:0;white-space:nowrap}.pole-weight{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--font-mono);font-size:11px;color:var(--hero-text)}
+.direction-legend>div{box-sizing:border-box;block-size:112px;overflow:auto}
+.metric-row>span{min-block-size:68px}
+#travelProgress{display:block}
+#travelProgress[hidden]{display:block!important;visibility:hidden}
+@media(max-width:500px){.direction-legend>div{block-size:138px}.metric-row>span{min-block-size:76px}.map-caption{min-block-size:76px}}
+@media(max-width:365px){#landscapeLegend{grid-template-columns:1fr}.direction-legend>div{block-size:154px}}
