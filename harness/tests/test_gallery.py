@@ -77,3 +77,39 @@ def test_nested_design_links_resolve_to_real_build_source(tmp_path, monkeypatch)
     design.unlink()
     with pytest.raises(AssertionError, match="Enlace local roto"):
         validate_content.validate_links(page)
+
+def test_cinema_exact_approval_and_data(package):
+    root, path = package
+    m=json.loads(path.read_text())
+    e=next(e for e in m["entries"] if e["id"]=="ross-pca")
+    assert validate_gallery(root)==[]
+    assert e["sha256"] == "4983984d58b89967bd19fb62e416de0195d1b41952575d8ff9b554f9f123c5f2"
+    data=json.loads((path.parent/e["data"]).read_text())
+    assert len(data["points"])==381
+    assert len({p["id"] for p in data["points"]})==381
+    assert data["status"]=="MEASURED_PENDING_REVIEW"
+    e["approval"]=None
+    path.write_text(json.dumps(m))
+    assert validate_gallery(root)
+
+def test_cinema_link_host_guard(package):
+    root, path=package
+    q=path.parent/"cinema/links.json"
+    index=json.loads(q.read_text())
+    first=next(iter(index["links"].values()))
+    first["url"]="https://unknown.example/image.png"
+    q.write_text(json.dumps(index))
+    assert validate_gallery(root)
+
+def test_cinema_variance_mismatch_even_with_adjusted_hash(package):
+    root,path=package
+    m=json.loads(path.read_text())
+    e=next(e for e in m["entries"] if e["id"]=="ross-pca")
+    f=path.parent/e["data"]
+    payload=json.loads(f.read_text())
+    payload["components"][0]["ratio"]=.9
+    f.write_text(json.dumps(payload))
+    e["sha256"]=hashlib.sha256(f.read_bytes()).hexdigest()
+    e["approval"]["data_sha256"]=e["sha256"]
+    path.write_text(json.dumps(m))
+    assert validate_gallery(root)

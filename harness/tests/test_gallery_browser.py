@@ -24,6 +24,7 @@ def test_gallery_interaction(tmp_path, width, prefix):
             page.on("request",lambda r:requests.append(r.url))
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(base+"visualizaciones/")
+            page.locator("button.gallery-card").first.click()
             page.locator("#experience").wait_for(state="visible")
             assert "sintéticos" in page.locator("#badge").inner_text().lower()
             initial=page.locator("#variance").inner_text()

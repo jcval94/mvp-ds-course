@@ -3,8 +3,7 @@
 Entrada `site/visualizaciones/`, accesible desde «Cómo aprenderás». No modifica
 cuentas, niveles, precios, pagos, catálogo de cursos ni deployment. Usa el
 portal estático, sus tokens y una ruta relativa válida en ambos hostings.
-La demo actual es sintética, no un episodio: 12 pares numéricos inventados.
-No contiene obras, notas de revisión ni resultados científicos pendientes.
+La primera demo fue sintética, con 12 pares numéricos inventados. El episodio real se incorpora en el segundo corte bajo una autorización de publicación estrictamente exploratoria. No contiene obras ni notas de revisión privadas.
 
 ## Contrato de publicación
 
@@ -25,7 +24,7 @@ No contiene obras, notas de revisión ni resultados científicos pendientes.
   público fijado por commit de 40 caracteres, licencia admitida,
   `approval: {status: PUBLICATION_APPROVED, date, research_commit, data_sha256,
   evidence}` (enlace público a decisión explícita). No copiar material privado,
-  referencias de acceso privado, archivos provisionales o datos no licenciados.
+  referencias de acceso privado, archivos provisionales no autorizados o datos no licenciados.
   La evidencia es comprobada por el revisor humano antes de añadir cada pieza:
   el guardia valida estructura, coincidencia exacta de SHA y fecha, NO
   autentica al aprobador ni certifica la licencia. Una fusión técnica no aprueba
@@ -54,8 +53,7 @@ Abrir `http://localhost:8000/visualizaciones/`. Revisar en 390 y 1440 px:
 PCA aumenta varianza, puntos inmóviles, extremos distintos, flechas del
 teclado, tabla y límites, estado vacío y errores, rutas relativas. No requiere
 red externa ni APIs durante la interacción. El PR propone textos y ubicación;
-la aprobación y merge del autor disparan el deployment normal. No hay
-adquisición de multimedia ni publicación de investigaciones en este PR.
+la aprobación y merge del autor disparan el deployment normal. No hay adquisición de multimedia. Los resultados exploratorios se publican solamente bajo la autorización delimitada registrada en el segundo corte.
 
 ## Bitácora de validación
 
@@ -67,3 +65,52 @@ adquisición de multimedia ni publicación de investigaciones en este PR.
 - Entorno local: inicialmente faltaba axe-core; se instaló el pin existente y
   las dos pruebas de accesibilidad previamente fallidas pasaron al repetirlas.
   No se modificaron tolerancias ni reglas de accesibilidad.
+
+## Segundo corte: Ross exploratorio, 24 dic 2026
+
+El autor autorizó explícitamente publicar el paquete numérico exacto
+[en este registro](https://github.com/jcval94/mvp-ds-course/pull/135#issuecomment-8038610236),
+**no** la aprobación científica del episodio. La galería prioriza la pieza real
+en `/visualizaciones/cinema/`; la demo pedagógica permanece como segunda opción.
+El contenido científico sigue `MEASURED_PENDING_REVIEW`. No se modifica
+DataCollectionMov ni se concede autorización de guion.
+
+- Fuente T25/T29: revisión `2287920b8f5978a2d0221bf88dc354cd2ef44156`.
+  Reproducción del adaptador T29 coteja 16 variantes y 30 comparaciones de T25;
+  conserva solo `familias_estandarizado_381` y dos componentes. 381 fichas,
+  122 posiciones únicas, PC1 20.913036%, PC2 15.931961%.
+  Paquete SHA-256 `4983984d58b89967bd19fb62e416de0195d1b41952575d8ff9b554f9f123c5f2`.
+  El guardia compara geometría y proporción de varianza, así como revisión y
+  hash aprobados. El cliente también verifica SHA-256 antes de cargar.
+- Escenas (12 s, reproducción voluntaria): iluminar temporadas en posición
+  fija → rotar PC2 a PC1 → mostrar ambos extremos con proyecciones → exploración.
+  El encuadre cinematográfico es una cámara, no un nuevo ajuste; las
+  coordenadas de las estrellas no cambian. Variante comparada: barrido
+  decorativo (rechazado por no comunicar información). Estática accesible,
+  pausa, reinicio, selección de escena y movimiento reducido. No autoplay.
+- Seleccionar un punto abre su ficha y lista las que coinciden. Cambiar el
+  ángulo conserva ID seleccionado y enlace externo; muestra proyección y empates.
+  Ambos polos empatan con tres fichas adicionales, no son campeones únicos.
+- Índice visual: unión exacta temporada/episodio contra el CSV de jwilber
+  fijado en `f8741b2ba36d7b7a6e3fc87cb757ea73c9da6e1f`. 381/381 referencias
+  al catálogo TwoInchBrush; 361 coinciden también por título normalizado,
+  20 tienen título distinto y se advierten. No se comprobó disponibilidad
+  individual, no se descarga ni embebe ninguna obra ni se presume su licencia.
+  Enlace externo solo por acción del visitante; ningún acceso de red a las
+  imágenes durante exploración. Derechos de obras no incluidos.
+- No se guardan comentarios ni calificaciones en la galería pública; se
+  conserva la revisión privada existente. Sin cambios a sesión, permisos
+  académicos, curso, pagos, ni deployment.
+- Pruebas: `python -m pytest -q harness/tests/test_gallery*.py` (guardias,
+  interacción 390/1440 y ambos prefijos, selección, coincidencias, rotación,
+  pausa, reinicio, estados de error, bloqueos de fuente externa).
+
+### Reproducción de las referencias visuales
+
+Obtener únicamente el CSV de metadatos fijado en el campo `source` de
+`cinema/links.json` (sha256 `8e9171c246a7638f5e51d0ae3722a2a7ff89f00b51e8e2f8e45384a8fad559cd`).
+Cruzar `S%02dE%02d` de `season,episode` con cada ID del paquete;
+normalizar títulos con NFKD, minúsculas y eliminar caracteres fuera de
+`[a-z0-9]`; registrar `id_title` si coinciden y `id_only_title_differs`
+si no. Conservar `img_src` como URL externa sin descargarla. No copiar
+imágenes ni afirmar que una referencia tenga permiso de reutilización.
