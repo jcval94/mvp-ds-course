@@ -12,6 +12,7 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 from .voz import validate_case_voice
+from .gallery import validate_gallery
 from .config import (
     FORBIDDEN_TRACKED_PREFIXES,
     FORBIDDEN_TRACKED_SUFFIXES,
@@ -404,6 +405,7 @@ def run(root: Path = ROOT) -> dict[str, Any]:
     errors += validate_case_voice(root)
     errors += validate_notebook_links(root)
     errors += validate_lessons(root)
+    errors += validate_gallery(root)
     hygiene_errors, report = validate_repo_hygiene(load_course(root), root)
     errors += hygiene_errors
     if errors:

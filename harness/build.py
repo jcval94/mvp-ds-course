@@ -14,6 +14,7 @@ from typing import Any
 
 from .config import DIST, HOST_CONFIG_FILES, LEGACY_BUILD, ROOT, HarnessError, load_course, load_missions
 from .marcas import limpiar as limpiar_marcas
+from .gallery import validate_gallery
 from .seo import base_url, inject_metadata, inject_social, write_seo
 
 PUBLIC_MISSION_STATES = {"ready", "published"}
@@ -137,6 +138,9 @@ def build(root: Path = ROOT, dist: Path | None = None, *, docente: bool = False)
     dist = dist or (root / ("dist-docente" if docente else "dist"))
     course = load_course(root)
     components = course["components"]
+    gallery_errors = validate_gallery(root)
+    if gallery_errors:
+        raise HarnessError("\n".join(gallery_errors))
 
     if docente:
         build_factory(root, docente=True)
