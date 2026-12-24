@@ -54,6 +54,8 @@ def _targets(dist: Path) -> list[str]:
     targets = ["", "methodology.html", "placement.html", "aviso-privacidad.html", "terminos.html", "colab.html", "instalacion.html", "alumno.html", "docente.html", "admin.html", "missions/", "capsulas/", "practica/", "practica/vivo.html"]
     if (dist / "visualizaciones" / "index.html").is_file():
         targets.append("visualizaciones/")
+        if (dist / "visualizaciones" / "cinema" / "index.html").is_file():
+            targets.append("visualizaciones/cinema/")
     first_case = sorted((dist / "capsulas" / "cases").glob("*.html"))
     if first_case:
         targets.append(first_case[0].relative_to(dist).as_posix())
