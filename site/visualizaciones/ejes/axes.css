@@ -2,3 +2,5 @@ body{background:var(--hero);color:var(--hero-text)}.axes-main{max-width:1360px;p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #landscape{pointer-events:none;opacity:.72} .dot{opacity:.75;stroke:var(--hero);stroke-width:.55} .grid{opacity:.15} .axis-label{paint-order:stroke;stroke:var(--hero);stroke-width:3;stroke-linejoin:round} .landscape-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;padding:12px 0 4px} #landscapeLegend{display:grid;gap:5px;font-size:12px;color:var(--hero-text);line-height:1.45} #landscapeLegend[hidden]{display:none} .landscape-controls p{grid-column:1/-1;font-size:12px;color:var(--hero-soft);margin:0;line-height:1.5} @media(max-width:500px){.landscape-controls{grid-template-columns:1fr}}
+
+#landscapeLegend span[hidden]{display:none} #landscapeLegend span{border-inline-start:2px solid var(--glass-line);padding-inline-start:7px} #landscapeLegend span:nth-child(3),#landscapeLegend span:nth-child(4){border-inline-start-color:var(--accent)}

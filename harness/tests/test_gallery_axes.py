@@ -94,7 +94,21 @@ def test_landscapes_follow_signed_rotated_weights(portal,width):
             assert art.get_attribute("data-positive")=="mar"
             assert "Montañas" in p.locator("#landscapeNegative").inner_text()
             assert "Mar" in p.locator("#landscapePositive").inner_text()
-            assert art.locator("use").count()==2
+            assert art.locator("use").count()==4
+            assert p.locator("#landscapeMode").input_value()=="cross"
+            assert art.get_attribute("data-bottom")=="lagos"
+            assert art.get_attribute("data-top")=="rios"
+            assert "Abajo" in p.locator("#landscapeBottom").inner_text()
+            assert "Arriba" in p.locator("#landscapeTop").inner_text()
+            assert art.locator("g[data-side]").evaluate_all("(els)=>els.every(e=>e.getAttribute('mask').startsWith('url(#ls-x-')&&getComputedStyle(e).display !== 'none')")
+            # Rotating by 90° changes both directions together (x'=y and y'=-x).
+            p.locator("#angle").evaluate("(e)=>{e.value=90;e.dispatchEvent(new Event('input'))}")
+            assert art.get_attribute("data-left")=="lagos"
+            assert art.get_attribute("data-right")=="rios"
+            assert art.get_attribute("data-bottom")=="mar"
+            assert art.get_attribute("data-top")=="arboles"
+            p.locator("#angle").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input'))}")
+            assert initial==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
             # Mask maxima really occupy the labelled side.
             assert p.locator("#ls-left-g").get_attribute("x1")=="1"
             assert p.locator("#ls-right-g").get_attribute("x1")=="0"
@@ -102,6 +116,8 @@ def test_landscapes_follow_signed_rotated_weights(portal,width):
             assert art.get_attribute("data-negative")=="lagos"
             assert art.get_attribute("data-positive")=="rios"
             assert "Abajo" in p.locator("#landscapeNegative").inner_text()
+            assert p.locator("#landscapeTop").is_hidden()
+            assert art.locator("g[data-side=left]").evaluate("(e)=>getComputedStyle(e).display")== "none"
             p.locator("#landscapeMode").select_option("off")
             assert not art.is_visible()
             assert initial==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
