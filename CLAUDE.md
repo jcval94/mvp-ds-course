@@ -28,8 +28,10 @@ niveles es la herramienta interna que produce esa biblioteca.
   Firmar.
 - Usa `docs/ESTRUCTURA_GENERACION_1.md` para saber qué caso va en cada clase.
 - Para intros y cuadernos, usa las skills `tads-*` disponibles.
-- Para revisar o potenciar la locución de una intro de caso, o el guion docente de una clase, usa también la skill
-  `guion` (`.claude/skills/guion/`, copia fijada desde harness-video; ver su `ORIGEN.md`):
+- Para revisar o potenciar la locución de una intro de caso, o un guion de video para YouTube, usa también la skill
+  `guion` (`.claude/skills/guion/`, copia fijada desde harness-video; ver su `ORIGEN.md`). El guion docente de una
+  clase en vivo no es de esa skill (tiene su formato y sus skills en `.agents/skills`); solo le presta el oficio de
+  apertura y cierre si el autor lo pide. Para una intro:
   `python .claude/skills/guion/scripts/guion.py importar site/casos/N-N/voz/indice.json -o /tmp/intro.md` y luego
   `revisar /tmp/intro.md`. Solo revisa y propone: los textos visibles los decide el autor, y las reglas de este repo
   (criterio primero, continuidad del curso, skills `tads-*`) mandan sobre ella.

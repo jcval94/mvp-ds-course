@@ -57,6 +57,10 @@ técnicamente correctos y accionables.
   Verificar · Firmar.
 - Usa `/templates` como base estructural.
 - Activa `.agents/skills` cuando la tarea coincida con una skill.
+- Para revisar o potenciar la locución de una intro de caso, o un guion de video para YouTube (largo o Short, título,
+  miniatura), usa la skill `guion` de `.claude/skills/guion/` (copia fijada desde jcval94/harness-video; ver su
+  `ORIGEN.md`). Los guiones docentes de las clases en vivo no son de esa skill: siguen con
+  `live-teaching-pack-builder` y `narrative-continuity-reviewer`.
 - Valida contra `/evals`.
 - Documenta supuestos en cada artefacto relevante.
 - Prefiere una lección profunda y verificable sobre muchos temas superficiales.
