@@ -63,3 +63,17 @@ def test_episode_contract(package):
         e["approval"]={"status":"PUBLICATION_APPROVED","date":"2026-12-24","research_commit":revision,"data_sha256":e["sha256"],"evidence":"https://github.com/jcval94/example/issues/1#issuecomment-1"}
     assert change(package, edit)==[]
     assert change(package, lambda e:e["approval"].update(research_commit="b"*40))
+
+def test_nested_design_links_resolve_to_real_build_source(tmp_path, monkeypatch):
+    from scripts import validate_content
+    monkeypatch.setattr(validate_content, "ROOT", tmp_path)
+    page = tmp_path / "site/visualizaciones/index.html"
+    page.parent.mkdir(parents=True)
+    design = tmp_path / "design/tokens/tokens.css"
+    design.parent.mkdir(parents=True)
+    design.write_text(":root {}")
+    page.write_text('<link rel="stylesheet" href="../design/tokens/tokens.css">')
+    validate_content.validate_links(page)
+    design.unlink()
+    with pytest.raises(AssertionError, match="Enlace local roto"):
+        validate_content.validate_links(page)

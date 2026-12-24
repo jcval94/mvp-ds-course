@@ -43,6 +43,7 @@ No contiene obras, notas de revisión ni resultados científicos pendientes.
 ```sh
 python -m pip install -r harness/requirements.txt
 python -m playwright install chromium
+npm install --prefix harness/a11y --no-save --no-package-lock --ignore-scripts axe-core@4.10.3
 python -m pytest -q harness/tests/test_gallery.py harness/tests/test_gallery_browser.py
 python -m harness all
 python -m pytest -q harness/tests
@@ -55,3 +56,14 @@ teclado, tabla y límites, estado vacío y errores, rutas relativas. No requiere
 red externa ni APIs durante la interacción. El PR propone textos y ubicación;
 la aprobación y merge del autor disparan el deployment normal. No hay
 adquisición de multimedia ni publicación de investigaciones en este PR.
+
+## Bitácora de validación
+
+- Primera corrida CI 51609033630: la fábrica rechazó el enlace relativo a tokens
+  desde la ruta anidada. Se ajustó la resolución a la fuente real que el build
+  monta en site/design, sin omitir comprobaciones. Regresión positiva y negativa
+  (archivo inexistente debe seguir fallando). Validación de contenido: 236
+  conceptos, 454 ejercicios, 708 prompts y 4 datasets.
+- Entorno local: inicialmente faltaba axe-core; se instaló el pin existente y
+  las dos pruebas de accesibilidad previamente fallidas pasaron al repetirlas.
+  No se modificaron tolerancias ni reglas de accesibilidad.
