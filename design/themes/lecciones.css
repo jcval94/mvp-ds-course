@@ -1,0 +1,27 @@
+/* Tema The Agentic D. Scientist para las lecciones del formato nuevo (lecciones/).
+   Lo inyecta scripts/build_pages.py en la copia publicada, después del estilo propio de
+   cada lección y de ../tokens/tokens.css. No cambia lecciones/: reasigna sus variables a la
+   marca (Plus Jakarta Sans, ámbar, oscuro #050d0a) y quita el verde azulado y el lima.
+   Aprobado por el autor el 23 dic 2026 (Libreta del puesto). Nunca verde. */
+
+:root {
+  --cream: var(--bg);
+  --paper: var(--surface);
+  --soft: var(--surface-soft);
+  --ink: var(--text);
+  --teal: var(--accent-text);
+  --teal-dark: var(--primary);
+  --teal-soft: var(--accent-soft);
+  --navy: var(--hero);
+  --lime: var(--accent);
+  --coral: var(--critical);
+  --amber: var(--accent-text);
+  --amber-soft: var(--accent-soft);
+}
+
+body { font-family: var(--font); }
+
+/* Un caso a la vez (site/lecciones-casos.js agrega body.un-caso) */
+body.un-caso article.concepto:not(.caso-activo),
+body.un-caso .caso-cierre:not(.caso-activo) { display: none; }
+body.un-caso article.concepto.caso-activo { margin-top: 32px; }

@@ -79,3 +79,78 @@ body { font-family: var(--font); }
 .portal { background: var(--surface-alt); }
 .module-card { border-radius: var(--r-card); }
 .module-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* ===== Libreta del puesto (dic 2026): jerarquía, legibilidad y respuesta =====
+   Aprobado por el autor el 23 dic 2026. Solo presentación: el contenido de generated/ no cambia. */
+
+/* Escena: diálogo como mensajes; sin códigos internos ni etiquetas de autor */
+.scene-card { background: var(--surface); border-color: var(--line); border-radius: var(--r-card) var(--r-card) 0 0; padding: 18px 20px; }
+.scene-id, .subtitle-label { display: none; }
+.scene-episode { font-size: 17px; font-weight: 700; }
+.scene-setup { font-size: 15px; color: var(--muted); }
+.dialogue { border: 0; border-radius: 4px 16px 16px 16px; background: var(--surface-soft); font-size: 15px; padding: 10px 14px; }
+.dialogue.paco { background: var(--accent-soft); }
+.dialogue b, .dialogue.don-juan b, .dialogue.paco b { color: var(--muted); font-size: 13px; }
+.narrator-subtitle { grid-template-columns: minmax(0, 1fr); border-radius: 0; }
+.narrator-subtitle p { font-size: 16px; text-align: left; }
+
+/* Tabla: texto a la izquierda, números a la derecha, sin desplazarse en celular */
+.data-table th, .data-table td { text-align: left; }
+.data-table td:nth-child(4), .data-table th:nth-child(4) { text-align: right; }
+.data-table tr.highlight-row td { transform: none; }
+/* Al iluminar, cada renglón se marca como un pedido; la etiqueta va debajo y no tapa filas */
+/* Solo Observación ilumina filas: se marcan todas por igual, porque cada una es un pedido
+   (antes solo P-001, y la pregunta es sobre P-002). */
+.data-table:has(tr.highlight-row) tbody tr td { background: var(--accent-soft); }
+.data-table:has(tr.highlight-row) tbody tr td:first-child { box-shadow: inset 4px 0 0 var(--accent); font-weight: 700; }
+#calloutLayer { position: static; }
+.callout { position: static !important; display: inline-block; margin-top: 12px; border-radius: var(--r-pill); font-size: 14px; }
+@media (max-width: 680px) {
+  .data-table { min-width: 0; table-layout: auto; font-size: 13px; }
+  .data-table th, .data-table td { padding: 8px 6px; word-break: normal; }
+}
+
+/* Práctica: historia sin andamiaje y sin rojo de error */
+.practice-story { border: 0; border-radius: var(--r-card); background: var(--surface-soft); padding: 16px 18px; }
+.story-kicker { color: var(--accent-text) !important; text-transform: none; letter-spacing: 0; font-size: 13px !important; }
+.practice-story p, .practice-story li { font-size: 15px; }
+.practice-story ol, .practice-story .story-close { display: none; }
+.question > p { font-size: 19px; font-weight: 800; }
+.option { border-width: 2px; border-radius: 14px; padding: 12px 14px; font-size: 15.5px; min-height: 48px; margin-top: 8px; }
+.option:disabled { opacity: .6; }
+.option.selected.correct { background: var(--accent-soft); border-color: var(--accent); }
+.option.selected.wrong { background: color-mix(in srgb, var(--critical) 8%, var(--surface)); border-color: var(--critical); }
+.option.selected.correct .option-dot { background: var(--accent); border-color: var(--accent); }
+.option.selected.wrong .option-dot { background: var(--critical); border-color: var(--critical); }
+
+/* Retroalimentación: tarjeta grande que sí se nota */
+.feedback { border: 0; border-radius: var(--r-card); padding: 18px 20px; background: var(--surface-soft); min-height: 0; align-self: start; }
+.feedback h2 { font-size: 18px; }
+.feedback p { font-size: 15.5px; color: var(--text); }
+.feedback.success { background: var(--hero); color: var(--hero-text); }
+.feedback.success h2 { color: var(--accent); }
+.feedback.success h2::before { content: "✓ "; }
+.feedback.success p { color: var(--hero-text); }
+.feedback.error { background: color-mix(in srgb, var(--critical) 9%, var(--surface)); }
+.feedback.error h2 { color: var(--critical); }
+.feedback.error h2::before { content: "✕ "; }
+
+/* Índice del nivel: lecciones primero (las inyecta scripts/build_pages.py) */
+.lecciones-nivel { background: var(--hero); color: var(--hero-text); border-radius: var(--r-card); padding: 20px 22px; margin: 0 0 24px; }
+.lecciones-nivel h2 { margin: 0 0 12px; font-size: 20px; }
+.lecciones-nivel ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.lecciones-nivel a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--hero-text) 8%, transparent); color: var(--hero-text); font-weight: 700; text-decoration: none; }
+.lecciones-nivel a:hover { background: var(--accent); color: var(--on-accent); }
+.lecciones-nivel a::after { content: "→"; color: var(--accent); }
+.lecciones-nivel a:hover::after { color: var(--on-accent); }
+
+/* Nivel 2: su hoja usa otros nombres para algunas piezas */
+.header { background: var(--surface); }
+.brand > span:last-child { color: var(--accent-text); }
+.narrator-subtitle > span { display: none; }
+.violin { fill: var(--accent-soft); stroke: var(--accent-text); }
+.evidence-strip span { border-left-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.option.correct { background: var(--accent-soft); border-color: var(--accent); }
+.block-row b { background: var(--accent); color: var(--on-accent); border-radius: 10px; }
+.block-row p { font-size: 15px; }
+.block-row a { color: var(--accent-text); font-size: 15px; }

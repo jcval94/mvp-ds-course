@@ -54,7 +54,9 @@ def test_build_publica_lecciones_bajo_su_nivel(tmp_path, monkeypatch):
     monkeypatch.setattr(build_pages, "BUILD", destino)
     assert build_pages.publish_lessons() == 63
     pagina = destino / "labs" / "level-2" / "lecciones" / "t2-distribuciones" / "index.html"
-    assert "<style data-student-layout></style></head>" in pagina.read_text(encoding="utf-8")
+    texto = pagina.read_text(encoding="utf-8")
+    assert f"<style data-student-layout></style>{build_pages.LESSON_THEME}</head>" in texto
+    assert f"{build_pages.LESSON_SCRIPT}</body>" in texto
     assert (pagina.parent / "celebracion.js").is_file()
     assert not (destino / "labs" / "level-3" / "lecciones" / "t3-muestreo" / "celebracion.js").exists()
 
@@ -83,3 +85,34 @@ def test_build_escribe_el_indice_que_usa_mi_avance(tmp_path, monkeypatch):
     assert primera["clases"] == [1]
     assert next(l for l in lecciones if l["href"].endswith("level-2/lecciones/t2-distribuciones/"))["clases"] == [2, 4]
     assert next(l for l in lecciones if l["nivel"] == 2)["nivel_titulo"] is None
+
+
+def test_la_leccion_es_la_entrada_de_cada_tema(tmp_path, monkeypatch):
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    build_pages = importlib.import_module("build_pages")
+    destino = tmp_path / "_site"
+    monkeypatch.setattr(build_pages, "BUILD", destino)
+    build_pages.publish_lessons()
+    indice = destino / "labs" / "level-1" / "index.html"
+    indice.write_text('<main><section class="module-list"></section></main>', encoding="utf-8")
+    niveles = [
+        {"level": 1, "blocks": [{"title": "Alfabetización de datos", "href": "labs/level-1/alfabetizacion.html"}]},
+        {"level": 5, "blocks": [{"title": f"Bloque {i}", "href": f"labs/level-5/b{i}.html"} for i in range(7)]},
+    ]
+    build_pages.link_lessons(niveles)
+    assert niveles[0]["blocks"][0]["leccion"] == "labs/level-1/lecciones/t1-alfabetizacion-de-datos/"
+    # El Nivel 5 titula distinto sus bloques: se enlazan por el orden de los temas.
+    assert niveles[1]["blocks"][2]["leccion"] == "labs/level-5/lecciones/t3-joins/"
+    html = indice.read_text(encoding="utf-8")
+    assert html.index('class="lecciones-nivel"') < html.index('class="module-list"')
+    assert 'href="lecciones/t1-alfabetizacion-de-datos/"' in html
+
+
+def test_un_caso_a_la_vez_se_publica_con_el_sitio():
+    script = (ROOT / "site" / "lecciones-casos.js").read_text(encoding="utf-8")
+    assert "casos-nav" in script and "un-caso" in script
+    tema = (ROOT / "design" / "themes" / "lecciones.css").read_text(encoding="utf-8")
+    assert "--lime: var(--accent)" in tema and "--teal: var(--accent-text)" in tema

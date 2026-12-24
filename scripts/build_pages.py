@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import unicodedata
 
 from student_publication import studentize_level
 
@@ -215,6 +216,15 @@ LESSONS = ROOT / "lecciones"
 LESSON_STAMP = "<style data-student-layout></style>"
 # La ruta de cada lección enlaza sus clases en vivo como <a ... aria-label="Clase 4, sábado 27 de febrero">.
 LESSON_CLASS = re.compile(r'aria-label="Clase (\d+),')
+# Sistema visual del curso en cada lección publicada (design/themes/lecciones.css) y un caso a la vez
+# (site/lecciones-casos.js). La lección vive en labs/level-N/lecciones/tK-*/: cuatro niveles bajo la raíz.
+LESSON_THEME = (
+    '<link rel="stylesheet" href="../../../../design/tokens/tokens.css">'
+    '<link rel="stylesheet" href="../../../../design/themes/lecciones.css">'
+)
+LESSON_SCRIPT = '<script src="../../../../lecciones-casos.js"></script>'
+# Portadas de nivel: dónde va la lista de lecciones (antes de la lista de laboratorios de cada shell).
+LEVEL_INDEX_ANCHORS = ('<section class="module-list">', '<section class="block-list">', '<div class="cards">')
 
 
 def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
@@ -242,7 +252,13 @@ def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
         text = page.read_text(encoding="utf-8")
         if "</head>" not in text:
             raise SystemExit(f"{lesson['carpeta']}: index.html sin </head>")
-        page.write_text(text.replace("</head>", f"{LESSON_STAMP}</head>", 1), encoding="utf-8")
+        if text.count("</body>") != 1:
+            raise SystemExit(f"{lesson['carpeta']}: index.html debe tener un solo </body>")
+        page.write_text(
+            text.replace("</head>", f"{LESSON_STAMP}{LESSON_THEME}</head>", 1)
+            .replace("</body>", f"{LESSON_SCRIPT}</body>", 1),
+            encoding="utf-8",
+        )
         if lesson["celebracion"]:
             shutil.copy2(shared, destination / "celebracion.js")
         level = int(lesson["nivel"])
@@ -260,6 +276,53 @@ def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
         encoding="utf-8",
     )
     return len(index["lecciones"])
+
+
+def _clave(texto: str) -> str:
+    """Título comparable: sin acentos, mayúsculas ni signos."""
+    plano = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", " ", plano.lower()).strip()
+
+
+def link_lessons(levels: list[dict[str, object]]) -> None:
+    """La lección nueva es la entrada de cada tema.
+
+    - En catalog.json, cada bloque cuyo título coincide con una lección lleva `leccion` (enlace desde
+      la raíz); la portada (site/app.js) abre la lección y deja el laboratorio para la clase.
+    - En la portada de cada nivel publicado se agrega, antes de los laboratorios, la lista de sus
+      lecciones. generated/ no cambia.
+    """
+    public = json.loads((BUILD / "lecciones.json").read_text(encoding="utf-8"))["lecciones"]
+    por_nivel: dict[int, list[dict[str, object]]] = {}
+    for item in public:
+        por_nivel.setdefault(int(item["nivel"]), []).append(item)
+    for level in levels:
+        numero = int(level["level"])
+        lecciones = por_nivel.get(numero, [])
+        por_titulo = {_clave(str(item["titulo"])): item for item in lecciones}
+        en_orden = sorted(lecciones, key=lambda item: int(item["tema"]))
+        mismo_orden = len(en_orden) == len(level["blocks"])
+        for posicion, block in enumerate(level["blocks"]):
+            # Por título; si el nivel titula distinto sus bloques (Nivel 5), por el orden de los temas.
+            item = por_titulo.get(_clave(str(block["title"]))) or (en_orden[posicion] if mismo_orden else None)
+            if item:
+                block["leccion"] = item["href"]
+        indice = BUILD / "labs" / f"level-{numero}" / "index.html"
+        if not lecciones or not indice.is_file():
+            continue
+        prefijo = f"labs/level-{numero}/"
+        enlaces = "".join(
+            f'<li><a href="{escape(str(item["href"])[len(prefijo):], quote=True)}">'
+            f'Tema {int(item["tema"])} · {escape(str(item["titulo"]))}</a></li>'
+            for item in lecciones
+        )
+        bloque = (f'<nav class="lecciones-nivel" aria-label="Lecciones del nivel">'
+                  f'<h2>Empieza por las lecciones</h2><ol>{enlaces}</ol></nav>')
+        text = indice.read_text(encoding="utf-8")
+        ancla = next((a for a in LEVEL_INDEX_ANCHORS if a in text), None)
+        if ancla is None:
+            raise SystemExit(f"{indice}: no encuentro dónde poner la lista de lecciones")
+        indice.write_text(text.replace(ancla, bloque + ancla, 1), encoding="utf-8")
 
 
 def main(*, docente: bool = False) -> None:
@@ -303,6 +366,7 @@ def main(*, docente: bool = False) -> None:
         validations.append(validation)
 
     publish_lessons({int(level["level"]): str(level["title"]) for level in levels})
+    link_lessons(levels)
 
     # Piloto UX: experiencia narrativa alternativa, sin reemplazar el Nivel 1 clásico.
     # Se publica como una ruta independiente tanto en Cloudflare como en GitHub Pages.

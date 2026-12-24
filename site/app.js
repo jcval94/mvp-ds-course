@@ -53,6 +53,9 @@
   });
 
   const saveLastMission = (mission) => writeJson("dcf-last-mission", mission);
+  // Cada tema abre su lección del formato nuevo cuando existe (catalog.json → block.leccion);
+  // el laboratorio queda como herramienta de clase.
+  const entrada = (block) => block.leccion || block.href;
   const readLastMission = () => readJson("dcf-last-mission");
   const placementResult = readJson("dcf-placement-result");
 
@@ -86,8 +89,8 @@
     level.blocks.forEach((block) => {
       const row = create("div", { class: "catalog-row", "data-search": `${block.title} ${level.title}`.toLowerCase() });
       row.append(create("strong", {}, block.title), create("span", {}, `${block.concept_count} conceptos${block.minutes ? ` · ≈ ${dur(block.minutes)}` : ""}`));
-      const link = create("a", { href: block.href }, "Abrir");
-      link.addEventListener("click", () => saveLastMission({ href: block.href, title: block.title, level: level.level, levelTitle: level.title }));
+      const link = create("a", { href: entrada(block) }, "Abrir");
+      link.addEventListener("click", () => saveLastMission({ href: entrada(block), title: block.title, level: level.level, levelTitle: level.title }));
       row.append(link); group.append(row);
     });
     $("#catalog").append(group);
@@ -96,12 +99,12 @@
   const missionFromLevel = (levelNumber) => {
     const level = catalog.levels.find((item) => Number(item.level) === Number(levelNumber));
     const block = level && level.blocks ? level.blocks[0] : null;
-    return block ? { href: block.href, title: block.title, level: level.level, levelTitle: level.title } : null;
+    return block ? { href: entrada(block), title: block.title, level: level.level, levelTitle: level.title } : null;
   };
 
   const firstLevel = catalog.levels[0];
   const fallbackMission = firstLevel && firstLevel.blocks && firstLevel.blocks[0]
-    ? { href: firstLevel.blocks[0].href, title: firstLevel.blocks[0].title, level: firstLevel.level, levelTitle: firstLevel.title }
+    ? { href: entrada(firstLevel.blocks[0]), title: firstLevel.blocks[0].title, level: firstLevel.level, levelTitle: firstLevel.title }
     : null;
   // Botones "Empezar gratis": siempre al primer bloque del Nivel 1.
   if (fallbackMission) {
