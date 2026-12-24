@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora visualizaciones interactivas sobre ciencia de datos de AI Discovery Labs.">
+  <title>Galería de visualizaciones · Learning Labs</title>
+  <link rel="icon" href="../favicon.svg">
+  <link rel="stylesheet" href="../design/tokens/tokens.css">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+<header class="site-header gallery-header">
+  <a class="brand" href="../index.html"><strong>Learning Labs</strong></a>
+  <a class="gallery-back" href="../index.html#what">Volver al curso</a>
+</header>
+<main class="gallery-main">
+  <p class="kicker">AI Discovery Labs · Galería</p>
+  <h1>La ciencia de datos se puede explorar.</h1>
+  <p class="section-lead">Visualizaciones seleccionadas de investigaciones. Mueve los controles, compara resultados y descubre qué explica realmente cada gráfica.</p>
+  <p id="status" role="status">Cargando galería…</p>
+  <section id="catalog" aria-label="Visualizaciones disponibles"></section>
+  <article id="experience" hidden aria-labelledby="experience-title">
+    <div class="gallery-intro">
+      <p class="kicker" id="badge"></p>
+      <h2 id="experience-title"></h2>
+      <p id="question"></p>
+    </div>
+    <div class="experiment">
+      <figure class="plot">
+        <svg id="plot" viewBox="0 0 340 340" role="img" aria-labelledby="plot-title plot-description">
+          <title id="plot-title">Nube de puntos y ejes</title>
+          <desc id="plot-description">Los puntos se mantienen fijos al girar los dos ejes perpendiculares.</desc>
+          <g id="axes"></g><g id="points"></g>
+        </svg>
+        <figcaption id="caption">Eje 1 continuo · eje 2 discontinuo. La selección aparece con un doble contorno.</figcaption>
+      </figure>
+      <div class="controls">
+        <label for="angle">Gira los ejes: <output id="degrees" for="angle">0°</output></label>
+        <input id="angle" type="range" min="0" max="180" step="1" value="0">
+        <div class="button-row">
+          <button id="reset" type="button">Ejes iniciales</button>
+          <button id="optimal" type="button">Buscar dirección PCA</button>
+        </div>
+        <div class="measure">
+          <span>Variación capturada por el eje 1</span>
+          <strong id="variance">—</strong>
+          <div class="variance-bar" aria-hidden="true"><span id="variance-fill"></span></div>
+          <p id="explanation"></p>
+        </div>
+        <label for="point-select">Inspecciona un punto</label>
+        <select id="point-select"></select>
+        <div class="button-row">
+          <button id="min-point" type="button">Extremo menor</button>
+          <button id="max-point" type="button">Extremo mayor</button>
+        </div>
+        <p id="point-info" aria-live="polite"></p>
+      </div>
+    </div>
+    <details><summary>Datos, procedencia y límites</summary>
+      <p id="source"></p><p><a id="source-link" hidden>Consultar fuente versionada</a></p><p id="limits"></p>
+      <div class="table-wrap"><table><caption>Coordenadas originales y proyección sobre el eje 1</caption><thead><tr><th scope="col">Punto</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Eje 1</th></tr></thead><tbody id="point-table"></tbody></table></div>
+    </details>
+  </article>
+  <noscript><p>Para explorar las direcciones necesitas JavaScript. PCA gira los ejes para capturar la mayor variación posible, manteniendo los mismos puntos. La varianza no mide calidad artística ni exactitud predictiva.</p></noscript>
+</main>
+<footer><p>Augmented Learning Labs · AI Discovery Labs</p></footer>
+</body>
+</html>

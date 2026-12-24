@@ -82,8 +82,10 @@ def validate_links(html_path: Path) -> None:
         resolved = (html_path.parent / target).resolve()
         if html_path.parent == ROOT / "site" and target.startswith("placement/"):
             resolved = (ROOT / "docs" / target).resolve()
-        if html_path.parent == ROOT / "site" and target.startswith("design/"):
-            resolved = (ROOT / target).resolve()
+        # The static build mounts design/ at the root of site/; nested pages
+        # resolve the same portable relative URLs against that mounted tree.
+        if html_path.is_relative_to(ROOT / "site") and resolved.is_relative_to(ROOT / "site" / "design"):
+            resolved = (ROOT / "design" / resolved.relative_to(ROOT / "site" / "design")).resolve()
         if not resolved.exists():
             fail(f"Enlace local roto en {html_path}: {link}")
 
