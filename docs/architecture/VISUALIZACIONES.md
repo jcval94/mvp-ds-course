@@ -149,3 +149,42 @@ del episodio, T19 ni permiso de las obras.
   los scores están centrados y ortogonales y sus varianzas corresponden al
   espectro. El cliente verifica ambas huellas antes de cargar. Se añade prueba
   de rechazo sin aprobación, PC1 alterado y scores inconsistentes.
+
+## Cuarto corte: paisaje interpretativo de los ejes
+
+La visualización de PCm × PCn tiene un fondo original de 12 escenas vectoriales
+(bosque, montaña, nieve, mar, lago, río, cascada, flores, estructuras, nubes,
+rocas y sol) y un paisaje neutral. El degradado difumina los dos polos del eje
+seleccionado sin cubrir los puntos. Por defecto los cuatro polos en X, con máscaras triangulares difuminadas
+y sin líneas de frontera; se puede aislar el horizontal, el vertical o apagar. Para el PC1 original, bosque y montañas/nieve
+quedan a la izquierda, mar a la derecha; al rotar 180° se invierten.
+
+- Cada dirección usa los pesos firmados de los 12 motivos ya incluidos en el
+  paquete autorizado: horizontal `w_m cos θ + w_n sin θ`, vertical
+  `-w_m sin θ + w_n cos θ`. No hay un nuevo ajuste ni se cambian datos, escalas,
+  coordenadas, selección, referencias, visor local ni autorización científica.
+- Se elige el motivo con mayor peso absoluto **del signo de cada polo**;
+  se muestran hasta tres pesos del mismo signo cuando tienen magnitud de al
+  menos 0.15 y 55% del máximo del polo. Si ninguno pasa 0.15, fondo neutral.
+  El umbral es una regla gráfica, no significancia estadística. Las ilustraciones
+  son metáforas originales de motivos, no obras de Ross, ni inferencias sobre
+  contenido de cada episodio, ni fronteras de clasificación.
+- Las máscaras SVG son locales, no capturas ni imágenes recuperadas de terceros.
+  No hay servicios, licencias externas, generadores de pago ni nuevos datos.
+- Rúbrica animar-hallazgos: claridad 2/2, fidelidad 2/2, móvil 2/2 sujeto a prueba,
+  aporte narrativo 2/2. Se descarta un collage fijo (fidelidad 0/2).
+  El fondo cambia con los pesos de la dirección, no añade movimiento autónomo.
+- Pruebas de pesos firmados en los 132 pares ordenados y ocho ángulos, máscaras,
+  inversión, neutralidad, opción apagada, coordenadas invariantes y red local.
+
+### Revisión de JC: cuatro polos en X (24 dic 12:14 CDMX)
+
+Para cualquier par de los 12 componentes, se muestran a la vez los motivos
+de ambos signos de cada dirección: izquierda, derecha, abajo y arriba. Las
+máscaras triangulares tienen un borde de desenfoque SVG de 25 px en el
+espacio de visualización de 440 × 420; no delimitan tipos de cuadro. La
+ilustración superior/inferior se encuadra en su motivo, sin alterar máscara
+ni coordenadas. Los modos de un eje y sin arte permanecen disponibles.
+En PC1 × PC2: bosque, mar, lago y río, respectivamente. Con 90° los polos
+se permutan según las mismas fórmulas. Se prueban los cuatro polos,
+modos, rotación y retorno a las coordenadas exactas.

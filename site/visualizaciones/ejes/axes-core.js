@@ -5,6 +5,8 @@ function runAxes(baseData,ext,index){
  let scale=commonScale,fit=false;const xy=(x,y)=>[offsetX+x*scale,offsetY-y*scale];
  let m=0,n=1,angle=0,selected="S23E12",actual=new Map,from=new Map,target=new Map,raf=0,running=false,t0=0,duration=0,sourceAngle=0,destAngle=0,phase="plane",lastID=null,paused=false,elapsed=0;
  const imageFiles=new Map,marks=new Map;
+ const paintLandscape=makeLandscape(document.querySelector(".map svg"),ext.components);
+ $("landscapeMode").onchange=()=>paintLandscape(m,n,angle);
  function el(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
  function rotate(p,a=angle){const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=p.values[m],y=p.values[n];return [x*c+y*s,-x*s+y*c]}
  function setTarget(){target=new Map(pts.map(p=>[p.id,rotate(p)]))}
@@ -16,7 +18,7 @@ function runAxes(baseData,ext,index){
  for(const p of pts){$("pick").append(new Option(p.id+" · "+p.label,p.id));let e=el("circle",{r:2.7,class:"dot",role:"button",tabindex:"-1","data-id":p.id,"aria-label":p.id+" "+p.label});marks.set(p.id,e);$("points").append(e);e.addEventListener("click",()=>{selected=p.id;renderInspector();draw()})}
  $("pick").value=selected;
  function markStatus(message){$("phase").textContent=message}
- function meta(){let r=angle*Math.PI/180,co=Math.cos(r),si=Math.sin(r);$("plane").textContent="PC"+(m+1)+" × PC"+(n+1);$("share").textContent=fmt(100*(rat[m]+rat[n]))+"%";$("direction").textContent=fmt(100*(rat[m]*co*co+rat[n]*si*si))+"%";$("angleValue").value=fmt(angle)+"°";$("angle").value=Math.round(angle);l1.textContent=angle%360===0?"PC"+(m+1):"Eje x fijo";l2.textContent=angle%360===0?"PC"+(n+1):"Eje y fijo";}
+ function meta(){paintLandscape(m,n,angle);let r=angle*Math.PI/180,co=Math.cos(r),si=Math.sin(r);$("plane").textContent="PC"+(m+1)+" × PC"+(n+1);$("share").textContent=fmt(100*(rat[m]+rat[n]))+"%";$("direction").textContent=fmt(100*(rat[m]*co*co+rat[n]*si*si))+"%";$("angleValue").value=fmt(angle)+"°";$("angle").value=Math.round(angle);l1.textContent=angle%360===0?"PC"+(m+1):"Eje x fijo";l2.textContent=angle%360===0?"PC"+(n+1):"Eje y fijo";}
  function draw(){
    for(const p of pts){const q=actual.get(p.id)||rotate(p),[x,y]=xy(...q),e=marks.get(p.id);e.setAttribute("cx",x);e.setAttribute("cy",y)}
    const p=pts.find(p=>p.id===selected),q=actual.get(selected)||rotate(p),[x,y]=xy(...q),foc=$("focus");
