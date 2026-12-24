@@ -46,3 +46,24 @@ function planeTravel(from,to){
   return mid.map(v=>second.apply(v,ease((distance-first.angle)/second.angle)));
  };
 }
+
+// Round-robin circuit over all 66 unordered pairs. Every neighboring pair,
+// including the wraparound, uses four distinct PCs, so both axes travel.
+function explorationRoute(){
+ const ring=[0,2,4,6,8,10,11,9,7,5,3,1],route=[];
+ const disjoint=(a,b)=>!a.some(x=>b.includes(x));
+ for(let round=0;round<11;round++){
+  const pairs=Array.from({length:6},(_,i)=>[ring[i],ring[11-i]].sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]);
+  if(route.length){
+   const i=pairs.findIndex(p=>disjoint(p,route.at(-1)));
+   [pairs[0],pairs[i]]=[pairs[i],pairs[0]];
+  }
+  if(round===10&&!disjoint(pairs.at(-1),route[0])){
+   const i=pairs.findIndex((p,j)=>j>0&&disjoint(p,route[0]));
+   [pairs[5],pairs[i]]=[pairs[i],pairs[5]];
+  }
+  route.push(...pairs);
+  ring.splice(1,0,ring.pop());
+ }
+ return route;
+}

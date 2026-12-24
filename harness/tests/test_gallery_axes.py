@@ -32,10 +32,10 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             p.locator('a[href="ejes/"]').click()
             p.locator("#experience").wait_for(state="visible")
             assert p.locator("#points circle").count()==381
-            assert p.locator("#m option").count()==12
-            assert "Bosque ↔ Mar" in p.locator("#m option").first.inner_text()
-            assert "Lago ↔ Río" in p.locator("#n option").nth(1).inner_text()
-            assert p.locator("#n option").count()==12
+            assert p.locator(".toolbar button").count()==1
+            assert p.locator("#travel").inner_text()=="Explorar"
+            assert "Bosque ↔ Mar" in p.locator("#directionX").inner_text()
+            assert "Lago ↔ Río" in p.locator("#directionY").inner_text()
             assert p.locator("#pick").input_value()=="S23E12"
             p.locator("#localFile").set_input_files({"name":"fixture.png","mimeType":"image/png","buffer":PNG})
             p.locator("#localPreview").wait_for(state="visible")
@@ -43,18 +43,25 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             e=p.locator('[data-id="S23E12"]')
             x,y=float(e.get_attribute("cx")),float(e.get_attribute("cy"))
             axes=p.locator("#axes line").evaluate_all("(els)=>els.map(e=>[e.getAttribute('x1'),e.getAttribute('y1'),e.getAttribute('x2'),e.getAttribute('y2')])")
-            p.locator("#angle").evaluate("(e)=>{e.value=90;e.dispatchEvent(new Event('input'))}")
-            rx,ry=float(e.get_attribute("cx")),float(e.get_attribute("cy"))
-            assert math.isclose(math.hypot(x-220,y-210),math.hypot(rx-220,ry-210),abs_tol=1e-7)
-            assert (x,y)!=(rx,ry) and axes==p.locator("#axes line").evaluate_all("(els)=>els.map(e=>[e.getAttribute('x1'),e.getAttribute('y1'),e.getAttribute('x2'),e.getAttribute('y2')])")
-            p.locator("#n").select_option("4")
             p.locator("#travel").click()
-            assert p.locator("#plane").inner_text()=="PC1 × PC5"
+            rx,ry=float(e.get_attribute("cx")),float(e.get_attribute("cy"))
+            assert (x,y)!=(rx,ry) and axes==p.locator("#axes line").evaluate_all("(els)=>els.map(e=>[e.getAttribute('x1'),e.getAttribute('y1'),e.getAttribute('x2'),e.getAttribute('y2')])")
+            assert p.locator("#plane").inner_text()=="PC3 × PC4"
+            assert p.locator("#routeStep").inner_text()=="Plano 2 de 66"
             assert p.locator("#pick").input_value()=="S23E12"
             assert p.locator("#localPreview").get_attribute("src")==old_image
-            p.locator("#m").select_option("4")
-            assert p.locator("#m").input_value()!=p.locator("#n").input_value()
+            trace=p.locator("#trace polyline")
+            assert trace.count()==1
+            coords=trace.get_attribute("points").split(" ")
+            assert all(math.isclose(float(k),v,abs_tol=1e-7) for k,v in zip(coords[0].split(","),(x,y)))
+            assert all(math.isclose(float(k),v,abs_tol=1e-7) for k,v in zip(coords[-1].split(","),(rx,ry)))
+            p.locator("#travel").click()
+            assert p.locator("#plane").inner_text()=="PC5 × PC6"
+            assert trace.count()==2 and trace.last.get_attribute("data-episode")=="S23E12"
+            p.locator("#travel").click();p.locator("#travel").click()
+            assert trace.count()==3
             p.locator("#pick").select_option("S01E06");assert p.locator("#localPreview").is_hidden()
+            assert trace.count()==3 and all(v=="S01E06" for v in trace.evaluate_all("(els)=>els.map(e=>e.dataset.episode)"))
             p.locator("#pick").select_option("S23E12");assert p.locator("#localPreview").get_attribute("src")==old_image
             p.locator("#clearImage").click();assert p.locator("#localPreview").is_hidden()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth") and not errors
@@ -65,16 +72,15 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             b.close()
     finally:server.shutdown()
 
-def test_axes_transition_pause_resume(portal):
+def test_axes_transition_persists_trace(portal):
     server,base=_serve(portal,"/")
     try:
         with sync_playwright() as pw:
             b=pw.chromium.launch();p=b.new_page(viewport={"width":1440,"height":900},reduced_motion="no-preference")
             p.goto(base+"visualizaciones/ejes/");p.locator("#experience").wait_for(state="visible")
-            p.locator("#m").select_option("2");p.locator("#n").select_option("4")
             p.locator("#travel").click()
-            p.wait_for_timeout(650);p.locator("#pause").click()
-            assert p.locator("#travelProgress").is_visible()
+            p.wait_for_timeout(650)
+            assert p.locator("#travelProgress").is_visible() and p.locator("#travel").is_disabled()
             # The in-flight frame, points, variance, and background all use the same 12D basis.
             assert p.evaluate("""async ()=>{
               const d=await fetch('../data/ross-pca-12.json').then(r=>r.json());
@@ -92,11 +98,20 @@ def test_axes_transition_pause_resume(portal):
               return art.dataset.left===(h[0][0]?.key||"neutral")&&art.dataset.right===(h[1][0]?.key||"neutral")&&
                      art.dataset.bottom===(v[0][0]?.key||"neutral")&&art.dataset.top===(v[1][0]?.key||"neutral");
             }""")
-            point=p.locator('[data-id="S23E12"]');x=point.get_attribute("cx")
-            p.wait_for_timeout(300);assert point.get_attribute("cx")==x
-            p.locator("#pause").click();p.locator("#travelProgress").wait_for(state="hidden",timeout=10000)
-            assert p.locator("#pause").is_disabled()
-            assert p.locator("#plane").inner_text()=="PC3 × PC5"
+            assert p.locator("#trace polyline").count()==1
+            p.locator("#travelProgress").wait_for(state="hidden",timeout=10000)
+            assert p.locator("#travel").is_enabled()
+            assert p.locator("#trace polyline").count()==1
+            assert p.locator("#plane").inner_text()=="PC3 × PC4"
+            assert p.evaluate("""async ()=>{
+              const d=await fetch('../data/ross-pca-12.json').then(r=>r.json());
+              const v=d.scores.find(p=>p.id==='S23E12').values,scale=188/Math.max(...d.scores.map(p=>Math.hypot(...p.values)));
+              const actual=document.querySelector('#trace .trace-active').getAttribute('points').split(' ').map(s=>s.split(',').map(Number));
+              return actual.every(([x,y],i)=>{
+                const q=planeProject(v,planeTravel(planeBasis(0,1),planeBasis(2,3))(i/32));
+                return Math.abs(x-(220+q[0]*scale))<1e-7&&Math.abs(y-(210-q[1]*scale))<1e-7;
+              });
+            }""")
             assert p.locator("#pick").input_value()=="S23E12"
             b.close()
     finally:server.shutdown()
@@ -125,14 +140,6 @@ def test_landscapes_follow_signed_rotated_weights(portal,width):
             assert "Abajo" in p.locator("#landscapeBottom").inner_text()
             assert "Arriba" in p.locator("#landscapeTop").inner_text()
             assert art.locator("g[data-side]").evaluate_all("(els)=>els.every(e=>e.getAttribute('mask').startsWith('url(#ls-x-')&&getComputedStyle(e).display !== 'none')")
-            # Rotating by 90° changes both directions together (x'=y and y'=-x).
-            p.locator("#angle").evaluate("(e)=>{e.value=90;e.dispatchEvent(new Event('input'))}")
-            assert art.get_attribute("data-left")=="lagos"
-            assert art.get_attribute("data-right")=="rios"
-            assert art.get_attribute("data-bottom")=="mar"
-            assert art.get_attribute("data-top")=="arboles"
-            p.locator("#angle").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input'))}")
-            assert initial==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
             # Mask maxima really occupy the labelled side.
             assert p.locator("#ls-left-g").get_attribute("x1")=="1"
             assert p.locator("#ls-right-g").get_attribute("x1")=="0"
@@ -146,14 +153,15 @@ def test_landscapes_follow_signed_rotated_weights(portal,width):
             assert not art.is_visible()
             assert initial==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
             p.locator("#landscapeMode").select_option("horizontal")
-            p.locator("#angle").evaluate("(e)=>{e.value=180;e.dispatchEvent(new Event('input'))}")
-            assert art.get_attribute("data-negative")=="mar"
-            assert art.get_attribute("data-positive")=="arboles"
-            # The e.g. PC12 pole with tiny negative coefficients is neutral.
-            p.locator("#angle").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input'))}")
-            p.locator("#m").select_option("11");p.locator("#travel").click()
-            assert art.get_attribute("data-negative")=="neutral"
-            assert art.get_attribute("data-positive")=="mar"
+            p.locator("#travel").click()
+            updated=p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
+            assert initial!=updated
+            assert p.evaluate("""async ()=>{
+              const d=await fetch('../data/ross-pca-12.json').then(r=>r.json());
+              const art=document.getElementById('landscape'),h=landscapeDirections(d.components,planeAxis(2));
+              return art.dataset.negative===(h[0][0]?.key||'neutral')&&art.dataset.positive===(h[1][0]?.key||'neutral')&&
+               landscapeDirections(d.components,planeAxis(11))[0].length===0;
+            }""")
             # Numerically verify every ordered PC pair and 8 angles against independent sorting.
             assert p.evaluate("""async ()=>{
               const d=await fetch('../data/ross-pca-12.json').then(r=>r.json());
@@ -196,6 +204,9 @@ def test_all_plane_pairs_are_orthonormal(portal):
               const rat=d.components.map(c=>c.ratio);
               const both=planeTravel(planeBasis(0,1),planeBasis(2,4))(.5);
               if(both.some(v=>v.filter(x=>Math.abs(x)>.1).length!==2))return {error:"independent directions must turn together"};
+              const route=explorationRoute();
+              if(route.length!==66||new Set(route.map(String)).size!==66||String(route[0])!=="0,1"||
+                route.some((p,i)=>p[0]>=p[1]||p.some(x=>route[(i+1)%66].includes(x))))return {error:"exploration route"};
               const pairs=[];for(let i=0;i<12;i++)for(let j=0;j<12;j++)if(i!==j)pairs.push([i,j]);
               let count=0,maxError=0;
               // 132 ordered origin pairs x 132 ordered destinations; include reverse and common axes.

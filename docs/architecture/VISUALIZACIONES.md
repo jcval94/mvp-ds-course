@@ -222,3 +222,22 @@ Viajar. En PC1 × PC2, bosque ↔ mar y lago ↔ río.
   destino, cinco puntos intermedios por par (87,120 marcos), extremos exactos,
   antípodas, proyección en vivo de 381 fichas, actualización de los polos y
   composición visual. Título humano, IDs científicos secundarios.
+
+## Sexto corte: Explorar (24 dic, solicitud de JC)
+
+En la interfaz del mapa 12D sólo hay una acción de giro, **Explorar**.
+Un recorrido circular determinista de 66 pares no ordenados, generado por
+emparejamientos round-robin, cubre todos los pares sin repetir antes de
+regresar al primero. Cada destino tiene dos PCs distintos de los dos de
+origen, incluso al cerrar el circuito, de modo que ambas direcciones giran
+simultáneamente. La rotación puramente 2D y los selectores desaparecen de la
+interfaz; la matemática anterior se conserva y sigue probándose.
+
+La pintura elegida conserva ID e imagen aportada localmente. Su rastro de
+hasta tres viajes permanece visible en reposo y también con movimiento
+reducido: cada segmento es la proyección del mismo vector de scores sobre
+la base ortonormal calculada en 33 instantes, no una recta entre extremos.
+El segmento reciente es luminoso y los anteriores son punteados. Al
+cambiar la pintura se recalcula el rastro histórico para esa pintura.
+El fondo sigue las mismas direcciones firmadas durante cada fotograma.
+No se cambian los datos ni se adquieren o publican cuadros.
