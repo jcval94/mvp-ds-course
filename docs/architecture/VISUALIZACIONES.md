@@ -188,3 +188,37 @@ ni coordenadas. Los modos de un eje y sin arte permanecen disponibles.
 En PC1 × PC2: bosque, mar, lago y río, respectivamente. Con 90° los polos
 se permutan según las mismas fórmulas. Se prueban los cuatro polos,
 modos, rotación y retorno a las coordenadas exactas.
+
+## Quinto corte: viaje ortonormal entre planos interpretables
+
+JC solicita nombrar las direcciones por su interpretación, y cambiar de
+PCm × PCn a PCa × PCb apreciando el giro en distintas dimensiones. Los nombres
+se derivan de los motivos de mayor peso firmado (hasta dos si el segundo
+alcanza 80% del primero; polo tenue sin magnitud >= 0.15); el ID PC se conserva
+como referencia secundaria. Los selectores eligen dos destinos antes de pulsar
+Viajar. En PC1 × PC2, bosque ↔ mar y lago ↔ río.
+
+- Se conserva íntegro el paquete numérico aprobado (381 × 12). Sea S la
+  matriz de scores, cada fotograma proyecta S sobre dos vectores unitarios
+  ortogonales u, v de longitud 12: x=S·u, y=S·v. No hay interpolación de
+  coordenadas ni un nuevo ajuste. Los vectores rotan mediante dos rotaciones
+  planas ortogonales: primero alinear u preservando el marco y luego alinear
+  v en el complemento de u. Para planos de rotación disjuntos las dos rotaciones
+  conmutan y se hacen simultáneamente; para antípodas se usa un vector
+  perpendicular reproducible. Los extremos son la base exacta de destino.
+- La varianza visible es sum(r_i (u_i² + v_i²)); horizontal sum(r_i u_i²).
+  La escala común usa la norma completa de los 12 scores, una cota de toda
+  proyección ortonormal. Viajar restablece esa escala si se estaba enfocando
+  el plano. El giro 2D se conserva como acción separada. La proyección puede
+  cambiar distancias; solo un giro dentro del mismo plano las conserva.
+- En cada fotograma, los pesos de motivos son w·u y w·v; un fondo por polo
+  combina escenas originales con pesos visuales (max(signo * peso - .15,0))³
+  normalizados más un pequeño fondo neutral, no probabilidades ni clasificación.
+  Nombres, leyendas e imágenes usan el mismo marco actual. El recorrido del
+  cuadro elegido es la curva de sus proyecciones calculadas, no una recta
+  interpolada. Pausa, continuación, movimiento reducido, selección e imagen
+  local siguen disponibles; datos y arte original no cambian.
+- Se verifica ortogonalidad/normas en 132 × 132 pares ordenados de origen y
+  destino, cinco puntos intermedios por par (87,120 marcos), extremos exactos,
+  antípodas, proyección en vivo de 381 fichas, actualización de los polos y
+  composición visual. Título humano, IDs científicos secundarios.
