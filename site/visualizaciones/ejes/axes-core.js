@@ -62,13 +62,32 @@ function runAxes(baseData,ext,index){
    $("trailNote").textContent=segments.length?"Rastro de "+p.label+" · "+segments.length+(segments.length===1?" viaje":" viajes"):"Elige una pintura y explora para seguir su rastro.";
 
  }
+ function catalogImage(id){
+   const link=index.links[id];return link&&/^https:\/\/www\.twoinchbrush\.com\/images\/painting\d+\.webp$/.test(link.url)?link:null;
+ }
+ function describeLink(link){return link?(link.match==="id_title"?"Referencia de catálogo por ID y título.":"Mismo ID; título externo distinto: "+link.catalog_title+". Comprueba antes de reutilizar."):"Sin referencia confirmada."}
+ function selectEpisode(id){selected=id;renderInspector();draw()}
+ function renderNeighbors(){
+   $("visitorNeighbors").hidden=!visitor;if(!visitor)return;
+   const all=projection.nearest(visitor.values,381),nearest=all.slice(0,5),first=nearest[0],ties=all.filter(v=>Math.abs(v.distance-first.distance)<1e-9),link=catalogImage(first.id),img=$("nearestPreview"),url=imageFiles.get(first.id);
+   $("nearestTitle").textContent=first.id+" · "+first.label;
+   $("nearestDistance").textContent="Distancia en 12D: "+fmt(first.distance)+(ties.length>1?" · "+ties.length+" fichas a la misma distancia; se muestra la primera por ID.":"");
+   $("nearestTiesLabel").hidden=ties.length<2;$("nearestTies").hidden=ties.length<2;
+   $("nearestTies").replaceChildren(...ties.map(v=>new Option(v.id+" · "+v.label,v.id)));
+   $("nearestTies").value=ties.some(v=>v.id===selected)?selected:first.id;
+   $("nearestTies").onchange=()=>selectEpisode($("nearestTies").value);
+   $("nearestLink").hidden=!link;if(link)$("nearestLink").href=link.url;else $("nearestLink").removeAttribute("href");
+   $("nearestNote").textContent=describeLink(link);
+   if(url){if(img.getAttribute("src")!==url)img.src=url;img.alt="Copia local aportada para "+first.label;img.hidden=false;$("nearestPlaceholder").hidden=true;}
+   else{img.removeAttribute("src");img.alt="";img.hidden=true;$("nearestPlaceholder").hidden=false;}
+   $("nearestSelect").onclick=()=>selectEpisode(first.id);
+   $("visitorNearList").replaceChildren(...nearest.map((v,i)=>{const li=document.createElement("li"),btn=document.createElement("button");btn.type="button";btn.textContent=(i===0?"Más próxima · ":"")+v.id+" · "+v.label;btn.onclick=()=>selectEpisode(v.id);li.append(btn);return li}));
+ }
  function renderInspector(){
    const p=resolveSelection(),own=selected===VISITOR;
    $("pick").value=selected;$("selectedTitle").textContent=p.label;$("selectedID").textContent=own?"Estimación automática · fuera del catálogo":p.id+" · Temporada "+p.season;
-   $("localFile").hidden=own;$("localFileLabel").hidden=own;$("fileNote").hidden=own;$("visitorNeighbors").hidden=!own;
-   if(own){
-    $("visitorNearList").replaceChildren(...projection.nearest(p.values).map(v=>{const li=document.createElement("li"),btn=document.createElement("button");btn.type="button";btn.textContent=v.id+" · "+v.label;btn.onclick=()=>{selected=v.id;renderInspector();draw()};li.append(btn);return li}));
-   }
+   $("localFile").hidden=own;$("localFileLabel").hidden=own;$("fileNote").hidden=own;
+   renderNeighbors();
 
    const q=actual.get(selected)||project(p);$("coordM").textContent="X: "+fmt(q[0]);$("coordN").textContent="Y: "+fmt(q[1]);
    const same=own?[p]:pts.filter(qp=>{const r=actual.get(qp.id)||project(qp);return Math.abs(r[0]-q[0])<1e-9&&Math.abs(r[1]-q[1])<1e-9});
@@ -76,9 +95,9 @@ function runAxes(baseData,ext,index){
    if(lastID!==selected){lastID=selected;$("tags").replaceChildren(...p.motifs.map(t=>{let e=document.createElement("span");e.className="chip";e.textContent=t;return e}));paintImage();}
  }
  function paintImage(){
-   let p=resolveSelection(),own=selected===VISITOR,link=index.links[selected],has=link&&/^https:\/\/www\.twoinchbrush\.com\/images\/painting\d+\.webp$/.test(link.url);
+   let p=resolveSelection(),own=selected===VISITOR,link=catalogImage(selected),has=!!link;
    $("imageLink").hidden=!has;if(has)$("imageLink").href=link.url;else $("imageLink").removeAttribute("href");
-   $("imageNote").textContent=own?"Tu imagen local. Los motivos son estimaciones de IA, no etiquetas verificadas.":has?(link.match==="id_title"?"Referencia de catálogo por ID y título.":"Mismo ID; título externo distinto: "+link.catalog_title+". Comprueba antes de reutilizar."):"Sin referencia confirmada.";
+   $("imageNote").textContent=own?"Tu imagen local. Los motivos son estimaciones de IA, no etiquetas verificadas.":describeLink(link);
    const image=own?visitorURL:imageFiles.get(selected),img=$("localPreview");
    if(image){img.src=image;img.alt="Imagen aportada por el visitante para "+p.label;img.hidden=false;$("imagePlaceholder").hidden=true;$("clearImage").hidden=own;}
    else {img.removeAttribute("src");img.alt="";img.hidden=true;$("imagePlaceholder").hidden=false;$("clearImage").hidden=true;}
@@ -114,8 +133,38 @@ function runAxes(baseData,ext,index){
  $("zoom").onclick=()=>{if(running)return;fit=!fit;recalcScale();$("zoom").textContent=fit?"Escala común":"Enfocar plano";targetBasis=basis;finish()};
 
  $("pick").onchange=()=>{selected=$("pick").value;renderInspector();draw()};$("same").onchange=()=>{selected=$("same").value;renderInspector();draw()};
- $("localFile").onchange=()=>{if(selected===VISITOR)return;let file=$("localFile").files[0];$("localFile").value="";if(!file)return;if(!["image/png","image/jpeg","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){$("fileNote").textContent="Elige una imagen PNG, JPEG, WebP o AVIF de hasta 10 MB.";return}let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.set(selected,URL.createObjectURL(file));$("fileNote").textContent="Imagen local vinculada a "+selected+". No se sube al servidor.";paintImage()};
- $("clearImage").onclick=()=>{if(selected===VISITOR)return;let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.delete(selected);paintImage()};
+ $("localFile").onchange=()=>{if(selected===VISITOR)return;let file=$("localFile").files[0];$("localFile").value="";if(!file)return;if(!["image/png","image/jpeg","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024){$("fileNote").textContent="Elige una imagen PNG, JPEG, WebP o AVIF de hasta 10 MB.";return}let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.set(selected,URL.createObjectURL(file));$("fileNote").textContent="Imagen local vinculada a "+selected+". No se sube al servidor.";paintImage();renderNeighbors()};
+ $("clearImage").onclick=()=>{if(selected===VISITOR)return;let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.delete(selected);paintImage();renderNeighbors()};
+ const loading=$("visitorLoading"),loadProgress=$("visitorLoadingProgress");
+ let loadingError=false;
+ function loadingPhase(phase,detail={}){
+   const messages={decoding:"1 · Preparando tu imagen…",downloading:"2 · Descargando el modelo local…",initializing:"3 · Inicializando la visión local…",analyzing:"4 · Analizando los motivos de tu imagen…"};
+   const label=messages[phase]||"Preparando análisis…";
+   let msg=label;
+   if(phase==="downloading"&&Number.isFinite(detail.loaded)&&Number.isFinite(detail.total)&&detail.total>0&&detail.loaded>=0&&detail.loaded<=detail.total){
+     loadProgress.max=detail.total;loadProgress.value=detail.loaded;
+     msg+=" "+fmt(detail.loaded/1048576)+" / "+fmt(detail.total/1048576)+" MB";
+   }else loadProgress.removeAttribute("value");
+   $("visitorLoadingPhase").textContent=msg;$("visitorStatus").textContent=msg;
+ }
+ function openLoading(){
+   loadingError=false;$("visitorLoadingTitle").textContent="Ubicando tu imagen";$("visitorLoadingNote").textContent="Tu imagen permanece en este dispositivo. La primera descarga del modelo puede tardar.";
+   loadProgress.hidden=false;$("visitorCancel").textContent="Cancelar análisis";loadingPhase("decoding");
+   if(!loading.open)loading.showModal();$("visitorCancel").focus();
+ }
+ function closeLoading(){if(loading.open)loading.close();$("visitorFile").focus({preventScroll:true})}
+ function cancelLoading(){
+   if(!loadingError){inference++;vision.discard();$("visitorFile").disabled=false;$("visitorClear").hidden=!visitor;
+    $("visitorStatus").textContent="Análisis cancelado."+(visitor?" Conservé tu estrella anterior.":" Elige otra imagen cuando quieras.");}
+   closeLoading();
+ }
+ $("visitorCancel").onclick=cancelLoading;
+ loading.addEventListener("cancel",event=>{event.preventDefault();cancelLoading()});
+ function showLoadingError(message){
+   loadingError=true;$("visitorLoadingTitle").textContent="No se pudo ubicar la imagen";$("visitorLoadingPhase").textContent=message;
+   $("visitorLoadingNote").textContent="Cierra este mensaje para elegir otra imagen e intentarlo de nuevo.";
+   loadProgress.hidden=true;$("visitorCancel").textContent="Cerrar y elegir otra imagen";
+ }
  function removeVisitor(){
   inference++;vision.discard();$("visitorFile").disabled=false;$("visitorClear").hidden=true;
   if(visitorURL)URL.revokeObjectURL(visitorURL);visitorURL=null;visitor=null;
@@ -128,9 +177,9 @@ function runAxes(baseData,ext,index){
   const file=$("visitorFile").files[0];$("visitorFile").value="";if(!file)return;
   const token=++inference;
   $("visitorFile").disabled=true;$("visitorClear").hidden=false;
-  $("visitorStatus").textContent="Preparando modelo local… La primera descarga puede tardar.";
+  openLoading();
   try{
-   const flags=await vision.analyze(file,phase=>{if(token===inference)$("visitorStatus").textContent=phase==="initializing"?"Modelo descargado. Preparando visión local…":"Analizando motivos de tu imagen…"});
+   const flags=await vision.analyze(file,(phase,detail)=>{if(token===inference)loadingPhase(phase,detail)});
    if(token!==inference)return;
    if(!Object.values(flags).some(Boolean))throw Error("No detecté motivos con suficiente señal. Prueba otra imagen de paisaje.");
    const values=projection.project(flags);
@@ -139,11 +188,13 @@ function runAxes(baseData,ext,index){
    if(!$("pick").querySelector('option[value="__visitor"]'))$("pick").prepend(new Option("★ Tu imagen · estimación",VISITOR));
    selected=VISITOR;lastID=null;recalcScale();calculate();renderInspector();draw();
    $("visitorStatus").textContent="¡Aquí estás! Tu estrella sigue todos los planos. Resultado aproximado.";
-  }catch(e){if(token===inference){$("visitorStatus").textContent=e.message+(visitor?" Conservé tu estrella anterior.":"");$("visitorClear").hidden=!visitor}}
+   $("visitorFile").disabled=false;closeLoading();
+  }catch(e){if(token===inference){$("visitorStatus").textContent=e.message+(visitor?" Conservé tu estrella anterior.":"");$("visitorClear").hidden=!visitor;showLoadingError($("visitorStatus").textContent)}}
   finally{if(token===inference)$("visitorFile").disabled=false}
  };
  window.addEventListener("pagehide",()=>{for(const v of imageFiles.values())URL.revokeObjectURL(v);if(visitorURL)URL.revokeObjectURL(visitorURL);vision.discard()});
- $("localPreview").onerror=()=>{if(selected===VISITOR){removeVisitor();$("visitorStatus").textContent="No se pudo abrir la imagen local.";return}let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.delete(selected);$("fileNote").textContent="No se pudo abrir la imagen local.";paintImage()};
+ $("nearestPreview").onerror=()=>{const image=$("nearestPreview");const url=image.getAttribute("src"),first=visitor&&projection.nearest(visitor.values)[0];if(first&&url&&imageFiles.get(first.id)===url){URL.revokeObjectURL(url);imageFiles.delete(first.id);renderNeighbors();paintImage()}};
+ $("localPreview").onerror=()=>{if(selected===VISITOR){removeVisitor();$("visitorStatus").textContent="No se pudo abrir la imagen local.";return}let prior=imageFiles.get(selected);if(prior)URL.revokeObjectURL(prior);imageFiles.delete(selected);$("fileNote").textContent="No se pudo abrir la imagen local.";paintImage();renderNeighbors()};
  $("sourceHash").textContent="Revisión T25: "+ext.source_commit+" · paquete 12 PC: e3b4ca98203a02a4be0c622b31a03e1d375a12e973f878ec5bd3df6bd3132aa5";
  calculate();meta();renderInspector();draw();$("experience").hidden=false;$("status").hidden=true;
 }

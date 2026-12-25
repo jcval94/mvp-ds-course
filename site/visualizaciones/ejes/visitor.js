@@ -8,6 +8,7 @@ function makeVisitorVision(){
   if(pending)discard();
   const epoch=++generation;
   if(!["image/png","image/jpeg","image/webp","image/avif"].includes(file.type)||file.size>10*1024*1024||file.size===0)throw Error("Elige una imagen PNG, JPEG, WebP o AVIF de hasta 10 MB.");
+  progress("decoding");
   let bmp;
   try{bmp=await createImageBitmap(file,{imageOrientation:"from-image",resizeWidth:224,resizeHeight:224,resizeQuality:"high"})}catch(_){throw Error("No pude leer esta imagen.")}
   if(epoch!==generation){bmp.close();throw Error("cancelled")}
@@ -16,11 +17,11 @@ function makeVisitorVision(){
   context.fillStyle="#fff";context.fillRect(0,0,224,224);context.drawImage(bmp,0,0,224,224);bmp.close();
   const rgba=context.getImageData(0,0,224,224).data,px=new Float32Array(3*224*224),n=224*224;
   for(let i=0;i<n;i++)for(let channel=0;channel<3;channel++)px[channel*n+i]=rgba[i*4+channel]/127.5-1;
-  if(!worker)worker=new Worker("visitor-worker.js");const id=++seq;
+  if(!worker){progress("downloading");worker=new Worker("visitor-worker.js")}const id=++seq;
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{pending=null;discard();reject(Error("La descarga o el análisis tardaron demasiado."))},180000);
    pending={reject,timer};worker.onmessage=({data})=>{
-    if(data.id!==id)return;if(data.phase){progress(data.phase);return}
+    if(data.id!==id)return;if(data.phase){progress(data.phase,data);return}
     clearTimeout(timer);pending=null;
     if(data.error){discard();reject(Error(data.error));return}
     resolve(data.flags);
