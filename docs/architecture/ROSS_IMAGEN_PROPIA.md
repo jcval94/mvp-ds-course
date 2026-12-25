@@ -269,3 +269,71 @@ ubicaciones 15/20 → 17/20. Los resultados difieren un poco de Python por
 preprocesado; se conservan los resultados browser en
 `ross-vision-mar-browser-eval.json`. No se prueba Android físico ni la
 latencia de descarga real; tampoco atribución o identidad de Ross.
+
+## Recalibración focalizada v3: reducir falsos ríos (24 dic, 20:45–20:52 CDMX)
+
+Tras fijar el candidato mar-only, se reutilizaron **108** obras reales
+históricas del Met como calibración, sin contar ninguna como nueva prueba.
+Cinco folds estratificados (seed 862), umbrales escogidos dentro de cada
+partición de entrenamiento: contrastes de texto, recortes, ridge y logística.
+Se congelaron tres candidatos antes de inferir en dos nuevas muestras
+disjuntas, 40 obras Met y 28 de National Gallery of Art (NGA).
+La revisión visual, por un solo anotador, excluyó retratos, casos de agua
+ambiguos y una composición muy parecida a otra obra de la prueba.
+La colección NGA procede de [Open Data](https://github.com/NationalGalleryOfArt/opendata),
+filtrada por pintura de fecha final hasta 1920, imagen primaria y openaccess=1;
+los enlaces, SHA de cada imagen, etiquetas y resultados están en
+[ross-vision-river-confirmation.json](ross-vision-river-confirmation.json).
+
+| Prueba congelada | F1 ríos antes → después | TP antes → después | FP antes → después | RMSE 12D antes → después |
+| --- | ---: | ---: | ---: | ---: |
+| Met 40, Python | .581 → .636 | 9 → 7 | 13 → 6 | .979 → .954 |
+| NGA 28, Python | .348 → .588 | 4 → 5 | 12 → 5 | 1.076 → 1.024 |
+| Met 40, Chromium | .483 → .500 | 7 → 7 | 13 → 12 | .987 → .982 |
+| NGA 28, Chromium | .348 → .556 | 4 → 5 | 12 → 6 | 1.075 → 1.030 |
+
+En conjunto, Chromium: **11 → 12/16** positivos, **25 → 18** falsos
+positivos, F1 **.423 → .522**, RMSE 12D 1.024 → 1.002. Python confirma
+F1 .481 → .615, FP 25 → 11, con pérdida de un verdadero positivo
+(13 → 12). El efecto es menor en el navegador del Met y más fuerte en NGA;
+el tamaño de muestra y el etiquetado no permiten generalizar a Ross.
+Los resultados no se presentan como reconocimiento de identidad. Se
+descartan el candidato lago (F1 Python Met .526→.182, NGA .333→.222) y
+el combinado. Sol tiene un único positivo histórico, insuficiente para
+ajustar y validar. Se conserva el estado beta.
+
+**Cambio mínimo:** solo pesos y umbral de `rios` (ridge-1.0). Los otros
+11 cabezales, todos los datos PCA, la interfaz y la descarga de inferencia
+no cambian. Configuración v2 SHA-256
+`8f5ac89b502f99c8d0b59af12723ae13a19e8cc3311c1be9c4128054531fb5a6`;
+v3 `a2b79a2a28339c7501e5be1dabf6666876c7643164070e0d0b48ea1cc7f9aff8`.
+Un test reconstruye v2 exactamente restaurando solo el cabezal previo y
+verifica el SHA completo: esto conserva la evidencia anterior de mar.
+
+### Reproducir offline
+
+Python 3.12, dependencias de experimento separadas del build del sitio:
+
+```sh
+python -m venv /tmp/ross-river/venv
+. /tmp/ross-river/venv/bin/activate
+pip install numpy==2.3.5 pillow==13.0.0 scipy==1.17.0 scikit-learn==1.8.0 onnxruntime==1.24.4 tokenizers==0.22.2 playwright==1.56.0
+python scripts/ross_river_recover.py --cache /tmp/ross-river
+python scripts/ross_river_calibration.py --cache /tmp/ross-river
+python scripts/ross_river_holdout.py --cache /tmp/ross-river --museum met
+python scripts/ross_river_holdout.py --cache /tmp/ross-river --museum nga
+python -m playwright install chromium --only-shell
+python scripts/ross_river_browser.py --cache /tmp/ross-river --museum met
+python scripts/ross_river_browser.py --cache /tmp/ross-river --museum nga
+```
+
+El recuperador valida 176 JP(E)G públicos por SHA-256 y los cuatro activos
+de inferencia fijados. No guarda imágenes, ONNX, WAV ni archivos de visitantes
+en Git. El script de calibración reconstruye v2 desde la configuración actual
+y el cabezal original, calibra únicamente en los 108 registros históricos,
+genera candidatos fuera del sitio y exige el SHA congelado de ríos. La prueba
+Python reproduce las métricas archivadas; el navegador usa el decodificador y
+worker reales con URLs locales para los mismos activos y verificación de SHA.
+No hay API de pago ni pruebas con cuadros de Bob Ross. Las pruebas no
+certifican teléfono Android físico, latencia WAN, derechos de reproducción
+de Ross ni validez científica del episodio.
