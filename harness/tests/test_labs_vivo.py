@@ -20,7 +20,8 @@ def test_cada_pagina_con_tema_lleva_la_capa_vivo(tmp_path):
     assert build_pages.apply_course_theme(destino, 3, themes)
     html = (destino / "index.html").read_text(encoding="utf-8")
     assert f"../../design/{build_pages.LAB_LIVE_STYLE}" in html
-    assert f"{build_pages.LAB_LIVE_SCRIPT}</body>" in html
+    assert f"../../design/{build_pages.LAB_TASKS_STYLE}" in html
+    assert f"{build_pages.LAB_LIVE_SCRIPT}{build_pages.LAB_TASKS_SCRIPT}</body>" in html
 
 
 def test_los_bits_de_laboratorio_no_tocan_los_de_las_lecciones():
@@ -30,3 +31,18 @@ def test_los_bits_de_laboratorio_no_tocan_los_de_las_lecciones():
     assert "setItem(CLAVE_LECCIONES" not in script
     estilos = (ROOT / "design" / "themes" / "vivo.css").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in estilos
+
+
+def test_los_encargos_solo_cambian_la_forma_de_responder():
+    """Encargos con asistente (25 dic 2026): las propuestas son las opciones del laboratorio y al firmar
+    se responde en el laboratorio original; el script no guarda progreso propio."""
+    script = (ROOT / "site" / "labs-encargos.js").read_text(encoding="utf-8")
+    assert "setItem(" not in script
+    for plantilla in ("DCF_MODULES", "data-correct", "DCF_LEVEL"):
+        assert plantilla in script
+    for fase in ("Delegar", "Verificar", "Firmar"):
+        assert fase in script
+    estilos = (ROOT / "design" / "themes" / "encargos.css").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in estilos
+    # La auditoría de accesibilidad mide el contraste al cargar: nada se desvanece.
+    assert "opacity" not in estilos

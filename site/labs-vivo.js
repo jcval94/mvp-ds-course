@@ -66,6 +66,8 @@
   const COLORES = ["comal", "comal-claro", "luz", "salsa", "anil", "crema"];
   function chispas(el, n) {
     if (reducir || !el) return;
+    // Con encargos (labs-encargos.js) la tarjeta original queda oculta: las chispas salen de la firma.
+    if (!el.getClientRects().length) el = document.querySelector(".encargo .enc-firma") || document.querySelector(".encargo") || el;
     const r = el.getBoundingClientRect();
     for (let k = 0; k < n; k++) {
       const c = document.createElement("i");
