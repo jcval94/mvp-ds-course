@@ -9,7 +9,7 @@ def test_visitor_projection_reproduces_all_scores_and_nearest():
     with sync_playwright() as pw:
         browser=pw.chromium.launch()
         page=browser.new_page()
-        page.add_script_tag(path=str(ROOT/"scripts/ross_image_projection.js"))
+        page.add_script_tag(path=str(ROOT/"site/visualizaciones/ejes/visitor-projection.js"))
         result=page.evaluate("""([b,e])=>{
           const transform=createVisitorProjection(b,e),point=b.points[0];
           const flags=Object.fromEntries(transform.keys.map(k=>[k,+point.motifs.includes(k)]));

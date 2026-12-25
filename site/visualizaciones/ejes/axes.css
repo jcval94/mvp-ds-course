@@ -29,3 +29,13 @@ body{background:var(--hero);color:var(--hero-text)}.axes-main{max-width:1360px;p
 #travelProgress[hidden]{display:block!important;visibility:hidden}
 @media(max-width:500px){.direction-legend>div{block-size:138px}.metric-row>span{min-block-size:76px}.map-caption{min-block-size:76px}}
 @media(max-width:365px){#landscapeLegend{grid-template-columns:1fr}.direction-legend>div{block-size:154px}}
+
+/* Visitor image: opt-in local inference, independent of the catalog. */
+.visitor-panel{border:1px solid var(--glass-line);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--hero)}
+.visitor-panel h2{font-size:18px;margin:0 0 8px}.visitor-panel input{max-width:100%;min-height:44px}
+.visitor-panel p{font-size:13px;line-height:1.45;margin:8px 0}.visitor-panel button{min-height:44px}
+#visitorStatus{font-weight:700;color:var(--hero-text);min-height:2.8em}
+.visitor-star{fill:var(--hero-text);stroke:var(--accent);stroke-width:2;filter:url(#glow);cursor:pointer}
+#visitorNeighbors ol{padding-left:24px}#visitorNeighbors button{min-height:44px;text-align:left;width:100%;margin:3px 0}
+
+#localFileLabel[hidden],#localFile[hidden],#fileNote[hidden],#visitorNeighbors[hidden],#visitorClear[hidden]{display:none}

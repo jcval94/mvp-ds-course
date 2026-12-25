@@ -1,6 +1,6 @@
 "use strict";
 // Offline transform for an image represented in the same 12 motif families.
-// Not wired into the public UI until automatic vision has been validated.
+// Uses the frozen catalog: visitor estimates never alter fit or original points.
 function createVisitorProjection(base,ext){
  const keys=Object.keys(ext.components[0].weights);
  if(keys.length!==12||base.points.length!==381||ext.components.length!==12||ext.scores.length!==381)throw new Error("projection contract");
