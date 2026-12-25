@@ -18,6 +18,8 @@ FILES = {"index.html", "gallery.css", "gallery.js", "catalog.json"}
 AXES_FILES = {"ejes/index.html","ejes/axes.css","ejes/axes.js","ejes/axes-core.js","ejes/landscape.js","ejes/landscapes.svg","ejes/plane-math.js","ejes/visitor-projection.js","ejes/visitor.js","ejes/visitor-worker.js","ejes/visitor-model.json","ejes/ort.wasm.min.js","ejes/ort-wasm-simd-threaded.mjs","ejes/ort-LICENSE.txt"}
 CINEMA_FILES = {"cinema/index.html", "cinema/cinema.js", "cinema/cinema.css", "cinema/links.json"}
 MOTIFS = {"arboles","montanas","lagos","rios","mar","nieve","cascadas","estructuras","nubes","rocas","sol","flores"}
+AI_LANDSCAPE_FILES = {f"ejes/art/{key}.webp" for key in MOTIFS | {"neutral"}}
+AXES_FILES |= AI_LANDSCAPE_FILES | {"ejes/art/manifest.json"}
 
 def _text(value):
     return isinstance(value, str) and 0 < len(value.strip()) <= 2000
@@ -177,6 +179,20 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
             if e["renderer"] == "pca-cinema-v1":
                 _cinema_payload(payload,e,base)
             listed.add(e["data"])
+        if axes:
+            art_manifest = json.loads((base / "ejes/art/manifest.json").read_text(encoding="utf-8"))
+            entries=art_manifest["tiles"]
+            if set(entries)!=MOTIFS|{"neutral"}:
+                raise ValueError("manifiesto de paisajes IA incompleto")
+            total=0
+            for key,entry in entries.items():
+                raw=(base/f"ejes/art/{key}.webp").read_bytes()
+                # Fail closed on exact allowed names, WebP magic, integrity and budget.
+                if len(raw)>100_000 or raw[:4]!=b"RIFF" or raw[8:12]!=b"WEBP" or entry["bytes"]!=len(raw) or entry["sha256"]!=hashlib.sha256(raw).hexdigest() or not (600<=entry["width"]<=800 and 600<=entry["height"]<=800):
+                    raise ValueError("arte IA inválido o excede el presupuesto")
+                total+=len(raw)
+            if total>1_300_000 or total!=art_manifest["total_webp_bytes"]:
+                raise ValueError("presupuesto total de paisajes IA excedido")
         actual = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file() or p.is_symlink()}
         if actual != FILES | listed | (CINEMA_FILES if cinema else set()) | (AXES_FILES if axes else set()) or any(p.is_symlink() for p in base.rglob("*")):
             raise ValueError("archivos no registrados o faltantes en galería")

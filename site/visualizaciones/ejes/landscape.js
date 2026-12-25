@@ -1,5 +1,5 @@
 "use strict";
-// Original procedural vector illustrations, not reproductions of paintings.
+// Original generated oil illustrations or procedural vectors, not reproductions of paintings.
 // A pole is an association with a signed PCA coefficient, not a location class.
 const LANDSCAPE_LABELS={arboles:"Bosque",cascadas:"Cascadas",estructuras:"Construcciones",flores:"Flores",lagos:"Lago",mar:"Mar",montanas:"Montañas",nieve:"Nieve",nubes:"Nubes",rios:"Río",rocas:"Rocas",sol:"Sol"};
 function landscapeWeights(components,direction){
@@ -58,16 +58,52 @@ function makeLandscape(svg,components){
   const mask=add("mask",{id:"ls-x-"+side,maskUnits:"userSpaceOnUse",x:0,y:0,width:440,height:420});
   mask.append(node("polygon",{points,fill:"white",filter:"url(#ls-feather)"}));
  }
- const art=document.getElementById("landscape"),hud=document.getElementById("landscapeLegend"),mode=document.getElementById("landscapeMode");
+ const art=document.getElementById("landscape"),hud=document.getElementById("landscapeLegend"),mode=document.getElementById("landscapeMode"),style=document.getElementById("landscapeStyle");
  const focalY={neutral:230,arboles:270,montanas:160,nieve:200,mar:260,lagos:275,rios:290,cascadas:265,flores:335,estructuras:272,nubes:145,rocas:320,sol:172};
  const layers=Object.fromEntries(Object.keys(wedges).map(side=>{
   const group=node("g",{"data-side":side}),scenes={};
   for(const key of Object.keys(focalY)){
-   const scene=node("use",{href:"landscapes.svg#ls-scene-"+key});scene.style.display="none";
-   group.append(scene);scenes[key]=scene;
+   const scene=node("g",{"data-motif":key});
+   const vector=node("use",{href:"landscapes.svg#ls-scene-"+key});
+   const raster=node("image",{width:440,height:420,preserveAspectRatio:"xMidYMid slice","data-illustration":key});
+   raster.style.display="none";scene.append(vector,raster);scene.style.display="none";
+   group.append(scene);scenes[key]={scene,vector,raster};
   }
   art.append(group);return [side,{group,scenes}];
  }));
+ // Keep the vector sprite as a local fallback, including while the 13 tiles
+ // are decoded. Each WebP is requested once; no image model or visitor data is
+ // involved. A missing tile falls back independently instead of going blank.
+ const ready=new Set(),failed=new Set(),asset=key=>"art/"+key+".webp";
+ let started=false;
+ function displayStyle(){
+  const useAI=style.value==="ai";
+  art.dataset.style=useAI?"ai":"vector";
+  for(const {scenes} of Object.values(layers))for(const [key,{vector,raster}] of Object.entries(scenes)){
+   const show=useAI&&ready.has(key);
+   if(show&&!raster.hasAttribute("href"))raster.setAttribute("href",asset(key));
+   vector.style.display=show?"none":"";
+   raster.style.display=show?"":"none";
+  }
+  art.dataset.artReady=String(ready.size);
+  art.dataset.artFailed=String(failed.size);
+  // Stable accessible status, separate from the plane/pole geometry.
+  const status=document.getElementById("landscapeSource");
+  const label=useAI?(failed.size?"Óleos IA · respaldo vectorial en imágenes no disponibles":ready.size===13?"Óleos originales generados con IA":"Cargando óleos IA · respaldo vectorial activo"):"Ilustraciones vectoriales originales";
+  if(status.textContent!==label)status.textContent=label;
+ }
+ function loadArt(){
+  if(started)return;started=true;
+  for(const key of Object.keys(focalY)){
+   const img=new Image();img.decoding="async";
+   img.onload=()=>{ready.add(key);displayStyle()};
+   img.onerror=()=>{failed.add(key);displayStyle()};
+   img.src=asset(key);
+  }
+ }
+ style.onchange=()=>{if(style.value==="ai")loadArt();displayStyle()};
+ displayStyle();if(style.value==="ai")loadArt();
+
  // Allocate the same three rows in each pole once. Only text changes when
  // coefficients pass the illustration threshold; the geometry stays fixed.
  const cards=Object.fromEntries(["Negative","Positive","Bottom","Top"].map(key=>{
@@ -104,7 +140,7 @@ function makeLandscape(svg,components){
    const vertical=side==="top"||side==="bottom";
    const weights=landscapeBlend(components,basis[+vertical],side==="left"||side==="bottom"?-1:1);
    let cumulative=0;
-   for(const [key,scene] of Object.entries(scenes)){
+   for(const [key,{scene}] of Object.entries(scenes)){
     const w=weights[key];scene.style.display=w>0?"":"none";if(!w)continue;
     cumulative+=w;scene.setAttribute("opacity",w/cumulative);
     // Keep the mask fixed but place the salient part of each scene in its wedge.
