@@ -1,0 +1,86 @@
+/* Capa «vivo» de laboratorios y niveles: movimiento, bits y medallas (pedido del autor, 25 dic 2026).
+   La inyecta scripts/build_pages.py junto con ../../labs-vivo.js en cada página de labs/level-N/,
+   después del tema del nivel. Solo variables de ../tokens/tokens.css; la paleta --tq-* es la misma de
+   las lecciones y sus medallas. Todo movimiento se apaga con prefers-reduced-motion. Nunca verde. */
+
+/* ---------- entrada escalonada ---------- */
+@keyframes vivo-sube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.vivo-sube { animation: vivo-sube .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0ms); }
+
+/* ---------- contador de bits y medallas en el encabezado ---------- */
+.vivo-hud { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--hero); color: var(--hero-text); font: 700 14px/1 var(--font); white-space: nowrap; margin-inline-end: 8px; }
+.vivo-hud b, .vivo-hud i { font-family: var(--font-pixel); font-style: normal; font-size: 11px; color: var(--tq-comal-claro); }
+.vivo-hud span { color: var(--tq-crema-suave); font-size: 12px; margin-inline-end: 6px; }
+.vivo-moneda { width: 16px; height: 16px; image-rendering: pixelated; flex: none; }
+.vivo-med { width: 16px; height: 18px; image-rendering: pixelated; flex: none; }
+@keyframes vivo-late { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.vivo-late { animation: vivo-late .5s ease-out; }
+@media (max-width: 680px) { .vivo-hud span { display: none; } .vivo-hud { padding: 5px 9px; } }
+@media (max-width: 430px) { .vivo .app-header .brand strong, .vivo .header .brand strong { display: none; } }
+
+/* ---------- botón de evidencia que invita ---------- */
+@keyframes vivo-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.visual-toolbar .primary-btn:not(:disabled), .visual .primary:not(:disabled) { animation: vivo-pulso 1.6s ease-out infinite; }
+
+/* ---------- la evidencia se revela fila por fila ---------- */
+@keyframes vivo-fila { from { opacity: .35; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.data-table:has(tr.highlight-row) tbody tr td { animation: vivo-fila .45s cubic-bezier(.22, 1, .36, 1) both; }
+.data-table:has(tr.highlight-row) tbody tr:nth-child(2) td { animation-delay: 70ms; }
+.data-table:has(tr.highlight-row) tbody tr:nth-child(3) td { animation-delay: 140ms; }
+.data-table:has(tr.highlight-row) tbody tr:nth-child(4) td { animation-delay: 210ms; }
+.data-table:has(tr.highlight-row) tbody tr:nth-child(5) td { animation-delay: 280ms; }
+.data-table:has(tr.highlight-row) tbody tr:nth-child(n+6) td { animation-delay: 350ms; }
+.data-table .highlight-col { animation: vivo-fila .45s both; }
+@keyframes vivo-entra { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+.callout { animation: vivo-entra .45s .3s both; }
+
+/* ---------- opciones y respuesta ---------- */
+.option, .practice label { transition: transform .15s, box-shadow .15s, border-color .15s, background .15s; }
+.option:not(:disabled):hover, .practice label:hover { transform: translateY(-2px); box-shadow: 0 8px 18px color-mix(in srgb, var(--text) 10%, transparent); }
+@keyframes vivo-acierto { 0% { transform: scale(.94); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes vivo-error { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.option.selected.correct { animation: vivo-acierto .45s ease-out; }
+.option.selected.wrong { animation: vivo-error .45s ease-out; }
+.feedback.vivo-ok, #feedback.vivo-ok { animation: vivo-acierto .5s ease-out; }
+.feedback.vivo-mal, #feedback.vivo-mal { animation: vivo-error .45s ease-out; }
+
+/* ---------- conceptos resueltos ---------- */
+.shell-concepts button.vivo-hecho, .concept-strip button.vivo-hecho { border-color: var(--accent); }
+.shell-concepts button.vivo-hecho::after, .concept-strip button.vivo-hecho::after { content: " ✓"; color: var(--accent-text); font-weight: 800; }
+.shell-concepts .step.active button.vivo-hecho::after, .concept-strip button.active.vivo-hecho::after { color: var(--on-accent); }
+
+/* ---------- chispas y avisos ---------- */
+@keyframes vivo-chispa { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
+.vivo-chispa { position: fixed; z-index: 90; width: 8px; height: 8px; pointer-events: none; animation: vivo-chispa .9s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes vivo-aviso { from { opacity: 0; transform: translate(-50%, 20px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.vivo-aviso { position: fixed; z-index: 95; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: var(--r-pill); background: var(--hero); color: var(--hero-text); font: 700 16px/1.2 var(--font); box-shadow: 0 14px 40px color-mix(in srgb, var(--hero) 45%, transparent); animation: vivo-aviso .4s cubic-bezier(.22, 1, .36, 1) both; transition: opacity .5s, transform .5s; }
+.vivo-aviso b { color: var(--tq-comal-claro); font-family: var(--font-pixel); font-size: 12px; font-weight: 400; }
+.vivo-aviso span { color: var(--tq-crema-suave); font-size: 14px; }
+.vivo-aviso .vivo-moneda { width: 22px; height: 22px; }
+.vivo-aviso.medalla { flex-direction: column; text-align: center; border-radius: var(--r-card); padding: 20px 26px; bottom: 50%; transform: translate(-50%, 50%); border: 4px solid var(--tq-comal); }
+.vivo-aviso.medalla .vivo-med { width: 64px; height: 74px; animation: vivo-cae .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes vivo-cae { from { transform: translateY(-60px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.vivo-aviso.vivo-fuera { opacity: 0; }
+
+/* ---------- portada del nivel ---------- */
+.vivo-nivel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; font-weight: 700; }
+.vivo-nivel > span { display: inline-flex; align-items: center; gap: 6px; }
+.vivo-nivel b { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; color: var(--tq-comal-claro); }
+.vivo-avance { flex: 1 1 160px; height: 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--hero-text) 15%, transparent); overflow: hidden; }
+.vivo-avance i, .vivo-barra i { display: block; height: 100%; width: var(--p); background: var(--accent); transform-origin: left; animation: vivo-llena 1s .3s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes vivo-llena { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.vivo-barra { display: block; height: 8px; margin-top: 12px; border-radius: var(--r-pill); background: var(--surface-soft); overflow: hidden; grid-column: 1 / -1; }
+.lecciones-nivel a.vivo-ganada { justify-content: flex-start; }
+.lecciones-nivel a .vivo-med { width: 18px; height: 20px; }
+@keyframes vivo-sigue { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); } }
+.lecciones-nivel a.vivo-siguiente { outline: 2px solid var(--accent); animation: vivo-sigue 1.8s ease-in-out infinite; }
+.module-card, .cards .card, .block-row { position: relative; transition: transform .2s, box-shadow .2s; }
+.module-card:hover, .cards .card:hover { transform: translateY(-4px); }
+.vivo-sello { position: absolute; top: 14px; right: 14px; }
+.vivo-sello .vivo-med { width: 26px; height: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vivo-sube, .vivo-late, .vivo-chispa, .vivo-aviso, .vivo-aviso .vivo-med, .callout, .option, .feedback, #feedback,
+  .data-table td, .vivo-avance i, .vivo-barra i, .lecciones-nivel a.vivo-siguiente,
+  .visual-toolbar .primary-btn, .visual .primary { animation: none !important; transition: none !important; }
+}

@@ -148,6 +148,12 @@ def normalize_lab_home_links(path: Path) -> None:
             html.write_text(updated, encoding="utf-8")
 
 
+# Capa «vivo» de todos los laboratorios con tema: movimiento, bits y medallas (design/themes/vivo.css
+# y site/labs-vivo.js). Pedido del autor el 25 dic 2026.
+LAB_LIVE_STYLE = "themes/vivo.css"
+LAB_LIVE_SCRIPT = '<script src="../../labs-vivo.js"></script>'
+
+
 def apply_course_theme(destination: Path, level_number: int, themes: dict[str, object]) -> bool:
     """Publish a level with the course visual system when design/themes/levels.json lists it.
 
@@ -163,6 +169,7 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
     links = (
         '<link rel="stylesheet" href="../../design/tokens/tokens.css">'
         f'<link rel="stylesheet" href="../../design/{stylesheet}">'
+        f'<link rel="stylesheet" href="../../design/{LAB_LIVE_STYLE}">'
     )
     brand = str(themes["brand"])
     for html in destination.glob("*.html"):
@@ -170,6 +177,9 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
         if "</head>" not in text:
             raise SystemExit(f"{html} no tiene </head>; no se puede aplicar el tema")
         text = text.replace("</head>", links + "</head>", 1).replace("DataClass Forge", brand)
+        if text.count("</body>") != 1:
+            raise SystemExit(f"{html} debe tener un solo </body> para la capa vivo")
+        text = text.replace("</body>", f"{LAB_LIVE_SCRIPT}</body>", 1)
         html.write_text(text, encoding="utf-8")
     app = destination / "assets" / "app.js"
     if app.exists():
