@@ -32,7 +32,8 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             p.locator('a[href="ejes/"]').click()
             p.locator("#experience").wait_for(state="visible")
             assert p.locator("#points circle").count()==381
-            assert p.locator(".toolbar button").count()==1
+            assert p.locator(".toolbar button").count()==2
+            assert p.locator("#resetPlane").is_disabled()
             assert p.locator("#travel").inner_text()=="Explorar"
             assert "Bosque ↔ Mar" in p.locator("#directionX").inner_text()
             assert "Lago ↔ Río" in p.locator("#directionY").inner_text()
@@ -63,6 +64,17 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             p.locator("#pick").select_option("S01E06");assert p.locator("#localPreview").is_hidden()
             assert trace.count()==3 and all(v=="S01E06" for v in trace.evaluate_all("(els)=>els.map(e=>e.dataset.episode)"))
             p.locator("#pick").select_option("S23E12");assert p.locator("#localPreview").get_attribute("src")==old_image
+            # Return to the exact original coordinates, keeping the selected episode,
+            # image and continuous last-three journey history. Explore restarts at plane 2.
+            p.locator("#resetPlane").click()
+            assert p.locator("#plane").inner_text()=="PC1 × PC2"
+            assert p.locator("#routeStep").inner_text()=="Plano 1 de 66"
+            assert p.locator("#resetPlane").is_disabled()
+            assert p.locator("#pick").input_value()=="S23E12"
+            assert p.locator("#localPreview").get_attribute("src")==old_image
+            assert float(e.get_attribute("cx"))==x and float(e.get_attribute("cy"))==y
+            assert trace.count()==3 and trace.last.get_attribute("data-episode")=="S23E12"
+            p.locator("#travel").click();assert p.locator("#plane").inner_text()=="PC3 × PC4"
             p.locator("#clearImage").click();assert p.locator("#localPreview").is_hidden()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth") and not errors
             assert all(r.startswith(base) or r.startswith("blob:") for r in requests)
@@ -113,6 +125,16 @@ def test_axes_transition_persists_trace(portal):
               });
             }""")
             assert p.locator("#pick").input_value()=="S23E12"
+            p.locator("#resetPlane").click()
+            p.wait_for_function("document.querySelector('#travelProgress').value>0")
+            assert p.locator("#resetPlane").is_disabled()
+            p.locator("#travelProgress").wait_for(state="hidden",timeout=10000)
+            assert p.locator("#plane").inner_text()=="PC1 × PC2"
+            assert p.locator("#routeStep").inner_text()=="Plano 1 de 66"
+            assert p.locator("#trace polyline").count()==2
+            assert p.locator("#pick").input_value()=="S23E12"
+            assert p.locator("#resetPlane").is_disabled()
+            assert p.locator("#travel").is_enabled()
             b.close()
     finally:server.shutdown()
 
