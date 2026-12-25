@@ -44,7 +44,15 @@ def test_mar_update_has_frozen_new_holdout_evidence():
     import hashlib
     evidence=json.loads((ROOT/"docs/architecture/ross-vision-mar-confirmation-results.json").read_text())
     config=ROOT/"site/visualizaciones/ejes/visitor-model.json"
-    assert hashlib.sha256(config.read_bytes()).hexdigest()==evidence["candidate_sha256"]
+    # Preserve the exact v2 evidence even after the independent river-only
+    # update. Restoring the prior river head must reconstruct all v2 bytes.
+    river = json.loads((ROOT/"docs/architecture/ross-vision-river-confirmation.json").read_text())
+    prior = json.loads(config.read_text())
+    i = prior["labels"].index("rios")
+    prior["weights"][i] = river["baseline_river_head"]["weight"]
+    prior["thresholds"][i] = river["baseline_river_head"]["threshold"]
+    restored = (json.dumps(prior,separators=(",",":"))+"\n").encode()
+    assert hashlib.sha256(restored).hexdigest()==evidence["candidate_sha256"]==river["baseline_sha256"]
     assert evidence["baseline"]["water"]["mar"]["tp"]==2
     assert evidence["candidate"]["water"]["mar"]["tp"]==6
     assert evidence["candidate"]["pca_rmse"]<evidence["baseline"]["pca_rmse"]
