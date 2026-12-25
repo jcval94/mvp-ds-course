@@ -1,0 +1,118 @@
+/* Tema The Agentic D. Scientist para los laboratorios del shell de estudio (Niveles 3 a 14).
+   Lo inyecta scripts/build_pages.py en la copia publicada, después de los estilos del nivel y
+   de ../tokens/tokens.css. No cambia generated/: reasigna variables, sube los tamaños de letra
+   que quedaban por debajo de 13 px y quita el verde y el lima. Aprobado por el autor el
+   23 dic 2026 (Libreta del puesto). Nunca verde. */
+
+:root {
+  --ink: var(--text);
+  --teal: var(--accent-text);
+  --teal-dark: var(--primary);
+  --coral: var(--critical);
+  --lime: var(--accent);
+  --cream: var(--bg);
+  --soft: var(--surface-soft);
+  --navy: var(--hero);
+  --paper: var(--surface);
+}
+
+body { font-family: var(--font); background: var(--bg); }
+a { color: var(--accent-text); }
+
+/* Encabezado y navegación */
+.app-header { background: color-mix(in srgb, var(--surface) 96%, transparent); font-size: 14px; }
+.app-header .brand span { font-size: 17px; font-weight: 700; }
+.block-nav, .teacher { background: var(--surface); }
+.block-nav > p { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.block-nav > a { font-size: 14px; color: var(--text); }
+.block-nav > a.active { background: var(--accent-soft); color: var(--accent-text); border-left-color: var(--accent); }
+.block-nav b { background: var(--surface-soft); color: var(--muted); border-radius: 8px; }
+.block-nav > a.active b { background: var(--accent); color: var(--on-accent); }
+.concept-strip { background: color-mix(in srgb, var(--bg) 95%, transparent); }
+.concept-strip button { font-size: 14px; min-height: 36px; }
+.concept-strip button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lesson-controls { font-size: 14px; }
+.primary { background: var(--accent); color: var(--on-accent); border-radius: 12px; min-height: 44px; }
+.secondary { color: var(--accent-text); border-radius: 12px; min-height: 44px; }
+
+/* Encabezado de la lección y recorrido */
+/* El código de episodio (L3-E1) y el «powered by» son notas internas: no se muestran */
+.lesson-intro .episode, .app-header .brand small { display: none; }
+.lesson-intro h1 { letter-spacing: -.03em; }
+.lesson-intro #objective { font-size: 17px; }
+.journey-rail { border-radius: var(--r-card); }
+.journey-rail strong { font-size: 14px; }
+.journey-rail small { font-size: 12.5px; }
+.journey-rail b { font-size: 12px; }
+.journey-rail li.done b { background: var(--hero); color: var(--hero-text); }
+.journey-rail li.active { background: var(--accent-soft); }
+.journey-rail li.active b { background: var(--accent); color: var(--on-accent); }
+
+/* Fases */
+.phase-card { border-radius: var(--r-card); }
+.phase-label span { background: var(--hero); font-size: 12px; }
+.phase-label b { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.story-stage { background: var(--surface); border-color: var(--line); }
+.scene-card { background: var(--surface-soft); border-color: var(--line); }
+.scene-card > span { display: none; }
+.scene-card > strong { font-size: 17px; }
+.dialogues p { font-size: 15px; border: 0; border-radius: 4px 16px 16px 16px; }
+.dialogues p:nth-child(2) { background: var(--accent-soft); }
+.subtitle { background: var(--hero); }
+.subtitle span { display: none; }
+.subtitle p { font-size: 16px; }
+.intuition-stage { background: var(--accent-soft); }
+.intuition-copy p { font-size: 15.5px; }
+.intuition-copy .definition { font-size: 18px; }
+.intuition-copy .pitfall { border-top-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.visual h2 { font-size: 20px; }
+.visual-head small, #progress, .note { font-size: 14px; }
+.visual-stage { background: var(--surface-alt); }
+.markers span { font-size: 13px; }
+.chart-label, .axis-label { font-size: 14px; }
+
+/* Código: oscuro de la marca, sin lima */
+.code-stage { background: var(--hero); border-color: var(--hero); }
+.code-stage .phase-label span { background: var(--accent); color: var(--on-accent); }
+.code-grid h2 { font-size: 21px; }
+.code-grid p { font-size: 15px; color: color-mix(in srgb, var(--hero-text) 80%, transparent); }
+.code-grid pre { background: color-mix(in srgb, var(--hero) 80%, var(--text)); border-color: color-mix(in srgb, var(--hero-text) 15%, transparent); font-size: 13.5px; }
+
+/* Decisión: opciones grandes y respuesta que se nota */
+.tabs button { font-size: 14px; min-height: 40px; }
+.tabs button.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+.practice h2 { font-size: 20px; }
+.practice h3 { font-size: 19px; }
+.practice p, .practice label, .teacher p, .teacher li { font-size: 15px; }
+.practice label { border-width: 2px; border-radius: 14px; padding: 12px 14px; min-height: 48px; cursor: pointer; }
+.practice label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+#feedback:empty { display: none; }
+#feedback { margin-top: 14px; border-radius: var(--r-card); padding: 16px 18px; font-size: 16px !important; }
+#feedback.ok { background: var(--hero); color: var(--hero-text) !important; }
+#feedback.ok::before { content: "✓ "; color: var(--accent); font-weight: 800; }
+#feedback.bad { background: color-mix(in srgb, var(--critical) 9%, var(--surface)); color: var(--text) !important; }
+#feedback.bad::before { content: "✕ "; color: var(--critical); font-weight: 800; }
+.eyebrow { color: var(--accent-text); font-size: 12px; letter-spacing: 0; text-transform: none; }
+
+/* Portada del nivel */
+.home h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.02em; line-height: 1.05; }
+.home > p { color: var(--muted); font-size: 17px; }
+.cards .card { border-radius: var(--r-card); color: var(--text); }
+.cards .card:hover { border-color: var(--accent); }
+.cards .card b { font-size: 18px; }
+.cards .card p { color: var(--muted); font-size: 15px; font-weight: 500; }
+.cards .card span { color: var(--accent-text); font-size: 14px; }
+
+/* Índice del nivel: lecciones primero (las inyecta scripts/build_pages.py) */
+.lecciones-nivel { background: var(--hero); color: var(--hero-text); border-radius: var(--r-card); padding: 20px 22px; margin: 22px 0; }
+.lecciones-nivel h2 { margin: 0 0 12px; font-size: 20px; }
+.lecciones-nivel ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.lecciones-nivel a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--hero-text) 8%, transparent); color: var(--hero-text); font-weight: 700; }
+.lecciones-nivel a:hover { background: var(--accent); color: var(--on-accent); }
+.lecciones-nivel a::after { content: "→"; color: var(--accent); }
+.lecciones-nivel a:hover::after { color: var(--on-accent); }
+
+@media (max-width: 820px) {
+  .block-nav > a { font-size: 13px; }
+  .block-nav > a.active { border-bottom-color: var(--accent); }
+}
