@@ -65,7 +65,7 @@ function runAxes(baseData,ext,index){
    if(image){img.src=image;img.alt="Imagen aportada por el visitante para "+p.label;img.hidden=false;$("imagePlaceholder").hidden=true;$("clearImage").hidden=false;}
    else {img.removeAttribute("src");img.alt="";img.hidden=true;$("imagePlaceholder").hidden=false;$("clearImage").hidden=true;}
  }
- function lock(on){$("travel").disabled=on;$("zoom").disabled=on}
+ function lock(on){$("travel").disabled=on;$("zoom").disabled=on;$("resetPlane").disabled=on||routeIndex===0}
  function finish(){
   cancelAnimationFrame(raf);running=false;
   if(travel){trail.push(travel);if(trail.length>3)trail.shift();travel=null}
@@ -73,11 +73,11 @@ function runAxes(baseData,ext,index){
   $("travelProgress").value=100;$("travelProgress").hidden=true;$("travel").removeAttribute("aria-busy");
   markStatus("Coordenadas calculadas · "+(fit?"vista ajustada al plano":"escala común 12D"));
  }
- function explore(){
-  if(running)return;
+ function travelTo(nextIndex){
+  if(running||routeIndex===nextIndex)return;
   if(fit){fit=false;scale=commonScale;$("zoom").textContent="Enfocar plano"}
   const previous="PC"+(m+1)+" × PC"+(n+1);
-  routeIndex=(routeIndex+1)%route.length;[m,n]=route[routeIndex];
+  routeIndex=nextIndex;[m,n]=route[routeIndex];
   targetBasis=planeBasis(m,n);travel=planeTravel(basis,targetBasis);
   if(reduced){finish();return}
   running=true;t0=performance.now();elapsed=0;lock(true);$("travel").setAttribute("aria-busy","true");
@@ -91,7 +91,8 @@ function runAxes(baseData,ext,index){
   const q=actual.get(selected);$("coordM").textContent="X: "+fmt(q[0]);$("coordN").textContent="Y: "+fmt(q[1]);
   if(z>=1)finish();else raf=requestAnimationFrame(step);
  }
- $("travel").onclick=explore;
+ $("travel").onclick=()=>travelTo((routeIndex+1)%route.length);
+ $("resetPlane").onclick=()=>travelTo(0);
  $("zoom").onclick=()=>{if(running)return;fit=!fit;scale=fit?188/Math.max(...pts.map(p=>Math.hypot(...project(p)))):commonScale;$("zoom").textContent=fit?"Escala común":"Enfocar plano";targetBasis=basis;finish()};
 
  $("pick").onchange=()=>{selected=$("pick").value;renderInspector();draw()};$("same").onchange=()=>{selected=$("same").value;renderInspector();draw()};
