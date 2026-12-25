@@ -2,6 +2,7 @@
 import base64
 import shutil
 import math
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -295,5 +296,56 @@ def test_pole_cards_and_chart_do_not_jump(portal,width):
             assert p.locator("#landscapeLegend .pole-card").count()==4
             assert p.locator("#landscapeLegend .pole-row").count()==12
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            b.close()
+    finally:server.shutdown()
+
+@pytest.mark.parametrize("width",[390,1440])
+def test_ai_landscape_assets_follow_plane_and_fallback(portal,width):
+    import hashlib,json
+    server,base=_serve(portal,"/")
+    try:
+        with sync_playwright() as pw:
+            b=pw.chromium.launch()
+            p=b.new_page(viewport={"width":width,"height":1000},reduced_motion="reduce")
+            requested=[];errors=[]
+            p.on("request",lambda r:requested.append(r.url));p.on("pageerror",lambda e:errors.append(str(e)))
+            p.goto(base+"visualizaciones/ejes/");p.locator("#experience").wait_for(state="visible")
+            p.wait_for_function("document.getElementById('landscape').dataset.artReady==='13'")
+            art=p.locator("#landscape")
+            assert p.locator("#landscapeStyle").input_value()=="ai"
+            assert art.get_attribute("data-style")=="ai"
+            assert art.locator("image").count()==52
+            assert art.locator("image").evaluate_all("(es)=>es.every(e=>e.getAttribute('href').startsWith('art/')&&e.getAttribute('href').endsWith('.webp'))")
+            assert art.locator("use").evaluate_all("(es)=>es.every(e=>getComputedStyle(e).display==='none')")
+            paths={Path(r).name for r in requested if "/art/" in r and r.endswith(".webp")}
+            assert len(paths)==13
+            assert p.evaluate("""async ()=>{const keys=['arboles','montanas','lagos','mar','cascadas','rios','nieve','nubes','estructuras','flores','rocas','sol','neutral'];return (await Promise.all(keys.map(async k=>{const i=new Image();i.src='art/'+k+'.webp';await i.decode();return i.naturalWidth>=600&&i.naturalWidth<=800&&i.naturalHeight>=600&&i.naturalHeight<=800}))).every(Boolean)}""")
+            # The imagery is interpretive; style changes cannot alter data.
+            original=p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
+            p.locator("#landscapeStyle").select_option("vector")
+            assert art.get_attribute("data-style")=="vector"
+            assert art.locator("image").evaluate_all("(es)=>es.every(e=>getComputedStyle(e).display==='none')")
+            assert art.locator("use").evaluate_all("(es)=>es.every(e=>getComputedStyle(e).display!=='none')")
+            assert original==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
+            p.locator("#landscapeStyle").select_option("ai")
+            p.locator("#travel").click()
+            assert art.get_attribute("data-style")=="ai"
+            assert p.locator("#plane").inner_text()!="PC1 × PC2"
+            p.locator("#resetPlane").click()
+            assert p.locator("#plane").inner_text()=="PC1 × PC2"
+            assert original==p.locator("#points circle").evaluate_all("(els)=>els.map(e=>[e.getAttribute('cx'),e.getAttribute('cy')])")
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert not errors and all(r.startswith(base) for r in requested)
+            p.close()
+            # Fault injection: an unavailable local tile should retain the vector,
+            # not leave a missing background nor break the graph.
+            p=b.new_page(viewport={"width":width,"height":1000},reduced_motion="reduce")
+            p.route("**/art/mar.webp",lambda route:route.abort())
+            p.goto(base+"visualizaciones/ejes/");p.locator("#experience").wait_for(state="visible")
+            p.wait_for_function("document.getElementById('landscape').dataset.artFailed==='1' && document.getElementById('landscape').dataset.artReady==='12'")
+            assert p.locator('#landscape g[data-motif="mar"] use').evaluate_all("(es)=>es.every(e=>getComputedStyle(e).display!=='none')")
+            assert p.locator('#landscape g[data-motif="mar"] image').evaluate_all("(es)=>es.every(e=>getComputedStyle(e).display==='none')")
+            assert p.locator("#points circle").count()==381
+            p.locator("#travel").click();assert p.locator("#points circle").count()==381
             b.close()
     finally:server.shutdown()

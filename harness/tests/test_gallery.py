@@ -142,3 +142,14 @@ def test_axes_requires_12_orthogonal_scores(package):
     f.write_text(json.dumps(p));e["sha256"]=hashlib.sha256(f.read_bytes()).hexdigest()
     e["approval"]["data_sha256"]=e["sha256"];path.write_text(json.dumps(m))
     assert validate_gallery(root)
+
+def test_ai_landscape_integrity_and_size(package):
+    root,path=package
+    assert validate_gallery(root)==[]
+    manifest=json.loads((path.parent/"ejes/art/manifest.json").read_text())
+    assert len(manifest["tiles"])==13
+    assert manifest["total_webp_bytes"]<=1_300_000
+    assert all(t["bytes"]<=100_000 for t in manifest["tiles"].values())
+    f=path.parent/"ejes/art/mar.webp"
+    f.write_bytes(f.read_bytes()+b"!")
+    assert validate_gallery(root)
