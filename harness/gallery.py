@@ -15,7 +15,7 @@ SHA = re.compile(r"[a-f0-9]{64}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
 LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
 FILES = {"index.html", "gallery.css", "gallery.js", "catalog.json"}
-AXES_FILES = {"ejes/index.html","ejes/axes.css","ejes/axes.js","ejes/axes-core.js","ejes/landscape.js","ejes/landscapes.svg","ejes/plane-math.js"}
+AXES_FILES = {"ejes/index.html","ejes/axes.css","ejes/axes.js","ejes/axes-core.js","ejes/landscape.js","ejes/landscapes.svg","ejes/plane-math.js","ejes/visitor-projection.js","ejes/visitor.js","ejes/visitor-worker.js","ejes/visitor-model.json","ejes/ort.wasm.min.js","ejes/ort-wasm-simd-threaded.mjs","ejes/ort-LICENSE.txt"}
 CINEMA_FILES = {"cinema/index.html", "cinema/cinema.js", "cinema/cinema.css", "cinema/links.json"}
 MOTIFS = {"arboles","montanas","lagos","rios","mar","nieve","cascadas","estructuras","nubes","rocas","sol","flores"}
 
