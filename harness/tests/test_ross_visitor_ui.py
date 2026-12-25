@@ -33,7 +33,10 @@ def test_visitor_upload_placement_and_travel(tmp_path):
                 context.route("https://**/*",lambda route:(external.append(route.request.url),route.abort()))
                 context.route("**/visitor-worker.js",lambda route:route.fulfill(content_type="application/javascript",body="""self.onmessage=({data})=>{
                   const flags=Object.fromEntries(["arboles","cascadas","estructuras","flores","lagos","mar","montanas","nieve","nubes","rios","rocas","sol"].map(k=>[k,Number(["montanas","nieve","rocas"].includes(k))]));
-                  postMessage({id:data.id,flags});}"""))
+                  postMessage({id:data.id,phase:"downloading",loaded:1048576,total:2097152});
+                  setTimeout(()=>postMessage({id:data.id,phase:"initializing"}),350);
+                  setTimeout(()=>postMessage({id:data.id,phase:"analyzing"}),700);
+                  setTimeout(()=>postMessage({id:data.id,flags}),1100);}"""))
                 page=context.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
                 page.goto(base+"visualizaciones/ejes/")
                 page.locator("#experience").wait_for(state="visible")
@@ -41,22 +44,56 @@ def test_visitor_upload_placement_and_travel(tmp_path):
                 assert page.locator("#visitorPoint polygon").count()==0
                 assert external==[]
                 page.locator("#visitorFile").set_input_files(str(file))
+                page.locator("#visitorLoading").wait_for(state="visible")
+                page.wait_for_function("document.querySelector('#visitorLoadingPhase').textContent.includes('Descargando')")
+                page.wait_for_function("document.querySelector('#visitorLoadingProgress').value===1048576")
+                page.wait_for_function("document.querySelector('#visitorLoadingPhase').textContent.includes('Inicializando')")
+                page.wait_for_function("document.querySelector('#visitorLoadingPhase').textContent.includes('Analizando')")
                 page.wait_for_function("!document.querySelector('#visitorFile').disabled",timeout=20000)
+                assert not page.locator("#visitorLoading").is_visible()
                 assert page.locator("#visitorPoint polygon").count()==1,page.locator("#visitorStatus").inner_text()
                 assert page.locator("#pick").input_value()=="__visitor"
                 assert page.locator("#selectedID").inner_text().startswith("Estimación automática")
                 assert page.locator("#localPreview").is_visible()
                 assert page.locator("#visitorNearList li").count()==5
                 assert page.locator("#points circle").count()==381
+                assert page.locator("#nearestTitle").inner_text()
+                assert page.locator("#nearestLink").get_attribute("href").startswith("https://www.twoinchbrush.com/images/painting")
+                assert page.locator("#nearestPreview").is_hidden()
+                assert page.locator("#nearestPlaceholder").is_visible()
+                assert page.evaluate("""async ()=>{
+                  const base=await fetch('../data/ross-pca.json').then(r=>r.json()),ext=await fetch('../data/ross-pca-12.json').then(r=>r.json());
+                  const proj=createVisitorProjection(base,ext),flags=Object.fromEntries(proj.keys.map(k=>[k,+['montanas','nieve','rocas'].includes(k)]));
+                  const nearby=proj.nearest(proj.project(flags),381),first=nearby[0],ties=nearby.filter(v=>Math.abs(v.distance-first.distance)<1e-9);
+                  return document.querySelector('#nearestTitle').textContent===first.id+' · '+first.label&&document.querySelector('#nearestTies').options.length===ties.length&&document.querySelector('#nearestTies').hidden===(ties.length<2)
+                }""")
                 a=page.locator("#visitorPoint polygon").get_attribute("points")
                 page.locator("#travel").click()
                 assert page.locator("#visitorPoint polygon").get_attribute("points")!=a
                 assert page.locator("#trace polyline").count()==1
-                page.locator("#visitorNearList button").first.click()
+                page.locator("#nearestSelect").click()
                 assert page.locator("#pick").input_value()!="__visitor"
                 assert page.locator("#visitorPoint polygon").count()==1
+                page.locator("#localFile").set_input_files(str(file))
+                assert page.locator("#nearestPreview").is_visible()
+                assert page.locator("#nearestPreview").get_attribute("src").startswith("blob:")
                 page.locator("#pick").select_option("__visitor")
                 assert page.locator("#visitorNeighbors").is_visible()
+                # Cancel a replacement without losing the existing result.
+                page.locator("#visitorFile").set_input_files(str(file))
+                page.locator("#visitorLoading").wait_for(state="visible")
+                page.locator("#visitorCancel").click()
+                assert not page.locator("#visitorLoading").is_visible()
+                assert page.locator("#visitorPoint polygon").count()==1
+                assert page.locator("#nearestPreview").is_visible()
+                assert page.locator("#visitorFile").is_enabled()
+                assert page.locator("#travel").is_enabled()
+                # Invalid input produces an accessible error and can be dismissed.
+                page.locator("#visitorFile").set_input_files({"name":"bad.png","mimeType":"image/png","buffer":b"bad"})
+                page.wait_for_function("document.querySelector('#visitorLoadingTitle').textContent==='No se pudo ubicar la imagen'")
+                page.locator("#visitorCancel").click()
+                assert page.locator("#visitorPoint polygon").count()==1
+                assert page.locator("#visitorFile").is_enabled()
                 page.locator("#visitorClear").click()
                 assert page.locator("#visitorPoint polygon").count()==0
                 assert page.locator("#points circle").count()==381
