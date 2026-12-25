@@ -90,11 +90,12 @@
 
   // ---------- laboratorio ----------
   function concepto() {
-    const h = $(".lesson-intro h1");
+    // Nivel 2 no usa .lesson-intro: su título vive en #lessonTitle.
+    const h = $(".lesson-intro h1") || $("#lessonTitle");
     return h ? h.textContent.trim() : "";
   }
   function conceptosDelTema() {
-    return $$(".shell-concepts button, .concept-strip button").map((b) => b.textContent.trim()).filter(Boolean);
+    return $$(".shell-concepts button, .shell-concepts a, .concept-strip button").map((b) => b.textContent.trim()).filter(Boolean);
   }
   const intentos = {};
   function registrar(ok, tarjeta) {
@@ -121,7 +122,7 @@
   }
   function marcarConceptos() {
     const a = almacen();
-    $$(".shell-concepts button, .concept-strip button").forEach((b) => {
+    $$(".shell-concepts button, .shell-concepts a, .concept-strip button").forEach((b) => {
       b.classList.toggle("vivo-hecho", !!a.conceptos[`N${NIVEL}/${PAGINA}/${b.textContent.trim()}`]);
     });
   }
