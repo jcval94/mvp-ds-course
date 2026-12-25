@@ -251,3 +251,34 @@ Se reserva también el alto de los nombres de las direcciones, cifras y
 barra de avance mientras el mapa gira. La opción vertical/horizontal
 mantiene sus dos tarjetas, y apagar el arte oculta su leyenda como antes.
 No se modifica el cálculo, los datos, la rotación ni el rastro.
+
+### Mapa Ross como protagonista (25 dic 2026)
+
+A petición de JC, se conserva la dirección artística y se reorganiza la
+experiencia para que el plano se vea completo **antes de desplazarse**.
+La cabecera se compacta; Explorar, regreso a PC1 × PC2 y progreso quedan
+juntos inmediatamente encima del SVG. Selector de pintura, carga de imagen
+propia y detalles se trasladan debajo; en escritorio se conserva la ficha
+de la pintura/vecino a la derecha. En móvil la ficha precede a las leyendas
+y opciones técnicas. Después de una carga correcta o «Ver ficha en el mapa»
+el foco y la vista regresan al mapa, sin otra confirmación. Cancelar y errores
+siguen devolviendo el foco al archivo.
+
+El SVG conserva el viewBox 440 × 420, proporciones, datos y geometría de
+proyección: no se estiran coordenadas. Se reserva altura para el progreso y
+el pie variable para que la animación no mueva el lienzo ni las tarjetas.
+Medición de navegador (Chromium local, capturas de 25 dic, antes/después):
+
+| Ventana | Inicio del mapa antes → después (px desde arriba) | Dibujo después | Scroll durante viaje |
+|---|---:|---:|---:|
+| 320 × 640 | 1232 → 192 | 290 × 277 | 0 |
+| 390 × 844 | 1130 → 194 | 360 × 344 | 0 |
+| 1440 × 900 | 967 → 195 | 718 × 685 | 0 |
+
+A 1440 px la altura del dibujo crece de 535 a 685 px (+28%). El mapa completo
+y ambos botones quedan visibles al abrir el sitio y durante el viaje en los
+tres tamaños. Se comprueban los límites del viewport, proporción, reinicio,
+381 fichas, rastro, ancho sin desbordamiento, carga y vuelta al foco. No
+cambia la inferencia, el PCA, la privacidad, las imágenes, permisos ni la
+calificación científica. Las pruebas móviles son viewports Chromium, no
+dispositivos físicos.

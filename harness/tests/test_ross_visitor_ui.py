@@ -53,6 +53,8 @@ def test_visitor_upload_placement_and_travel(tmp_path):
                 assert not page.locator("#visitorLoading").is_visible()
                 assert page.locator("#visitorPoint polygon").count()==1,page.locator("#visitorStatus").inner_text()
                 assert page.locator("#pick").input_value()=="__visitor"
+                assert page.evaluate("document.activeElement.id==='mapStage'")
+                assert page.evaluate("""()=>{const m=document.querySelector('.map svg').getBoundingClientRect();return m.top>=0&&m.bottom<=innerHeight+1}""")
                 assert page.locator("#selectedID").inner_text().startswith("Estimación automática")
                 assert page.locator("#localPreview").is_visible()
                 assert page.locator("#visitorNearList li").count()==5

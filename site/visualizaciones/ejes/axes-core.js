@@ -67,6 +67,9 @@ function runAxes(baseData,ext,index){
  }
  function describeLink(link){return link?(link.match==="id_title"?"Referencia de catálogo por ID y título.":"Mismo ID; título externo distinto: "+link.catalog_title+". Comprueba antes de reutilizar."):"Sin referencia confirmada."}
  function selectEpisode(id){selected=id;renderInspector();draw()}
+ function revealMap(){
+   const stage=$("mapStage");stage.focus({preventScroll:true});stage.scrollIntoView({block:"start",behavior:"instant"});
+ }
  function renderNeighbors(){
    $("visitorNeighbors").hidden=!visitor;if(!visitor)return;
    const all=projection.nearest(visitor.values,381),nearest=all.slice(0,5),first=nearest[0],ties=all.filter(v=>Math.abs(v.distance-first.distance)<1e-9),link=catalogImage(first.id),img=$("nearestPreview"),url=imageFiles.get(first.id);
@@ -80,8 +83,8 @@ function runAxes(baseData,ext,index){
    $("nearestNote").textContent=describeLink(link);
    if(url){if(img.getAttribute("src")!==url)img.src=url;img.alt="Copia local aportada para "+first.label;img.hidden=false;$("nearestPlaceholder").hidden=true;}
    else{img.removeAttribute("src");img.alt="";img.hidden=true;$("nearestPlaceholder").hidden=false;}
-   $("nearestSelect").onclick=()=>selectEpisode(first.id);
-   $("visitorNearList").replaceChildren(...nearest.map((v,i)=>{const li=document.createElement("li"),btn=document.createElement("button");btn.type="button";btn.textContent=(i===0?"Más próxima · ":"")+v.id+" · "+v.label;btn.onclick=()=>selectEpisode(v.id);li.append(btn);return li}));
+   $("nearestSelect").onclick=()=>{selectEpisode(first.id);revealMap()};
+   $("visitorNearList").replaceChildren(...nearest.map((v,i)=>{const li=document.createElement("li"),btn=document.createElement("button");btn.type="button";btn.textContent=(i===0?"Más próxima · ":"")+v.id+" · "+v.label;btn.onclick=()=>{selectEpisode(v.id);revealMap()};li.append(btn);return li}));
  }
  function renderInspector(){
    const p=resolveSelection(),own=selected===VISITOR;
@@ -188,7 +191,7 @@ function runAxes(baseData,ext,index){
    if(!$("pick").querySelector('option[value="__visitor"]'))$("pick").prepend(new Option("★ Tu imagen · estimación",VISITOR));
    selected=VISITOR;lastID=null;recalcScale();calculate();renderInspector();draw();
    $("visitorStatus").textContent="¡Aquí estás! Tu estrella sigue todos los planos. Resultado aproximado.";
-   $("visitorFile").disabled=false;closeLoading();
+   $("visitorFile").disabled=false;closeLoading();revealMap();
   }catch(e){if(token===inference){$("visitorStatus").textContent=e.message+(visitor?" Conservé tu estrella anterior.":"");$("visitorClear").hidden=!visitor;showLoadingError($("visitorStatus").textContent)}}
   finally{if(token===inference)$("visitorFile").disabled=false}
  };
