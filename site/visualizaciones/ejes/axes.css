@@ -61,3 +61,68 @@ body{background:var(--hero);color:var(--hero-text)}.axes-main{max-width:1360px;p
 /* The generated oils remain under the plot; preserve contrast of marks and axes. */
 #landscape[data-style="ai"]{opacity:.60}
 #landscapeSource{block-size:3em;overflow:hidden;margin:0;font-size:12px;color:var(--hero-soft)}
+
+/* Map-first: keep the artwork and the navigation in the same viewport.
+   The SVG keeps its original viewBox/aspect and all mathematical coordinates. */
+.axes-main{max-width:1540px;padding:12px 18px 36px}
+.axes-header-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.axes-header .kicker{margin:0;font-size:12px}
+.axes-header h1{max-width:none;font-size:clamp(25px,3.5vw,46px);margin:4px 0 10px;line-height:1.08}
+.axes-main .layout{grid-template-columns:minmax(0,1fr) minmax(275px,330px);gap:12px;margin-top:8px;align-items:start}
+.map-card,.inspector{padding:12px;min-width:0}
+.map-card:focus{outline:none}
+.map-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.map-card .toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:2px}
+.map-card .toolbar button{grid-column:auto;min-width:0;width:100%;min-height:48px}
+.map-card .toolbar #travel{min-width:0;min-height:48px}
+.map-card .toolbar #resetPlane{font-size:14px}
+.map-card .route-step{font-size:12px;white-space:nowrap}
+.map-card #travelProgress{margin:0 0 5px;height:6px}
+.map-card .map{width:min(100%,80svh,920px);margin-inline:auto}
+.map-card .map svg{width:100%;max-height:none;aspect-ratio:440/420;height:auto}
+.map-card .map-caption{min-block-size:0;align-items:center;margin:5px 0 10px;gap:5px}
+.map-card .map-caption #zoom{min-height:44px}
+.map-card .follow-painting{margin:0 0 12px}
+.map-card .visitor-panel{margin:0}
+.inspector{align-self:start}
+.map-settings{grid-column:1/-1;background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;padding:14px;min-width:0}
+.map-settings .lead{max-width:none;margin:0;font-size:15px}
+.map-settings .metric-row{margin-block:12px}
+.map-settings .direction-legend>div{block-size:112px}
+.map-settings .landscape-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.map-settings #landscapeLegend{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1024px){
+ .axes-main .layout{grid-template-columns:1fr}
+ .map-card .map{width:min(100%,80svh,920px)}
+ .inspector,.map-settings{grid-column:1}
+}
+@media(max-width:600px){
+ .axes-main{padding:5px 6px 20px}
+ .axes-header-line{flex-wrap:wrap;gap:0}
+ .axes-header-line .back{min-height:44px;font-size:12px}
+ .axes-header .kicker{font-size:10px;letter-spacing:.055em}
+ .axes-header h1{font-size:clamp(23px,6.2vw,29px);margin:4px 0 7px}
+ .axes-main .layout{gap:8px;margin-top:4px}
+ .map-card,.inspector,.map-settings{padding:7px;border-radius:14px}
+ .map-card .toolbar{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr) auto;gap:5px}
+ .map-card .toolbar #travel{font-size:15px;padding-inline:5px}
+ .map-card .toolbar #resetPlane{font-size:12px;line-height:1.25;padding-inline:4px}
+ .map-card .route-step{white-space:normal;text-align:center;font-size:11px;max-width:48px}
+ .map-card .map{width:100%;border-radius:10px}
+ .map-card .map-caption{font-size:11px}
+ .map-card .map-caption #zoom{font-size:12px;padding:7px}
+ .map-card .visitor-panel{padding:10px}
+ .map-settings .landscape-controls{grid-template-columns:1fr}
+ .map-settings #landscapeLegend{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:365px){.map-settings #landscapeLegend{grid-template-columns:1fr}}
+/* Align reading and controls to the exact plot width; reserve the caption's
+   line space during travel so the content below never jumps. */
+.map-card .toolbar,.map-card #travelProgress,.map-card .map-caption,.map-card .follow-painting,.map-card .visitor-panel{width:min(100%,80svh,920px);box-sizing:border-box;margin-inline:auto}
+.map-card .map-caption{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:44px;align-items:center}
+.map-card .map-caption #phase{min-width:0}
+@media(max-width:600px){
+ .map-card .toolbar,.map-card #travelProgress,.map-card .map-caption,.map-card .follow-painting,.map-card .visitor-panel{width:100%}
+ .map-card .map-caption{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:48px 16px}
+ .map-card .map-caption #pointCount{grid-column:1}
+}

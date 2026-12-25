@@ -349,3 +349,48 @@ def test_ai_landscape_assets_follow_plane_and_fallback(portal,width):
             p.locator("#travel").click();assert p.locator("#points circle").count()==381
             b.close()
     finally:server.shutdown()
+
+
+@pytest.mark.parametrize("width,height",[(320,640),(390,844),(1440,900)])
+def test_map_first_layout_and_visible_travel(portal,width,height):
+    """The main action must preserve the user's view of the actual plot."""
+    server,base=_serve(portal,"/")
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<500)
+            page.goto(base+"visualizaciones/ejes/")
+            page.locator("#experience").wait_for(state="visible")
+            page.wait_for_function("document.querySelector('#landscapeSource').textContent.includes('Óleos originales')")
+            rects=page.evaluate("""()=>Object.fromEntries(['.map svg','#travel','#resetPlane','.visitor-panel',
+                '.inspector','.map-settings'].map(sel=>{const r=document.querySelector(sel).getBoundingClientRect();
+                return [sel,{top:r.top,bottom:r.bottom,width:r.width,height:r.height,left:r.left}]}))""")
+            plot=rects[".map svg"]
+            assert plot["top"]<height*.34,rects
+            assert plot["bottom"]<=height+1,rects
+            assert abs(plot["width"]/plot["height"]-440/420)<.01
+            assert rects["#travel"]["bottom"]<=plot["top"] and rects["#resetPlane"]["bottom"]<=plot["top"]
+            assert rects[".visitor-panel"]["top"]>plot["bottom"]
+            if width<500:
+                assert plot["width"]>=width*.90
+                assert rects[".inspector"]["top"]>plot["bottom"]
+            else:
+                assert plot["height"]>=height*.70
+                assert rects[".inspector"]["left"]>plot["left"]+plot["width"]
+            assert rects[".map-settings"]["top"]>plot["bottom"]
+            assert page.locator("#points circle").count()==381
+            initial=page.evaluate("scrollY")
+            page.locator("#travel").click()
+            assert page.evaluate("Math.abs(scrollY-"+str(initial)+")<=1")
+            page.wait_for_function("!document.querySelector('#travel').disabled")
+            assert page.locator("#plane").inner_text()=="PC3 × PC4"
+            assert page.locator("#trace polyline").count()==1
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            r=page.locator(".map svg").bounding_box()
+            assert r["y"]>=0 and r["y"]+r["height"]<=height+1
+            page.locator("#resetPlane").click()
+            page.wait_for_function("!document.querySelector('#travel').disabled")
+            assert page.locator("#plane").inner_text()=="PC1 × PC2"
+            browser.close()
+    finally:
+        server.shutdown()
