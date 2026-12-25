@@ -1,0 +1,1749 @@
+{
+  "method": "SigLIP q8 image tower unchanged; recalibrate 3 water heads using old real + new water calibration. Candidate choices on training only; old diagnosis and new holdout separate.",
+  "chosen": {
+    "mar": {
+      "method": "water-contrast",
+      "calibration_cv_f1": 0.8
+    },
+    "lagos": {
+      "method": "ridge-0.1",
+      "calibration_cv_f1": 0.75
+    },
+    "rios": {
+      "method": "ridge-0.1",
+      "calibration_cv_f1": 0.8
+    }
+  },
+  "calibration": {
+    "baseline": {
+      "n": 52,
+      "micro_f1": 0.7175572519083969,
+      "water_macro_f1": 0.5986235986235986,
+      "pca_rmse": 0.8907899293010544,
+      "water": {
+        "mar": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 7,
+          "f1": 0.36363636363636365
+        },
+        "lagos": {
+          "tp": 5,
+          "fp": 4,
+          "fn": 0,
+          "f1": 0.7142857142857143
+        },
+        "rios": {
+          "tp": 14,
+          "fp": 11,
+          "fn": 0,
+          "f1": 0.717948717948718
+        }
+      }
+    },
+    "candidate": {
+      "n": 52,
+      "micro_f1": 0.7857142857142857,
+      "water_macro_f1": 0.9583333333333334,
+      "pca_rmse": 0.7656418943227091,
+      "water": {
+        "mar": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "f1": 0.875
+        },
+        "lagos": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "rios": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        }
+      }
+    }
+  },
+  "prior_diagnostic": {
+    "baseline": {
+      "n": 12,
+      "micro_f1": 0.72,
+      "water_macro_f1": 0.38888888888888884,
+      "pca_rmse": 0.9390931121423232,
+      "water": {
+        "mar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "f1": 0.0
+        },
+        "lagos": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.6666666666666666
+        },
+        "rios": {
+          "tp": 3,
+          "fp": 6,
+          "fn": 0,
+          "f1": 0.5
+        }
+      }
+    },
+    "candidate": {
+      "n": 12,
+      "micro_f1": 0.8169014084507042,
+      "water_macro_f1": 0.9523809523809524,
+      "pca_rmse": 0.7225414448577469,
+      "water": {
+        "mar": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "lagos": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "rios": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.8571428571428571
+        }
+      }
+    }
+  },
+  "new_diagnostic": {
+    "baseline": {
+      "n": 24,
+      "micro_f1": 0.6017699115044248,
+      "water_macro_f1": 0.7007575757575758,
+      "pca_rmse": 0.9390969507912653,
+      "water": {
+        "mar": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 3,
+          "f1": 0.7272727272727273
+        },
+        "lagos": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.75
+        },
+        "rios": {
+          "tp": 5,
+          "fp": 5,
+          "fn": 1,
+          "f1": 0.625
+        }
+      }
+    },
+    "candidate": {
+      "n": 24,
+      "micro_f1": 0.6181818181818182,
+      "water_macro_f1": 0.7000000000000001,
+      "pca_rmse": 0.8832991598884086,
+      "water": {
+        "mar": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.9333333333333333
+        },
+        "lagos": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "f1": 0.6666666666666666
+        },
+        "rios": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "f1": 0.5
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": 437655,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles"
+      ],
+      "baseline": [
+        "arboles"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 436010,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rios",
+        "rocas"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "rios",
+        "rocas"
+      ]
+    },
+    {
+      "id": 437526,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles"
+      ],
+      "baseline": [
+        "arboles",
+        "rios"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 436817,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "montanas",
+        "rocas",
+        "nubes",
+        "rios",
+        "cascadas",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "cascadas",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "cascadas",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios",
+        "rocas"
+      ]
+    },
+    {
+      "id": 437078,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "cascadas",
+        "rocas",
+        "montanas",
+        "rios"
+      ],
+      "baseline": [
+        "arboles",
+        "cascadas",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "cascadas",
+        "rios"
+      ]
+    },
+    {
+      "id": 769294,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437239,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437781,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras"
+      ]
+    },
+    {
+      "id": 436832,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rios",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 438373,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "estructuras",
+        "nieve"
+      ],
+      "baseline": [
+        "arboles"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 922227,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "flores"
+      ],
+      "baseline": [
+        "flores"
+      ],
+      "candidate": [
+        "flores"
+      ]
+    },
+    {
+      "id": 437182,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "flores"
+      ],
+      "baseline": [
+        "flores"
+      ],
+      "candidate": [
+        "flores"
+      ]
+    },
+    {
+      "id": 437848,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "flores"
+      ],
+      "baseline": [
+        "arboles",
+        "flores",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "flores"
+      ]
+    },
+    {
+      "id": 438951,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "lagos",
+        "nubes"
+      ],
+      "baseline": [
+        "lagos",
+        "nubes"
+      ],
+      "candidate": [
+        "lagos",
+        "nubes"
+      ]
+    },
+    {
+      "id": 435974,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "lagos",
+        "arboles",
+        "montanas",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "lagos",
+        "montanas",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "lagos",
+        "montanas"
+      ]
+    },
+    {
+      "id": 436021,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "mar",
+        "nubes",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "nubes",
+        "rocas"
+      ]
+    },
+    {
+      "id": 437914,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes"
+      ],
+      "candidate": [
+        "mar",
+        "nubes"
+      ]
+    },
+    {
+      "id": 435965,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 438641,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "montanas",
+        "nubes"
+      ]
+    },
+    {
+      "id": 438953,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "montanas",
+        "nubes",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes"
+      ]
+    },
+    {
+      "id": 437686,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "nieve",
+        "estructuras",
+        "arboles"
+      ],
+      "baseline": [
+        "nieve"
+      ],
+      "candidate": [
+        "nieve"
+      ]
+    },
+    {
+      "id": 439844,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "montanas",
+        "rios",
+        "nubes",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 438128,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rocas",
+        "nubes",
+        "montanas"
+      ],
+      "baseline": [
+        "rocas"
+      ],
+      "candidate": [
+        "rocas"
+      ]
+    },
+    {
+      "id": 437179,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 437326,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "montanas",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "arboles"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 436064,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes"
+      ],
+      "candidate": [
+        "nubes"
+      ]
+    },
+    {
+      "id": 437519,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rios",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 437627,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "rios",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "rios"
+      ]
+    },
+    {
+      "id": 436553,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "estructuras",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "estructuras",
+        "rocas"
+      ],
+      "candidate": [
+        "estructuras",
+        "rocas"
+      ]
+    },
+    {
+      "id": 438947,
+      "origin": "prior",
+      "split": "calibration",
+      "truth": [
+        "estructuras",
+        "arboles"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras"
+      ]
+    },
+    {
+      "id": 436831,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 12845,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "arboles",
+        "rocas",
+        "cascadas",
+        "rios"
+      ],
+      "baseline": [
+        "arboles",
+        "cascadas",
+        "nieve",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "cascadas",
+        "nieve",
+        "rios"
+      ]
+    },
+    {
+      "id": 437102,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "arboles",
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "nubes",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "nubes",
+        "rocas"
+      ]
+    },
+    {
+      "id": 11121,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "flores",
+        "estructuras",
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "estructuras",
+        "flores",
+        "nieve"
+      ],
+      "candidate": [
+        "estructuras",
+        "flores",
+        "mar",
+        "nieve"
+      ]
+    },
+    {
+      "id": 11897,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "lagos",
+        "montanas",
+        "arboles",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos"
+      ]
+    },
+    {
+      "id": 12580,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "mar"
+      ],
+      "baseline": [],
+      "candidate": [
+        "mar"
+      ]
+    },
+    {
+      "id": 13354,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "montanas",
+        "nieve",
+        "rocas"
+      ],
+      "baseline": [
+        "montanas",
+        "nieve",
+        "rocas"
+      ],
+      "candidate": [
+        "montanas",
+        "nieve",
+        "rocas"
+      ]
+    },
+    {
+      "id": 436826,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "nieve",
+        "arboles",
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "nieve",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "nieve"
+      ]
+    },
+    {
+      "id": 441755,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "montanas",
+        "nubes"
+      ]
+    },
+    {
+      "id": 919058,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "arboles",
+        "estructuras"
+      ],
+      "baseline": [
+        "estructuras",
+        "lagos",
+        "rios"
+      ],
+      "candidate": [
+        "estructuras",
+        "rios"
+      ]
+    },
+    {
+      "id": 372759,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "rocas",
+        "montanas",
+        "arboles"
+      ],
+      "baseline": [
+        "arboles",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "rocas"
+      ]
+    },
+    {
+      "id": 437191,
+      "origin": "prior",
+      "split": "diagnostic",
+      "truth": [
+        "arboles",
+        "nubes",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 11325,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes"
+      ],
+      "candidate": [
+        "mar",
+        "nubes"
+      ]
+    },
+    {
+      "id": 10480,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "arboles",
+        "montanas",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes"
+      ]
+    },
+    {
+      "id": 437292,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "mar",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "rocas"
+      ]
+    },
+    {
+      "id": 436810,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 436833,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "sol",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes"
+      ],
+      "candidate": [
+        "mar",
+        "nubes"
+      ]
+    },
+    {
+      "id": 10155,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "rocas",
+        "arboles",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "mar",
+        "rocas"
+      ]
+    },
+    {
+      "id": 11324,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes",
+        "rocas",
+        "sol"
+      ],
+      "candidate": [
+        "mar",
+        "nubes",
+        "rocas",
+        "sol"
+      ]
+    },
+    {
+      "id": 11113,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "mar",
+        "nieve",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "nieve",
+        "rocas"
+      ]
+    },
+    {
+      "id": 435570,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "mar",
+        "nieve"
+      ],
+      "candidate": [
+        "mar",
+        "nieve"
+      ]
+    },
+    {
+      "id": 438950,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "nubes",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "nubes",
+        "rocas"
+      ]
+    },
+    {
+      "id": 438551,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [],
+      "candidate": [
+        "mar"
+      ]
+    },
+    {
+      "id": 436005,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "nubes"
+      ],
+      "baseline": [
+        "nieve",
+        "nubes"
+      ],
+      "candidate": [
+        "mar",
+        "nieve",
+        "nubes"
+      ]
+    },
+    {
+      "id": 11321,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "mar",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "rocas"
+      ]
+    },
+    {
+      "id": 11126,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "mar",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "mar",
+        "montanas",
+        "nieve",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "mar",
+        "montanas",
+        "nieve",
+        "rocas"
+      ]
+    },
+    {
+      "id": 436882,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "arboles"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437172,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 436567,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "estructuras"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437980,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "arboles",
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 438640,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "estructuras",
+        "montanas",
+        "nubes"
+      ]
+    },
+    {
+      "id": 437759,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437802,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "nubes"
+      ],
+      "baseline": [
+        "nubes"
+      ],
+      "candidate": [
+        "mar",
+        "nubes"
+      ]
+    },
+    {
+      "id": 435626,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 439081,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 12800,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "montanas",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "rocas"
+      ],
+      "candidate": [
+        "rocas"
+      ]
+    },
+    {
+      "id": 12534,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 437361,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "arboles"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 435823,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "arboles",
+        "rocas"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 438624,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "lagos",
+        "montanas",
+        "arboles"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos",
+        "montanas"
+      ]
+    },
+    {
+      "id": 10381,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "lagos",
+        "montanas",
+        "nubes",
+        "arboles"
+      ],
+      "baseline": [
+        "lagos",
+        "rios"
+      ],
+      "candidate": [
+        "lagos"
+      ]
+    },
+    {
+      "id": 11311,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "lagos",
+        "montanas",
+        "nubes",
+        "rocas"
+      ],
+      "baseline": [
+        "lagos",
+        "montanas"
+      ],
+      "candidate": [
+        "lagos",
+        "montanas"
+      ]
+    },
+    {
+      "id": 10131,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "lagos",
+        "montanas",
+        "estructuras",
+        "arboles"
+      ],
+      "baseline": [
+        "lagos"
+      ],
+      "candidate": [
+        "lagos"
+      ]
+    },
+    {
+      "id": 11312,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "lagos",
+        "montanas",
+        "arboles",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "nubes"
+      ]
+    },
+    {
+      "id": 437941,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "lagos",
+        "arboles",
+        "montanas",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "rios"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    },
+    {
+      "id": 18447,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "lagos",
+        "arboles",
+        "montanas",
+        "rocas"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos",
+        "montanas"
+      ]
+    },
+    {
+      "id": 437659,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "estructuras"
+      ],
+      "baseline": [
+        "rios"
+      ],
+      "candidate": [
+        "rios"
+      ]
+    },
+    {
+      "id": 10769,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "rios"
+      ]
+    },
+    {
+      "id": 436081,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "nubes",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 437461,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 436025,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "estructuras",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "cascadas",
+        "estructuras",
+        "montanas",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "cascadas",
+        "estructuras",
+        "montanas",
+        "rios"
+      ]
+    },
+    {
+      "id": 437518,
+      "origin": "new",
+      "split": "calibration",
+      "truth": [
+        "rios",
+        "arboles",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "nubes",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "nubes",
+        "rios"
+      ]
+    },
+    {
+      "id": 10150,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "montanas",
+        "arboles",
+        "rocas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "montanas",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "rocas"
+      ]
+    },
+    {
+      "id": 435983,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "arboles",
+        "nubes",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "rios"
+      ]
+    },
+    {
+      "id": 436083,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "arboles",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "lagos",
+        "rios"
+      ],
+      "candidate": [
+        "arboles",
+        "rios"
+      ]
+    },
+    {
+      "id": 438381,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "estructuras",
+        "nubes"
+      ],
+      "baseline": [],
+      "candidate": []
+    },
+    {
+      "id": 11310,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "arboles",
+        "montanas",
+        "nubes"
+      ],
+      "baseline": [
+        "arboles",
+        "montanas",
+        "rios",
+        "rocas"
+      ],
+      "candidate": [
+        "arboles",
+        "lagos",
+        "montanas",
+        "rocas"
+      ]
+    },
+    {
+      "id": 437348,
+      "origin": "new",
+      "split": "diagnostic",
+      "truth": [
+        "rios",
+        "arboles",
+        "estructuras"
+      ],
+      "baseline": [
+        "arboles",
+        "rios"
+      ],
+      "candidate": [
+        "arboles"
+      ]
+    }
+  ]
+}

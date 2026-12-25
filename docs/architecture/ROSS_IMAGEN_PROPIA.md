@@ -197,3 +197,75 @@ Para regenerar umbrales y pesos:
 `python scripts/ross_vision_beta.py --cache /tmp/ross-beta --out /tmp/visitor-model.json`.
 No se sobrescribe el archivo publicado automáticamente: comparar la salida,
 métricas y fuentes antes de cualquier sustitución.
+
+## Recalibración focalizada v2: separar mar de agua dulce (24 dic, 19:30)
+
+Solicitud JC: mejorar la detección antes de probar cuadros conocidos. Se
+conserva la torre de visión q8 (mismo modelo, bytes, SHA y latencia esperada)
+y **sólo cambia el cabezal de mar**. Ninguna ficha, componente PCA ni
+clasificación de los otros 11 motivos cambia. No es un reconocimiento de
+identidad: véase [el benchmark de referencias](ROSS_RECONOCIMIENTO_REFERENCIAS.md).
+
+Se incorporaron 46 obras PD de Met Open Access (22 calibración, 24 diagnóstico),
+revisadas visualmente; no contienen obras de Bob Ross. Se congelaron los
+IDs antes de ajustar, junto con las 30 obras reales de calibración previas;
+no se ajustó con las 12 obras de diagnóstico previas ni las 24 nuevas.
+Se probaron contrastes de texto específicos y regresión ridge regularizada
+en el embedding visual. Se escogieron métodos con evaluación leave-one-out
+sólo sobre calibración. El candidato con los tres cabezales mejoró el conjunto
+previo pero **no** el macro F1 de agua en las 24 nuevas (0.701 → 0.700);
+en particular, bajó recall de ríos de 5/6 a 2/6. No se despliega ese candidato.
+
+Se congeló después un candidato conservador que modifica **únicamente**
+mar (contraste explícito de embeddings textuales de océano frente a lago/río).
+SHA-256 de configuración anterior:
+`97ae6fe3b8473f231aae603e5cd9e9b5878644826f792c817ba63beca42e73d8`.
+SHA-256 candidato:
+`8f5ac89b502f99c8d0b59af12723ae13a19e8cc3311c1be9c4128054531fb5a6`.
+
+| Diagnóstico Python | Mar TP/positivos antes → después | FP mar antes → después | RMSE 12D antes → después |
+| --- | ---: | ---: | ---: |
+| 12 previas | 0/2 → 2/2 | 0 → 0 | 0.939 → 0.843 |
+| 24 nuevas (selección de candidato conservador) | 4/7 → 7/7 | 0 → 1 | 0.939 → 0.892 |
+| **20 confirmación de IDs no vistos**, después de congelar el candidato | **2/8 → 6/8** | **0 → 1** | **1.184 → 1.117** |
+
+Confirmación nueva: F1 mar 0.40 → 0.80; macro F1 agua 0.537 → 0.670;
+micro global 0.547 → 0.595. Se mantienen otros 11 indicadores intactos.
+La muestra es pequeña, un solo revisor; obras de Met distintas pero puede
+haber artistas/temas compartidos. Se intentó un museo adicional (Art
+Institute of Chicago) y su API devolvió 403; no se intentó evadir. No se
+infiere precisión en pinturas de Ross o fotografías de su programa.
+
+Fuentes y evidencia con ID, URL, SHA, motivos y split:
+`ross-vision-water-experiment.json`, `ross-vision-water-results.json`,
+`ross-vision-mar-confirmation.json`, `ross-vision-mar-confirmation-results.json`.
+No se incluyen imágenes ni pesos grandes. Lago/río conservan parámetros
+previos; mejorar con datos adicionales es trabajo posterior.
+
+Reproducibilidad: recuperar la configuración anterior exacta con
+`git show 554abd153eb41466d49dcdf9b03886c823c0e983:site/visualizaciones/ejes/visitor-model.json > /tmp/visitor-baseline.json`.
+Los modelos y tokenizer se recuperan de las mismas revisiones/SHA que
+`ross_vision_beta.py`. Preparar los JPG PD por ID desde los manifiestos,
+verificar cada SHA, ejecutar:
+
+```sh
+python scripts/ross_water_calibration.py --models /tmp/models --original-images /tmp/met-prior --new-images /tmp/met-water --baseline /tmp/visitor-baseline.json --output /tmp/results.json --candidate /tmp/water-all.json --mar-only /tmp/mar-only.json
+python scripts/ross_water_holdout.py --baseline /tmp/visitor-baseline.json --candidate /tmp/mar-only.json --vision /tmp/models/vision.onnx --images /tmp/met-confirm --out /tmp/confirm.json
+```
+
+El primero no modifica archivos del sitio. El segundo exige hashes de ambos
+modelos y comprueba que sólo el cabezal mar cambió. No se reabre la ciencia;
+la proyección usa exactamente las mismas 381 filas y 12 componentes aprobados
+para publicación exploratoria.
+
+### Prueba de navegador con el mismo holdout nuevo
+
+Chromium con viewport 390 px y el modelo/WASM exactos servidos desde un
+espejo HTTP local, incluyendo UI #146 en la prueba cruzada. Se cargaron en
+ambos modos las mismas 20 obras PD de confirmación, sin enviar sus píxeles
+a servicios externos. Con interpolación del navegador: mar **1/8 → 6/8**,
+falsos positivos **0 → 1**; micro F1 0.505 → 0.574, RMSE 12D 1.181 → 1.091,
+ubicaciones 15/20 → 17/20. Los resultados difieren un poco de Python por
+preprocesado; se conservan los resultados browser en
+`ross-vision-mar-browser-eval.json`. No se prueba Android físico ni la
+latencia de descarga real; tampoco atribución o identidad de Ross.
