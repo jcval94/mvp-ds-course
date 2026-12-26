@@ -285,6 +285,9 @@
   // de Cloudflare decide al abrir. «Terminada» es la medalla de tema que la celebración guarda en este navegador.
   const NIVELES_GRATIS = [1, 2];
   const LECCIONES_LOCAL = "tads-lecciones-v1";
+  // Llegada desde una lección (scripts/build_pages.py enlaza alumno.html#lecciones-nN). Se lee al cargar, porque las
+  // pestañas (alumno-cv.js) limpian el hash antes de que lleguen las lecciones. Se usa una sola vez.
+  let llegadaLecciones = /^#lecciones(?:-n(\d+))?$/.exec(location.hash);
   const candado = () => {
     const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", "icon"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
@@ -337,8 +340,8 @@
       });
       grupo.append(resumen, ul); lista.append(grupo);
     });
-    // Llegada desde una lección (scripts/build_pages.py enlaza alumno.html#lecciones-nN): abre su nivel y baja hasta él.
-    const llegada = /^#lecciones(?:-n(\d+))?$/.exec(location.hash);
+    // Llegada desde una lección: abre su nivel y baja hasta él.
+    const llegada = llegadaLecciones; llegadaLecciones = null;
     if (llegada) {
       const destino = (llegada[1] && lista.querySelector(`.lesson-level[data-nivel="${Number(llegada[1])}"]`)) || caja;
       if (destino.tagName === "DETAILS") destino.open = true;
