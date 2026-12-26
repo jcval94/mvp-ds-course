@@ -31,7 +31,7 @@
      filas = [{ id, nombre, v, de, a, tipo: 'cree' | 'mide' | 'tuyo', texto }]. Tocar una fila la describe abajo. */
   function linea(ctx, filas, o) {
     var caja = ctx.el('div'), svg = document.createElementNS(NS, 'svg'), W = 320, top = 26, alto = 22;
-    var H = top + filas.length * alto + 40, x0 = 132, x1 = 312, X = function (v) { return Math.round(x0 + (Math.max(-60, Math.min(60, v)) + 60) / 120 * (x1 - x0)); };
+    var H = top + filas.length * alto + 40, x0 = 132, x1 = 304, X = function (v) { return Math.round(x0 + (Math.max(-60, Math.min(60, v)) + 60) / 120 * (x1 - x0)); };
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('shape-rendering', 'crispEdges');
     svg.style.width = '100%'; svg.style.maxWidth = '560px'; svg.style.display = 'block'; svg.style.margin = '0 auto';
     svg.setAttribute('aria-label', o.alt + ' ' + filas.map(function (f) { return f.nombre + ': ' + (f.v == null ? 'sin dato' : palabras(f.v)) + (f.de != null ? ' (intervalo de ' + signo(f.de) + ' a ' + signo(f.a) + ')' : ''); }).join('. ') + '.');
