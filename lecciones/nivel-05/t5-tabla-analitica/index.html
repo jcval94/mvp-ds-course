@@ -354,19 +354,19 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 5 · Armar la tabla antes del modelo</p>
+    <p class="eyebrow">Módulo 6 · Dónde viven los datos</p>
     <h1>Nivel 5 · Tabla analítica</h1>
     <p class="lede">Tres casos reales con el final tapado. En cada uno, alguien armó una tabla para decidir: a quién contar, quién es quién y qué se sabía en cada momento. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril"><span class="when clase">CLASE 12</span><span class="what"><b>Sesión en vivo</b><span>Sáb 3 abr</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril"><span class="when clase">CLASE 12</span><span class="what"><b>La consulta que perdió 16,000 casos</b><span>Sáb 3 abr · Regla del hiato y COVID en Excel</span></span><span class="min">3 h</span></a>
         <a href="#poblacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Población y ventanas</b><span>La última invitación · 2018</span></span><span class="min" data-min="poblacion">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril"><span class="when clase">CLASE 13</span><span class="what"><b>Sesión en vivo</b><span>Vie 9 abr</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril"><span class="when clase">CLASE 13</span><span class="what"><b>Cuando el sistema y la persona no coinciden</b><span>Vie 9 abr · MapReduce y Horizon</span></span><span class="min">3 h</span></a>
         <a href="#dedup"><span class="when despues">DESPUÉS</span><span class="what"><b>Deduplicación por entidad</b><span>Mismo nombre, mismo cumpleaños · 2012</span></span><span class="min" data-min="dedup">~15 min</span></a>
         <a href="#abt"><span class="when antes">ANTES</span><span class="what"><b>ABT temporal</b><span>Un aviso de sepsis · 2019</span></span><span class="min" data-min="abt">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Sesión en vivo</b><span>Sáb 10 abr</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr · Dolor de pecho y gasto médico</span></span><span class="min">3 h</span></a>
       </div>
       <p class="fine" id="nota-clases">Población y ventanas va después de la clase 12; deduplicación, después de la 13; la ABT temporal, antes de la 14, para que llegues con la idea. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
@@ -499,7 +499,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>¿Cuántos clientes perdimos?</h3>
       <p class="body">Paco contó como «perdido» a todo cliente sin pedido en los últimos 30 días, incluidos los que compraron una sola vez hace dos años. Le salió que Tacos Don Juan perdió al 70 % de sus clientes. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="poblacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="poblacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -630,16 +630,16 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Clientes repetidos en la tarjeta de lealtad</h3>
       <p class="body">La tarjeta de lealtad de Tacos Don Juan tiene 12,000 registros. Paco quiere quitar duplicados juntando los que tienen el mismo nombre. Hay 40 «Juan Pérez». ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="d2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="dedup" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="dedup" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
   <!-- ============ 3 · ABT TEMPORAL ============ -->
-  <article class="concepto" id="abt" aria-labelledby="t-abt">
+  <article class="concepto" id="abt" aria-labelledby="t-abt-titulo">
     <div class="escena" data-escena="hospital" data-modo="antes" data-alt="Un cuarto de hospital de noche: un monitor muestra el puntaje de riesgo de un paciente mientras una enfermera hace su ronda"></div>
     <div class="c-head">
       <p class="eyebrow">3 de 3 · Antes de la clase 14</p>
-      <h2 id="t-abt">Un aviso de sepsis</h2>
+      <h2 id="t-abt-titulo">Un aviso de sepsis</h2>
       <p class="caso">Ann Arbor, Míchigan, 2019</p>
       <div class="chips"><span class="chip lime">ABT temporal</span><span class="chip">~15 min</span><span class="chip">Hábito: ¿qué se sabía en ese momento?</span></div>
     </div>
@@ -764,7 +764,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>¿Quién dejará de venir?</h3>
       <p class="body">Don Juan quiere predecir qué clientes dejarán de pedir el mes próximo. Paco armó la tabla y metió la variable «recibió cupón de regreso», que solo se manda a quienes llevan un mes sin pedir. Su modelo acierta 98 % en la prueba. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="t2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="abt" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="abt" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -982,7 +982,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
   // ---------- 2 · pista 4: el problema del cumpleaños ----------
   let cumple = [];
-  const COLORES = ["--tq-comal", "--tq-salsa", "--tq-lime", "--tq-rosa", "--tq-vidrio", "--tq-oro", "--tq-anil"];
+  const COLORES = ["--tq-comal", "--tq-salsa", "--tq-naranja", "--tq-rosa", "--tq-vidrio", "--tq-oro", "--tq-anil"];
   function sala(nueva) {
     const n = +$("#d-n").value; $("#d-nout").textContent = n;
     if (nueva || cumple.length < n) { while (cumple.length < 70) cumple.push(Math.floor(Math.random() * 365)); if (nueva) cumple = Array.from({ length: 70 }, () => Math.floor(Math.random() * 365)); }
@@ -990,7 +990,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const grupos = Object.keys(cuenta).filter((d) => cuenta[d] > 1), colorDe = {}; grupos.forEach((d, k) => (colorDe[d] = COLORES[k % COLORES.length]));
     const cv = $("#d-sala"), x = cv.getContext("2d"); x.fillStyle = css("--tq-noche"); x.fillRect(0, 0, 140, 60);
     hoy.forEach((d, i) => {
-      const cx = 2 + (i % 14) * 10, cy = 2 + Math.floor(i / 14) * 12, c = colorDe[d] ? css(colorDe[d]) || "#c8f36a" : css("--tq-anil-gris");
+      const cx = 2 + (i % 14) * 10, cy = 2 + Math.floor(i / 14) * 12, c = colorDe[d] ? css(colorDe[d]) || css("--tq-comal") : css("--tq-anil-gris");
       x.fillStyle = css("--tq-piel"); x.fillRect(cx + 2, cy, 4, 4);
       x.fillStyle = c; x.fillRect(cx + 1, cy + 4, 6, 5);
       if (colorDe[d]) { x.fillStyle = c; x.fillRect(cx, cy - 1, 8, 1); }

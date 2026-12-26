@@ -212,7 +212,7 @@
         const graf = [...el.querySelectorAll(".graf")], aguja = el.querySelector(".aguja"), peg = el.querySelector(".pegote"), hojas = [...el.querySelectorAll(".hoja")];
         const err = el.querySelector(".err"), per = el.querySelector(".per"), med = el.querySelector(".med");
         let fase = "copia", k = 0, t0 = 600, lt = 0, ag = 20;
-        const pinta = (t) => graf.forEach((g, i) => { let s = ""; for (let x = 0; x < 18; x++) { const y = 6 + Math.round(Math.sin((x + t / 300 + i * 3) / 2.4) * 3 + Math.sin((x * 3 + i) / 1.7)); s += R(7 + i * 30 + x, 10 + y, 1, 1, x % 5 ? "#7fe08a" : T("salsa-clara")); } g.innerHTML = s; });
+        const pinta = (t) => graf.forEach((g, i) => { let s = ""; for (let x = 0; x < 18; x++) { const y = 6 + Math.round(Math.sin((x + t / 300 + i * 3) / 2.4) * 3 + Math.sin((x * 3 + i) / 1.7)); s += R(7 + i * 30 + x, 10 + y, 1, 1, x % 5 ? T("comal-claro") : T("salsa-clara")); } g.innerHTML = s; });
         const aguja2 = (w) => { ag = w; aguja.setAttribute("width", Math.round(w)); };
         if (REDUCIR) { o.paso(0, 16); pinta(0); aguja2(fin ? 26 : 10); if (fin) { err.setAttribute("opacity", 1); per.setAttribute("opacity", 1); } return; }
         E.loop((t, dt) => {

@@ -288,7 +288,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .sqlx{margin-top:12px;background:var(--navy);border-radius:12px;padding:8px;font-family:var(--mono);font-size:13px}
 .sqlx button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:#e6edf3;padding:5px 8px;cursor:pointer;white-space:pre-wrap;word-break:break-word;line-height:1.45;font-family:var(--mono);font-size:13px;min-height:30px}
 .sqlx button:hover{background:#ffffff12}
-.sqlx button[aria-pressed="true"]{background:#c8f36a26;box-shadow:inset 3px 0 0 var(--lime)}
+.sqlx button[aria-pressed="true"]{background:color-mix(in srgb,var(--lime) 15%,transparent);box-shadow:inset 3px 0 0 var(--lime)}
 .sqlx .k{color:var(--lime);font-weight:600}
 .sqlx .s{color:#f6c177}
 .sqlx .exp{margin:6px 4px 2px;padding:10px 12px;border-radius:8px;background:#ffffff14;color:#dfe7ee;font-family:var(--font);font-size:14px;line-height:1.45}
@@ -350,7 +350,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 5 · Bases de datos y SQL</p>
+    <p class="eyebrow">Módulo 6 · Dónde viven los datos</p>
     <h1>Nivel 5 · Arquitectura de datos</h1>
     <p class="lede">Dos casos reales con el final tapado. Antes de escribir una sola consulta, decide qué es una fila y qué la identifica. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
 
@@ -359,7 +359,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <div class="tl">
         <a href="#granularidad"><span class="when antes">ANTES</span><span class="what"><b>Unidad y granularidad</b><span>Estados Unidos · censo de 1930</span></span><span class="min" data-min="granularidad">~15 min</span></a>
         <a href="#claves"><span class="when antes">ANTES</span><span class="what"><b>Esquema y claves</b><span>Target · 2002 a 2012</span></span><span class="min" data-min="claves">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril"><span class="when clase">CLASE 12</span><span class="what"><b>Sesión en vivo</b><span>Sáb 3 abr · 8:00 a 11:00</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril"><span class="when clase">CLASE 12</span><span class="what"><b>La consulta que perdió 16,000 casos</b><span>Sáb 3 abr · Regla del hiato y COVID en Excel</span></span><span class="min">3 h</span></a>
       </div>
       <p class="fine" id="nota-clases">Haz estos dos casos antes de la clase 12: en clase vas a diseñar tablas y escribir tus primeras consultas, y te va a servir llegar con estas dos preguntas en la cabeza. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
@@ -492,7 +492,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>¿La horchata vende tacos?</h3>
       <p class="body">En Tacos Don Juan hay una tabla con una fila por día: tacos vendidos y vasos de horchata. Paco quiere saber si los clientes que piden horchata piden más tacos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="g2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="granularidad" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="granularidad" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -625,7 +625,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Más pedidos de los que hubo</h3>
       <p class="body">Don Juan une la tabla de pedidos de la app con la de su tarjeta de lealtad, usando el nombre del cliente. Le salen 1,180 filas, pero en el mes hubo 1,000 pedidos. ¿Qué pasó?</p>
       <div class="mc" data-mc="k2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="claves" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="claves" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>

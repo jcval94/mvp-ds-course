@@ -226,7 +226,7 @@
         <g class="sobres"></g><g class="sujeto">${persona(pre + "-p", pal.cartero)}</g><g class="vuelan"></g>
         <g class="fantasma" opacity="0">${R(X(70.6) - 3, 26, 7, 5, "none", `stroke="${T("salsa")}" stroke-width="1" stroke-dasharray="1 1"`)}${tx(X(70.6) + 1, 24, "?", T("salsa"), 3.6, "", 'text-anchor="middle"')}</g>
         <g class="b1" opacity="0">${R(70, 4, 82, 14, T("tinta"))}${R(70, 4, 82, 1, T("salsa"))}${tx(111, 13.5, "450,000", T("salsa"), 4.6, "", 'text-anchor="middle"')}<rect class="tacha" x="74" y="10" width="0" height="2" fill="${T("crema")}"/></g>
-        <g class="b2" opacity="0">${R(86, 20, 66, 13, T("tinta"))}${R(86, 20, 66, 1, T("lime, #c8f36a"))}${tx(119, 29, "≈5,000", T("lime, #c8f36a"), 4.4, "", 'text-anchor="middle"')}</g></g>
+        <g class="b2" opacity="0">${R(86, 20, 66, 13, T("tinta"))}${R(86, 20, 66, 1, T("comal-claro"))}${tx(119, 29, "≈5,000", T("comal-claro"), 4.4, "", 'text-anchor="middle"')}</g></g>
       ${etiqueta(4, 80, "INGLATERRA 2018", 66)}`;
     return {
       svg,
@@ -273,7 +273,7 @@
         <g class="maquina">${R(62, 24, 36, 24, T("anil-gris"))}${R(62, 24, 36, 2, T("vidrio"))}${R(66, 29, 28, 9, T("tinta"))}${tx(80, 35.5, "MATCH", T("comal-claro"), 3, "", 'text-anchor="middle"')}${R(68, 41, 3, 3, T("comal"), 'class="led"')}${R(89, 41, 3, 3, T("salsa"), 'class="led2"')}${R(76, 48, 8, 3, T("sombra"))}</g>
         ${botes.map(([x, n, c]) => `<g class="bote" data-n="${n}">${R(x, 62, 20, 14, c)}${R(x, 62, 20, 2, T("crema-suave"))}${tx(x + 10, 72, n, T("blanco"), 2.4, "", 'text-anchor="middle"')}<text class="bn" x="${x + 10}" y="60" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="3" fill="${T("crema")}">0</text></g>`).join("")}
         <g class="sujeto">${persona(pre + "-p", pal.funcionario)}</g><g class="vuelan"></g>
-        <g class="banner" opacity="0">${R(36, 30, 88, 14, T("tinta"))}${R(36, 30, 88, 1, T("lime, #c8f36a"))}${tx(80, 39.5, "1 DE 4,000", T("lime, #c8f36a"), 4.2, "", 'text-anchor="middle"')}</g></g>
+        <g class="banner" opacity="0">${R(36, 30, 88, 14, T("tinta"))}${R(36, 30, 88, 1, T("comal-claro"))}${tx(80, 39.5, "1 DE 4,000", T("comal-claro"), 4.2, "", 'text-anchor="middle"')}</g></g>
       ${etiqueta(4, 80, "ESTADOS UNIDOS 2012", 82)}`;
     // reparto ilustrativo de la animación (no son cifras del estudio)
     const DESTINO = ["OTRA", "MUDANZA", "OTRA", "MUDANZA", "OTRA", "OTRA", "MUDANZA", "OTRA", "MUDANZA", "OTRA", "OTRA", "MUDANZA", "OTRA", "MUDANZA", "OTRA", "DOBLE"];
@@ -316,7 +316,7 @@
   // "antes": el puntaje titubea sin relación visible con nada. "despues": solo sube después de que aparece la orden de cultivo.
   function hospital(pre, modo) {
     const fin = modo === "despues";
-    const muro = pat(`${pre}-mu`, T("teal-soft, #e2f2ef"), T("piedra"), 2), cielo1 = cielo(pre, T("cielo"), T("ventana-noche"), 8, 34, 112, 150);
+    const muro = pat(`${pre}-mu`, T("arena"), T("piedra"), 2), cielo1 = cielo(pre, T("cielo"), T("ventana-noche"), 8, 34, 112, 150);
     let barra = ""; for (let i = 0; i < 10; i++) barra += R(124 + i * 3, 30, 2, 0, i < 4 ? T("comal") : i < 7 ? T("naranja") : T("salsa"), `class="seg" data-i="${i}"`);
     const svg = `<defs>${muro}${cielo1.defs}</defs>
       <g class="capa" data-f="0.3">${R(-20, -10, 200, 100, T("noche"))}${cielo1.rects}</g>

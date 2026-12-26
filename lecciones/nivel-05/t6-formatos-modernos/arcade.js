@@ -212,7 +212,7 @@
   // "antes": las celdas se convierten y la investigadora duda. "despues": el pizarrón cambia los nombres y las celdas ya no se convierten.
   function laboratorio(pre, modo) {
     const fin = modo === "despues";
-    const muro = pat(`${pre}-mu`, T("teal-soft, #e2f2ef"), T("piedra"), 3);
+    const muro = pat(`${pre}-mu`, T("arena"), T("piedra"), 3);
     const GEN = ["SEPT1", "TP53", "MARCH1", "BRCA1", "SEPT9"], NUEVO = ["SEPTIN1", "TP53", "MARCHF1", "BRCA1", "SEPTIN9"];
     const FECHA = ["1-SEP", null, "1-MAR", null, "9-SEP"];
     let celdas = ""; GEN.forEach((g, i) => { celdas += `<g class="celda" data-i="${i}">${R(62, 18 + i * 8, 46, 7, T("blanco"))}<text class="ct" x="65" y="${23.5 + i * 8}" font-family="'Press Start 2P',monospace" font-size="3.4" fill="${T("tinta")}">${g}</text></g>`; });
@@ -220,13 +220,13 @@
       <g class="capa" data-f="0.4">${R(-20, -10, 200, 86, `url(#${pre}-mu)`)}${R(-20, 52, 200, 2, T("madera"))}
         ${R(6, 6, 44, 28, T("tinta"))}${R(8, 8, 40, 24, T("panel"))}
         <g class="piz1">${tx(28, 16, "SEPT1", T("crema"), 3.2, "", 'text-anchor="middle"')}${tx(28, 26, "MARCH1", T("crema"), 3.2, "", 'text-anchor="middle"')}</g>
-        <g class="piz2" opacity="0">${tx(28, 16, "SEPTIN1", T("lime, #c8f36a"), 3.2, "", 'text-anchor="middle"')}${tx(28, 26, "MARCHF1", T("lime, #c8f36a"), 3.2, "", 'text-anchor="middle"')}</g>
+        <g class="piz2" opacity="0">${tx(28, 16, "SEPTIN1", T("comal-claro"), 3.2, "", 'text-anchor="middle"')}${tx(28, 26, "MARCHF1", T("comal-claro"), 3.2, "", 'text-anchor="middle"')}</g>
         ${R(120, 8, 10, 20, T("vidrio"), 'opacity=".7"')}${R(122, 4, 6, 4, T("vidrio"))}${R(134, 14, 8, 14, T("salsa-clara"), 'opacity=".7"')}${R(136, 10, 4, 4, T("salsa-clara"))}</g>
       <g class="capa" data-f="1">${R(-20, 76, 200, 14, T("suelo"))}${R(-20, 76, 200, 1, T("pared"))}
         ${R(56, 10, 58, 52, T("gris"))}${R(58, 12, 54, 48, T("anil-gris"))}${R(60, 14, 50, 44, T("tinta"))}${celdas}${R(76, 62, 18, 4, T("gris"))}${R(70, 66, 30, 2, T("gris"))}
         ${R(40, 68, 90, 4, T("madera-clara"))}${R(44, 72, 4, 4, T("madera"))}${R(122, 72, 4, 4, T("madera"))}
         <g class="sujeto">${persona(pre + "-p", pal.cientifica)}</g>
-        <g class="banner" opacity="0">${R(20, 30, 120, 13, T("tinta"))}${R(20, 30, 120, 1, T("lime, #c8f36a"))}${tx(80, 38.5, "27 GENES RENOMBRADOS", T("lime, #c8f36a"), 3.2, "", 'text-anchor="middle"')}</g></g>
+        <g class="banner" opacity="0">${R(20, 30, 120, 13, T("tinta"))}${R(20, 30, 120, 1, T("comal-claro"))}${tx(80, 38.5, "27 GENES RENOMBRADOS", T("comal-claro"), 3.2, "", 'text-anchor="middle"')}</g></g>
       ${etiqueta(4, 80, "LABORATORIO 2020", 70)}`;
     return {
       svg,
@@ -318,7 +318,7 @@
         ${R(2, 47, 112, 4, T("traje"))}${banda}${R(6, 51, 3, 9, T("gris"))}${R(104, 51, 3, 9, T("gris"))}
         ${fin ? pato(30) + pato(58) + pato(84) : ""}
         <g class="sujeto">${persona(pre + "-p", pal.ingeniero)}</g><g class="vuelan"></g>
-        <g class="banner" opacity="0">${R(14, 18, 92, 13, T("tinta"))}${R(14, 18, 92, 1, T("lime, #c8f36a"))}${tx(60, 26.5, "7.5 BILLONES", T("lime, #c8f36a"), 4, "", 'text-anchor="middle"')}</g></g>
+        <g class="banner" opacity="0">${R(14, 18, 92, 13, T("tinta"))}${R(14, 18, 92, 1, T("comal-claro"))}${tx(60, 26.5, "7.5 BILLONES", T("comal-claro"), 4, "", 'text-anchor="middle"')}</g></g>
       ${etiqueta(4, 80, "OKTA 2024", 42)}`;
     return {
       svg,
@@ -338,7 +338,7 @@
                 const d = patos[i % 3], dx = +d.getAttribute("transform").match(/\d+/)[0];
                 volar(aire, arch, -6, 40, dx + 1, 32, 700, 4, () => {
                   arch.remove(); pop(d);
-                  const blq = nodo(vuelan, R(0, 0, 4, 3, T("lime, #c8f36a")));
+                  const blq = nodo(vuelan, R(0, 0, 4, 3, T("comal-claro")));
                   volar(aire, blq, dx + 2, 32, 130, 50, 600, 14, () => { blq.remove(); gasto += 2; cn1.textContent = String(gasto); });
                 });
               } else {
