@@ -44,18 +44,18 @@ anotan cuando el repo público las documenta; los enlaces de Drive no van aquí.
 | 15 | 8.6 La mantequilla de Bangladesh y la bolsa | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | serie de mantequilla de FAOSTAT pendiente; licencia del S&P 500 de Shiller |
 | 16 | D04 (7.10, provisional) La cuarta oportunidad en el futbol americano | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
 | 16 | 8.8 La marca (subsidios en Países Bajos, 2012–2021) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
-| 17 | 9.1 Tesco Clubcard | principal | — | mixto | Taquería (clientes de Tacos Don Juan): los datos de la tarjeta son privados | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 17 | 9.2 Markopolos y Madoff | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 18 | D08 Cerrar la ciudad con pocos datos: influenza 2009 | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 18 | 10.3 Google Flu Trends | costo | — | mixto | Caso (corto) | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 19 | S20 La frontera irregular de la IA | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 19 | 12.7 Los precedentes inventados del caso Avianca | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 20 | S21 Más lentos con IA, y convencidos de ir más rápido | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 20 | 15.4 El agente de Replit que borró una base | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 21 | 14.1 COMPAS y el riesgo de reincidencia | principal | — | mixto | Caso (corto) | — | no | no | sin ficha | intro, caso en la página, cuaderno, ficha verificada |
-| 21 | E66 Sweeney y el expediente del gobernador | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 22 | S01 El bombardero que nadie podía volar de memoria | principal | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
-| 22 | E61 Boeing 737 MAX: un solo sensor | costo | — | página | — | — | no | no | sin ficha | intro, caso en la página, ficha verificada |
+| 17 | 9.1 Lo que sabe la tarjeta (Tesco, 1994-1999) | principal | — | mixto | Taquería (clientes de la tarjeta de Tacos Don Juan, simulados); cifras reales de Tesco en la página | v1.0 en el backend (sin Drive) | sí (1/1 medios listos) | sí (hasta la fricción) | candidate | correr el cuaderno en Colab, subirlo a Drive y poner CUADERNO_URL |
+| 17 | 9.2 Markopolos y Madoff | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | cotejar con la imagen del PDF oct 1995 y ene 1998 (ago 1998 ya está en el texto de las notas); revisión de la ficha |
+| 18 | D08 (8.10, provisional) Cerrar la ciudad con pocos datos: influenza 2009 | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 18 | 10.3 Google Flu Trends | costo | — | mixto | Caso (corto; ILINet del CDC, dominio público; serie de Google descargada al correr) | v1.0 en el backend (sin Drive) | sí (2/2 medios listos) | sí (hasta la fricción) | candidate | subir el cuaderno a Drive y poner CUADERNO_URL; decidir la fuente de la serie de Google |
+| 19 | S20 (9.6, provisional) La frontera irregular de la IA | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 19 | 12.7 Los precedentes inventados del caso Avianca | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
+| 20 | S21 (9.7, provisional) Más lentos con IA, y convencidos de ir más rápido | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 20 | 15.4 Once veces (el agente de Replit que borró una base, 2025) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha |
+| 21 | 14.1 ¿Justo para quién? (COMPAS, Broward, 2013–2018) | principal | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | revisión de la ficha; licencia del repo de ProPublica (por eso no es mixto) |
+| 21 | E66 (10.6, provisional) Sin nombre (Sweeney y el expediente del gobernador, Massachusetts, 1997) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, revisión de la ficha |
+| 22 | S01 (10.7, provisional) El bombardero que nadie podía volar de memoria | principal | — | página | — | pagina-1.0 | sí (2/2 medios listos) | sí | candidate | confirmar el id, foto real de la USAF, revisión de la ficha |
+| 22 | E61 (10.8, provisional) ¿Quién firmó? (Boeing 737 MAX, 2012–2020) | costo | — | página | — | pagina-1.0 | sí (1/1 medios listos) | sí | candidate | confirmar el id, enlace oficial del KNKT, revisión de la ficha |
 
 ## Resumen
 
