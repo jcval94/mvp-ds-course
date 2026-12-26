@@ -66,6 +66,8 @@
   const COLORES = ["comal", "comal-claro", "luz", "salsa", "anil", "crema"];
   function chispas(el, n) {
     if (reducir || !el) return;
+    // Con encargos (labs-encargos.js) la tarjeta original queda oculta: las chispas salen de la firma.
+    if (!el.getClientRects().length) el = document.querySelector(".encargo .enc-firma") || document.querySelector(".encargo") || el;
     const r = el.getBoundingClientRect();
     for (let k = 0; k < n; k++) {
       const c = document.createElement("i");
@@ -88,11 +90,12 @@
 
   // ---------- laboratorio ----------
   function concepto() {
-    const h = $(".lesson-intro h1");
+    // Nivel 2 no usa .lesson-intro: su título vive en #lessonTitle.
+    const h = $(".lesson-intro h1") || $("#lessonTitle");
     return h ? h.textContent.trim() : "";
   }
   function conceptosDelTema() {
-    return $$(".shell-concepts button, .concept-strip button").map((b) => b.textContent.trim()).filter(Boolean);
+    return $$(".shell-concepts button, .shell-concepts a, .concept-strip button").map((b) => b.textContent.trim()).filter(Boolean);
   }
   const intentos = {};
   function registrar(ok, tarjeta) {
@@ -119,7 +122,7 @@
   }
   function marcarConceptos() {
     const a = almacen();
-    $$(".shell-concepts button, .concept-strip button").forEach((b) => {
+    $$(".shell-concepts button, .shell-concepts a, .concept-strip button").forEach((b) => {
       b.classList.toggle("vivo-hecho", !!a.conceptos[`N${NIVEL}/${PAGINA}/${b.textContent.trim()}`]);
     });
   }

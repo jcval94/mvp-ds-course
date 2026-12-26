@@ -1,0 +1,54 @@
+/* Calle del puesto (elegida por el autor el 25 dic 2026 como marco visual encima de los encargos):
+   una calle 8 bits de noche con el puesto de Don Juan y un farol por concepto (laboratorio) o por tema
+   (portada del nivel). La inyecta scripts/build_pages.py con ../../labs-calle.js, después de encargos.css.
+   Solo variables de ../tokens/tokens.css. Nunca verde. El texto no se anima; el movimiento solo desplaza
+   y se apaga con prefers-reduced-motion. */
+
+.calle { margin: 0 0 16px; border-radius: var(--r-card); overflow: hidden; background: var(--tq-noche); color: var(--tq-crema); font-family: var(--font); }
+.calle-vista { position: relative; height: clamp(132px, 20vw, 196px); overflow: hidden; background: var(--tq-cielo); }
+.calle-cam { position: absolute; inset: 0 auto 0 0; height: 100%; transition: transform .9s cubic-bezier(.45, .05, .3, 1); }
+.calle-mundo { display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
+
+.calle-foco { fill: var(--tq-vacio); }
+.calle-halo { opacity: 0; transition: opacity .6s; transform-box: fill-box; transform-origin: center; }
+.calle-farol.on .calle-foco { fill: var(--tq-ventana); }
+.calle-farol.on .calle-halo { opacity: .22; }
+.calle-farol.aqui .calle-foco { animation: calle-parpadea 1s steps(2) infinite; }
+.calle-farol.prende .calle-halo { animation: calle-destello .8s ease-out; }
+.calle-brasa { animation: calle-parpadea .7s steps(2) infinite; }
+.calle-completa .calle-papel { animation: calle-ondea 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * -.2s); transform-box: fill-box; }
+
+.calle-paco { position: absolute; bottom: 18%; height: 28%; aspect-ratio: 10 / 16; transform: translateX(-50%); transition: left .9s linear; pointer-events: none; }
+.calle-paco svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
+.calle-paco.izq svg { transform: scaleX(-1); }
+.calle-paco.anda .calle-p1 { animation: calle-pierna .25s steps(2) infinite; }
+.calle-paco.anda .calle-p2 { animation: calle-pierna .25s steps(2) infinite reverse; }
+.calle-paco:not(.anda) { animation: calle-respira 1.6s ease-in-out infinite; }
+.calle-fiesta .calle-paco { animation: calle-salta .5s ease-out 3; }
+
+.calle-marca { position: absolute; bottom: 72%; transform: translateX(-50%); font: 16px/1 var(--font-pixel); color: var(--tq-comal-claro); transition: left .9s linear; animation: calle-rebota .8s ease-in-out infinite; pointer-events: none; }
+.calle-marca[hidden] { display: none; }
+.calle-moneda { position: absolute; bottom: 62%; width: 14px; height: 14px; margin-left: -7px; border-radius: 3px; background: var(--tq-comal); box-shadow: inset -3px -3px 0 var(--tq-suadero), inset 3px 3px 0 var(--tq-comal-claro); animation: calle-sube 1s ease-out both; pointer-events: none; }
+
+.calle-parada { position: absolute; bottom: 14%; height: 64%; width: 48px; transform: translateX(-50%); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.calle-parada:hover { background: color-mix(in srgb, var(--tq-crema) 8%, transparent); }
+.calle-parada:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.calle-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 9px 14px; font-size: 14px; font-weight: 700; color: var(--tq-crema); }
+.calle-cuenta { color: var(--tq-comal-claro); }
+
+/* En la portada del nivel, la calle va justo encima de la bandeja de encargos. */
+.enc-bandeja-cab + .calle, .calle + .enc-bandeja-cab { margin-top: 8px; }
+
+@keyframes calle-parpadea { 50% { fill: var(--tq-comal-claro); } }
+@keyframes calle-destello { 0% { opacity: .6; transform: scale(1.6); } 100% { opacity: .22; transform: none; } }
+@keyframes calle-pierna { 50% { transform: translateY(-1px); } }
+@keyframes calle-respira { 50% { transform: translateX(-50%) translateY(-2px); } }
+@keyframes calle-salta { 40% { transform: translateX(-50%) translateY(-14px); } }
+@keyframes calle-rebota { 50% { transform: translateX(-50%) translateY(-6px); } }
+@keyframes calle-ondea { 50% { transform: translateY(1px); } }
+@keyframes calle-sube { 0% { transform: translateY(0) scale(.6); } 60% { transform: translateY(-34px) scale(1.15); } 100% { transform: translateY(-46px) scale(.9); visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .calle *, .calle-cam, .calle-paco, .calle-marca { animation: none !important; transition: none !important; }
+}

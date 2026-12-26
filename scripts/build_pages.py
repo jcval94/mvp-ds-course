@@ -152,6 +152,14 @@ def normalize_lab_home_links(path: Path) -> None:
 # y site/labs-vivo.js). Pedido del autor el 25 dic 2026.
 LAB_LIVE_STYLE = "themes/vivo.css"
 LAB_LIVE_SCRIPT = '<script src="../../labs-vivo.js"></script>'
+# Encargos con asistente: cada pregunta se vuelve un encargo (Delegar · Verificar · Firmar) y la portada del
+# nivel, una bandeja de encargos (design/themes/encargos.css y site/labs-encargos.js). Elegido el 25 dic 2026.
+LAB_TASKS_STYLE = "themes/encargos.css"
+LAB_TASKS_SCRIPT = '<script src="../../labs-encargos.js"></script>'
+# Calle del puesto: marco visual 8 bits encima de los encargos, un farol por concepto en el laboratorio y uno
+# por tema en la portada del nivel (design/themes/calle.css y site/labs-calle.js). Elegida el 25 dic 2026.
+LAB_STREET_STYLE = "themes/calle.css"
+LAB_STREET_SCRIPT = '<script src="../../labs-calle.js"></script>'
 
 
 def apply_course_theme(destination: Path, level_number: int, themes: dict[str, object]) -> bool:
@@ -170,6 +178,8 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
         '<link rel="stylesheet" href="../../design/tokens/tokens.css">'
         f'<link rel="stylesheet" href="../../design/{stylesheet}">'
         f'<link rel="stylesheet" href="../../design/{LAB_LIVE_STYLE}">'
+        f'<link rel="stylesheet" href="../../design/{LAB_TASKS_STYLE}">'
+        f'<link rel="stylesheet" href="../../design/{LAB_STREET_STYLE}">'
     )
     brand = str(themes["brand"])
     for html in destination.glob("*.html"):
@@ -179,7 +189,7 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
         text = text.replace("</head>", links + "</head>", 1).replace("DataClass Forge", brand)
         if text.count("</body>") != 1:
             raise SystemExit(f"{html} debe tener un solo </body> para la capa vivo")
-        text = text.replace("</body>", f"{LAB_LIVE_SCRIPT}</body>", 1)
+        text = text.replace("</body>", f"{LAB_LIVE_SCRIPT}{LAB_TASKS_SCRIPT}{LAB_STREET_SCRIPT}</body>", 1)
         html.write_text(text, encoding="utf-8")
     app = destination / "assets" / "app.js"
     if app.exists():

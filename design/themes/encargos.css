@@ -1,0 +1,78 @@
+/* Encargos con asistente (elegido por el autor el 25 dic 2026): la pregunta de cada concepto se vuelve un
+   encargo de Don Juan con Delegar · Verificar · Firmar, y la portada del nivel, una bandeja de encargos.
+   La inyecta scripts/build_pages.py con ../../labs-encargos.js, después de vivo.css. Solo variables de
+   ../tokens/tokens.css. Nunca verde. El movimiento solo desplaza (la auditoría mide el contraste al cargar)
+   y se apaga con prefers-reduced-motion. */
+
+.enc-oculto { display: none !important; }
+
+.encargo { display: grid; gap: 14px; margin: 14px 0 6px; padding: 18px; border-radius: var(--r-card); background: var(--surface-soft); border: 1px solid var(--line); font-family: var(--font); color: var(--text); }
+.enc-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin: -18px -18px 0; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--hero); color: var(--hero-text); }
+.enc-cab b { font-size: 17px; font-weight: 800; }
+.enc-fases { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.enc-fases li { padding: 5px 11px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; background: var(--surface); color: var(--accent-text); }
+.enc-fases li.activa { background: var(--accent); color: var(--on-accent); }
+.enc-fases li.hecha::before { content: "✓ "; }
+
+.enc-msg { max-width: 92%; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.enc-msg p { margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
+.enc-quien { font-size: 13px; font-weight: 800; color: var(--muted); }
+.enc-tu { justify-self: end; background: var(--accent-soft); border-color: transparent; border-end-end-radius: 6px; }
+.enc-ia { max-width: 100%; border-end-start-radius: 6px; animation: enc-aparece .35s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes enc-aparece { from { transform: translateY(10px); } to { transform: none; } }
+
+.enc-props { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.enc-prop { display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); }
+.enc-prop > p { margin: 0; display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.45; font-weight: 600; }
+.enc-letra { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--hero); color: var(--hero-text); font-size: 13px; font-weight: 800; }
+.enc-prop.acepta { border-color: var(--accent); }
+.enc-prop.rechaza { border-style: dashed; }
+.enc-prop.fallo { border-color: var(--critical); border-style: solid; animation: vivo-error .45s ease-out; }
+.enc-veredicto { display: flex; gap: 8px; flex-wrap: wrap; }
+.enc-veredicto button { min-height: 44px; padding: 8px 14px; border-radius: var(--r-pill); border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 700 15px/1 var(--font); cursor: pointer; }
+.enc-veredicto button:hover:not(:disabled) { border-color: var(--accent); }
+.enc-veredicto button[aria-pressed="true"][data-enc="si"] { background: var(--hero); border-color: var(--hero); color: var(--hero-text); }
+.enc-veredicto button[aria-pressed="true"][data-enc="no"] { background: var(--surface); border-color: var(--critical); color: var(--critical); }
+.enc-veredicto button:disabled { cursor: not-allowed; }
+.enc-veredicto button:focus-visible, .enc-btn:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.enc-retro { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 15px; line-height: 1.45; }
+.enc-retro.bien { background: var(--accent-soft); }
+
+.enc-btn { justify-self: start; min-height: 46px; padding: 12px 20px; border: 0; border-radius: var(--r-pill); font: 800 16px/1 var(--font); cursor: pointer; }
+.enc-principal { background: var(--accent); color: var(--on-accent); }
+.enc-principal:hover:not(:disabled) { background: var(--accent-hover); }
+.enc-btn:disabled { background: var(--surface); color: var(--muted); border: 2px dashed var(--line); cursor: not-allowed; }
+.enc-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.enc-firma span { font-size: 14px; color: var(--muted); }
+.enc-firma.hecha { padding: 14px 16px; border-radius: 14px; background: var(--hero); color: var(--hero-text); }
+.enc-firma.hecha p { margin: 0; font-weight: 700; }
+.enc-sello { padding: 6px 12px; border: 3px solid var(--accent); border-radius: 8px; color: var(--accent); font: 800 15px/1 var(--font); text-transform: uppercase; letter-spacing: .06em; transform: rotate(-4deg); animation: enc-sella .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes enc-sella { from { transform: rotate(-14deg) scale(1.6); } to { transform: rotate(-4deg) scale(1); } }
+.enc-aviso { margin: 0; font-size: 15px; color: var(--muted); }
+.enc-aviso.mal { color: var(--critical); font-weight: 700; }
+
+/* ---------- portada del nivel: bandeja de encargos ---------- */
+.enc-bandeja-cab { margin: 8px 0 14px; }
+.enc-bandeja-cab h2 { margin: 0 0 4px; font: 800 24px/1.2 var(--font); color: var(--text); }
+.enc-bandeja-cab p { margin: 0; color: var(--muted); font-size: 16px; }
+.enc-tarjeta { position: relative; }
+.enc-estado { display: inline-block; justify-self: start; align-self: start; width: max-content; margin-bottom: 6px; padding: 4px 10px; border-radius: var(--r-pill); font: 800 12px/1.2 var(--font); text-transform: uppercase; letter-spacing: .04em; background: var(--surface-soft); color: var(--text); border: 1px solid var(--line); }
+.enc-estado.curso { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.enc-estado.firmado { background: var(--hero); color: var(--hero-text); border-color: var(--hero); }
+.enc-clase { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
+
+@media (max-width: 560px) {
+  .encargo { padding: 14px; }
+  .enc-cab { margin: -14px -14px 0; }
+  .enc-msg { max-width: 100%; }
+  .enc-veredicto button { flex: 1 1 0; }
+  .enc-btn { justify-self: stretch; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enc-ia, .enc-prop.fallo, .enc-sello { animation: none !important; }
+}
+
+/* Las plantillas de nivel pintan sus párrafos en gris o ámbar: dentro del encargo manda el encargo. */
+.encargo .enc-msg p, .encargo .enc-prop > p, .encargo .enc-retro { color: var(--text); font-size: 16px; }
+.encargo .enc-firma.hecha p { color: var(--hero-text); font-size: 16px; }
+.encargo .enc-aviso { font-size: 15px; }

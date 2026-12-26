@@ -97,8 +97,17 @@ def test_continuous_levels(page, payloads: dict[int, dict[str, object]]) -> None
                     assert page.locator("#check").is_enabled()
                     assert page.locator("#subtitle").inner_text() == lesson["narrative"]["subtitles"][-1]
                     correct_index = next(i for i, option in enumerate(lesson["exercises"][exercise_index]["options"]) if option["correct"])
-                    page.locator(f'input[name="answer"][value="{correct_index}"]').check()
-                    page.locator("#check").click()
+                    # Encargos con asistente (25 dic 2026): el alumno ya no marca los radios; delega en el
+                    # asistente, acepta la propuesta correcta, rechaza las otras y firma. Al firmar, el encargo
+                    # responde en el laboratorio original (marca el radio y pulsa #check).
+                    encargo = page.locator(".encargo")
+                    if encargo.locator('[data-enc="delegar"]').count():
+                        encargo.locator('[data-enc="delegar"]').click()
+                    values = page.eval_on_selector_all('input[name="answer"]', "els => els.map((e) => Number(e.value))")
+                    for position, value in enumerate(values):
+                        verdict = "si" if value == correct_index else "no"
+                        encargo.locator(f'[data-enc="{verdict}"][data-i="{position}"]').click()
+                    encargo.locator('[data-enc="firmar"]').click()
                     assert "Correcto" in page.locator("#feedback").inner_text() or "transferencia" in page.locator("#feedback").inner_text().lower()
                     exercised += 1
                 no_overflow(page, f"Nivel {level} {lesson['id']}")
