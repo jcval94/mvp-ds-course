@@ -243,6 +243,26 @@ LESSON_THEME = (
     '<link rel="stylesheet" href="../../../../design/themes/lecciones.css">'
 )
 LESSON_SCRIPT = '<script src="../../../../lecciones-casos.js"></script>'
+# Regreso desde cada lección (pedido del autor el 26 dic 2026): a Mi avance, abierta en las lecciones de su
+# nivel (site/alumno.js lee #lecciones-nN), y a la portada del nivel. Va al inicio y al final de <main>.
+LESSON_MAIN = '<main class="wrap">'
+LESSON_BACK = (
+    '<nav class="leccion-regreso{extra}" aria-label="{etiqueta}">'
+    '<a class="leccion-regreso-avance" href="../../../../alumno.html#lecciones-n{nivel}">'
+    '<span aria-hidden="true">←</span> Mi avance</a>'
+    '<a class="leccion-regreso-nivel" href="../../">{nivel_texto}</a></nav>'
+)
+
+
+def lesson_back_links(text: str, level: int, level_title: str | None, carpeta: str) -> str:
+    """Pone el regreso a Mi avance y al nivel al inicio y al final del contenido de la lección."""
+    if text.count(LESSON_MAIN) != 1 or text.count("</main>") != 1:
+        raise SystemExit(f"{carpeta}: index.html debe tener un solo {LESSON_MAIN} y un solo </main>")
+    nivel_texto = escape(f"Nivel {level} · {level_title}" if level_title else f"Nivel {level}")
+    arriba = LESSON_BACK.format(extra="", etiqueta="Regresar", nivel=level, nivel_texto=nivel_texto)
+    abajo = LESSON_BACK.format(extra=" leccion-regreso-fin", etiqueta="Al terminar la lección", nivel=level,
+                               nivel_texto=nivel_texto)
+    return text.replace(LESSON_MAIN, LESSON_MAIN + arriba, 1).replace("</main>", abajo + "</main>", 1)
 # Portadas de nivel: dónde va la lista de lecciones (antes de la lista de laboratorios de cada shell).
 LEVEL_INDEX_ANCHORS = ('<section class="module-list">', '<section class="block-list">', '<div class="cards">')
 
@@ -274,14 +294,15 @@ def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
             raise SystemExit(f"{lesson['carpeta']}: index.html sin </head>")
         if text.count("</body>") != 1:
             raise SystemExit(f"{lesson['carpeta']}: index.html debe tener un solo </body>")
+        level = int(lesson["nivel"])
+        publicada = lesson_back_links(text, level, (level_titles or {}).get(level), lesson["carpeta"])
         page.write_text(
-            text.replace("</head>", f"{LESSON_STAMP}{LESSON_THEME}</head>", 1)
+            publicada.replace("</head>", f"{LESSON_STAMP}{LESSON_THEME}</head>", 1)
             .replace("</body>", f"{LESSON_SCRIPT}</body>", 1),
             encoding="utf-8",
         )
         if lesson["celebracion"]:
             shutil.copy2(shared, destination / "celebracion.js")
-        level = int(lesson["nivel"])
         public.append({
             "nivel": level,
             "nivel_titulo": (level_titles or {}).get(level),

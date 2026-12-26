@@ -337,6 +337,13 @@
       });
       grupo.append(resumen, ul); lista.append(grupo);
     });
+    // Llegada desde una lección (scripts/build_pages.py enlaza alumno.html#lecciones-nN): abre su nivel y baja hasta él.
+    const llegada = /^#lecciones(?:-n(\d+))?$/.exec(location.hash);
+    if (llegada) {
+      const destino = (llegada[1] && lista.querySelector(`.lesson-level[data-nivel="${Number(llegada[1])}"]`)) || caja;
+      if (destino.tagName === "DETAILS") destino.open = true;
+      requestAnimationFrame(() => destino.scrollIntoView({ block: "start" }));
+    }
   }
 
   function pintarProxima() {
