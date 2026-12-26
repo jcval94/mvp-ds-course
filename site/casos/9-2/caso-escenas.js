@@ -250,7 +250,7 @@
           var verif = ctx.el('div');
           ctx.reto({ id: 'reto_error_reporte', titulo: '★★ RETO 5', dificultad: 2, tipo: 'opcion', dentro: resto,
             pregunta: '¿Dónde está el error del reporte del asistente?',
-            opciones: ['El promedio de los meses malos usa solo aquellos en que el fondo también perdió',
+            opciones: ['El promedio de los meses malos no es parejo: el del fondo usa solo los que perdió',
               'El promedio anual está invertido: el fondo es el que ganó más que el mercado',
               'El peor mes del mercado está mal copiado: la tabla dice que fue mucho menor',
               'No tiene error: un fondo cubierto con opciones pierde poco cuando el mercado cae'],

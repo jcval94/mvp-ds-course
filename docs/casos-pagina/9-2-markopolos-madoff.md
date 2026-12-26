@@ -108,7 +108,7 @@ rendimiento anual promedio (resumen de la tabla) 15.62 % · 19.58 %; peor mes -1
 en que el S&P 500 bajó -0.64 % · -3.08 %. Conclusión: cuando el mercado baja, el fondo también pierde, pero mucho menos;
 gana menos que el mercado en promedio; no encuentra nada raro y recomienda cerrar el expediente.
 
-**Opciones del reto 5:** El promedio de los meses malos usa solo aquellos en que el fondo también perdió · El promedio
+**Opciones del reto 5:** El promedio de los meses malos no es parejo: el del fondo usa solo los que perdió · El promedio
 anual está invertido: el fondo es el que ganó más que el mercado · El peor mes del mercado está mal copiado: la tabla dice
 que fue mucho menor · No tiene error: un fondo cubierto con opciones pierde poco cuando el mercado cae.
 
