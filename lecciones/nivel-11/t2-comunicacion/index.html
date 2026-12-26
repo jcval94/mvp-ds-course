@@ -382,19 +382,19 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Nivel 11 · Comunicación</p>
+    <p class="eyebrow">Módulo 10 · Firmar la decisión</p>
     <h1>Nivel 11 · Comunicación</h1>
     <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero de 2027"><span class="when clase">CLASE 3</span><span class="what"><b>Clase 3</b><span>Vie 26 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero"><span class="when clase">CLASE 3</span><span class="what"><b>El mapa que detuvo una epidemia</b><span>Vie 26 feb · John Snow y el Challenger</span></span><span class="min">3 h</span></a>
         <a href="#audiencia"><span class="when despues">DESPUÉS</span><span class="what"><b>Audiencia</b><span>Franjas sin ejes · 2018</span></span><span class="min" data-min="audiencia">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 4, sábado 27 de febrero de 2027"><span class="when clase">CLASE 4</span><span class="what"><b>Clase 4</b><span>Sáb 27 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 4, sábado 27 de febrero"><span class="when clase">CLASE 4</span><span class="what"><b>La rosa que cambió un hospital</b><span>Sáb 27 feb · Nightingale y Shipman</span></span><span class="min">3 h</span></a>
         <a href="#anotacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Anotación</b><span>Rojo que escurre · 2014</span></span><span class="min" data-min="anotacion">~15 min</span></a>
         <a href="#narrativa"><span class="when despues">DESPUÉS</span><span class="what"><b>Narrativa de datos</b><span>El palo de hockey · 2001</span></span><span class="min" data-min="narrativa">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo de 2027"><span class="when clase">CLASE 6</span><span class="what"><b>Clase 6</b><span>Sáb 6 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el fondo del mar</b><span>Sáb 6 mar · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
         <a href="#incertidumbre"><span class="when despues">DESPUÉS</span><span class="what"><b>Comunicación de incertidumbre</b><span>Una reunión en L'Aquila · 2009</span></span><span class="min" data-min="incertidumbre">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Haz cada concepto cuando dice su etiqueta: audiencia después de la clase 3, anotación y narrativa después de la clase 4, e incertidumbre después de la clase 6. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -534,7 +534,7 @@ if audiencia == "publico":
       <h3>Dos lectores, una tabla</h3>
       <p class="body">Don Juan presenta las ventas del año a dos personas: su contador y su mamá, socia del negocio, que solo quiere saber si les fue bien. Paco preparó una tabla de 365 filas para los dos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="audiencia" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="audiencia" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -663,7 +663,7 @@ ax.set_ylabel("Minutos de espera (promedio anual)")</pre>
       <h3>Las quejas que se triplicaron</h3>
       <p class="body">Paco hizo una gráfica de quejas por semana y puso el eje de 10 a 12 para que «se note la diferencia». La semana pasada hubo 11 quejas y esta 12; en la gráfica, la barra nueva mide el triple. Don Juan se asusta. ¿Qué le recomiendas a Paco?</p>
       <div class="mc" data-mc="n2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="anotacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="anotacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -799,7 +799,7 @@ ax.set_title("Los préstamos bajaron 40 % en cinco años")</pre>
       <h3>El préstamo para la segunda taquería</h3>
       <p class="body">Don Juan va a pedir un préstamo al banco para abrir una segunda taquería. Paco le armó 18 gráficas del mismo tamaño, una tras otra, sin un orden claro. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="h2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="narrativa" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="narrativa" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -927,7 +927,7 @@ print(f"{ahora*1000:.0f} de cada 1,000 ({ahora/base:.0f} veces lo normal)")
       <h3>Las tortillas de mañana</h3>
       <p class="body">El proveedor de tortillas avisa: «Hay 3 de 10 de que mañana llegue tarde por un bloqueo». Unos clientes encargaron 200 tacos para una fiesta a las 2 de la tarde. ¿Qué les dice Don Juan?</p>
       <div class="mc" data-mc="i2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="incertidumbre" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="incertidumbre" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>
@@ -944,7 +944,7 @@ print(f"{ahora*1000:.0f} de cada 1,000 ({ahora/base:.0f} veces lo normal)")
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

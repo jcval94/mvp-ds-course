@@ -12,9 +12,9 @@
 - **Nivel/bloque:** 11, Mini-proyecto.
 - **Objetivo:** Entregar acción, evidencia, incertidumbre y siguiente revisión.
 - **Definición:** Comunicar cierra con acción, incertidumbre y siguiente revisión.
-- **Intuición:** El visual hace visible brief de decisión responsable antes de resumirlo.
+- **Intuición:** El visual hace visible resumen de decisión responsable antes de resumirlo.
 - **Error plausible:** Convertir una salida exploratoria o una métrica aislada en una decisión automática.
-- **Mecanismo visual:** brief de decisión responsable.
+- **Mecanismo visual:** resumen de decisión responsable.
 - **Estados:** Antes de decidir → Evidencia revisada.
 - **Unidad:** una observación es una celda semanal agregada con al menos 25 elegibles; no hay registros individuales.
 - **Variables:** periodo_semana, ofrecidos, completados.

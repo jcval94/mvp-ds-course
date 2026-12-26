@@ -221,7 +221,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== agregados de la ola 2 (Nivel 4) ===== */
-:root{--tq-teal-pix:#3fb5a5}
+
 .when.clase{background:var(--navy);color:var(--lime)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
@@ -235,7 +235,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
 .tbl tr.puesto td{color:var(--muted)}
 .tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .viz svg .pt{cursor:pointer}
 .viz svg .arr{cursor:grab;touch-action:none}
 .viz svg .arr:active{cursor:grabbing}
@@ -252,7 +252,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
 .hist{margin-top:10px}
 /* ===== agregados de la ola 2f (Nivel 6 y Nivel 11) ===== */
-:root{--tq-teal:#0b8f80}
+
 .viz .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .viz svg .asa{cursor:grab;touch-action:none}
 .viz svg .asa:active{cursor:grabbing}
@@ -296,7 +296,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 /* servidores */
 .racks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .racks button{border:2px solid var(--tq-sombra);background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:8px 4px;min-height:64px;cursor:pointer;font-family:var(--pixel);font-size:9px;line-height:1.5;display:grid;gap:6px;justify-items:center}
-.racks button i{display:block;width:26px;height:8px;background:var(--tq-teal-pix);box-shadow:0 0 6px var(--tq-teal-pix)}
+.racks button i{display:block;width:26px;height:8px;background:var(--tq-vidrio);box-shadow:0 0 6px var(--tq-vidrio)}
 .racks button.rojo i{background:var(--tq-salsa);box-shadow:0 0 8px var(--tq-salsa);animation:parpa .5s steps(2,end) infinite}
 .racks button.visto{outline:3px solid var(--tq-comal);outline-offset:1px}
 @keyframes parpa{50%{opacity:.25}}
@@ -382,7 +382,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Tema 3 · Trabajo que otros pueden repetir</p>
+    <p class="eyebrow">Módulo 10 · Firmar la decisión</p>
     <h1>Nivel 11 · Reproducibilidad</h1>
     <p class="lede">Cuatro casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
@@ -393,7 +393,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
         <a href="#diccionario"><span class="when despues">DESPUÉS</span><span class="what"><b>Diccionario de datos</b><span>La columna sin unidades · 1999</span></span><span class="min" data-min="diccionario">~15 min</span></a>
         <a href="#nota-clases" aria-label="Clase 5, viernes 5 de marzo"><span class="when clase">CLASE 5</span><span class="what"><b>¿Azar o descubrimiento?</b><span>Vie 5 mar · Semmelweis y Sally Clark</span></span><span class="min">3 h</span></a>
         <a href="#semillas"><span class="when despues">DESPUÉS</span><span class="what"><b>Semillas</b><span>Diez corridas en Montreal · 2017</span></span><span class="min" data-min="semillas">~12 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo"><span class="when clase">CLASE 8</span><span class="what"><b>¿Funcionó la política?</b><span>Sáb 13 mar · Salario mínimo y Hoy No Circula</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo"><span class="when clase">CLASE 8</span><span class="what"><b>Causas sin experimento</b><span>Sáb 13 mar · Salario mínimo y Hoy No Circula</span></span><span class="min">3 h</span></a>
         <a href="#versiones"><span class="when despues">DESPUÉS</span><span class="what"><b>Versiones</b><span>La mañana de Knight Capital · 2012</span></span><span class="min" data-min="versiones">~15 min</span></a>
         <a href="#notebook"><span class="when despues">DESPUÉS</span><span class="what"><b>Notebook limpio</b><span>Una tarea en Amherst · 2013</span></span><span class="min" data-min="notebook">~15 min</span></a>
       </div>
@@ -527,7 +527,7 @@ assert abs(leido - 10) &lt; 0.1, f"Se esperaba 10 kg y llegó {leido}"</pre>
       <h3>La columna «precio»</h3>
       <p class="body">Don Juan te manda <code>ventas.csv</code> con la columna «precio»: 18, 22, 25… Vas a calcular el ingreso del mes para tu proyecto. ¿Qué escribes en el diccionario de esa columna?</p>
       <div class="mc" data-mc="d2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="diccionario" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="diccionario" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -657,7 +657,7 @@ resultados = [entrenar(semilla=s) for s in range(10)]</pre>
       <h3>El pronóstico de ventas</h3>
       <p class="body">Le encargaste a Codex comparar tu modelo nuevo de pronóstico de ventas de la taquería contra el anterior. Fijó la semilla en 42: el nuevo saca 0.91 y el anterior 0.89. Concluye que el nuevo es mejor. ¿Qué le pides?</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="semillas" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="semillas" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -785,7 +785,7 @@ git rev-parse HEAD           <span class="c"># qué versión tienes ahora (cópi
       <h3>De 0.82 a 0.76</h3>
       <p class="body">Tu notebook del pronóstico de la taquería dio 0.82 la semana pasada; hoy da 0.76 y no recuerdas haber cambiado nada. Tu proyecto está en GitHub. ¿Qué haces primero?</p>
       <div class="mc" data-mc="v2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="versiones" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="versiones" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -913,7 +913,7 @@ print(len(datos), "personas;", round(datos["tazas"].mean(), 1))</pre>
       <h3>Antes de entregar</h3>
       <p class="body">Vas a entregar tu notebook de Colab con el análisis de la taquería. Los contadores dicen [7], [2], [9], [4]. ¿Qué haces antes de mandarlo?</p>
       <div class="mc" data-mc="n2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="notebook" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="notebook" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -1096,8 +1096,8 @@ print(len(datos), "personas;", round(datos["tazas"].mean(), 1))</pre>
     sv("circle", { cx, cy, r: r(H_MIN), fill: "none", stroke: css("--tq-salsa"), "stroke-dasharray": "4 4", opacity: 0.9 }, svg);
     txt(svg, cx + 4, cy - r(H_MIN) + 12, "80 km: mínimo para sobrevivir", { fill: css("--tq-salsa-clara"), "font-size": 10 });
     const camino = (h) => { let d = ""; for (let a = -70; a <= 70; a += 4) { const t = (a * Math.PI) / 180, rr = r(h) / Math.cos(t * 0.62) ** 1.4; d += (d ? "L" : "M") + (cx + rr * Math.sin(t)).toFixed(1) + "," + (cy - rr * Math.cos(t)).toFixed(1); } return d; };
-    sv("path", { d: camino(H_PLAN), fill: "none", stroke: css("--tq-teal-pix"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
-    txt(svg, cx, cy - r(H_PLAN) - 8, "lo que espera navegación: 226 km", { fill: css("--tq-teal-pix"), "font-size": 11, "font-weight": 600 });
+    sv("path", { d: camino(H_PLAN), fill: "none", stroke: css("--tq-vidrio"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+    txt(svg, cx, cy - r(H_PLAN) - 8, "lo que espera navegación: 226 km", { fill: css("--tq-vidrio"), "font-size": 11, "font-weight": 600 });
     const h = dAltura(dK);
     sv("path", { d: camino(h), fill: "none", stroke: css("--tq-comal-claro"), "stroke-width": 2.5 }, svg);
     const t = -0.9 + (dK / 12) * 0.9, rr = r(h) / Math.cos(t * 0.62) ** 1.4, px = cx + rr * Math.sin(t), py = cy - rr * Math.cos(t);
@@ -1107,7 +1107,7 @@ print(len(datos), "personas;", round(datos["tazas"].mean(), 1))</pre>
     sv("rect", { x: -14, y: -2, width: 8, height: 4, fill: css("--tq-anil") }, g); sv("rect", { x: 6, y: -2, width: 8, height: 4, fill: css("--tq-anil") }, g);
     if (dCorriendo && dK < 12) { const f = sv("rect", { x: -3, y: 4, width: 6, height: 5, fill: css("--tq-luz") }, g); if (!REDUCIR) f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "steps(3,end)" }); }
     if (muerta) txt(svg, 14, 22, "SEÑAL PERDIDA · 23 SEP 1999", { fill: css("--tq-salsa-clara"), "text-anchor": "start", "font-family": "'Press Start 2P',monospace", "font-size": 9 });
-    else if (dK >= 12) txt(svg, 14, 22, "ÓRBITA CORRECTA", { fill: css("--tq-teal-pix"), "text-anchor": "start", "font-family": "'Press Start 2P',monospace", "font-size": 9 });
+    else if (dK >= 12) txt(svg, 14, 22, "ÓRBITA CORRECTA", { fill: css("--tq-vidrio"), "text-anchor": "start", "font-family": "'Press Start 2P',monospace", "font-size": 9 });
     else if (dK >= 9 && dUnidad === "lbf") txt(svg, 14, 22, "último aviso: ~110 km", { fill: css("--tq-comal-claro"), "text-anchor": "start", "font-size": 11, "font-weight": 600 });
   }
   seg("[data-du]", (b) => { dUnidad = b.dataset.du; dK = 0; dDibujar(); });
