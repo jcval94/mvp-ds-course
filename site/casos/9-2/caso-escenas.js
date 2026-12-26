@@ -338,8 +338,8 @@
           'Verificación con un tercero: confirmar un dato con alguien independiente de quien lo reporta.']);
         ctx.desplegable('Fuentes', [
           ['https://sec.gov/news/studies/2009/oig-509/exhibit-0137.pdf', 'Notas para una reunión con la SEC y tabla de rendimientos mensuales (1 de marzo de 2001), anexo 137 del informe OIG-509: los 87 meses, los totales de cada año, la estrategia y la conclusión de las notas.'],
-          ['https://SEC.gov/files/oig-509-exec-summary.pdf', 'Oficina del Inspector General de la SEC (2009), Investigation of Failure of the SEC to Uncover Bernard Madoff\'s Ponzi Scheme, informe OIG-509, resumen ejecutivo: las quejas, la decisión de 2001, la cuenta de DTC y la verificación que faltó.'],
-          ['https://www.sec.gov/news/studies/2009/oig-509/exhibit-0293.pdf', 'Queja de octubre de 2005, «The World\'s Largest Hedge Fund is a Fraud», anexo 293 del informe OIG-509: Fairfield Sentry y la estrategia.'],
+          ['https://SEC.gov/files/oig-509-exec-summary.pdf', 'Oficina del Inspector General de la SEC (2009), Investigation of Failure of the SEC to Uncover Bernard Madoff\'s Ponzi Scheme (investigación de por qué la SEC no descubrió el esquema Ponzi de Bernard Madoff), informe OIG-509, resumen ejecutivo: las quejas, la decisión de 2001, la cuenta de DTC y la verificación que faltó.'],
+          ['https://www.sec.gov/news/studies/2009/oig-509/exhibit-0293.pdf', 'Queja de octubre de 2005, «The World\'s Largest Hedge Fund is a Fraud» (el fondo de cobertura más grande del mundo es un fraude), anexo 293 del informe OIG-509: Fairfield Sentry y la estrategia.'],
           ['https://archives.fbi.gov/archives/newyork/press-releases/2009/nyfo062909.htm', 'FBI, Nueva York (29 de junio de 2009): la declaración de culpabilidad y la sentencia.'],
           ['https://madofftrustee.com/recoveries-04.html', 'Fideicomisario de la liquidación de la firma de Madoff: lo recuperado.']
         ]);
