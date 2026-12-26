@@ -148,7 +148,7 @@
             pregunta: '¿En qué fila del registro revisó la FAA, con su propia gente, la seguridad del MCAS?',
             opciones: ['En el certificado de 2017: ahí la FAA revisó el MCAS de principio a fin',
               'En el manual de 2016: ahí la FAA revisó el cambio a baja velocidad',
-              'En la pregunta de 2015: ahí la FAA revisó la falla de un solo sensor',
+              'En ninguna: la FAA no sabía que el MCAS existía hasta el accidente',
               'En ninguna: la revisión de seguridad del MCAS se delegó en Boeing'],
             pista: 'Lee la columna «¿Llegó a la FAA?» de las filas que hablan del MCAS y busca quién hizo su revisión de seguridad.',
             alResponder: function () { nombrar(); ctx.listo(); }, alSaltar: function () { nombrar(); ctx.listo(); } });
@@ -280,6 +280,7 @@
 
       { id: 'cierre', titulo: 'TU PROPIA DECISION', render: function (ctx, cuerpo) {
         ctx.h3('LA MISMA IDEA EN LA TAQUERIA');
+        ctx.p('Situación inventada, para ver la misma idea en otro lugar.', 'nota');
         cuerpo.appendChild(ctx.tabla(['En la taquería', 'En el 737 MAX'], [
           ['El sistema de pedidos vuelve a pedir tortillas cuando una sola báscula marca poco', 'El MCAS movía la cola con el sensor de un solo lado'],
           ['Si esa báscula se descalibra, el pedido sale mal y nadie se entera', 'Un sensor con 21 grados de más bastaba'],

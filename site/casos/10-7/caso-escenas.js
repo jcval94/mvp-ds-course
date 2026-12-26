@@ -14,9 +14,10 @@
   var hecho = function (ctx, id) { return !!(ctx.S.retos[id] || (ctx.S.datos._luego || {})[id]); };
   var NS = 'http://www.w3.org/2000/svg';
 
-  /* Diez pasos de un despegue de la época (adaptados de la hoja de cabina del B-17F, más el de la palanca del seguro). */
-  var PASOS = ['Mover los controles de tope a tope y ver que se muevan libres', 'Soltar la palanca de los seguros de los controles',
-    'Trabar la rueda de cola', 'Ajustar el giróscopo', 'Encender los generadores', 'Revisar la presión hidráulica',
+  /* Diez pasos de un despegue (adaptados de la hoja de cabina del B-17F, más el de la palanca del seguro). El paso que atrapa
+     las tres explicaciones no va primero, para que el orden no lo delate. */
+  var PASOS = ['Trabar la rueda de cola', 'Soltar la palanca de los seguros de los controles', 'Ajustar el giróscopo',
+    'Encender los generadores', 'Revisar la presión hidráulica', 'Mover los controles de tope a tope y ver que se muevan libres',
     'Apagar la calefacción de la cabina', 'Llenar el formulario del avión', 'Encender el radio', 'Revisar cuánto combustible hay'];
   /* Lo que la junta dejó como explicaciones de por qué el seguro seguía puesto. */
   var FORMAS = ['Nadie intentó soltar el seguro.', 'La palanca del seguro quedó a medio camino.',
@@ -69,7 +70,7 @@
       { id: 'informe', titulo: 'EL INFORME DE LA JUNTA', render: function (ctx, cuerpo) {
         ctx.p('Se abre la tercera pieza del expediente. Los hallazgos de la junta de oficiales llevan fecha del 15 de noviembre de 1935. Esto es lo que dicen las fuentes sobre el despegue y sobre lo que encontró la junta.');
         cuerpo.appendChild(ctx.tabla(['QUE', 'LO QUE DICEN LAS FUENTES'], [
-          ['A bordo', 'Cinco personas. Al mando, el mayor Ployer P. Hill, jefe de los pilotos de pruebas de Wright Field; de copiloto, el teniente Donald L. Putt; de pie detrás de ellos, Leslie R. Tower, el piloto de pruebas de Boeing que había llevado este avión de Seattle a Dayton; además, un ingeniero y un mecánico.'],
+          ['A bordo', 'Cinco personas. Al mando, el mayor Ployer P. Hill, jefe de los pilotos de pruebas de Wright Field; de copiloto, el teniente Donald L. Putt; detrás de ellos, Leslie R. Tower, el piloto de pruebas de Boeing que había llevado este avión de Seattle a Dayton; además, un ingeniero y un mecánico.'],
           ['El despegue', 'Hacia las 9:30 de la mañana. Al dejar el suelo, la nariz subió cada vez más; el avión perdió sustentación a poca altura y cayó en el campo.'],
           ['Lo que costó', 'Hill y Tower murieron por sus heridas. Los otros tres sobrevivieron.'],
           ['Lo que descartó', 'La estructura, los motores, las hélices y el piloto automático no causaron el accidente.']],
@@ -102,7 +103,7 @@
       /* 4 · la pausa antes de despegar: la herramienta, nombrada después del reto 3 */
       { id: 'pasos', titulo: 'LA PAUSA ANTES DE DESPEGAR', render: function (ctx, cuerpo) {
         var d = ctx.datos;
-        ctx.p('Te toca proponer qué se revisa en la cabina, y cuándo. Abajo hay diez pasos de un despegue de la época. Elige los que pondrías en una pausa justo antes de despegar, con el avión ya en la cabecera de la pista. <b>Hasta cuatro.</b>');
+        ctx.p('Te toca proponer qué se revisa en la cabina, y cuándo. Abajo hay diez pasos de un despegue, adaptados de hojas de cabina de bombarderos de esos años (no es una lista de 1935). Elige los que pondrías en una pausa justo antes de despegar, con el avión ya en la cabecera de la pista. <b>Hasta cuatro.</b>');
         var cuenta = ctx.el('p', 'nota'); cuenta.setAttribute('role', 'status');
         var sel = ctx.opciones({ lista: PASOS.map(function (x) { return [x, x]; }), max: 4, clave: 'mia', etiqueta: 'Tu pausa antes de despegar',
           alCambiar: function (v) { cuenta.textContent = 'En tu pausa: ' + v.length + ' de 4 pasos.'; anotar.disabled = !v.length; } });
@@ -323,7 +324,8 @@
           alResponder: function () {}, alSaltar: function () {} });
         ctx.cierre({ codigo: '10.7', pregunta: 'Este es el último caso del curso. Piensa en la decisión de tu proyecto Mi decisión. <b>¿Alcanza con algo simple?</b> Escribe la pausa que vas a usar antes de firmar (hasta cinco pasos, cada uno con cómo compruebas el resultado) y qué solución más complicada consideraste, y por qué no hizo falta o por qué sí.',
           etiqueta: 'Mi decisión: mi pausa antes de firmar y lo simple que alcanza',
-          frase: '¿Alcanza con algo simple? Antes de rediseñar o de pedir más, prueba una regla que quepa en una hoja y compruébala contra un caso que ya conoces.' });
+          frase: '¿Alcanza con algo simple? Antes de rediseñar o de pedir más, prueba una regla que quepa en una hoja y compruébala contra un caso que ya conoces.',
+          siguiente: ['../10-8/', 'La directiva, el caso del costo del error de esta clase'] });
         ctx.desplegable('Glosario', ['Seguro de los controles: pieza que traba los controles en tierra para que el viento no los golpee; se suelta antes de volar.',
           'Timón de profundidad: la superficie móvil de la cola horizontal; sube y baja la nariz.',
           'Perder sustentación: el ala deja de sostener al avión porque la nariz va demasiado arriba para su velocidad.',

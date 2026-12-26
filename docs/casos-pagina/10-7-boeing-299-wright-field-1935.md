@@ -55,7 +55,7 @@ la revelación la lista como mito. El papel del alumno (en la oficina de pruebas
 | 1 | EL EXPEDIENTE (`preparacion`) | Noviembre de 1935; aviso de contenido; cuatro piezas (la competencia, el comunicado del Modelo 299, el informe de la junta, el borrador del asistente con sello BORRADOR); «¿Qué era el Air Corps?»; aviso de hechos reales | Abrir el expediente |
 | 2 | TU APUESTA (`apuesta`) | El avión quieto en la cabecera de la pista, al amanecer | Elegir qué recomienda para el siguiente despegue y por qué |
 | 3 | EL INFORME DE LA JUNTA (`informe`) | Tabla del despegue (a bordo, el despegue, lo que costó, lo que descartó); lo que encontró la junta (la causa, los seguros, si se podía notar, tres explicaciones); la cita de Putt; tarjeta de fricción | **Reto 1** (★): qué le falta a «más horas de práctica» |
-| 4 | LA PAUSA ANTES DE DESPEGAR (`pasos`) | Diez pasos de un despegue de la época; después, tres pausas de la hoja del B-17F | Armar su pausa (hasta cuatro pasos). **Reto 2** (★★): el paso que atrapa las tres explicaciones. **Reto 3** (★★): por qué la pausa real tiene solo tres pasos. Tarjeta que nombra la herramienta |
+| 4 | LA PAUSA ANTES DE DESPEGAR (`pasos`) | Diez pasos de un despegue, adaptados (no es la lista de 1935); después, tres pausas de la hoja del B-17F | Armar su pausa (hasta cuatro pasos). **Reto 2** (★★): el paso que atrapa las tres explicaciones. **Reto 3** (★★): por qué la pausa real tiene solo tres pasos. Tarjeta que nombra la herramienta |
 | 5 | EL BORRADOR DEL ASISTENTE (`asistente`) | Encargo en cuatro partes; el borrador con sello BORRADOR (tres pausas de tres pasos); mesa de verificación | Escribir el encargo; comprobar (buscar los controles, el informe, la hoja del B-17F, por qué los puso ahí); **reto 4** (★★, error plantado) |
 | 6 | LA PRUEBA DE LA LISTA (`prueba`) | Las tres explicaciones; tres listas (la suya, el borrador, la hoja) con 0 a 3; la mesa de propuestas y lo que dijo la junta del diseño | Poner cuántas explicaciones atrapa cada lista. **Reto 5** (★★★): lo simple, el rediseño o los dos. Verificación con dos comprobaciones |
 | 7 | FIRMA TU DECISION (`firma`) | La recomendación para los vuelos que siguen | Recomendación, frase, su pausa, certeza, lo que no sé, qué me haría cambiar |
@@ -67,8 +67,8 @@ la revelación la lista como mito. El papel del alumno (en la oficina de pruebas
 que quepa en una hoja y compruébala contra un caso que ya conoces.»
 
 **Biblioteca:** no hay laboratorio de nivel 14 enlazado; la tarjeta que nombra la herramienta no enlaza ninguno.
-**Siguiente caso:** el cierre no enlaza otro caso. Si el autor quiere el enlace a E61 (10.8), se agrega `siguiente` en
-`ctx.cierre` cuando esa carpeta exista.
+**Siguiente caso:** el cierre enlaza a la intro de E61 (10.8, `../10-8/`), el caso del costo del error de la misma
+clase (revisión independiente del 26 dic 2026; quitar `siguiente` en `ctx.cierre` si el autor no lo quiere).
 
 **Lo que se protege en pantalla:** el reto 2 aparece cuando el alumno anota su pausa (o al volver si ya lo respondió);
 la hoja del B-17F y el reto 3, después del reto 2 (o de saltarlo); la tarjeta que nombra la herramienta, después del
@@ -108,6 +108,6 @@ compartido).
 - Aprobar los textos visibles (títulos, líneas de la intro y `despues`, avisos, papel inventado, opciones de la apuesta,
   de los seis retos y de la firma, criterio en una frase).
 - Generar la voz de la intro con el flujo «Voz de intros».
-- Decidir el id definitivo (10.7 es provisional para S01) y si el cierre enlaza a E61.
+- Decidir el id definitivo (10.7 es provisional para S01) y si se queda el enlace del cierre a E61 (lo agregó la revisión).
 - Si quiere una foto real del Modelo 299 en lugar de la recreación, la ficha del Museo Nacional de la USAF la da como
   dominio público; el entorno de construcción no pudo descargarla.
