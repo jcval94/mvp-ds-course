@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "sweeney-gobernador-1997",
+  "title": "Sweeney y el expediente del gobernador (Massachusetts, 1997) · caso 10.6 provisional, E66 del temario",
+  "decision_question": "Una comisión quiere compartir un archivo de datos médicos al que le quitó los nombres, pero que conserva el código postal, la fecha de nacimiento y el sexo. ¿Cómo verificas, antes de publicarlo, que nadie puede saber de quién es cada registro, y qué versión del archivo dejarías salir?",
+  "naive_answer": "Sin nombres, el archivo es anónimo: ningún dato que queda (código postal, fecha de nacimiento, sexo) identifica a nadie por sí solo.",
+  "ingenious_move": "Verificar intentando el cruce: buscar cada registro en una lista pública que sí trae nombres (la lista de votantes) usando los datos que comparten, y contar cuántas personas quedan con la combinación de los tres. Cada dato solo deja a muchas personas, pero juntos dejan a una sola en la mayoría de los casos (cuasi-identificadores; ataque de enlace). La protección se mide contando cuántas personas caben en cada combinación (k-anonimato) y se logra publicando menos detalle (generalización).",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "re-identification",
+    "quasi-identifiers",
+    "linkage-attack",
+    "k-anonymity",
+    "generalization",
+    "privacy",
+    "verification"
+  ],
+  "level_hint": 10,
+  "verified_claims": [
+    {
+      "claim": "Sweeney (1997, Journal of Law, Medicine & Ethics 25: 98-110): la Group Insurance Commission (GIC) es responsable de comprar el seguro médico de los empleados del estado de Massachusetts; tenía datos sin identificar («deidentified») por atención de unas 135,000 personas, empleados del estado y sus familias, y reportó haber dado una copia a un investigador. La mayoría de las ciudades vende sus listas de votantes, que traen la fecha de nacimiento, el nombre y el domicilio de cada persona. La lista de votantes de Cambridge de 1997 tiene datos de 54,805 votantes.",
+      "sources": [
+        "https://latanyasweeney.org/JLME.pdf"
+      ]
+    },
+    {
+      "claim": "Sweeney (1997), tabla 3, «Uniqueness of Demographic Fields in Cambridge, Massachusetts, Voter List»: con solo la fecha de nacimiento se identifica de forma única a 12 % de los votantes; con fecha y sexo, 29 %; con fecha y código postal de 5 dígitos, 69 %; con fecha y código postal completo, 97 % (53,033 votantes).",
+      "sources": [
+        "https://latanyasweeney.org/JLME.pdf"
+      ]
+    },
+    {
+      "claim": "Sweeney (2000, «Simple Demographics Often Identify People Uniquely», Carnegie Mellon University, Data Privacy Working Paper 3), sección 2.1: compró por veinte dólares la lista de votantes de Cambridge, en dos disquetes, con nombre, domicilio, código postal, fecha de nacimiento y sexo de cada votante; en la lista había 2 valores posibles de sexo, 5 códigos postales de cinco dígitos y fechas de nacimiento en un rango de 365 días por 100 años, lo que da 365,000 valores únicos, pero solo 54,805 votantes.",
+      "sources": [
+        "https://dataprivacylab.org/projects/identifiability/paper1.pdf"
+      ]
+    },
+    {
+      "claim": "Sweeney (2000), resumen: con datos del censo de 1990, 87 % de la población de Estados Unidos (216 millones de 248 millones) probablemente queda identificada de forma única con el código postal de 5 dígitos, el sexo y la fecha de nacimiento; 53 % con lugar (ciudad o pueblo), sexo y fecha de nacimiento (el cuerpo del texto da 58.4 %), y 18 % con condado, sexo y fecha de nacimiento.",
+      "sources": [
+        "https://dataprivacylab.org/projects/identifiability/paper1.pdf"
+      ]
+    },
+    {
+      "claim": "Sweeney (2002, «k-anonymity: a model for protecting privacy», International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems 10(5): 557-570): la GIC recolectó datos por paciente, con casi cien atributos por atención, de unas 135,000 personas; como se creía que los datos eran anónimos, dio una copia a investigadores y vendió una copia a la industria. William Weld era entonces gobernador de Massachusetts, vivía en Cambridge y su expediente médico estaba en los datos de la GIC. Según la lista de votantes de Cambridge, seis personas tenían su fecha de nacimiento, solo tres de ellas eran hombres y él era el único en su código postal de 5 dígitos. El artículo define el k-anonimato: cada combinación de valores del cuasi-identificador aparece al menos k veces en el archivo publicado.",
+      "sources": [
+        "https://www.cs.ubc.ca/~laks/cpsc504/kanonymity.pdf",
+        "https://dataprivacylab.org/projects/kanonymity/index.html"
+      ]
+    },
+    {
+      "claim": "Golle (2006, «Revisiting the Uniqueness of Simple Demographics in the US Population», WPES'06, Alexandria, Virginia): con datos del censo de 2000, el sexo, el código postal y la fecha de nacimiento completa identifican de forma única a menos personas que en el estudio de 1990: 63 % de la población de Estados Unidos.",
+      "sources": [
+        "https://crypto.stanford.edu/~pgolle/papers/census.html",
+        "https://crypto.stanford.edu/~pgolle/papers/census.pdf"
+      ]
+    },
+    {
+      "claim": "Barth-Jones (julio de 2012, «The 'Re-Identification' of Governor William Weld's Medical Information: A Critical Re-Examination of Health Data Identification Risks and Privacy Protections, Then and Now», Columbia University): la lista de votantes de Cambridge (54,805 personas) cubría poco más de la mitad de la población estimada de la ciudad en 1996-97 (99,435); unas 44,630 personas (45 %) no estaban en ella; sin una lista completa de la población no se podía asegurar que Weld fuera el único hombre con su fecha de nacimiento en su código postal; estima entre 62 % y 66 % la probabilidad de que el cruce fuera correcto. Sostiene además que información pública sobre el gobernador, difundida por la prensa, facilitaba encontrarlo en el archivo.",
+      "sources": [
+        "https://fpf.org/wp-content/uploads/2025/05/DBJ_Weld_Re-Identification.pdf"
+      ]
+    },
+    {
+      "claim": "Departamento de Salud de EE. UU. (HHS), guía de desidentificación de HIPAA, vía «safe harbor»: se quitan todos los elementos de las fechas ligadas a una persona salvo el año (incluida la fecha de nacimiento) y todas las subdivisiones geográficas menores que un estado, salvo los tres primeros dígitos del código postal cuando la zona que forman tiene más de 20,000 personas (si no, se cambian a 000).",
+      "sources": [
+        "https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El ID 10.6 es provisional: corresponde a E66 del temario (clase 21, Módulo 10). La carpeta del sitio es site/casos/10-6/ y el bloque del backend, casos/caso_10_6.py.",
+    "La lista de votantes y el archivo de la GIC reales son datos personales y no se usan. Los ejercicios de la página usan una lista ilustrativa de 750 votantes nacidos en 1951 y ocho registros inventados (padron_ilustrativo.csv y registros_ilustrativos.csv, semilla 66); el registro R-0417 reproduce los conteos publicados para el caso real (6, 3 y 1). La página lo avisa.",
+    "Qué campos exactos traía cada registro de la GIC no se verificó en un documento de la propia comisión: Sweeney (1997) menciona código postal, ciudad, departamento y proveedor; Sweeney (2000 y 2002) describe el cruce por código postal, fecha de nacimiento y sexo. El caso dice «entre otros datos» y no afirma que se quitaran el domicilio o el número de seguro social.",
+    "La conocida historia de que Sweeney envió el expediente a la oficina del gobernador y la frase atribuida a Weld de que la privacidad estaba protegida no se verificaron en una fuente primaria en esta sesión (Barth-Jones 2012 la cita a través de Paul Ohm, 2010). El caso no las usa.",
+    "La relación causal entre este caso y la regla de privacidad de HIPAA no se verificó. El caso solo describe la vía «safe harbor» de hoy, sin decir que la causó.",
+    "La tabla 1 de Golle (2006) se leyó con los encabezados de columna revueltos en la extracción del PDF; el caso usa solo el 63 % del resumen, que no depende de esa tabla.",
+    "Sweeney (2000) da 53 % en el resumen y 58.4 % en el cuerpo para lugar, sexo y fecha de nacimiento. El caso no usa esa cifra en pantalla.",
+    "Barth-Jones (2012) atribuye parte de la facilidad del caso a información pública sobre el gobernador difundida por la prensa. Por respeto a la persona, el caso lo dice sin dar ningún detalle de esa información.",
+    "El encabezado del artículo de 1997 se redibujó como cita breve (© 1997 American Society of Law, Medicine & Ethics). Falta confirmar con el autor que basta con esa nota. No se pudo llegar a Wikimedia Commons para una foto de lugar con licencia abierta."
+  ],
+  "myths_to_avoid": [
+    "«Sin nombre, un dato es anónimo». Datos comunes que no identifican por separado (código postal, fecha de nacimiento, sexo) pueden identificar juntos.",
+    "«87 % de las personas fueron reidentificadas». El 87 % es una estimación con datos del censo de 1990 de cuántas personas son probablemente únicas con esos tres datos, no un conteo de personas reidentificadas; con el censo de 2000, Golle obtuvo 63 %.",
+    "«Ser único en la lista de votantes prueba quién es». La lista cubría poco más de la mitad de Cambridge (Barth-Jones, 2012); ser el único en ella no prueba ser el único en la ciudad.",
+    "«Quitar el detalle mata los datos». La generalización (año en vez de fecha, tres dígitos del código postal) baja mucho el riesgo y deja datos útiles para muchas preguntas; la crítica de Barth-Jones va justo en esa dirección.",
+    "«Este caso creó HIPAA». No se verificó esa causalidad; el caso no la afirma."
+  ],
+  "sources": [
+    "https://latanyasweeney.org/JLME.pdf",
+    "https://dataprivacylab.org/projects/identifiability/paper1.pdf",
+    "https://www.cs.ubc.ca/~laks/cpsc504/kanonymity.pdf",
+    "https://dataprivacylab.org/projects/kanonymity/index.html",
+    "https://crypto.stanford.edu/~pgolle/papers/census.html",
+    "https://crypto.stanford.edu/~pgolle/papers/census.pdf",
+    "https://fpf.org/wp-content/uploads/2025/05/DBJ_Weld_Re-Identification.pdf",
+    "https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/sweeney-gobernador-1997/cifras.csv",
+    "provenance": "Cifras publicadas por Sweeney (1997, 2000, 2002), Golle (2006) y Barth-Jones (2012), cada una con su fuente. padron_ilustrativo.csv y registros_ilustrativos.csv son ilustrativos (inventados por generar.py, semilla 66) y se avisan en pantalla.",
+    "license": "Hechos citados con su fuente; transcripción y datos ilustrativos CC0",
+    "sha256": "9fe3407d0cf9bb21a110016ee7c4573c7c6ac92a41d058a87a5c45f69eb3ad9b"
+  },
+  "story_bridge": "La taquería: Don Juan le pasa a un proveedor la lista de su club de cumpleaños sin nombres, pero con la colonia, el día del cumpleaños y si es hombre o mujer. En una colonia pocas personas cumplen el mismo día: cualquiera que conozca a los vecinos sabe quién es quién.",
+  "analogy_limits": "En la taquería, lo que se expone es un cumpleaños y lo que alguien pide; en Massachusetts eran expedientes médicos de unas 135,000 personas."
+}
