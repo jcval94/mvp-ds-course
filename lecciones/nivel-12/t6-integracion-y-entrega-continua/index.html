@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: tres casos reales sobre pipelines de integración continua, compuertas de pruebas y secretos, y despliegue continuo frente a canario, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee YAML de GitHub Actions explicado línea por línea y firma una decisión. Estilo arcade de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N12 · Integración y entrega continua, estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -184,6 +184,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
 .stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
 .stat::before{left:5px}.stat::after{right:5px}
 .stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+@media (max-width:420px){.stat small{font-size:10px;letter-spacing:0;padding:2px 6px;left:8px;max-width:calc(100% - 16px)}}
 .stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
 .stats{margin-top:22px}
 .od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
@@ -307,6 +308,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
 .caja{background:var(--tq-panel);color:var(--tq-crema);border-radius:6px;padding:10px;text-align:center;font-size:13px;border:2px solid var(--tq-pared)}
 .caja b{display:block;font-family:var(--pixel);font-size:10px;margin-bottom:6px}
+@media (max-width:420px){.caja{padding:8px 6px}.caja b{font-size:8px}}
 .caja.ok{border-color:var(--teal)}
 .caja.mal{border-color:var(--tq-salsa);background:#3a1820}
 .caja.aviso{border-color:var(--tq-comal)}
@@ -462,7 +464,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 10, sábado 20 de marzo de 2027"><span class="when clase">CLASE 10</span><span class="what"><b>Clase 10</b><span>Sáb 20 mar 2027</span></span><span class="min"></span></a><a href="#pipeline"><span class="when despues">DESPUÉS</span><span class="what"><b>Pipeline CI</b><span>Una noche en GitLab.com · 2017</span></span><span class="min" data-min="pipeline">~15 min</span></a><a href="#gate"><span class="when despues">DESPUÉS</span><span class="what"><b>Test/build gate y secrets</b><span>El script de Codecov · 2021</span></span><span class="min" data-min="gate">~15 min</span></a><a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Clase 18</b><span>Sáb 24 abr 2027</span></span><span class="min"></span></a><a href="#cd"><span class="when despues">DESPUÉS</span><span class="what"><b>CI frente a CD</b><span>Una regla del firewall · 2019</span></span><span class="min" data-min="cd">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 10, sábado 20 de marzo de 2027"><span class="when clase">CLASE 10</span><span class="what"><b>A/B: el botón, la carta y la paciencia</b><span>Sáb 20 mar 2027 · Cartas del fisco y Optimizely</span></span><span class="min">3 h</span></a><a href="#pipeline"><span class="when despues">DESPUÉS</span><span class="what"><b>Pipeline CI</b><span>Una noche en GitLab.com · 2017</span></span><span class="min" data-min="pipeline">~15 min</span></a><a href="#gate"><span class="when despues">DESPUÉS</span><span class="what"><b>Test/build gate y secrets</b><span>El script de Codecov · 2021</span></span><span class="min" data-min="gate">~15 min</span></a><a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Pronosticar la próxima ola</b><span>Sáb 24 abr 2027 · Influenza 2009 y Google Flu Trends</span></span><span class="min">3 h</span></a><a href="#cd"><span class="when despues">DESPUÉS</span><span class="what"><b>CI frente a CD</b><span>Una regla del firewall · 2019</span></span><span class="min" data-min="cd">~15 min</span></a></div>
       <p class="fine" id="nota-clases">Las dos primeras van después de la clase 10; la tercera, después de la clase 18. Tú guardas tu trabajo en GitHub y le encargas código a Codex; aquí ves qué revisa GitHub por ti cada vez que subes un cambio, y qué no. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -593,7 +595,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El respaldo de las ventas</h3>
       <p class="body">Paco programó que cada noche se copie la hoja de ventas a Drive. Nunca ha fallado, o eso cree: nunca ha recibido un aviso. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="pipeline" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pipeline" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -727,7 +729,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El token en la celda 2</h3>
       <p class="body">Paco escribió en la celda 2 de su notebook el token de la cuenta de Drive de la taquería, para subir el reporte. Ahora quiere compartir el notebook con Lupe. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="g2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="gate" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="gate" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -860,7 +862,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Precios nuevos en cinco sucursales</h3>
       <p class="body">Don Juan ya tiene cinco sucursales. Paco cambió el programa de cobro para los precios nuevos y las pruebas pasaron. Quiere activarlo en las cinco el viernes en la noche. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="cd" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="cd" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -877,7 +879,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";
