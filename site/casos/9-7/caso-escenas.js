@@ -124,9 +124,9 @@
           pie: 'Minutos promedio por tarea, de principio a fin. En 16 tareas faltó el tiempo de correcciones y se usó el promedio de su grupo, como hizo METR. La escala empieza en cero.' });
         ctx.calculadora();
         var friccion = ctx.el('div'), r2 = ctx.el('div');
-        ctx.reto({ id: 'reto_mas_tiempo', titulo: '★ RETO 1', dificultad: 1, tipo: 'numero', etiqueta: 'Tu respuesta (por ciento, sin el signo)',
-          pregunta: 'Con estos promedios, ¿cuántos por ciento más tiempo tomaron las tareas con IA permitida que las tareas sin IA? Redondea a entero.',
-          pista: 'Divide el promedio con IA entre el promedio sin IA, réstale 1 y multiplica por 100.',
+        ctx.reto({ id: 'reto_mas_tiempo', titulo: '★ RETO 1', dificultad: 1, tipo: 'numero', etiqueta: 'Tu respuesta (veces, con dos decimales)',
+          pregunta: 'Con estos promedios, una tarea con IA permitida tomó ¿cuántas veces el tiempo de una tarea sin IA? Escribe dos decimales (1.00 sería el mismo tiempo).',
+          pista: 'Divide el promedio con IA entre el promedio sin IA.',
           alResponder: function () { mostrar(); }, alSaltar: function () { mostrar(); } });
         cuerpo.appendChild(friccion); cuerpo.appendChild(r2);
         function mostrar() {
@@ -137,7 +137,7 @@
             { caja: 'Estimación previa promedio de cada grupo' }));
           friccion.appendChild(t);
           ctx.reto({ id: 'reto_que_mide_crudo', titulo: '★ RETO 2', dificultad: 1, tipo: 'opcion', dentro: r2,
-            pregunta: '¿Qué mide la diferencia que calculaste en el reto 1?',
+            pregunta: '¿Qué mide la razón que calculaste en el reto 1?',
             opciones: ['La IA y, además, que al grupo con IA le tocaron tareas más grandes', 'Solo la IA: el sorteo reparte las tareas y los grupos quedan iguales',
               'Solo el tamaño de las tareas: con IA o sin IA tardaron lo mismo', 'Lo que cada programador sintió que tardaba con IA en cada tarea'],
             pista: 'Compara las estimaciones de antes del sorteo en los dos grupos.',
@@ -175,9 +175,9 @@
         cuerpo.appendChild(r4); cuerpo.appendChild(nom); cuerpo.appendChild(graf); cuerpo.appendChild(fin);
         function segundo() {
           if (r4.childNodes.length) return;
-          ctx.reto({ id: 'reto_contra_estimacion', titulo: '★★ RETO 4', dificultad: 2, tipo: 'numero', dentro: r4, etiqueta: 'Tu respuesta (por ciento, sin el signo)',
-            pregunta: 'Haz la misma división para el grupo sin IA. Contra su propia estimación, ¿cuántos por ciento más tiempo tomaron las tareas con IA que las tareas sin IA? Redondea a entero.',
-            pista: 'Divide lo que te dio el grupo con IA entre lo que te dé el grupo sin IA, réstale 1 y multiplica por 100.',
+          ctx.reto({ id: 'reto_contra_estimacion', titulo: '★★ RETO 4', dificultad: 2, tipo: 'numero', dentro: r4, etiqueta: 'Tu respuesta (veces, con dos decimales)',
+            pregunta: 'Haz la misma división para el grupo sin IA. Contra su propia estimación, el grupo con IA tomó ¿cuántas veces lo que tomó el grupo sin IA? Escribe dos decimales.',
+            pista: 'Divide lo que te dio el grupo con IA entre lo que te dé el grupo sin IA.',
             alResponder: function () { nombrar(); }, alSaltar: function () { nombrar(); } });
         }
         function nombrar() {
@@ -279,7 +279,7 @@
       { id: 'creyeron', titulo: 'LO QUE DIJERON AL TERMINAR', render: function (ctx, cuerpo) {
         var d = ctx.datos;
         ctx.p('Al final del estudio, METR les preguntó a los programadores cuánto creían que la IA había cambiado el tiempo de sus tareas. Juntas, sus respuestas dan esto: <b>con IA, 20 % menos tiempo</b>.');
-        ctx.p('Pon junto a sus dos cifras la tuya: mueve el control hasta el resultado de tu reto 4.');
+        ctx.p('Pon junto a sus dos cifras la tuya: mueve el control hasta tu resultado del reto 4, en por ciento (por ejemplo, 1.30 veces el tiempo es 30 % más tiempo; 0.80 veces es 20 % menos).');
         var l = ctx.el('label', 'campo'), sp = ctx.el('span'); l.appendChild(sp);
         var r = document.createElement('input'); r.type = 'range'; r.min = -60; r.max = 60; r.step = 1; r.value = typeof d.mio === 'number' ? d.mio : 0;
         r.style.minHeight = '44px'; r.style.width = '100%'; l.appendChild(r); cuerpo.appendChild(l);
@@ -353,6 +353,7 @@
           ['POR QUE, SEGUN LOS AUTORES', 'Proponen varias causas que pudieron sumar: exceso de optimismo sobre la IA, programadores que conocían su proyecto de memoria, proyectos grandes y complejos, una IA poco confiable para ese trabajo y mucho contexto del proyecto que nunca está escrito.'],
           ['LO QUE NO DICE', 'Los autores no dicen que la IA no sirva, ni que el resultado valga para todo el software, para programadores con menos experiencia o para herramientas más nuevas. Escriben que es plausible o probable que la IA sea útil en muchos otros contextos.'],
           ['LO QUE PASO DESPUES', 'Desde agosto de 2025, METR repitió la medición con 57 programadores, 143 repositorios y más de 800 tareas. Salió −18 % de tiempo para los 10 que repitieron (intervalo de −38 % a +9 %) y −4 % para los 47 nuevos (de −15 % a +9 %). Pero METR los llama evidencia muy débil: cada vez más programadores no quisieron trabajar sin IA, entre 30 % y 50 % dijo haber dejado fuera tareas que no quería hacer sin ella, y el pago bajó a 50 dólares la hora. Los que más ganan con la IA pudieron quedar fuera de la medición. METR está rediseñando el experimento.'],
+          ['Y SI SE LO PREGUNTAS', 'En mayo de 2026, METR publicó una encuesta a 349 trabajadores técnicos: la respuesta mediana fue que la IA los hacía 3 veces más rápidos. METR advierte que eso es lo que reportan, no una medición, y que la velocidad que se siente probablemente exagera lo que de verdad se gana.'],
           ['MITOS', 'METR demostró que la IA vuelve lento a cualquier programador (16 expertos en sus propios proyectos, con herramientas de principios de 2025) · Si sientes que vas más rápido, vas más rápido (creían 20 % menos y anotaron 19 % más) · El estudio dice que la IA no sirve (los autores dicen lo contrario para otros contextos) · 19 % más tiempo es 19 % más lento (con 1.19 veces el tiempo se terminan cerca de 16 % menos tareas por hora; cuenta nuestra) · El seguimiento de 2026 ya probó que ahora acelera (METR lo llama evidencia muy débil)']]);
         ctx.h3('TODAS LAS CIFRAS EN UNA LINEA');
         var mio = miNumero(ctx), reloj = ctx.controles('mi_reloj'), r0 = reloj.length ? reloj[reloj.length - 1] : null;
@@ -435,6 +436,7 @@
           ['https://arxiv.org/abs/2507.09089', 'Becker, Rush, Barnes y Rein (2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. arXiv:2507.09089 (CC BY 4.0).'],
           ['https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/', 'METR (10 de julio de 2025): publicación del estudio.'],
           ['https://metr.org/blog/2026-02-24-uplift-update/', 'METR (24 de febrero de 2026): el segundo estudio y el intervalo de confianza del primero.'],
+          ['https://metr.org/blog/2026-05-11-ai-usage-survey/', 'METR (11 de mayo de 2026): encuesta de lo que reportan 349 trabajadores técnicos (no es una medición).'],
           ['https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs', 'METR: la tabla de las 246 tareas y la regresión del estudio (sin licencia declarada).'],
           ['https://cmustatistics.github.io/data-repository/technology/metr-ai.html', 'Universidad Carnegie Mellon: descripción de las columnas de la tabla.'],
           ['https://github.com/jcval94/mvp-ds-course/tree/main/casos/data/metr-desarrolladores-ia-2025', 'Las cifras del caso con su fuente y el cálculo de los promedios por grupo.']

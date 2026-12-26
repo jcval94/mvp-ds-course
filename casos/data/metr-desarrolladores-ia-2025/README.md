@@ -8,7 +8,7 @@
 
 | Archivo | Contenido | Licencia |
 | --- | --- | --- |
-| `cifras.csv` | 35 cifras con fuente por renglón: el diseño del estudio, lo que esperaban y lo que creyeron, lo que se midió con su intervalo, el seguimiento de 2026 y los promedios por grupo que usa el caso | CC0 1.0 (compilación de cifras; las publicadas son de sus autores, citados en cada renglón) |
+| `cifras.csv` | 37 cifras con fuente por renglón: el diseño del estudio, lo que esperaban y lo que creyeron, lo que se midió con su intervalo, el seguimiento de 2026 y los promedios por grupo que usa el caso | CC0 1.0 (compilación de cifras; las publicadas son de sus autores, citados en cada renglón) |
 | `calcular.py` | Recalcula los promedios del caso y la regresión de METR (0.188) desde `data_complete.csv`, sin dependencias | CC0 1.0 |
 
 ## Fuentes
@@ -20,6 +20,8 @@
   <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/>.
 - METR (24 de febrero de 2026). Actualización con el segundo estudio y el intervalo de confianza del primero:
   <https://metr.org/blog/2026-02-24-uplift-update/>.
+- METR (11 de mayo de 2026). Encuesta sobre el impacto de la IA que reportan los propios trabajadores técnicos (no es una
+  medición): <https://metr.org/blog/2026-05-11-ai-usage-survey/>.
 - Tabla y regresión de METR: <https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs> (`data_complete.csv`,
   SHA-256 `1493fc46dc379b15d2c39273fa7a7ee98767ff0d90dea113f300d7338f165746`, descargada el 26 de diciembre de 2026;
   `regression.py`). La copia de la Universidad Carnegie Mellon describe las mismas columnas:
