@@ -299,7 +299,7 @@
       <g class="capa" data-f="1">${R(-20, 66, 200, 24, T("piedra"))}${R(30, 52, 70, 8, T("crema"))}${R(32, 60, 4, 8, T("gris"))}${R(94, 60, 4, 8, T("gris"))}${R(34, 48, 14, 5, T("piel"))}
         ${R(110, 14, 44, 40, T("negro"))}${R(112, 16, 40, 36, T("panel"))}
         <text class="an" x="132" y="23" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="2.6" fill="${T("crema")}">2001</text>
-        <rect class="be" x="118" y="48" width="10" height="0" fill="${T("comal")}"/><rect class="bo" x="136" y="48" width="10" height="0" fill="var(--lime)"/>
+        <rect class="be" x="118" y="48" width="10" height="0" fill="${T("comal")}"/><rect class="bo" x="136" y="48" width="10" height="0" fill="${T("crema")}"/>
         ${txt(123, 51.5, "E", T("negro"), 2.2, 'text-anchor="middle"')}${txt(141, 51.5, "O", T("negro"), 2.2, 'text-anchor="middle"')}
         <g class="sujeto">${persona(pre + "-p", pal.med)}</g></g>
       ${etiqueta(4, 80, fin ? "2001 A 2011" : "EUROSCORE", 48)}`;

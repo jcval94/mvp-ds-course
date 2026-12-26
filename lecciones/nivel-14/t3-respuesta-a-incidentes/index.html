@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: cuatro casos reales sobre triage de alertas, medición del impacto, postmortems sin culpa y rollback, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee código explicado línea por línea y firma una decisión. Estilo arcade de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N12 · Integración y entrega continua, estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -296,7 +296,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
 .rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
 .rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
-.rejilla i.ok{background:var(--teal)}
+.rejilla i.ok{background:var(--tq-crema)}
 .rejilla i.mal{background:var(--tq-salsa)}
 .rejilla i.aviso{background:var(--tq-comal)}
 .rejilla i.off{background:var(--tq-pared);opacity:.5}
@@ -375,7 +375,7 @@ pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visibl
 .cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
 .cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
 .cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
-.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.ok{background:var(--tq-crema);box-shadow:inset -3px -3px 0 #0000002e}
 .cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
 .cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
 .cx.gris{background:var(--tq-vacio);color:#cfd8e0}
@@ -383,12 +383,12 @@ pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visibl
 .cx.chica{width:16px;height:16px;font-size:7px}
 .bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
 .bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
-.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx i.ok{background:var(--tq-crema)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
 .bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
 .sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
-.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.sello.ok{color:var(--tq-crema)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
 .rc-msg{margin-top:8px;font-size:15px;font-weight:700}
-.rc-msg.ok{color:var(--lime)}
+.rc-msg.ok{color:var(--tq-crema)}
 .rc-msg.mal{color:var(--tq-salsa-clara)}
 .rc-msg.warn{color:var(--tq-comal-claro)}
 .rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
@@ -446,7 +446,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Clase 17</b><span>Vie 23 abr 2027</span></span><span class="min"></span></a><a href="#triage"><span class="when despues">DESPUÉS</span><span class="what"><b>Triage</b><span>Una tarde en Akron · 2003</span></span><span class="min" data-min="triage">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#impacto"><span class="when despues">DESPUÉS</span><span class="what"><b>Impacto</b><span>El portal de disputas · 2017</span></span><span class="min" data-min="impacto">~15 min</span></a><a href="#postmortem"><span class="when despues">DESPUÉS</span><span class="what"><b>Postmortem</b><span>Un comando en Virginia · 2017</span></span><span class="min" data-min="postmortem">~15 min</span></a><a href="#rollback"><span class="when libre">LIBRE</span><span class="what"><b>Rollback operativo</b><span>Una actualización en abril · 2025</span></span><span class="min" data-min="rollback">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Encontrar lo raro</b><span>Vie 23 abr 2027 · Tesco y Madoff</span></span><span class="min">3 h</span></a><a href="#triage"><span class="when despues">DESPUÉS</span><span class="what"><b>Triage</b><span>Una tarde en Akron · 2003</span></span><span class="min" data-min="triage">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Firmo esta decisión</b><span>Sáb 8 may 2027 · El bombardero y el 737 MAX</span></span><span class="min">3 h</span></a><a href="#impacto"><span class="when despues">DESPUÉS</span><span class="what"><b>Impacto</b><span>El portal de disputas · 2017</span></span><span class="min" data-min="impacto">~15 min</span></a><a href="#postmortem"><span class="when despues">DESPUÉS</span><span class="what"><b>Postmortem</b><span>Un comando en Virginia · 2017</span></span><span class="min" data-min="postmortem">~15 min</span></a><a href="#rollback"><span class="when libre">LIBRE</span><span class="what"><b>Rollback operativo</b><span>Una actualización en abril · 2025</span></span><span class="min" data-min="rollback">~15 min</span></a></div>
       <p class="fine" id="nota-clases">La primera va después de la clase 17; la segunda y la tercera, después de la clase 22; la cuarta es práctica libre, cuando quieras. Cuando algo de tu proyecto falle (un tablero, un modelo, un pipeline que armaste con Codex), esto es lo que haces en la primera hora y en la semana siguiente. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -489,7 +489,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
           <button type="button" data-tc="0" aria-pressed="true">Por lo que dice el monitor</button>
           <button type="button" data-tc="1" aria-pressed="false">Preguntar y tomar signos a mano</button>
         </div>
-        <div class="rejilla" id="t-sala" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="img" aria-label="12 pacientes: verdes estables, rojos urgentes, grises sin revisar"></div>
+        <div class="rejilla" id="t-sala" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="img" aria-label="12 pacientes: color crema los estables, rojos los urgentes, naranja el que el monitor marca"></div>
         <div class="stats">
           <div class="stat"><small>Urgentes que ves</small><span class="big" id="t-urg">—</span></div>
           <div class="stat"><small>Dato más reciente</small><span class="big" id="t-hace">—</span></div>
@@ -575,7 +575,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Cero errores en la terminal</h3>
       <p class="body">La terminal de cobro de la taquería dice «0 errores hoy». Pero tres clientes distintos le dicen a Paco que les cobró dos veces. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="t2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="triage" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="triage" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -699,7 +699,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La libreta de pedidos</h3>
       <p class="body">Lupe dejó olvidada en un taxi la libreta de pedidos a domicilio de octubre. Tenía nombres y teléfonos. Paco quiere avisar solo a los clientes de la última página, «que es la que estaba abierta». ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="i2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="impacto" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="impacto" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -823,7 +823,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El pedido de 400 tortillas</h3>
       <p class="body">Paco capturó en la app del proveedor 400 kilos de tortillas en lugar de 40. La app lo aceptó sin preguntar. Don Juan quiere escribir qué pasó. ¿Qué acción le recomiendas?</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="postmortem" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="postmortem" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -958,7 +958,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La salsa nueva</h3>
       <p class="body">Paco estrenó una salsa. En la probadita del sábado gustó, pero el domingo a mediodía ya van varios clientes que devuelven los tacos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="rollback" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rollback" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -975,7 +975,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";
@@ -1161,7 +1161,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   function matriz(mostrar) {
     const svg = $("#t-matriz"); svg.replaceChildren();
     sv("rect", { x: 0, y: 0, width: 360, height: 200, fill: css("--tq-noche"), rx: 6 }, svg);
-    const col = ["--teal", "--tq-comal", "--tq-salsa"];
+    const col = ["--tq-anil-gris", "--tq-comal", "--tq-salsa"];
     for (let u = 0; u < 3; u++) for (let im = 0; im < 3; im++) {
       const sev = u + im >= 4 ? 2 : u + im >= 3 ? 1 : 0;
       sv("rect", { x: 70 + u * 92, y: 14 + (2 - im) * 52, width: 88, height: 48, fill: css(col[sev]), opacity: 0.35, rx: 3 }, svg);
@@ -1204,7 +1204,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const X = (t) => 30 + (t - 1) * 10.6, Y = (v) => 150 - v / 30000 * 135;
     let top = "", bot = "";
     for (let t = 1; t <= d; t++) { const [lo, , hi] = est(t); top += `${X(t)},${Y(hi)} `; bot = `${X(t)},${Y(lo)} ` + bot; }
-    if (ic) sv("polygon", { points: top + bot, fill: css("--teal"), opacity: 0.45 }, svg);
+    if (ic) sv("polygon", { points: top + bot, fill: css("--tq-anil"), opacity: 0.45 }, svg);
     let pts = ""; for (let t = 1; t <= d; t++) pts += `${X(t)},${Y(ic ? est(t)[1] : est(corte.filter((c) => c <= t).pop())[1])} `;
     sv("polyline", { points: pts, fill: "none", stroke: css("--tq-comal-claro"), "stroke-width": 2.5 }, svg);
     if (d === 30) { sv("line", { x1: 30, x2: 340, y1: Y(REAL), y2: Y(REAL), stroke: css("--tq-crema"), "stroke-dasharray": "4 4" }, svg); txt(svg, 300, Y(REAL) - 6, "total real", { fill: css("--tq-crema"), "font-size": 10 }); }
