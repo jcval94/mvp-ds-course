@@ -6,14 +6,14 @@
 <title>Nivel 3 · Incertidumbre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Incertidumbre, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -267,7 +267,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .veredicto{margin-top:10px;font-size:15px;color:#dfe7ee}
 .veredicto:empty{display:none}
 /* ===== propios de Incertidumbre ===== */
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .tbl.datos td,.tbl.datos th{padding:6px 4px}
 .tbl tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .tbl tr.aqui td{background:var(--teal-soft)}
@@ -331,7 +331,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el mar</b><span>Sáb 6 mar · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el fondo del mar</b><span>Sáb 6 mar · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
         <a href="#error-estandar"><span class="when despues">DESPUÉS</span><span class="what"><b>Error estándar</b><span>La malta de Guinness · 1904</span></span><span class="min" data-min="error-estandar">~12 min</span></a>
         <a href="#intervalo"><span class="when despues">DESPUÉS</span><span class="what"><b>Intervalo de confianza</b><span>La noche del conteo rápido · 2006</span></span><span class="min" data-min="intervalo">~15 min</span></a>
         <a href="#bootstrap"><span class="when despues">DESPUÉS</span><span class="what"><b>Bootstrap</b><span>El parche nuevo · 8 voluntarios</span></span><span class="min" data-min="bootstrap">~15 min</span></a>
@@ -478,7 +478,7 @@ for n in [1, 4, 12]:
       <h3>¿Cuántas órdenes pesar?</h3>
       <p class="body">Don Juan pesa 4 órdenes de suadero cada día para revisar que pesen 100 g. El promedio de las 4 se mueve unos ±6 g de un día a otro y quiere bajar ese margen a ±3 g. ¿Cuántas órdenes debe pesar Paco cada día?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="error-estandar" disabled>Terminar · +10 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="error-estandar" data-bits="10" disabled>Terminar · +10 bits</button></div>
     </div>
   </article>
 
@@ -618,7 +618,7 @@ print(round(100 * (p - 1.96 * ee), 1), round(100 * (p + 1.96 * ee), 1))   <span 
       <h3>¿Verde o roja?</h3>
       <p class="body">Paco preguntó a 100 clientes al azar qué salsa prefieren. Verde: 52 % ± 10 puntos. Roja: 48 % ± 10 puntos. Don Juan quiere quitar la roja. ¿Qué le dices?</p>
       <div class="mc" data-mc="ic2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="intervalo" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="intervalo" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -763,7 +763,7 @@ print(np.percentile(med, [2.5, 97.5]))          <span class="c"># el 95 % centra
       <h3>«En 35 minutos o es gratis»</h3>
       <p class="body">Don Juan anotó cuánto tardaron 12 entregas a domicilio: la mediana fue de 31 minutos. Quiere prometer «en 35 minutos o es gratis» y le pide a Paco que le diga qué tan firme es ese 31. ¿Qué hace Paco?</p>
       <div class="mc" data-mc="b2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="bootstrap" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="bootstrap" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -780,7 +780,7 @@ print(np.percentile(med, [2.5, 97.5]))          <span class="c"># el 95 % centra
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";

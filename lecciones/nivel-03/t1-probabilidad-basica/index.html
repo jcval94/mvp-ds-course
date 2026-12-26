@@ -6,14 +6,14 @@
 <title>Nivel 3 · Probabilidad básica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Probabilidad básica, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -464,7 +464,7 @@ print(len(evento), len(evento) / len(tiradas))    <span class="c"># 11  0.305…
       <h3>¿Cuántos pedidos traen suadero?</h3>
       <p class="body">Don Juan quiere saber qué tan seguido un pedido trae al menos una orden de suadero. Paco abre la tabla de pedidos del sábado. ¿Qué hace primero?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="evento" disabled>Terminar · +10 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="evento" data-bits="10" disabled>Terminar · +10 bits</button></div>
     </div>
   </article>
 
@@ -597,7 +597,7 @@ print(len(evento), len(evento) / len(tiradas))    <span class="c"># 11  0.305…
       <h3>Un taco gratis en el ticket</h3>
       <p class="body">En Tacos Don Juan, 1 de cada 10 tickets trae un taco gratis. Una familia junta 5 tickets. Paco dice: «5 × 10 % = 50 % de que al menos uno traiga premio». ¿Qué le contestas?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="complemento" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="complemento" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -721,7 +721,7 @@ print((dias.lluvia &amp; dias.paraguas).mean())           <span class="c"># lo q
       <h3>¿Cuántos combos preparar?</h3>
       <p class="body">Paco calcula: «El 30 % de los clientes pide refresco y el 40 % pide salsa verde. Entonces el 12 % pide las dos cosas». ¿Qué le dices?</p>
       <div class="mc" data-mc="i2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="independencia" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="independencia" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -843,7 +843,7 @@ print((dias.lluvia &amp; dias.paraguas).mean())           <span class="c"># lo q
       <h3>La alarma de fraude</h3>
       <p class="body">La app de pedidos marca «posible fraude» en el 2 % de los pedidos. De cada 1,000 pedidos, 5 son fraude; la alarma atrapa a casi todos, pero también marca pedidos buenos. Don Juan quiere cancelar todo lo marcado. ¿Qué le preguntas primero?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="condicional" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="condicional" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -860,7 +860,7 @@ print((dias.lluvia &amp; dias.paraguas).mean())           <span class="c"># lo q
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";
