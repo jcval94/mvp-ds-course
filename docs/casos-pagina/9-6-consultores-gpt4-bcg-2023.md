@@ -71,7 +71,8 @@ escribe la clave de un reto ni los porcentajes que el alumno calcula.
 
 **Diferencia con el otro caso de la clase:** 12.7 (Avianca, `verificar`) comprueba cita por cita contra el registro
 judicial. Aquí no se verifican citas: se decide qué delegar según el lado de la frontera en que cae cada tarea, se
-prueba una tarea con respuesta conocida y el error del plan es de qué mide una cifra, no una fuente inventada.
+prueba una tarea con respuesta conocida y el error del plan es de otra clase que el de 12.7 (el detalle vive en el
+documento privado del backend).
 
 ## 3. Intro (5 escenas, ~1 min)
 

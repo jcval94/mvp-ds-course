@@ -28,12 +28,12 @@ rúbricas.
 - **Herramienta (se usa antes de nombrarse):** buscar cada cita en el registro oficial y comparar los cuatro datos. Al
   final de la sección `registro`, después de los retos 3 y 4, se nombra: **verificar contra la fuente primaria**, la
   **verificación independiente** (una copia o la palabra de quien hizo la cita no cuentan) y **abstenerse** de usar lo que
-  no se confirma. En el asistente aparece su límite: que una referencia lleve a *algo* no es encontrar la cita.
+  no se confirma. En la sección del asistente se vuelve a usar, ahora para revisar un informe ya hecho.
 - **Relación con los otros casos:** S20 (misma clase) clasifica tareas dentro y fuera de la frontera de la IA y decide qué
   delegar; 12.7 no clasifica tareas: verifica, cita por cita, lo que la IA ya entregó. 6.11 (clase 13, también
   `verificar`) concilia dos registros línea por línea con una llave; 12.7 no empareja dos registros: va a la fuente
   primaria, compara varios campos y pregunta quién verifica (independencia). Su error plantado tampoco se repite: en 6.11
-  un anti-join no ve una llave repetida; aquí, un «verificado» que solo comprobó que la referencia existe.
+  un anti-join no ve una llave repetida; aquí es de otra clase (el detalle vive en el documento privado del backend).
 
 ### Indicadores (`docs/GUIA_CASOS.md`, propuesta)
 
@@ -125,8 +125,8 @@ tiempo, con viñetas y sin una sola duda (la opción con humor).
 
 **Prueba de que los retos no se regalan:** la mesa muestra lo que hay en el registro y guarda los veredictos que marca el
 alumno, pero no los cuenta; la tabla del escrito no marca nada. El error del asistente no se anuncia: su informe dice
-VERIFICADA en las once, contar citas y abrir todas las referencias le dan la razón y la revisión a mano de Kaiser Steel
-coincide; solo comparar cita por cita lo contradice.
+VERIFICADA en las once y su método no dice qué comparó. Qué comprobaciones de la mesa lo confirman y cuáles lo
+contradicen vive en el documento privado del backend.
 
 ### Prueba de no repetición con la intro
 

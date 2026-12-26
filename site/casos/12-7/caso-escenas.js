@@ -174,7 +174,7 @@
           var pz = ctx.el('div', 'pieza borrador'); pz.appendChild(ctx.el('b', null, 'INFORME DEL ASISTENTE: CITAS DE LA COPIA'));
           pz.appendChild(ctx.el('span', 'sello-mini', 'BORRADOR'));
           pz.appendChild(ctx.tabla(['#', 'Cita como la trae la copia', 'Resultado'], cop.map(function (c) { return [String(c.n), citaTexto(c), 'VERIFICADA']; }), { caja: 'Informe del asistente' }));
-          pz.appendChild(ctx.el('p', null, 'Método: abrí en el registro la referencia de cada cita. Las ' + cop.length + ' llevan a una resolución publicada. Conclusión: ninguna cita de la copia es inventada.'));
+          pz.appendChild(ctx.el('p', null, 'Método: busqué en el registro oficial cada una de las ' + cop.length + ' citas de la copia y las ' + cop.length + ' aparecen ahí. Conclusión: ninguna cita de la copia es inventada.'));
           resto.appendChild(pz);
           resto.appendChild(ctx.el('h3', null, 'TU MESA DE VERIFICACION'));
           var f = ctx.el('div', 'acciones'); resto.appendChild(f);
@@ -205,7 +205,7 @@
               'Revisó las de la Corte Suprema y se saltó las de otros tribunales',
               'No tiene ningún error: las once referencias llevan a una resolución',
               'Ninguno: lo entregó a tiempo, con viñetas y sin una sola duda'],
-            pista: 'Lee el método del informe. ¿Qué datos de cada cita comparó con lo que encontró?',
+            pista: 'El informe no dice qué comparó. Prueba las revisiones de tu mesa: ¿cuál da «las once» como el asistente, y cuál no?',
             alResponder: function () { verif.hidden = false; }, alSaltar: function () { verif.hidden = false; } });
           verif.hidden = !ctx.S.retos.reto_error_informe && !(ctx.S.datos._luego || {}).reto_error_informe && !ctx.S.respuestas.verificacion;
           resto.appendChild(verif);
@@ -251,7 +251,7 @@
         cuerpo.appendChild(ctx.lista([
           'El expediente es Mata v. Avianca, Inc. (1:22-cv-01461, Distrito Sur de Nueva York), del juez P. Kevin Castel. El 11 y el 12 de abril de 2023 ordenó entregar copia de ' + CI.ordenadas + ' resoluciones citadas; el 25 de abril llegaron copias o extractos de todas menos Zicherman.',
           '4 de mayo de 2023: el juez escribió «The Court is presented with an unprecedented circumstance» («El tribunal enfrenta una circunstancia sin precedentes») y «Six of the submitted cases appear to be bogus judicial decisions with bogus quotes and bogus internal citations» («Seis de los casos presentados parecen resoluciones judiciales falsas, con citas falsas y referencias internas falsas»).',
-          'La secretaría del Undécimo Circuito confirmó que nunca tuvo un caso con una parte llamada Varghese. El número de expediente que traía la copia, 18-13694, es de otro caso: George Cornea v. U.S. Attorney General.',
+          'La secretaría del Undécimo Circuito confirmó que desde 2010, cuando empezó su sistema electrónico de expedientes, no había tenido ningún caso con una parte llamada Varghese. El número de expediente que traía la copia, 18-13694, es de otro caso: George Cornea v. U.S. Attorney General.',
           'Varghese, Shaboon, Petersen, Martinez, Durden y Miller no existían. Sus copias tampoco eran reales: venían de la misma fuente que las citas.']));
         ctx.barras({ categorias: ['Citas del escrito', 'Citas de la copia'], max: 12, decimales: 0,
           series: [{ nombre: 'Coinciden en los cuatro datos', valores: [eSi, cSi], color: 'var(--tq-anil)' },

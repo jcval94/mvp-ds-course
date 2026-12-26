@@ -19,7 +19,9 @@ primero como documento de trabajo de Harvard Business School y después en *Orga
 - La misma investigación, publicada: *Organization Science* 37(2): 403-423 (marzo-abril de 2026; en línea el 11 de marzo
   de 2026), doi:10.1287/orsc.2025.21838: <https://pubsonline.informs.org/doi/fpi/10.1287/orsc.2025.21838>; texto:
   <https://pubsonline.informs.org/doi/pdf/10.1287/orsc.2025.21838?download=true>. Las secciones citadas son las de esa
-  versión.
+  versión. Es de acceso abierto con licencia Creative Commons Attribution 4.0 (lo dice el propio PDF). El documento de
+  trabajo de 2023, en cambio, dice «It may not be reproduced without permission of the copyright holder»: por eso de él
+  solo se citan cifras y fragmentos breves, y la portada del caso redibuja solo la escuela, el número y los autores.
 - Resumen de divulgación de la propia escuela (para contrastar redondeos): Harvard Business School Working Knowledge,
   22 de noviembre de 2023, <https://www.library.hbs.edu/working-knowledge/humans-vs-machines-untangling-the-tasks-ai-can-and-cant-handle>.
 

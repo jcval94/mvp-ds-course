@@ -112,7 +112,7 @@
       { id: 'marcas', titulo: 'LA TAREA DE LAS MARCAS', render: function (ctx, cuerpo) {
         ctx.p('Se abre el segundo marcador. En la tarea de las marcas no se contaban tareas: se revisaba si la marca recomendada era la correcta. De cada 100 consultores, cuántos acertaron en cada grupo:');
         ctx.barras({ categorias: ['Sin asistente', 'Con el asistente', 'Con el asistente y la capacitación'],
-          series: [{ nombre: 'Acertaron', color: 'var(--anil)', valores: [84.5, 70.6, 60] }], decimales: 1,
+          series: [{ nombre: 'Acertaron', color: 'var(--tq-anil)', valores: [84.5, 70.6, 60] }], decimales: 1,
           pie: 'Respuestas correctas de cada 100 en la tarea de las marcas, por grupo (Dell\'Acqua y otros, 2023 y 2026). La escala empieza en cero.' });
         ctx.calculadora();
         var pieza = ctx.el('div'), r3 = ctx.el('div'), friccion = ctx.el('div');
@@ -221,7 +221,7 @@
         function nombrar() {
           if (nom.childNodes.length) return;
           ctx.nombre(['Lo que acabas de comprobar tiene nombre. Los investigadores lo llamaron <b>frontera tecnológica irregular</b> (en inglés, <i>jagged technological frontier</i>): la IA hace bien un conjunto de tareas que crece, pero no parejo. Tareas que parecen igual de difíciles pueden quedar <b>dentro de la frontera</b>, donde el asistente ayuda, o <b>fuera de la frontera</b>, donde empeora el trabajo aunque se vea mejor.',
-            'La tarea de las marcas quedó fuera: para acertar había que leer las cifras con detalles sutiles, pero claros, de las entrevistas, y un asistente con solo la hoja y las instrucciones llegaba a otra conclusión. Dónde queda la frontera no es evidente para quien trabaja, y se mueve con cada modelo nuevo.',
+            'La tarea de las marcas quedó fuera: para acertar había que leer las cifras con detalles sutiles, pero claros, de las entrevistas, y un asistente que recibía las instrucciones, la hoja y las entrevistas llegaba a otra conclusión. Dónde queda la frontera no es evidente para quien trabaja, y se mueve con cada modelo nuevo.',
             'Por eso sirve lo que hiciste con la cafetería: probar al asistente con un <b>caso dorado</b>, una tarea cuya respuesta ya conoces, antes de delegarle tareas de esa forma. El resultado de la prueba es lo que cambia la decisión de delegar, tarea por tarea, y no una regla pareja.'], null, nom);
           ctx.listo();
         }
@@ -319,7 +319,7 @@
         ctx.verificado('LA PRUEBA DE 2023 · VERIFICADO', [
           ['EL ESTUDIO', 'Fabrizio Dell\'Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz-Assaf, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon y Karim R. Lakhani publicaron en septiembre de 2023 «Navigating the Jagged Technological Frontier» («Navegar la frontera tecnológica irregular»), documento de trabajo 24-013 de Harvard Business School. Revisado, salió en la revista Organization Science en 2026.'],
           ['LA FIRMA', 'La prueba se hizo con Boston Consulting Group: 758 consultores, cerca de 7 de cada 100 de sus consultores de nivel individual, asignados al azar a trabajar sin asistente, con GPT-4 o con GPT-4 y la capacitación.'],
-          ['POR QUE QUEDO FUERA', 'Los autores armaron la tarea de las marcas, y la probaron antes, para que quedara del lado malo: con solo la hoja y las instrucciones, un asistente llegaba a una conclusión equivocada. Acertar pedía leer las cifras junto con detalles de las entrevistas.'],
+          ['POR QUE QUEDO FUERA', 'Los autores armaron la tarea de las marcas, y la probaron antes, para que quedara del lado malo: aun con las instrucciones, la hoja y las entrevistas, un asistente llegaba a una conclusión equivocada. Acertar pedía leer las cifras junto con detalles de las entrevistas.'],
           ['LO QUE SE VEIA', 'Quienes calificaron qué tan bien armada estaba cada recomendación no sabían cuál era la correcta, y las hechas con asistente salieron mejor calificadas, también las equivocadas. En la versión de 2023, los autores anotan que a quienes les fue peor con el asistente tendían a adoptar su respuesta a ciegas y a cuestionarla menos.'],
           ['DOS FORMAS DE TRABAJAR', 'El documento de 2023 describe dos maneras de trabajar con el asistente que observaron: los «centauros», que reparten las tareas entre la persona y la IA según quién hace mejor cada una, y los «cíborgs», que mezclan su trabajo con la IA en cada paso.'],
           ['DOS VERSIONES', 'Entre el documento de 2023 y el artículo de 2026 cambiaron dos cifras: la mejora de calidad en la tarea del calzado pasó de «más de 40 %» a 32 % en promedio, y uno de los grupos de la tarea de las marcas, de 70 a 70.6 aciertos de cada 100. Las demás cifras que usaste son las mismas. También los estudios se verifican en su última versión.'],
