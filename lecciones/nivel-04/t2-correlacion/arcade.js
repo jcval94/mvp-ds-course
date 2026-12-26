@@ -190,7 +190,7 @@
       { saco: T("anil"), sacoLuz: T("vidrio"), sacoSom: T("anil-gris"), pant: T("cafe"), pantSom: T("cafe-oscuro"), pelo: T("oro") },
       { saco: T("comal"), sacoLuz: T("comal-claro"), sacoSom: T("naranja"), pant: T("traje"), pantSom: T("tinta"), pelo: T("negro") } ],
     bock: { saco: T("anil-gris"), sacoLuz: T("vidrio"), sacoSom: T("gris"), pant: T("traje"), pantSom: T("tinta"), pelo: T("crema-suave") },
-    cand: { saco: T("teal-pix"), sacoLuz: T("crema"), sacoSom: T("teal"), pant: T("gris"), pantSom: T("tinta"), pelo: T("cafe-oscuro") },
+    cand: { saco: T("vidrio"), sacoLuz: T("crema"), sacoSom: T("anil-gris"), pant: T("gris"), pantSom: T("tinta"), pelo: T("cafe-oscuro") },
     messerli: { saco: T("blanco"), sacoLuz: T("crema"), sacoSom: T("crema-suave"), pant: T("traje"), pantSom: T("tinta"), pelo: T("crema-suave"),
       extra: R(6, 10, 1, 6, T("gris")) + R(9, 10, 1, 6, T("gris")) + R(7, 15, 3, 2, T("anil-gris")) },
     oficial: { saco: T("traje"), sacoLuz: T("gris"), sacoSom: T("tinta"), pant: T("traje"), pantSom: T("tinta"), pelo: T("gris"),
@@ -256,8 +256,8 @@
   // 2 · Oficina, 2013: las boletas de calificaciones vuelan una por una al bote; el acertijo del pizarrón se borra.
   function entrevista(pre, modo) {
     const fin = modo === "despues";
-    const muro = pat(`${pre}-mu`, T("crema"), T("teal-pix"), 1);
-    let franjas = R(-20, -10, 200, 6, T("teal-pix")) + R(-20, -4, 200, 2, T("comal"));
+    const muro = pat(`${pre}-mu`, T("crema"), T("vidrio"), 1);
+    let franjas = R(-20, -10, 200, 6, T("vidrio")) + R(-20, -4, 200, 2, T("comal"));
     const pizarron = `${R(8, 12, 44, 30, T("blanco"))}${R(7, 11, 46, 1, T("gris"))}${R(7, 42, 46, 2, T("gris"))}<g class="acertijo">${txt(14, 24, "¿CUANTAS", T("anil"), 3.2)}${txt(14, 30, "PELOTAS", T("anil"), 3.2)}${txt(14, 36, "CABEN?", T("anil"), 3.2)}${txt(42, 32, "?", T("salsa"), 8)}</g>${R(0, 0, 6, 4, T("salsa"), 'class="borra" opacity="0"')}`;
     const escritorio = R(56, 58, 60, 3, T("madera-clara")) + R(56, 61, 60, 2, T("madera")) + R(60, 63, 3, 11, T("madera")) + R(108, 63, 3, 11, T("madera"));
     let pila = ""; for (let i = 0; i < 6; i++) pila += `<g class="hoja" data-i="${i}">${R(0, 0, 10, 2, T("papel"))}${R(0, 1, 10, 1, T("papel-sombra"))}</g>`;
@@ -309,7 +309,7 @@
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("morado"), T("tinta"), 4);
     const luz = pat(`${pre}-l1`, "", T("luz"), 4) + pat(`${pre}-l2`, "", T("luz"), 2);
-    let libros = ""; for (let i = 0; i < 14; i++) libros += R(6 + i * 3, 18 - (i % 3), 3, 10 + (i % 3), [T("salsa"), T("anil"), T("comal"), T("teal-pix"), T("rosa")][i % 5]);
+    let libros = ""; for (let i = 0; i < 14; i++) libros += R(6 + i * 3, 18 - (i % 3), 3, 10 + (i % 3), [T("salsa"), T("anil"), T("comal"), T("vidrio"), T("rosa")][i % 5]);
     for (let i = 0; i < 14; i++) libros += R(6 + i * 3, 34 - (i % 2), 3, 10 + (i % 2), [T("anil-gris"), T("oro"), T("ladrillo"), T("vidrio")][i % 4]);
     const repisa = R(4, 28, 46, 2, T("madera")) + R(4, 44, 46, 2, T("madera")) + libros;
     const tablero = `${R(96, 8, 56, 40, T("papel"))}${R(96, 8, 56, 1, T("blanco"))}${R(102, 12, 1, 32, T("gris"))}${R(102, 43, 46, 1, T("gris"))}<line class="recta" x1="104" y1="41" x2="146" y2="14" stroke="${T("salsa")}" stroke-width="1" opacity="0"/><g class="rr" opacity="0">${R(118, 10, 28, 7, T("comal"))}${txt(132, 15.2, "R=0.79", T("comal-texto"), 3.4, 'text-anchor="middle"')}</g>`;
@@ -359,7 +359,7 @@
 
   // 4 · Washington, 1 de diciembre de 1969: una mano saca cápsulas de arriba (las de diciembre) y el tablero se llena.
   const SACADAS = [["SEP 14", "001"], ["ABR 24", "002"], ["DIC 30", "003"], ["FEB 14", "004"], ["OCT 18", "005"], ["SEP 06", "006"], ["OCT 26", "007"], ["SEP 07", "008"], ["NOV 22", "009"], ["DIC 06", "010"]];
-  const HUES = ["anil", "vidrio", "teal-pix", "crema", "luz", "comal", "naranja", "salsa", "rosa", "morado-claro", "anil-gris", "salsa-clara"];
+  const HUES = ["anil", "vidrio", "vidrio", "crema", "luz", "comal", "naranja", "salsa", "rosa", "morado-claro", "anil-gris", "salsa-clara"];
   function sorteo(pre, modo) {
     const fin = modo === "despues";
     const telon = pat(`${pre}-te`, T("ladrillo"), T("rosa-oscuro"), 5);

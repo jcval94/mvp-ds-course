@@ -130,7 +130,101 @@
     if(mode==="retire") body=`<rect x="205" y="70" width="230" height="150" rx="16" fill="${pale}" stroke="${teal}"/><path d="M230 105H410M230 140H410M230 175H360" stroke="${teal}" stroke-width="6"/><path d="M170 55L470 250" stroke="${coral}" stroke-width="10"/>${text(175,285,finalState?"uso apagado; evidencia y obligaciones preservadas":"desactivar · archivar · comunicar · verificar")}`;
     return svg(kind,state.summary,body); };
 
+  const joinRowExplosion = (lesson,state,kind) => {
+    const step=Number(String(state.id).split("-").pop())||1;
+    const incident=step<=3?{day:"14",sales:"4,800",shifts:["apertura","cierre"],events:["partido","quincena"]}:step<=5?{day:"07",sales:"3,600",shifts:["completo"],events:["lluvia","partido"]}:{day:"08",sales:"3,900",shifts:["apertura","cierre"],events:["quincena"]};
+    const joined=[2,5,7].includes(step), corrected=step===3;
+    const left=[`2026-11-${incident.day} · $${incident.sales}`];
+    const shifts=incident.shifts.map(x=>`${incident.day} · ${x}`);
+    const events=incident.events.map(x=>`${incident.day} · ${x}`);
+    const pairs=joined?incident.shifts.flatMap(a=>incident.events.map(b=>[a,b])):[];
+    const columns=`<rect x="34" y="54" width="175" height="188" rx="10" fill="#fff" stroke="${teal}"/>${text(54,82,"cierres · 1 fila/noche")}${left.map((v,i)=>text(50,118+i*38,v)).join("")}<rect x="230" y="54" width="175" height="188" rx="10" fill="#fff" stroke="${gold}"/>${text(250,82,"turnos")}${shifts.map((v,i)=>text(248,118+i*38,v)).join("")}<rect x="426" y="54" width="175" height="188" rx="10" fill="#fff" stroke="${coral}"/>${text(446,82,"eventos")}${events.map((v,i)=>text(444,118+i*38,v)).join("")}`;
+    const numericSales=Number(incident.sales.replace(',',''));
+    const result=corrected?`${text(85,285,"Preagregar turnos y eventos → 1 fila por noche")}${text(85,325,"1 fila · 1 noche única · ventas $4,800","value-label")}`:joined?`${pairs.map((p,i)=>`<rect x="${72+(i%2)*255}" y="${258+Math.floor(i/2)*34}" width="235" height="27" rx="5" fill="${i%2?pale:'#f8d8cf'}"/>${text(82+(i%2)*255,277+Math.floor(i/2)*34,`${incident.day} · ${p[0]} × ${p[1]} · $${incident.sales}`)}`).join("")}${text(70,342,`${pairs.length} filas · 1 noche única · suma ingenua $${(numericSales*pairs.length).toLocaleString('en-US')}`,"value-label")}`:text(85,300,`Antes del JOIN: 1 cierre · ${shifts.length} turno(s) · ${events.length} evento(s)`);
+    return svg(kind,state.summary,columns+result);
+  };
+
+  const notebookPipelineContract = (lesson,state,kind) => {
+    const step=Number(String(state.id).split("-").pop())||1;
+    const nodes=step===1?[["celda 4",95,"usa global"],["ruta C:\\Paco",285,"local"],["TOKEN_DEMO",475,"código"]]:step===2?[["Run All",95,"inicia limpio"],["NameError",285,"estado oculto"],["FileNotFound",475,"ruta local"]]:step===3?[["config",75,"validar"],["input",205,"schema"],["transform",335,"pura"],["predict",465,"test"],["response",575,"contrato"]]:step===4?[["diff",95,"modular"],["tests",285,"3 verdes"],["contrato",475,"input requerido"]]:step===5?[["caso válido",95,"pasa"],["input vacío",285,"no probado"],["suite",475,"verde incompleto"]]:step===6?[["nuevo test",95,"input vacío"],["resultado",285,"falla"],["decisión",475,"rechazar diff"]]:step===7?[["request",95,"válido"],["log",285,"TOKEN_DEMO"],["riesgo",475,"secreto expuesto"]]:[["request",95,"válido"],["log",285,"request_id"],["secreto",475,"oculto"]];
+    const width=step===3?105:150;
+    const body=nodes.map(([name,x,note],i)=>`<rect x="${x-width/2}" y="100" width="${width}" height="95" rx="10" fill="${step===2&&i>0?'#f8d8cf':pale}" stroke="${step===2&&i>0?coral:teal}"/>${text(x,136,name,"node-label")}${text(x,170,note,"node-label")}`).join("");
+    const edges=step===3?`<path d="M128 147H152M258 147H282M388 147H412M518 147H542" stroke="${teal}" stroke-width="4"/>`:"";
+    const footer=step===1?"La sesión funciona por dependencias invisibles":step===2?"2 fallos al ejecutar desde cero":step===3?"Contrato explícito · 6 tests · 0 secretos en diff":step===4?"Código elegante; requisito aún no demostrado":step===5?"Tests verdes no cubren input inválido":step===6?"Criterio real falla: el diff se rechaza":step===7?"El servicio funciona, pero el log expone un secreto":"Mismo comportamiento; log seguro y trazable";
+    return svg(kind,state.summary,body+edges+text(95,278,footer,"value-label"));
+  };
+
+  const stagedFlow = (lesson,state,kind,labels,mode="flow") => {
+    const step=Number(String(state.id).split("-").pop())||1;
+    const active=Math.min(labels.length-1,step-1);
+    let body="";
+    if(mode==="table") body=labels.map((name,i)=>`<rect x="${45+i*(550/labels.length)}" y="85" width="${520/labels.length}" height="145" rx="8" fill="${i<=active?pale:'#fff'}" stroke="${i===active?coral:teal}"/>${text(55+i*(550/labels.length),120,name,"node-label")}${text(55+i*(550/labels.length),170,i<=active?"visible":"por verificar")}`).join("");
+    else if(mode==="gate") body=`<path d="M70 165H570" stroke="${teal}" stroke-width="5"/>${labels.map((name,i)=>`${circle(95+i*(450/Math.max(1,labels.length-1)),165,17,i<active?teal:i===active?coral:grid)}${text(65+i*(450/Math.max(1,labels.length-1)),215,name,"node-label")}`).join("")}<rect x="285" y="70" width="70" height="55" rx="8" fill="${step===3?teal:gold}"/>${text(302,102,step===3?"PASS":"GATE","node-label")}`;
+    else if(mode==="timeline") body=`<path d="M70 165H570" stroke="${teal}" stroke-width="5"/>${labels.map((name,i)=>`${circle(90+i*(470/Math.max(1,labels.length-1)),165,15,i<=active?teal:grid)}${text(55+i*(470/Math.max(1,labels.length-1)),215,name,"node-label")}`).join("")}<path d="M350 70V255" stroke="${coral}" stroke-width="4" stroke-dasharray="7 6"/>${text(360,88,"corte")}`;
+    else body=`<defs><marker id="flow-${lesson.id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="${teal}"/></marker></defs>${labels.map((name,i)=>`<rect x="${35+i*(570/labels.length)}" y="115" width="${520/labels.length}" height="85" rx="10" fill="${i<=active?pale:'#fff'}" stroke="${i===active?coral:teal}"/>${text(47+i*(570/labels.length),160,name,"node-label")}${i<labels.length-1?`<path d="M${35+(i+1)*(570/labels.length)-12} 157H${35+(i+1)*(570/labels.length)+2}" stroke="${teal}" stroke-width="3" marker-end="url(#flow-${lesson.id})"/>`:""}`).join("")}`;
+    return svg(kind,state.summary,body+text(65,292,`Estado ${step}: ${state.markers?.join(" · ")||state.summary}`));
+  };
+
+  const sqlVisual = (lesson,state,kind) => {
+    const modes={"grain-level-shift":"table","schema-key-map":"flow","query-operation-flow":"flow","groupby-grain-change":"table","join-survival-map":"table","join-cardinality-map":"flow","cte-count-lineage":"flow","window-partition-order":"table","sql-lag-cutoff":"timeline","abt-population-windows":"timeline","abt-builder":"flow","dedup-last-valid":"table","row-columnar-read":"table","api-pagination-flow":"flow","local-engine-choice":"flow","data-contract-gate":"gate","data-integrity-checks":"gate","dataset-lineage-map":"flow"};
+    const labels={"grain-level-shift":["noche","noche-persona","reconciliar"],"schema-key-map":["PK","FK","cardinalidad"],"query-operation-flow":["pregunta","operaciones","resultado"],"groupby-grain-change":["filas","grupos","denominador"],"join-survival-map":["matched","left-only","right-only"],"join-cardinality-map":["izquierda","pares","derecha"],"cte-count-lineage":["fuente","CTE","conteo","salida"],"window-partition-order":["partición","orden","rango"],"sql-lag-cutoff":["pasado","observación","futuro"],"abt-population-windows":["población","features","corte","target"],"abt-builder":["fuentes","agregar","unir","ABT"],"dedup-last-valid":["versiones","orden","vigente"],"row-columnar-read":["archivo","columnas","lectura"],"api-pagination-flow":["cursor","página","retry","fin"],"local-engine-choice":["entrada","SQL / Polars","salida"],"data-contract-gate":["schema","compatibilidad","consumidor"],"data-integrity-checks":["unicidad","rango","FK","resultado"],"dataset-lineage-map":["fuente","transformación","snapshot","hash"]};
+    return stagedFlow(lesson,state,kind,labels[kind],modes[kind]);
+  };
+
+  const productVisual = (lesson,state,kind) => {
+    const gateKinds=new Set(["code-contract-gate","service-health-check","ci-acceptance-gate"]), timelineKinds=new Set(["clean-run-replay","startup-log-flow"]), tableKinds=new Set(["test-scope-map","regression-case-matrix","fixture-schema-coverage","api-error-version-map"]);
+    const labels={"clean-run-replay":["entrada","entorno","comando","salida"],"project-boundary-map":["carga","validación","proceso","respuesta"],"function-boundary":["input","función","output"],"code-contract-gate":["request","schema","contrato"],"config-secret-boundary":["código","config","secreto"],"test-scope-map":["unit","frontera","integration"],"regression-case-matrix":["golden","regresión","failure"],"fixture-schema-coverage":["campos","nulos","bordes"],"api-contract-flow":["request","validate","process","response"],"api-error-version-map":["2xx","4xx","5xx","versión"],"service-health-check":["proceso","dependencia","health"],"dependency-lock-graph":["directa","transitiva","lock"],"container-lifecycle":["Dockerfile","image","container"],"runtime-artifact-map":["build","artifact","config","runtime"],"ci-job-flow":["commit","lint","tests","build"],"ci-acceptance-gate":["diff","criterio","tests","artifact"],"ci-cd-boundary":["CI","artifact","autorizar","CD"],"artifact-promotion":["artifact","prueba","producción"],"startup-log-flow":["startup","config","evento","ready"],"operable-handoff-map":["contrato","artifact","health","logs","rollback"]};
+    const mode=gateKinds.has(kind)?"gate":timelineKinds.has(kind)?"timeline":tableKinds.has(kind)?"table":"flow";
+    return stagedFlow(lesson,state,kind,labels[kind],mode);
+  };
+
+  const aiSystemVisual = (lesson,state,kind,mode="flow") => {
+    const labels = {
+      "model-harness-boundary":["usuario","harness","modelo","salida"],
+      "context-budget-window":["disponible","selección","compaction","recuperación"],
+      "system-component-map":["modelo","app","workflow","agente","sistema"],
+      "agent-workflow-map":["pasos fijos","observa","decide","actúa"],
+      "context-assembly-flow":["contexto","selección","ensamblaje","uso"],
+      "structured-output-schema":["salida","schema","validar","repair"],
+      "knowledge-corpus-map":["corpus","chunk","metadata","procedencia"],
+      "retrieval-evidence-loop":["buscar","evaluar","reformular","abstenerse"],
+      "tool-contract-card":["nombre","input","output","permiso"],
+      "tool-execution-loop":["args","ejecutar","resultado","retry"],
+      "skill-procedure-map":["instrucciones","scripts","validar","terminar"],
+      "progressive-disclosure-flow":["descubrir","activar","ejecutar"],
+      "agent-execution-loop":["objetivo","observar","decidir","actuar","parar"],
+      "loop-family-router":["tool","retrieval","verify","approval","recovery"],
+      "state-memory-map":["contexto","historial","estado","memoria"],
+      "stop-budget-gate":["turnos","costo","tiempo","tools","retries"],
+      "harness-architecture-map":["instrucciones","contexto","tools","loops","checks"],
+      "environment-capability-map":["files","terminal","python","sql","browser","git"],
+      "hooks-checkpoint-flow":["pre-hook","tool","post-hook","checkpoint","resume"],
+      "trace-reconstruction-timeline":["evento","tool call","output","check","decisión"],
+      "mcp-client-server-map":["cliente","servidor","tools","resources","permisos"],
+      "delegation-handoff-map":["supervisor","especialista","contexto","responsable"],
+      "multiagent-risk-map":["costo","duplicación","pérdida","control"],
+      "system-blueprint-map":["objetivo","harness","loop","verificar","traza"]
+    };
+    const gateKinds=new Set(["structured-output-schema","tool-contract-card","stop-budget-gate"]);
+    const tableKinds=new Set(["system-component-map","state-memory-map","multiagent-risk-map"]);
+    const timelineKinds=new Set(["trace-reconstruction-timeline","hooks-checkpoint-flow"]);
+    const chosenMode = mode==="auto" ? (gateKinds.has(kind)?"gate":tableKinds.has(kind)?"table":timelineKinds.has(kind)?"timeline":"flow") : mode;
+    return stagedFlow(lesson,state,kind,labels[kind],chosenMode);
+  };
+
   const R = {
+    "join-row-explosion": joinRowExplosion,
+    "notebook-pipeline-contract": notebookPipelineContract,
+    "grain-level-shift": sqlVisual, "schema-key-map": sqlVisual, "query-operation-flow": sqlVisual, "groupby-grain-change": sqlVisual,
+    "join-survival-map": sqlVisual, "join-cardinality-map": sqlVisual, "cte-count-lineage": sqlVisual, "window-partition-order": sqlVisual,
+    "sql-lag-cutoff": sqlVisual, "abt-population-windows": sqlVisual, "abt-builder": sqlVisual, "dedup-last-valid": sqlVisual,
+    "row-columnar-read": sqlVisual, "api-pagination-flow": sqlVisual, "local-engine-choice": sqlVisual, "data-contract-gate": sqlVisual,
+    "data-integrity-checks": sqlVisual, "dataset-lineage-map": sqlVisual,
+    "clean-run-replay": productVisual, "project-boundary-map": productVisual, "function-boundary": productVisual, "code-contract-gate": productVisual,
+    "config-secret-boundary": productVisual, "test-scope-map": productVisual, "regression-case-matrix": productVisual, "fixture-schema-coverage": productVisual,
+    "api-contract-flow": productVisual, "api-error-version-map": productVisual, "service-health-check": productVisual, "dependency-lock-graph": productVisual,
+    "container-lifecycle": productVisual, "runtime-artifact-map": productVisual, "ci-job-flow": productVisual, "ci-acceptance-gate": productVisual,
+    "ci-cd-boundary": productVisual, "artifact-promotion": productVisual, "startup-log-flow": productVisual, "operable-handoff-map": productVisual,
     "unit-set": (l,s,k)=>sets(l,s,k), "complement-partition": (l,s,k)=>sets(l,s,k,"complement"), "probability-matrix": matrix, "nested-denominator": (l,s,k)=>sets(l,s,k,"nested"),
     "bernoulli-strip": (l,s,k)=>trialStrip(l,s,k), "binomial-pmf": (l,s,k)=>lollipop(l,s,k), "normal-density": density, "poisson-timeline-pmf": timelinePmf,
     "sampling-dotplot": dotplot, "selection-frame-distributions": (l,s,k)=>smallMultiples(l,s,k,"shape"), "cumulative-mean-line": lineChart, "standard-error-by-n": intervals,
@@ -165,7 +259,19 @@
     "acceptance-gate": readinessVisual, "baseline-comparison": (l,s,k)=>readinessVisual(l,s,k,"baseline"), "rollback-decision": (l,s,k)=>readinessVisual(l,s,k,"rollback"), "human-approval-loop": (l,s,k)=>readinessVisual(l,s,k,"human"),
     "data-drift-distribution": monitoringVisual, "performance-drift-line": (l,s,k)=>monitoringVisual(l,s,k,"performance"), "calibration-drift-curve": (l,s,k)=>monitoringVisual(l,s,k,"calibration"), "alert-threshold-band": (l,s,k)=>monitoringVisual(l,s,k,"alert"),
     "incident-triage": incidentVisual, "impact-map": (l,s,k)=>incidentVisual(l,s,k,"impact"), "rollback-timeline": (l,s,k)=>incidentVisual(l,s,k,"rollback"), "postmortem-loop": (l,s,k)=>incidentVisual(l,s,k,"postmortem"),
-    "model-card": handoffVisual, "runbook-flow": (l,s,k)=>handoffVisual(l,s,k,"runbook"), "audit-log-chain": (l,s,k)=>handoffVisual(l,s,k,"log"), "retirement-archive": (l,s,k)=>handoffVisual(l,s,k,"retire")
+    "model-card": handoffVisual, "runbook-flow": (l,s,k)=>handoffVisual(l,s,k,"runbook"), "audit-log-chain": (l,s,k)=>handoffVisual(l,s,k,"log"), "retirement-archive": (l,s,k)=>handoffVisual(l,s,k,"retire"),
+    "model-harness-boundary": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "context-budget-window": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "system-component-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "agent-workflow-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "context-assembly-flow": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "structured-output-schema": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "knowledge-corpus-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "retrieval-evidence-loop": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "tool-contract-card": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "tool-execution-loop": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "skill-procedure-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "progressive-disclosure-flow": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "agent-execution-loop": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "loop-family-router": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "state-memory-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "stop-budget-gate": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "harness-architecture-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "environment-capability-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "hooks-checkpoint-flow": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "trace-reconstruction-timeline": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "mcp-client-server-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "delegation-handoff-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"),
+    "multiagent-risk-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto"), "system-blueprint-map": (l,s,k)=>aiSystemVisual(l,s,k,"auto")
   };
   window.DCF_RENDERERS = Object.freeze(R);
   window.DCF_RENDER = function (lesson, state) {
