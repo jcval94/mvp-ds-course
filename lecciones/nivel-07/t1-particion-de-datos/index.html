@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre partición de datos: entrenamiento y prueba, conjunto de validación y validación cruzada. Tres casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -343,7 +343,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 7 · Medir un modelo sin hacerte trampa</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 7 · Partición de datos</h1>
     <p class="lede">Tres casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
@@ -489,7 +489,7 @@ print(len(set(ids_tr) &amp; set(ids_te)))   <span class="c"># debe dar 0</span><
       <h3>El pronóstico de tacos al pastor</h3>
       <p class="body">En Tacos Don Juan, Paco entrenó un modelo con las ventas de enero para predecir cuántos tacos al pastor se venden cada día. Lo calificó con esos mismos días de enero y le salió 98 % de acierto. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="prueba" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="prueba" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -622,7 +622,7 @@ print(error(mejor, X_te, y_te))   <span class="c"># una sola vez, al final</span
       <h3>La salsa favorita de la clientela</h3>
       <p class="body">Don Juan probó 30 recetas de salsa. Para escoger, cada semana se las da a los mismos 5 clientes de siempre y se queda con la que mejor califican. Quiere anunciar «la favorita de la clientela». ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="v2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="validacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="validacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -758,7 +758,7 @@ print(cross_val_score(modelo, X, y, cv=5))   <span class="c"># mira el promedio 
       <h3>¿Quién pide postre?</h3>
       <p class="body">Don Juan tiene los datos de 120 clientes distintos de su app (edad, colonia, qué piden) y un modelo que predice quién pide postre. Son personas distintas, no días seguidos. Beto propone entrenar con 100 clientes y probar una sola vez con los otros 20. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="cruzada" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="cruzada" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -775,7 +775,7 @@ print(cross_val_score(modelo, X, y, cv=5))   <span class="c"># mira el promedio 
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
