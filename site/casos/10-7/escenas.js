@@ -154,7 +154,7 @@
     // montañas lejanas en un solo tono (una cumbre nevada)
     var mont = '';
     for (var i = 0; i < 260; i += 2) {
-      var x = -40 + i, h = Math.round(6 + 5 * Math.sin(i / 17) + 3 * Math.sin(i / 7));
+      var x = -40 + i, h = Math.max(1, Math.round(6 + 5 * Math.sin(i / 17) + 3 * Math.sin(i / 7)));
       if (x > 96 && x < 134) h += Math.round(18 - Math.abs(x - 115));
       mont += R(x, 40 - h, 2, h, 'var(--tq-morado-claro)', 'opacity=".55"');
       if (x > 108 && x < 122) mont += R(x, 40 - h, 2, 2, 'var(--tq-crema-suave)', 'opacity=".6"');
