@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "id": "markopolos-madoff-2001",
+  "title": "Markopolos y Madoff: la tabla de 87 meses (SEC, 2001)",
+  "decision_question": "Una oficina de la SEC recibe una tabla de 87 meses con los rendimientos de un fondo que dice comprar acciones grandes del mercado y cubrirlas con opciones. ¿Se abre una investigación o se cierra el expediente, y qué habría que comprobar antes de decidir?",
+  "naive_answer": "El fondo gana menos que el mercado en promedio y casi nunca pierde: parece un fondo prudente y bien cubierto. No hay nada raro que investigar.",
+  "ingenious_move": "Comparar la serie, mes a mes, contra su punto de referencia (el mercado del que dice tomar sus acciones): en los meses en que el mercado cae, una cartera de acciones cubierta con opciones pierde, aunque sea poco. Si el fondo gana en casi todos esos meses, sus números no pueden salir de su estrategia (detección de anomalías contra un benchmark). Lo raro no es un valor extremo, sino lo que falta: los meses malos. Y luego verificar con un tercero independiente que las operaciones existen.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "anomaly-detection",
+    "benchmark-comparison",
+    "time-series",
+    "plausibility-check",
+    "third-party-verification"
+  ],
+  "level_hint": 8,
+  "verified_claims": [
+    {
+      "claim": "El 1 de marzo de 2001, un analista envió por correo a la SEC unas notas para una reunión con una tabla de rendimientos mensuales netos de un fondo y del S&P 500 (nivel del índice de precios y rendimiento del mes), de enero de 1993 a marzo de 2000: 87 filas. La tabla imprime en cada diciembre el total del año del fondo (14.55, 13.12, 16.68, 15.96, 16.52, 15.83 y 16.69 % de 1993 a 1999) y del S&P 500 (7.06, -1.54, 34.11, 20.26, 31.00, 26.67 y 19.52 %), y un resumen con el rendimiento anual promedio (fondo 15.62 %, S&P 500 19.58 %). Los conteos de meses con pérdida de cada serie están en el resumen de la tabla y en el informe OIG-509; sus valores viven en el backend privado, porque son respuestas de retos.",
+      "sources": [
+        "https://sec.gov/news/studies/2009/oig-509/exhibit-0137.pdf",
+        "https://SEC.gov/files/oig-509-exec-summary.pdf"
+      ]
+    },
+    {
+      "claim": "Las notas describen la estrategia del fondo como una «split-strike conversion»: «long 30 - 35 stocks that track the 100 stock OEX index» y venta de opciones de compra del índice fuera del dinero; la queja de 2005 agrega la compra de una opción de venta pagada con la prima de la de compra. Las notas concluyen: «returns cannot be coming from the market's action» (los rendimientos no pueden venir del movimiento del mercado) y que lo que reporta el fondo es «a claim I believe impossible to attain with the strategies he advertises».",
+      "sources": [
+        "https://sec.gov/news/studies/2009/oig-509/exhibit-0137.pdf",
+        "https://www.sec.gov/news/studies/2009/oig-509/exhibit-0293.pdf"
+      ]
+    },
+    {
+      "claim": "El informe de la Oficina del Inspector General de la SEC (OIG-509, publicado en septiembre de 2009) dice que la queja de 2001 incluía un análisis de los rendimientos del fondo frente al S&P 500, con su peor mes (-1.44 % contra -14.58 %); que la Oficina de Boston la remitió a la oficina regional del noreste y que esta decidió no investigar un día después de recibirla (p. 8). La primera queja de ese analista llegó a la Oficina de Boston en mayo de 2000 (p. 7).",
+      "sources": [
+        "https://SEC.gov/files/oig-509-exec-summary.pdf",
+        "https://www.sec.gov/about/reports-publications/newsstudies2009oig-509pdf"
+      ]
+    },
+    {
+      "claim": "Según el informe OIG-509, entre junio de 1992 y diciembre de 2008, cuando Madoff confesó, la SEC recibió seis quejas sustantivas y hizo tres exámenes y dos investigaciones de la firma; la queja de octubre de 2005, titulada «The World's Largest Hedge Fund is a Fraud», traía unas 30 banderas rojas (p. 1, 2 y 16).",
+      "sources": [
+        "https://SEC.gov/files/oig-509-exec-summary.pdf"
+      ]
+    },
+    {
+      "claim": "El informe OIG-509 dice que la SEC nunca verificó las operaciones de Madoff con un tercero independiente (p. 3) y que una consulta simple a uno de varios terceros lo habría revelado de inmediato (p. 20): al 31 de enero de 2005, el estado de cuenta de un fondo alimentador mostraba unos 2,500 millones de dólares en acciones del S&P 100, y los registros de la Depository Trust Company (DTC) mostraban menos de 18 millones en la cuenta de Madoff. La investigación de 2006 se cerró en agosto de ese año, después de que Madoff aceptó registrarse como asesor de inversiones (p. 21).",
+      "sources": [
+        "https://SEC.gov/files/oig-509-exec-summary.pdf"
+      ]
+    },
+    {
+      "claim": "La queja de 2005 (anexo 293 del informe) dice sobre otro fondo, Fairfield Sentry, que solo 7 meses, un 4 %, tuvieron rendimiento negativo («Only 7 months or 4% of the months saw negative returns»), y que la estrategia descrita conserva todo el riesgo de baja de cada acción («retains 100% of the single-stock downside risk»).",
+      "sources": [
+        "https://www.sec.gov/news/studies/2009/oig-509/exhibit-0293.pdf"
+      ]
+    },
+    {
+      "claim": "Madoff se declaró culpable de 11 cargos el 12 de marzo de 2009 y el 29 de junio de 2009 fue sentenciado a 150 años de prisión; el comunicado habla de miles de inversionistas víctimas y de pérdidas de miles de millones de dólares.",
+      "sources": [
+        "https://archives.fbi.gov/archives/newyork/press-releases/2009/nyfo062909.htm"
+      ]
+    },
+    {
+      "claim": "El fideicomisario de la liquidación de la firma informa que ha recuperado aproximadamente 15,543 millones de dólares (al 23 de diciembre de 2026).",
+      "sources": [
+        "https://madofftrustee.com/recoveries-04.html"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "La tabla de 2001 no dice de qué cuenta o fondo alimentador salió la serie del fondo; las notas lo llaman el fondo de cobertura de Madoff. Es una serie distinta de la de Fairfield Sentry que usa la queja de 2005.",
+    "La tabla se leyó de la capa de texto de un escaneo, con la herramienta de lectura de páginas (sec.gov no se podía descargar desde el entorno de construcción). Cuatro celdas se completaron con la propia tabla y se marcan en serie_mensual.csv: enero de 1993 del S&P 500 no viene impreso; octubre de 1995 (-0.50) sale del índice; el signo de enero de 1998 (+1.02) lo confirma el índice; agosto de 1998 no aparece en la capa de texto (S&P 500 -14.58, del texto del documento y del informe OIG-509; fondo 0.30, despejado del total impreso de 1998). Conviene cotejarlas con la imagen del PDF.",
+    "El S&P 500 de la tabla es el índice de precios, sin dividendos; con dividendos, el mercado habría ganado un poco más cada año.",
+    "El informe OIG-509 lo publicó la SEC en septiembre de 2009 (su página dice 3 de septiembre); la portada del PDF no trae fecha legible.",
+    "Las notas de 2001 y la queja de 2005 son del analista (Harry Markopolos), no de la SEC: sus conclusiones son su argumento. El caso cita solo frases cortas, con traducción.",
+    "El daño se menciona una sola vez y con las palabras del comunicado del FBI (miles de víctimas, pérdidas de miles de millones); el caso no usa otras cifras de pérdidas, que no se verificaron.",
+    "El material de la intro es un redibujo de las primeras filas de la tabla (cita breve); los rótulos de columna se leyeron de un escaneo con errores de OCR. El anexo lleva el sello «MADOFF EXHIBITS», por eso la intro no lo muestra."
+  ],
+  "myths_to_avoid": [
+    "«El fondo ganaba muchísimo más que el mercado». En la tabla de 1993 a 2000 ganó menos que el S&P 500 en promedio (15.62 contra 19.58 % al año); la señal no era cuánto ganaba sino lo poco que perdía y que ganaba cuando el mercado caía.",
+    "«Nadie avisó a la SEC». La SEC recibió seis quejas sustantivas entre 1992 y 2008 (OIG-509).",
+    "«La SEC investigó y no encontró nada». Hizo exámenes e investigaciones, pero nunca verificó las operaciones con un tercero independiente; una consulta a DTC lo habría mostrado.",
+    "«Una estrategia cubierta con opciones gana pase lo que pase». La cobertura limita cuánto se pierde, pero una cartera de acciones pierde cuando sus acciones caen; así lo describe la propia queja de 2005 frente a lo que afirmaban los promotores («produces positive returns no matter which way the market goes»).",
+    "«Fue un genio de los números quien lo descubrió con un modelo complejo». El análisis de 2001 cabe en una tabla: contar los meses malos y comparar con el mercado."
+  ],
+  "sources": [
+    "https://sec.gov/news/studies/2009/oig-509/exhibit-0137.pdf",
+    "https://SEC.gov/files/oig-509-exec-summary.pdf",
+    "https://www.sec.gov/about/reports-publications/newsstudies2009oig-509pdf",
+    "https://www.sec.gov/news/studies/2009/oig-509/exhibit-0293.pdf",
+    "https://archives.fbi.gov/archives/newyork/press-releases/2009/nyfo062909.htm",
+    "https://madofftrustee.com/recoveries-04.html"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/markopolos-madoff-2001/serie_mensual.csv",
+    "provenance": "Tabla de rendimientos mensuales (enero de 1993 a marzo de 2000) de las notas enviadas a la SEC el 1 de marzo de 2001, publicadas como anexo 137 del informe OIG-509; con cifras.csv (OIG-509, anexo 293, FBI 2009, fideicomisario). Cuatro celdas completadas con la propia tabla, marcadas.",
+    "license": "Documento publicado por la SEC; datos (hechos) transcritos en CC0",
+    "sha256": "bceff28d8a7f0e36166b6622438b8f06c06ce36cb721bb66947d07b814e3c1ba"
+  },
+  "story_bridge": "La taquería: la caja del turno de noche cuadra al peso todos los días durante tres meses, mientras las ventas del puesto suben y bajan con la lluvia y la quincena. Don Juan la compara con las comandas del turno y con el estado de cuenta de la terminal de tarjetas.",
+  "analogy_limits": "En la taquería, una caja demasiado pareja puede tener una explicación inocente que se aclara en una tarde; en el caso real, la serie pareja escondía operaciones que no existían y el costo lo pagaron miles de inversionistas."
+}
