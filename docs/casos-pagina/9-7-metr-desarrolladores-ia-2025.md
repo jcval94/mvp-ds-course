@@ -10,7 +10,7 @@ rúbricas.
   `site/casos/9-7/`. Si el autor le da otro id, cambian la carpeta, `id` en `escenas.js`, `caso-escenas.js` y
   `medios.json`, y el archivo del backend.
 - **Ficha:** `casos/staging/metr-desarrolladores-ia-2025.json` (estado `candidate`; falta la revisión independiente).
-- **Cifras reales:** `casos/data/metr-desarrolladores-ia-2025/cifras.csv`, 35 cifras con fuente: las publicadas por
+- **Cifras reales:** `casos/data/metr-desarrolladores-ia-2025/cifras.csv`, 37 cifras con fuente: las publicadas por
   METR (artículo arXiv:2507.09089, CC BY 4.0, y sus publicaciones del 10 jul 2025 y del 24 feb 2026) y los promedios por
   grupo que calculamos con su tabla pública (`data_complete.csv`, 246 tareas) con `calcular.py`, siguiendo el tiempo
   total de su `regression.py`. La tabla no declara licencia, así que sus filas no se copian (como en 7.10). Los únicos
@@ -62,7 +62,7 @@ qué pasó cuando quisieron repetirlo. El comité y la empresa del alumno son in
 productividad, pregunta si sale de lo que la gente siente, de lo que esperaba o de un reloj con una comparación justa.»
 
 **Biblioteca:** no hay laboratorio de nivel 13 enlazado; la tarjeta que nombra la herramienta no enlaza ninguno.
-**Siguiente caso:** 15.4 (el agente de Replit) todavía no tiene carpeta; el cierre no lo enlaza hasta que exista.
+**Siguiente caso:** el cierre enlaza a 15.4 («Once veces», `../15-4/`).
 
 **Lo que se protege en pantalla:** el reto 4 aparece hasta el intento (o el salto) del reto 3; la gráfica «contra lo
 estimado» aparece hasta el reto 4 y no escribe las cifras (dice «más de 1» y «menos de 1»); en la línea de «Lo que
@@ -97,4 +97,3 @@ barrido y título (no hay una propia del caso: `motor.js` es compartido).
 - Generar la voz de la intro con el flujo «Voz de intros» (sin ella el harness falla).
 - Decidir el id definitivo (9.7 es provisional para S21).
 - Decidir si se pide permiso a METR para mostrar filas de su tabla (por ejemplo, las tareas de un programador).
-- Enlazar 15.4 como siguiente caso cuando exista su carpeta.

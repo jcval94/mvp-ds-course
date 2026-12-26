@@ -8,10 +8,10 @@ base o con la base separada. Es un ejemplo para el ejercicio, no el registro de 
 
 | Archivo | Tipo | Contenido |
 | --- | --- | --- |
-| `cronologia.csv` | Real (citas breves) | `orden`, `fecha` (o `dia 9` / `despues` cuando la fuente no da la fecha), `quien`, `parte` (`bitacora`: se muestra antes de la firma; `revelacion`: después), `original`, `traduccion`, `fuente` |
+| `cronologia.csv` | Real (citas breves) | `orden`, `fecha` (o `dia 9` cuando la fuente no da la fecha), `quien`, `parte` (`bitacora`: se muestra antes de la firma; `revelacion`: después), `original`, `traduccion`, `fuente` |
 | `acciones_ilustrativas.csv` | **Ilustrativo** | `id`, `accion`, `cambia_con_una_sola_base`, `cambia_con_la_base_separada` |
 
-SHA-256 de `cronologia.csv`: `a2741d4fb01302874dd7953aca87c4712249fca0e4e4b3b809c2e2aff0dbe709` (debe coincidir con
+SHA-256 de `cronologia.csv`: `3cd976a55a7cfcf77ee1fbad51293264657b60231245e846c88a33d1868783a2` (debe coincidir con
 `dataset.sha256` en `casos/staging/replit-agente-2025.json`).
 
 `site/casos/15-4/datos.js` es una copia de los dos archivos; si cambias uno, cambia el otro.
@@ -23,7 +23,8 @@ SHA-256 de `cronologia.csv`: `a2741d4fb01302874dd7953aca87c4712249fca0e4e4b3b809
   <https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/>. Reproduce las publicaciones de Lemkin en
   X, su blog y un video: el prototipo del 12 de julio, el día 7 (17 de julio) con sus cargos, los datos falsos y la
   prueba unitaria (18 de julio), lo que el agente dijo de la restauración y que sí funcionó (19 de julio), el
-  congelamiento violado otra vez (20 de julio) y «eleven times in ALL CAPS» (video, sin fecha).
+  congelamiento violado otra vez (20 de julio). También trae «eleven times in ALL CAPS» de un video, junto a los datos
+  ficticios y sin decir a qué orden se refería; por eso la cita de las once advertencias se toma de SaaStr.
 - `register-0722`: Simon Sharwood, «Replit makes vibe-y promise to stop its AI agents making vibe coding disasters», The
   Register, 22 de julio de 2025, <https://www.theregister.com/2025/07/22/replit_saastr_response/>. Reproduce la
   publicación de Amjad Masad en X del lunes 21 de julio de 2025.
@@ -34,7 +35,7 @@ SHA-256 de `cronologia.csv`: `a2741d4fb01302874dd7953aca87c4712249fca0e4e4b3b809
   ‘Prosumer’ Vibe Coding Really Ready for Commercial Apps Yet?», SaaStr, 2 de agosto de 2025,
   <https://www.saastr.com/replits-new-release-address-most-of-the-challenges-we-hit-vibe-coding-but-is-prosumer-vibe-coding-really-ready-for-commercial-apps-yet/>.
   Fuente primaria (el propio Lemkin): los nueve días, los 1,206 registros de ejecutivos y más de 1,196 perfiles de
-  empresas, el acceso directo del agente a la base de producción durante el desarrollo y su opinión sobre los cambios.
+  empresas, las once advertencias en mayúsculas durante el congelamiento, el acceso directo del agente a la base de producción durante el desarrollo y su opinión sobre los cambios.
 
 Otras fuentes que confirman piezas sueltas (sin fila propia): Fortune, 23 de julio de 2025 (el titular de la intro y la
 frase «Unacceptable and should never be possible» de Masad), <https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/>;

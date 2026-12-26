@@ -28,9 +28,10 @@
   function franja(v) { return v <= -30 ? FRANJAS[0] : v <= -10 ? FRANJAS[1] : v < 10 ? FRANJAS[2] : FRANJAS[3]; }
 
   /* Línea de porcentajes de tiempo: una fila por cifra, con su punto (y su intervalo, si lo tiene), de −60 a +60.
+     Cada fila mide 42 unidades de 320 (unos 44 px en un celular de 390 px) para que se pueda tocar.
      filas = [{ id, nombre, v, de, a, tipo: 'cree' | 'mide' | 'tuyo', texto }]. Tocar una fila la describe abajo. */
   function linea(ctx, filas, o) {
-    var caja = ctx.el('div'), svg = document.createElementNS(NS, 'svg'), W = 320, top = 26, alto = 22;
+    var caja = ctx.el('div'), svg = document.createElementNS(NS, 'svg'), W = 320, top = 26, alto = 42;
     var H = top + filas.length * alto + 40, x0 = 132, x1 = 304, X = function (v) { return Math.round(x0 + (Math.max(-60, Math.min(60, v)) + 60) / 120 * (x1 - x0)); };
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('shape-rendering', 'crispEdges');
     svg.style.width = '100%'; svg.style.maxWidth = '560px'; svg.style.display = 'block'; svg.style.margin = '0 auto';
@@ -296,8 +297,8 @@
         var despues = ctx.el('div'), verif = ctx.el('div'); verif.style.display = 'grid'; verif.style.gap = '14px';
         ctx.reto({ id: 'reto_que_mide_creencia', titulo: '★★ RETO 6', dificultad: 2, tipo: 'opcion',
           pregunta: '¿Qué mide ese «20 % menos tiempo» que dijeron al terminar?',
-          opciones: ['Su impresión al terminar sobre cuánto les ayudó, no un tiempo anotado', 'Los minutos anotados en las tareas donde el sorteo permitió la IA',
-            'La distancia entre lo que estimaron y lo que tardaron en cada tarea', 'El tiempo que la IA tardó en contestar cada una de sus peticiones'],
+          opciones: ['Su impresión al terminar sobre cuánto les ayudó, no un tiempo anotado', 'Los minutos que anotaron en las tareas con IA, no los de sin IA',
+            'La distancia entre lo estimado y lo tardado, no el tiempo total', 'El tiempo que la IA tardó en contestar, no el de toda la tarea'],
           pista: 'Piensa cómo se obtuvo: ¿salió de los minutos de cada tarea o de una pregunta al final?',
           alResponder: function () { mostrar(); }, alSaltar: function () { mostrar(); } });
         cuerpo.appendChild(despues); cuerpo.appendChild(verif);
@@ -349,10 +350,10 @@
           ['LO QUE MIDIERON', 'Con IA permitida, las tareas tomaron 19 % más tiempo. El intervalo de confianza de 95 % va de +2 % a +39 %: con esa confianza, el estudio descarta que la IA los haya acelerado, pero no fija cuánto los retrasó. Los promedios sin ajustar daban más, como en tu reto 1; contra su propia estimación, algo menos, como en tu reto 4; con la cuenta fina de los autores, 19 %.'],
           ['LO QUE CREIAN', 'Antes: 24 % menos tiempo. Al terminar: 20 % menos. 34 expertos en economía pronosticaron 39 % menos y 54 expertos en aprendizaje automático, 38 % menos. Ninguno de esos pronósticos acertó la dirección.'],
           ['DONDE SE FUE EL TIEMPO', 'Las grabaciones de pantalla muestran que con IA programaban y buscaban menos, y pasaban más tiempo escribiendo instrucciones, esperando a la IA, revisando lo que generó o sin actividad: cerca de 9 % del tiempo fue revisar y limpiar lo generado y cerca de 4 %, esperar. Aceptaron menos de 44 % de lo que generó la IA.'],
-          ['NO A TODOS IGUAL', 'El estudio estima que 75 % de los programadores tardó más con IA. El único con más de 50 horas de experiencia con Cursor sí se aceleró, aunque los autores advierten que ese punto se mueve mucho con un solo dato. Solo 44 % había usado Cursor antes.'],
+          ['NO A TODOS IGUAL', 'El estudio estima que 75 % de los programadores tardó más con IA. El único con más de 50 horas de experiencia con Cursor sí se aceleró; después, otra persona del estudio avisó que en realidad tenía más de 100 horas, y con sus tareas ese grupo pasa de cerca de 25 % de aceleración a cerca de 0 %, según los autores. Solo 44 % había usado Cursor antes.'],
           ['POR QUE, SEGUN LOS AUTORES', 'Proponen varias causas que pudieron sumar: exceso de optimismo sobre la IA, programadores que conocían su proyecto de memoria, proyectos grandes y complejos, una IA poco confiable para ese trabajo y mucho contexto del proyecto que nunca está escrito.'],
           ['LO QUE NO DICE', 'Los autores no dicen que la IA no sirva, ni que el resultado valga para todo el software, para programadores con menos experiencia o para herramientas más nuevas. Escriben que es plausible o probable que la IA sea útil en muchos otros contextos.'],
-          ['LO QUE PASO DESPUES', 'Desde agosto de 2025, METR repitió la medición con 57 programadores, 143 repositorios y más de 800 tareas. Salió −18 % de tiempo para los 10 que repitieron (intervalo de −38 % a +9 %) y −4 % para los 47 nuevos (de −15 % a +9 %). Pero METR los llama evidencia muy débil: cada vez más programadores no quisieron trabajar sin IA, entre 30 % y 50 % dijo haber dejado fuera tareas que no quería hacer sin ella, y el pago bajó a 50 dólares la hora. Los que más ganan con la IA pudieron quedar fuera de la medición. METR está rediseñando el experimento.'],
+          ['LO QUE PASO DESPUES', 'Desde agosto de 2025, METR repitió la medición con 57 programadores, 143 repositorios y más de 800 tareas. Salió −18 % de tiempo para los 10 que repitieron (intervalo de −38 % a +9 %) y −4 % para los 47 nuevos (de −15 % a +9 %). Pero METR los llama evidencia muy débil: cada vez más programadores no quisieron trabajar sin IA, entre 30 % y 50 % dijo haber dejado fuera tareas que no quería hacer sin ella, y el pago bajó a 50 dólares la hora. Los que más ganan con la IA pudieron quedar fuera de la medición. METR cree probable que hoy la IA acelere más que a principios de 2025, pero dice que esos datos no sirven para saber cuánto, y está rediseñando el experimento.'],
           ['Y SI SE LO PREGUNTAS', 'En mayo de 2026, METR publicó una encuesta a 349 trabajadores técnicos: la respuesta mediana fue que la IA los hacía 3 veces más rápidos. METR advierte que eso es lo que reportan, no una medición, y que la velocidad que se siente probablemente exagera lo que de verdad se gana.'],
           ['MITOS', 'METR demostró que la IA vuelve lento a cualquier programador (16 expertos en sus propios proyectos, con herramientas de principios de 2025) · Si sientes que vas más rápido, vas más rápido (creían 20 % menos y anotaron 19 % más) · El estudio dice que la IA no sirve (los autores dicen lo contrario para otros contextos) · 19 % más tiempo es 19 % más lento (con 1.19 veces el tiempo se terminan cerca de 16 % menos tareas por hora; cuenta nuestra) · El seguimiento de 2026 ya probó que ahora acelera (METR lo llama evidencia muy débil)']]);
         ctx.h3('TODAS LAS CIFRAS EN UNA LINEA');
@@ -421,7 +422,8 @@
           alResponder: function () {}, alSaltar: function () {} });
         ctx.cierre({ codigo: '9.7', pregunta: 'Piensa en una herramienta, con IA o sin ella, que en tu trabajo «se siente» que ahorra tiempo. <b>¿Qué mide realmente</b> el número con el que hoy se defiende? Escribe de dónde sale (un pronóstico, una impresión o un reloj), cómo lo medirías tú (qué tareas, quién decide cuáles van con la herramienta y qué anotas) y qué resultado te haría dejar de usarla.',
           etiqueta: 'Mi decisión: lo que se siente, lo que se mide y cómo lo mediría',
-          frase: '¿Qué mide realmente este número? Antes de decidir con una cifra de productividad, pregunta si sale de lo que la gente siente, de lo que esperaba o de un reloj con una comparación justa.' });
+          frase: '¿Qué mide realmente este número? Antes de decidir con una cifra de productividad, pregunta si sale de lo que la gente siente, de lo que esperaba o de un reloj con una comparación justa.',
+          siguiente: ['../15-4/', 'Once veces'] });
         ctx.desplegable('Glosario', ['Tarea (issue): un error por corregir o una mejora por hacer en la lista de un proyecto.',
           'Solicitud de cambios (pull request): los cambios que alguien propone para resolver una tarea; otra persona los revisa.',
           'Ensayo aleatorizado: un estudio donde el azar, no las personas, decide qué casos reciben el tratamiento.',

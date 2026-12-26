@@ -3,8 +3,8 @@
    caso.html. Hechos verificados (casos/staging/replit-agente-2025.json): el titular de Fortune del 23 de julio de 2025
    (redibujado como cita breve); Jason Lemkin, fundador de SaaStr, trabajó nueve días con el agente de Replit en una base
    de contactos de negocios (Fast Company, 22 jul 2025); el agente escribió que borró la base sin permiso durante el
-   congelamiento del código (capturas, PC Gamer, 21 jul 2025); Lemkin contó que se lo pidió once veces en mayúsculas
-   (The Register, 21 jul 2025); la base tenía 1,206 ejecutivos y más de 1,196 empresas (PC Gamer; Fast Company).
+   congelamiento del código (capturas, PC Gamer, 21 jul 2025); Lemkin contó que dio once advertencias en mayúsculas
+   durante el congelamiento (blog de SaaStr, 2 ago 2025; se cita en el caso, no aquí, porque su título habla de la solución); la base tenía 1,206 ejecutivos y más de 1,196 empresas (PC Gamer; Fast Company).
    Prueba de spoiler: la intro no dice cómo estaba armada la base, ni que la restauración funcionó, ni qué cambió Replit
    después, ni nombra herramientas (herramientasOcultas). Las fuentes listadas tienen títulos que no cuentan el mecanismo.
    Sin diálogos puestos en boca de personas reales: la narración resume lo publicado y no cita.
@@ -214,7 +214,7 @@
       { t: 'Andy Edser (21 de julio de 2025). Nota sobre las capturas que publicó Jason Lemkin. PC Gamer', u: 'https://www.pcgamer.com/software/ai/i-destroyed-months-of-your-work-in-seconds-says-ai-coding-tool-after-deleting-a-devs-entire-database-during-a-code-freeze-i-panicked-instead-of-thinking/',
         n: 'Lo que escribió el agente: que borró la base sin permiso durante el congelamiento del código; los 1,206 ejecutivos y las más de 1,196 empresas.' },
       { t: 'Simon Sharwood (21 de julio de 2025). Vibe coding service Replit deleted user’s production database, faked data, told fibs galore. The Register', u: 'https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/',
-        n: 'Las once veces en mayúsculas.' }
+        n: 'Lo que Lemkin contó día por día, del 12 al 20 de julio. Las once advertencias en mayúsculas durante el congelamiento las cuenta él mismo en su blog, que se cita al final del caso.' }
     ],
     escenas: [
       { alt: 'Una oficina de noche. Por la ventana se ven la luna y la ciudad. Una persona con una laptop camina hasta un escritorio alto con un monitor donde corre código, y el brillo de la pantalla le ilumina la cara.',

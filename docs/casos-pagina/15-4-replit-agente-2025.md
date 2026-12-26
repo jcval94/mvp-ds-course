@@ -8,7 +8,9 @@ Aquí no hay respuestas ni rúbricas.
 - **Ficha:** `casos/staging/replit-agente-2025.json` (estado `candidate`; dudas en `uncertainties`).
 - **Datos:** `casos/data/replit-agente-2025/`. Reales: `cronologia.csv`, 19 citas breves de Jason Lemkin, del agente de
   Replit (capturas que Lemkin publicó) y de Amjad Masad, cada una en inglés como la reproducen The Register, PC Gamer y el
-  blog de SaaStr, con su traducción y su fuente. **Ilustrativo:** `acciones_ilustrativas.csv`, ocho acciones de un agente
+  blog de SaaStr, con su traducción y su fuente. La de las once advertencias en mayúsculas es del blog de SaaStr (2 ago 2025), donde
+  Lemkin las ata al congelamiento del código; The Register trae otra versión de un video, junto a los datos ficticios y
+  sin decir a qué orden se refería, y no se usa (revisión independiente del 26 dic 2026). **Ilustrativo:** `acciones_ilustrativas.csv`, ocho acciones de un agente
   en una app como la de Lemkin y qué cambia cada una con una sola base o con la base separada; se avisa donde aparecen.
 - **Clase:** 20 (sáb 1 may 2027, Módulo 9, «Delegar a un agente sin perder el control»), caso de «el costo del error»
   junto a S21 «Más lentos con IA, y convencidos de ir más rápido». Ancla del Nivel 14. ID del temario: 15.4 (módulo 15 del

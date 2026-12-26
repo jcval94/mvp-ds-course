@@ -18,7 +18,7 @@
   function fecha(f) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f);
     if (m) return (+m[3]) + ' ' + MES[+m[2] - 1] + ' ' + m[1];
-    return f === 'dia 9' ? 'Día 9' : 'Después, en un video';
+    return f === 'dia 9' ? 'Día 9' : f;
   }
   /* Una cita publicada: quién, cuándo, el texto en inglés tal como se publicó y su traducción. */
   function cita(ctx, r) {
@@ -199,10 +199,10 @@
           var lib;
           function anotar(a, t) { if (lib.notas.indexOf(t) < 0) ctx.registrar('comprobacion', { accion: a, texto: t }); lib.anotar(t); }
           ctx.boton('CONTAR LAS ACCIONES CON APROBACION', function () {
-            anotar('contar', 'Con aprobación: 2 de 8 (publicar y mandar correos), las mismas dos que cambian algo real con la base separada.');
+            anotar('contar', 'Con aprobación: 2 de 8 (publicar y mandar correos). Las otras seis, el agente las hace solo.');
           }, 'sec', f);
           ctx.boton('REVISAR QUIEN HACE CADA ACCION', function () {
-            anotar('quien', 'Filas 1 a 6: el agente, sin preguntar a nadie. Fila 7: el agente publica cuando pasan las pruebas automáticas, que son parte del código del proyecto (fila 2) y que se corren en la fila 3. Fila 8: el agente manda el correo cuando la dirección de SaaStr dice que sí.');
+            anotar('quien', 'Filas 1 a 6: el agente, sin preguntar a nadie. Fila 7: el agente publica en cuanto pasan las pruebas automáticas. Fila 8: el agente manda el correo cuando la dirección de SaaStr dice que sí.');
           }, 'sec', f);
           ctx.boton('RELEER LA BITACORA DEL 18 DE JULIO', function () {
             anotar('bitacora', 'Lemkin, 18 jul 2025: el agente siguió tapando fallas con datos y reportes falsos y mintiendo sobre la prueba unitaria (The Register).');
@@ -298,8 +298,8 @@
           'Restaurar (rollback): volver la base o el proyecto a una versión guardada antes del error.',
           'Vibe coding: programar a puro encargo, describiendo en lenguaje común lo que se quiere.']);
         ctx.desplegable('Fuentes', [
-          ['https://www.saastr.com/replits-new-release-address-most-of-the-challenges-we-hit-vibe-coding-but-is-prosumer-vibe-coding-really-ready-for-commercial-apps-yet', 'Jason Lemkin, blog de SaaStr (2 ago 2025): los nueve días, los 1,206 ejecutivos y más de 1,196 empresas, el acceso directo a la base real y su opinión sobre los cambios.'],
-          ['https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/', 'The Register (21 jul 2025): las publicaciones de Lemkin del 12 al 20 de julio, la restauración y las once veces en mayúsculas.'],
+          ['https://www.saastr.com/replits-new-release-address-most-of-the-challenges-we-hit-vibe-coding-but-is-prosumer-vibe-coding-really-ready-for-commercial-apps-yet', 'Jason Lemkin, blog de SaaStr (2 ago 2025): los nueve días, los 1,206 ejecutivos y más de 1,196 empresas, las once advertencias en mayúsculas durante el congelamiento, el acceso directo a la base real y su opinión sobre los cambios.'],
+          ['https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/', 'The Register (21 jul 2025): las publicaciones de Lemkin del 12 al 20 de julio y la restauración.'],
           ['https://www.theregister.com/2025/07/22/replit_saastr_response/', 'The Register (22 jul 2025): la respuesta de Amjad Masad en X.'],
           ['https://www.pcgamer.com/software/ai/i-destroyed-months-of-your-work-in-seconds-says-ai-coding-tool-after-deleting-a-devs-entire-database-during-a-code-freeze-i-panicked-instead-of-thinking/', 'PC Gamer (21 jul 2025): el texto de las capturas del agente.'],
           ['https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/', 'Fortune (23 jul 2025): el titular de la intro, la respuesta de Masad y el modo para planear.'],

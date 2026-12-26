@@ -177,7 +177,7 @@
     d += P.hot('pantalla', 'Tocar la pantalla', 104, 28, 38, 24, mon) + P.flecha(123, 24);
     d += persona('dev', -20, 42, DEV[0]);
     d += P.g('hud', 0, 0, marco(54, 26, 46, 14, 'CODIGO') + T(77, 35.6, '0', 4.4, 'var(--tq-luz)', 'middle', 'data-id="lineas"') +
-      T(77, 38.6, 'LINEAS', 2.4, 'var(--tq-papel-sombra)'), 'opacity="0" pointer-events="none"');
+      T(77, 38.8, 'LINEAS', 3, 'var(--tq-papel-sombra)'), 'opacity="0" pointer-events="none"');
     s += P.capa(1, d + velo('c97-e1-m', 36));
     // primer plano en los bordes: el respaldo de una silla y una taza
     s += P.capa(1.35, R(-40, 60, 14, 40, 'var(--tq-cafe-oscuro)') + R(-40, 60, 14, 2, 'var(--tq-madera)') + R(-30, 66, 2, 30, 'var(--tq-madera)', 'opacity=".5"') +
@@ -259,7 +259,7 @@
     hud += T(x0 + w, 24, '100', 3.6, 'var(--tq-papel-sombra)', 'end');
     hud += T(x0, 40, 'CON IA', 3.6, 'var(--tq-cielo)', 'start') + R(x0, 42, w, 6, 'var(--tq-vacio)') + P.g('barra', 0, 0, R(x0, 42, w, 6, 'var(--tq-anil)'));
     hud += T(x0 + w, 40, '?', 3.6, 'var(--tq-papel-sombra)', 'end', 'data-id="min-ia"');
-    hud += T(x0 + w / 2, 56, 'MINUTOS POR CADA 100', 2.8, 'var(--tq-papel-sombra)');
+    hud += T(x0 + w / 2, 56, 'MINUTOS POR CADA 100', 3, 'var(--tq-papel-sombra)');
     d += hud + P.g('menos', 0, 0, R(118, 62, 34, 10, 'var(--tq-salsa)') + R(118, 62, 34, 1, 'var(--tq-salsa-clara)') +
       T(135.6, 69.4, '-24%', 5, 'var(--tq-tinta)') + T(135, 68.8, '-24%', 5, 'var(--tq-crema)'), 'opacity="0" pointer-events="none"');
     s += P.capa(1, d + velo('c97-e4-m', 40));
@@ -299,7 +299,7 @@
             if (id !== 'pantalla' || visto) return; visto = true;
             g.quitarArchivo();
             g.contar(g.q('lineas'), 0, 1100000, g.reducir ? 0 : 1300, miles);
-            golpe(g, g.q('hud'), function () { g.decir('Proyectos de más de un millón de líneas, y unos cinco años de cada quien en el suyo.'); g.listo(); });
+            golpe(g, g.q('hud'), function () { g.decir('Proyectos de más de un millón de líneas en promedio, y unos cinco años de cada quien en el suyo.'); g.listo(); });
           });
         },
         lineas: [
