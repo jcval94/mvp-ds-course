@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: cuatro casos reales con el final oculto sobre el ciclo de un agente, los criterios de parada y los presupuestos, la diferencia entre contexto, historial, estado y memoria, y la familia de loops. Se apuesta, se juntan pistas, se prueban simuladores y código explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 13 · Loops, estado y parada: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -222,6 +222,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 
 /* ===== agregados de la ola 2 ===== */
 .when.clase{background:var(--navy);color:var(--lime)}
+.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
@@ -294,7 +295,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
 .grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
 .grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
-.grid-px i.v{background:var(--teal)}
+.grid-px i.v{background:var(--tq-crema);box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .grid-px i.r{background:var(--tq-salsa)}
 .grid-px i.a{background:var(--tq-comal)}
 .grid-px i.g{background:var(--tq-anil)}
@@ -484,13 +485,13 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril de 2027"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril de 2027"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr 2027 · Dolor de pecho y gasto contra necesidad</span></span><span class="min">3 h</span></a>
         <a href="#loop"><span class="when despues">DESPUÉS</span><span class="what"><b>Agent loop</b><span>Una venta en Kansas · 2010</span></span><span class="min" data-min="loop">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Validar sin hacer trampa</b><span>Vie 16 abr 2027 · Netflix Prize y mantequilla de Bangladesh</span></span><span class="min">3 h</span></a>
         <a href="#parada"><span class="when despues">DESPUÉS</span><span class="what"><b>Criterios de parada y budgets</b><span>Siete dólares de presupuesto · 2020</span></span><span class="min" data-min="parada">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Clase 19</b><span>Vie 30 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Cómo piensa (y alucina) un LLM</b><span>Vie 30 abr 2027 · Frontera irregular y Avianca</span></span><span class="min">3 h</span></a>
         <a href="#estado"><span class="when despues">DESPUÉS</span><span class="what"><b>Contexto, historial, estado y memoria</b><span>Una Navidad en Cincinnati · 2004</span></span><span class="min" data-min="estado">~15 min</span></a>
-        <a href="#familia"><span class="when antes">PRÁCTICA LIBRE</span><span class="what"><b>Familia de loops</b><span>Un libro sobre moscas · 2011</span></span><span class="min" data-min="familia">~15 min</span></a>
+        <a href="#familia"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Familia de loops</b><span>Un libro sobre moscas · 2011</span></span><span class="min" data-min="familia">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Un agente es un modelo que da vueltas: decide, usa una herramienta, mira el resultado y vuelve a decidir. Aquí practicas cómo se diseña esa vuelta, cuándo se detiene y qué recuerda. La práctica libre no depende de una clase. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
@@ -605,7 +606,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Las tortillas que se piden solas</h3>
       <p class="body">Paco programó un agente que pide tortillas según «las que salen de la bodega cada día». El agente también mueve tortillas de bodega al mostrador, y eso cuenta como salida. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="l2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="loop" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="loop" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -734,7 +735,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El agente de las reseñas</h3>
       <p class="body">Lupe dejó un agente contestando reseñas de Tacos Don Juan con una API que cobra por mensaje. Ayer contestó también las respuestas de otros bots y gastó en una noche lo de un mes. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="parada" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="parada" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -851,7 +852,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El pedido por WhatsApp</h3>
       <p class="body">El agente de WhatsApp de Don Juan lee toda la conversación de cada cliente desde el primer día. Con los clientes frecuentes ya se confunde y repite pedidos viejos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="estado" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="estado" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -975,7 +976,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La guerra de las promociones</h3>
       <p class="body">Paco puso un bot que baja el precio del combo cuando la taquería de enfrente lo baja en la app de entregas. La de enfrente tiene un bot igual. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="familia" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="familia" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>
@@ -992,7 +993,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
@@ -1172,7 +1173,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const W = 360, H = 170, L = 44, B = 24, T = 14, Rr = 10, mx = Math.max(...tot) * 1.05, X = (i) => L + i / 11 * (W - L - Rr), Y = (v) => T + (1 - v / mx) * (H - T - B);
     ejes(svg, W, H, L, B, T, Rr);
     [0, mx / 2, mx].forEach((v) => txt(svg, L - 6, Y(v) + 4, fmt(v), { "text-anchor": "end", "font-size": 10 }));
-    [1, 4, 8, 12].forEach((m) => txt(svg, X(m - 1), H - 8, `min ${m}`, { "font-size": 10 }));
+    [1, 4, 8, 12].forEach((m) => txt(svg, X(m - 1), H - 8, `min ${m}`, { "font-size": 10, "text-anchor": m === 12 ? "end" : "middle" }));
     const p = linea(svg, tot.map((v, i) => [X(i), Y(v)]), cuenta ? css("--coral") : css("--teal"));
     linea(svg, tot.map((v, i) => [X(i), Y(100)]), css("--muted"), 1.5).setAttribute("stroke-dasharray", "4 3");
     txt(svg, W - Rr, Y(100) - 5, "personas: 100", { "text-anchor": "end", "font-size": 10 });
@@ -1277,7 +1278,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const W = 360, H = 170, L = 50, Bt = 24, T = 14, Rr = 10, mx = Math.max(100, ...vb) * 1.05, X = (i) => L + i / 19 * (W - L - Rr), Y = (v) => T + (1 - v / mx) * (H - T - Bt);
     ejes(svg, W, H, L, Bt, T, Rr);
     [0, mx / 2, mx].forEach((v) => txt(svg, L - 6, Y(v) + 4, fmt(v) + " dB", { "text-anchor": "end", "font-size": 10 }));
-    [1, 10, 20].forEach((r) => txt(svg, X(r - 1), H - 8, `ronda ${r}`, { "font-size": 10 }));
+    [1, 10, 20].forEach((r) => txt(svg, X(r - 1), H - 8, `ronda ${r}`, { "font-size": 10, "text-anchor": r === 20 ? "end" : "middle" }));
     linea(svg, va.map((v, i) => [X(i), Y(v)]), css("--teal")); linea(svg, vb.map((v, i) => [X(i), Y(v)]), css("--coral"));
     txt(svg, X(19), Y(vb[19]) - 6, "B", { "font-weight": 700, fill: css("--coral") }); txt(svg, X(19) - 10, Y(va[19]) + 14, "A", { "font-weight": 700, fill: css("--teal") });
     hud($("#fa-r20"), `${fmt(vb[19])} dB`); hud($("#fa-fac"), `${sg(a + b)} dB`);
