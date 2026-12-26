@@ -1,0 +1,185 @@
+{
+ "schema_version": 1,
+ "id": "influenza-mexico-2009",
+ "title": "Cerrar la ciudad con pocos datos: influenza A(H1N1), México, abril y mayo de 2009",
+ "decision_question": "Jueves 23 de abril de 2009: hay más de 854 neumonías en la capital y 18 muestras confirmadas con un virus nuevo. ¿Se cierran las escuelas de una ciudad entera con tan pocos datos, qué número usarías para decidir día por día y con qué dato reabrirías?",
+ "naive_answer": "Esperar a los confirmados por laboratorio: son los únicos datos seguros. Pero los confirmados siguen al laboratorio, no al contagio: se quedaron en 26 tres días y luego saltaron por muestras viejas. Una regla de 100 confirmados habría cerrado una semana después del cierre real, y una regla de reabrir cuando los confirmados nuevos bajen habría mantenido todo cerrado semanas después del pico.",
+ "ingenious_move": "Separar las dos fechas de cada caso: la del parte (cuándo lo confirmó el laboratorio) y la de inicio de síntomas (cuándo enfermó). Contar por fecha de reporte sigue al laboratorio; contar por fecha de inicio sigue al contagio, pero sus últimos días siempre están incompletos (el 30 de abril la curva parecía caer desde el 23; con los datos completos, el día con más casos fue el 27). Decidir con una regla que diga de antemano qué dato y qué valor cambian la decisión, sin confundir lo que aún no llega con lo que bajó.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "reporting-delay",
+  "right-truncation",
+  "nowcasting",
+  "decision-under-uncertainty",
+  "decision-trigger",
+  "time-series"
+ ],
+ "level_hint": 9,
+ "verified_claims": [
+  {
+   "claim": "Con corte al 23 de abril de 2009, la OMS informó (24 de abril) que en el Distrito Federal se detectaban casos de enfermedad tipo influenza desde el 18 de marzo y había más de 854 casos de neumonía; 18 casos de México fueron confirmados en un laboratorio de Canadá como el virus A/H1N1 porcino y 12 eran genéticamente idénticos a los virus de California; la mayoría de los casos eran adultos jóvenes antes sanos.",
+   "sources": [
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_24-en"
+   ]
+  },
+  {
+   "claim": "Confirmados por laboratorio que la OMS publicó para México cada día (acumulados): 18 (24 y 26 abr), 26 (27, 28 y 29 abr), 97 (30 abr), 156 (1 may), 397 (2 may), 506 (3 may), 590 (4 may), 822 (5 y 6 may), 1,112 (7 may), 1,204 (8 may), 1,626 (10 may) y 2,059 (12 may). Las muertes confirmadas de cada parte están en partes.csv.",
+   "sources": [
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_24-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_26-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_27-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_28-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_29-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_30_a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_01a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_02a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_03a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON053",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_05a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON055",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON056",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_08a-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_10-en",
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_12-en"
+   ]
+  },
+  {
+   "claim": "La OMS escribió el 4 de mayo: «The higher number of cases from Mexico reflects ongoing testing of previously collected specimens» (la cifra más alta de México refleja que se siguen analizando muestras tomadas antes).",
+   "sources": [
+    "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON053"
+   ]
+  },
+  {
+   "claim": "Casos sospechosos (influenza con neumonía grave desde el 17 de abril) según la OPS: 1,455 al 26 de abril (llamados probables ese día), 1,324 al 27 de abril (menos que el día anterior por depuración de datos), 1,551 al 28 de abril y 2,387 al 30 de abril. Probables: 205 (28 abr), 286 (29 abr), 528 (1 may). El 26 de abril la OPS daba 25 confirmados.",
+   "sources": [
+    "https://www.paho.org/hq/dmdocuments/2009/Flu-Boletin26abril2009.pdf",
+    "https://paho.org/sites/default/files/alertas_epi2009_04_28_13h_gripe_porcina.pdf",
+    "https://paho.org/sites/default/files/alertas_epi2009_04_29_13h_gripe_porcina.pdf",
+    "https://paho.org/sites/default/files/alertas_epi2009_05_01_13h_influenza_AH1N1.pdf"
+   ]
+  },
+  {
+   "claim": "MMWR 58(17) (datos al 30 de abril): 1,918 sospechosos del 1 de marzo al 30 de abril, con 286 probables y 97 confirmados; la confirmación de 73 de los 97 se informó la tarde del 29 de abril; el primero de los 97 empezó con síntomas el 17 de marzo y los más recientes el 26 de abril. Definiciones: sospechoso, enfermedad respiratoria grave con fiebre, tos y dificultad para respirar; probable, sospechoso con prueba positiva a influenza A; confirmado, probable positivo al virus nuevo por RT-PCR en tiempo real.",
+   "sources": [
+    "https://cdc.gov/mmwr/preview/mmwrhtml/mm5817a5.htm"
+   ]
+  },
+  {
+   "claim": "Curva del MMWR 58(17) por fecha de inicio de síntomas (97 confirmados y 260 probables, datos al 30 de abril): no más de cinco casos por día del 15 de marzo al 17 de abril; una subida fuerte desde el 18 de abril; un pico de aproximadamente 55 casos el 22 y 23 de abril; menos de 10 el 26 de abril.",
+   "sources": [
+    "https://cdc.gov/mmwr/preview/mmwrhtml/mm5817a5.htm"
+   ]
+  },
+  {
+   "claim": "MMWR 58(21) (datos al 29 de mayo): 5,305 confirmados en la curva por fecha de inicio, con el pico de 375 confirmados con inicio el 27 de abril; «the outbreak likely peaked nationally in late April»; la curva sigue incompleta por un rezago de muestras sin analizar; en abril, las pruebas del Laboratorio Nacional pasaron de unas 30 a 900 muestras al día; al 29 de mayo se habían analizado 25,127 muestras y 5,337 (21.2 %) eran positivas; 97 personas con infección confirmada habían muerto.",
+   "sources": [
+    "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5821a2.htm"
+   ]
+  },
+  {
+   "claim": "Medidas: el 24 de abril se cancelan las clases de todos los niveles en el Distrito Federal y el área metropolitana y cierran temporalmente cines, restaurantes, estadios e iglesias; el 27 de abril el cierre de escuelas se extiende a todo el país, ambos hasta el 11 de mayo; las vacaciones de primavera de unos 34 millones de estudiantes fueron del 5 al 18 de abril. El 11 de mayo las escuelas reabren con revisión de síntomas en la entrada.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3101203",
+    "https://cdc.gov/mmwr/preview/mmwrhtml/mm5817a5.htm",
+    "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5821a2.htm"
+   ]
+  },
+  {
+   "claim": "El secretario de Salud anunció en cadena nacional la suspensión de clases en el DF y el Estado de México, desde preescolar hasta universidades (La Jornada, 24 de abril de 2009). El decreto publicado el 30 de abril suspendió las labores de la Administración Pública Federal y del sector productivo de todo el país del 1 al 5 de mayo.",
+   "sources": [
+    "https://www.jornada.com.mx/2009/04/24/sociedad",
+    "https://expansion.mx/economia/2009/04/30/empresarios-analizan-cierre-temporal"
+   ]
+  },
+  {
+   "claim": "Chowell et al. (2011) estiman que la tasa de transmisión bajó 29.6 % (IC 95 %: 28.9 a 30.2) durante el periodo de las medidas y que las medidas se asociaron con una reducción de 29 a 37 % de la transmisión; usan datos de consultas del IMSS (cerca del 40 % de la población; 117,626 casos de enfermedad tipo influenza de abril a diciembre de 2009). Hubo tres olas (primavera en el centro, verano en el sureste y otoño); la de otoño creció de 2 a 5 semanas después del inicio del ciclo escolar en agosto.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3101203",
+    "https://www.nih.gov/news-events/news-releases/mexican-flu-pandemic-study-supports-social-distancing"
+   ]
+  },
+  {
+   "claim": "Fraser et al. (2009), con datos hasta el 30 de abril, estiman unos 23,000 infectados en México a finales de abril (rango 6,000 a 32,000), más representativos de infecciones hasta el 23 de abril.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/3735127/"
+   ]
+  },
+  {
+   "claim": "Costo: el 5 de mayo el secretario de Hacienda dijo que el brote restaría de 0.3 a 0.5 puntos al crecimiento del PIB de 2009 (Reuters); la conferencia de la Presidencia de ese día habló de una pérdida de 30 mil millones de pesos y 0.3 % del PIB (CEFP). Rassy y Smith (2013) estiman que el turismo perdió alrededor de 2,800 millones de dólares en cinco meses por casi un millón de visitantes menos.",
+   "sources": [
+    "https://www.indiaenvironmentportal.org.in/news-clippings/mexico-says-flu-outbreak-to-dent-2009-growth",
+    "https://www.cefp.gob.mx/notas/2009/notacefp0242009.pdf",
+    "https://ideas.repec.org/a/wly/hlthec/v22y2013i7p824-834.html",
+    "https://researchonline.lshtm.ac.uk/id/eprint/967479"
+   ]
+  },
+  {
+   "claim": "Todo el material de la serie MMWR es de dominio público (CDC). El encabezado de la versión en español del 30 de abril de 2009 se usa redibujado en la intro.",
+   "sources": [
+    "https://cdc.gov/mmwr/about.html",
+    "https://cdc.gov/mmwR/preview/mmwrhtml/mm58d0430a2ensp.htm"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "El id 8.10 es provisional: corresponde a D08 del temario («Cerrar la ciudad con pocos datos: influenza 2009», caso principal de la clase 18, Módulo 8). Si el autor le da otro id, cambian la carpeta site/casos/8-10/ y el caso del backend.",
+  "Las definiciones de caso sospechoso cambian entre fuentes y días (neumonías en el DF desde el 18 de marzo; influenza con neumonía grave desde el 17 de abril; sospechosos desde el 1 de marzo); la página no los dibuja como serie.",
+  "El 26 de abril la OMS publicó 18 confirmados y la OPS 25; el caso usa la serie de la OMS. Faltan partes de la OMS del 24 y 25 de abril y del 9 y 11 de mayo en el caso (no se buscaron o no se pudieron leer); no se interpolan.",
+  "La curva del 30 de abril se conoce por el texto alternativo de la figura del MMWR («approximately 55»); los demás días no se reconstruyen.",
+  "La reducción de 29 a 37 % de la transmisión es una estimación con un modelo y datos del IMSS; no separa el cierre de escuelas de las demás medidas ni de la conducta de la gente.",
+  "Los costos (0.3 a 0.5 puntos del PIB; 2,800 millones de dólares del turismo) mezclan el cierre, el miedo y las restricciones de otros países; no son el costo del cierre solo. La cifra del gobierno se leyó en una nota de Reuters reproducida por India Environment Portal y en una nota del CEFP que cita la conferencia de la Presidencia.",
+  "La hora del anuncio del 23 de abril no se verificó (La Jornada del 24 lo reporta sin hora); el caso dice «jueves 23 de abril», no «la noche del jueves».",
+  "La licencia de Chowell et al. (2011) no se pudo leer en la página de PLoS (el servicio de lectura llegó a su límite); el caso solo cita cifras del artículo, no reproduce figuras."
+ ],
+ "myths_to_avoid": [
+  "«El cierre fue exagerado porque al final no fue tan grave.» Una decisión se juzga con lo que se sabía cuando se tomó; el 23 de abril había más de 854 neumonías en la capital, sobre todo en adultos jóvenes antes sanos, y un virus nuevo.",
+  "«Los confirmados del parte dicen cómo va el contagio.» Dicen cuántas muestras alcanzó a analizar el laboratorio; el 4 de mayo la OMS lo escribió así.",
+  "«El cierre acabó con la epidemia.» Se estima que redujo la transmisión de 29 a 37 % en primavera; hubo olas en verano y en otoño.",
+  "«La curva del 30 de abril mostraba que ya iba de bajada.» Sus últimos días estaban incompletos; con los datos al 29 de mayo, el día con más casos por fecha de inicio fue el 27 de abril."
+ ],
+ "sources": [
+  "https://cdc.gov/mmwR/preview/mmwrhtml/mm58d0430a2ensp.htm",
+  "https://cdc.gov/mmwr/about.html",
+  "https://cdc.gov/mmwr/preview/mmwrhtml/mm5817a5.htm",
+  "https://expansion.mx/economia/2009/04/30/empresarios-analizan-cierre-temporal",
+  "https://ideas.repec.org/a/wly/hlthec/v22y2013i7p824-834.html",
+  "https://paho.org/sites/default/files/alertas_epi2009_04_28_13h_gripe_porcina.pdf",
+  "https://paho.org/sites/default/files/alertas_epi2009_04_29_13h_gripe_porcina.pdf",
+  "https://paho.org/sites/default/files/alertas_epi2009_05_01_13h_influenza_AH1N1.pdf",
+  "https://pmc.ncbi.nlm.nih.gov/articles/3735127/",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC3101203",
+  "https://researchonline.lshtm.ac.uk/id/eprint/967479",
+  "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5821a2.htm",
+  "https://www.cefp.gob.mx/notas/2009/notacefp0242009.pdf",
+  "https://www.indiaenvironmentportal.org.in/news-clippings/mexico-says-flu-outbreak-to-dent-2009-growth",
+  "https://www.jornada.com.mx/2009/04/24/sociedad",
+  "https://www.nih.gov/news-events/news-releases/mexican-flu-pandemic-study-supports-social-distancing",
+  "https://www.paho.org/hq/dmdocuments/2009/Flu-Boletin26abril2009.pdf",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON053",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON055",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009DON056",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_24-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_26-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_27-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_28-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_29-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_04_30_a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_01a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_02a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_03a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_05a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_08a-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_10-en",
+  "https://www.who.int/emergencies/disease-outbreak-news/item/2009_05_12-en"
+ ],
+ "dataset": {
+  "kind": "real",
+  "path": "casos/data/influenza-mexico-2009/partes.csv",
+  "provenance": "Partes diarios publicados por la OMS (Disease Outbreak News), la OPS y el MMWR de los CDC del 23 de abril al 12 de mayo de 2009, con fuente por renglón, y hechos de la revelación en hechos.csv. Detalle en casos/data/influenza-mexico-2009/README.md.",
+  "license": "CC0 1.0 (compilación de cifras publicadas, citadas por renglón)",
+  "sha256": "cfc2d2379cc851f3d108cad1acd889835bfdefd9b5cea4c56a392ce265d5876a"
+ },
+ "story_bridge": "Don Juan vende comida a oficinas por una aplicación que registra cada pedido cuando la oficina lo paga, y las oficinas pagan tarde: los últimos días siempre se ven bajos. Antes de bajar el pedido de tortillas, tiene que estimar cuántos pedidos faltan por registrarse.",
+ "analogy_limits": "Las cifras de la influenza son reales y se muestran como salieron cada día; las de la taquería son inventadas para practicar. El papel del alumno (asesor de la Secretaría de Salud) es inventado y el informe del asistente es una reconstrucción con un error plantado, avisado."
+}
