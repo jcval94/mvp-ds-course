@@ -72,8 +72,10 @@ saber qué pasó.» Transiciones: `mosaico` al entrar a la escena 2 y `titulo` a
 
 **Prueba de spoiler de la intro:** no nombra el fondo, a quien lo dirigía ni al analista; no cuenta meses con pérdida ni
 dice qué hacía el fondo cuando el mercado bajaba; no nombra la herramienta. Los totales anuales muestran que el fondo era
-parejo, no por qué eso es raro. **Riesgo que queda:** las dos fuentes de la ficha enlazan a PDF de la SEC cuyo sello
-(«MADOFF EXHIBITS») o título nombran el fondo; la ficha describe esas fuentes sin el título. Decisión del autor (abajo).
+parejo, no por qué eso es raro. **Riesgo que queda:** la ficha y el crédito del material enlazan al anexo 137, cuyo texto
+nombra el fondo («MadoffHedge Fund») y cuyas páginas llevan el sello «MADOFF EXHIBITS». En la revisión del 26 dic 2026
+se quitó de la ficha de la intro el resumen del informe OIG-509 (su título cuenta el desenlace); se cita en las fuentes del
+caso, después de la firma. Decisión del autor (abajo).
 
 ## 3. Recorrido · «87 meses»
 
@@ -148,9 +150,11 @@ fotos de agencia); la portada del informe OIG-509 (su título cuenta el desenlac
    apuesta, de los retos 4 y 5 y de la firma.
 2. **Nombres ocultos hasta la revelación:** el fondo, Madoff y Markopolos no se nombran antes de la firma. ¿Se queda
    así? (El caso es muy conocido; quien lo reconozca igual tiene que contar.)
-3. **Fuentes de la intro:** las dos enlazan a PDF de la SEC que nombran el fondo (sello del anexo, título del informe).
-   ¿Se quedan en la ficha de la intro o se mueven solo al caso, después de la firma?
+3. **Fuentes de la intro:** el resumen del OIG-509 ya salió de la ficha de la intro (revisión del 26 dic 2026). Queda el
+   anexo 137, que es la fuente de las cifras y del material: nombra el fondo en su texto. ¿Se queda así?
 4. **Celdas completadas:** cuatro celdas de la tabla se completaron con la propia tabla (marcadas con asterisco y
-   explicadas en un desplegable). Conviene que alguien las coteje con la imagen del PDF.
+   explicadas en un desplegable). En la revisión del 26 dic 2026: el fondo y el S&P 500 de agosto de 1998 están en el texto
+   de las mismas notas (03621); los niveles del índice de octubre de 1995 y enero de 1998 coinciden. Falta cotejar con la
+   imagen del PDF.
 5. **Cita breve del material:** confirmar que basta con la nota (las notas son del analista; la SEC las publicó como
    anexo de un informe oficial).

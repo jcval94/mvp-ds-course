@@ -10,7 +10,7 @@ celdas que el escaneo no deja leer se completaron con la propia tabla, y se marc
 | `serie_mensual.csv` | `fila` (1 a 87), `mes` (AAAA-MM), `fondo` (rendimiento neto del mes, %), `estado_fondo`, `sp500` (cambio del índice de precios del S&P 500 en el mes, %, sin dividendos), `estado_sp500` |
 | `cifras.csv` | Totales anuales impresos, el resumen de la tabla y las cifras sueltas del caso con su fuente |
 
-SHA-256 de `serie_mensual.csv`: `bceff28d8a7f0e36166b6622438b8f06c06ce36cb721bb66947d07b814e3c1ba`
+SHA-256 de `serie_mensual.csv`: `259a5d1c9f5ade5740aab164504380cef97f075dcc026c37c81eeb714d9acedd`
 (debe coincidir con `dataset.sha256` en `casos/staging/markopolos-madoff-2001.json`).
 
 ## Procedencia
@@ -41,7 +41,7 @@ SHA-256 de `serie_mensual.csv`: `bceff28d8a7f0e36166b6622438b8f06c06ce36cb721bb6
 | 1 | enero de 1993 | La tabla no imprime el rendimiento del S&P 500 del primer mes | vacío | `sin_dato` |
 | 34 | octubre de 1995 | El rendimiento del S&P 500 se corta en «-0.» | -0.50, del índice (584.41 a 581.50) | `calculado_indice` |
 | 61 | enero de 1998 | El signo se lee «·1.02%» | +1.02: el índice sube de 970.43 a 980.28 | `signo_corregido` |
-| 68 | agosto de 1998 | La fila no aparece en la capa de texto | S&P 500: -14.58, el peor mes que da el texto del documento y el informe OIG-509 (p. 8); fondo: 0.30, despejado del total de 1998 impreso (15.83 %) y los otros 11 meses | `texto_del_documento` y `derivado_total_anual` |
+| 68 | agosto de 1998 | La fila no aparece en la capa de texto | Los dos, del texto de las mismas notas (MADOFF EXHIBITS-03621: «the S&P 500 dropped 14.58%, yet Madoff earned .30%»); el -14.58 también está en el informe OIG-509 (p. 8) y el 0.30 cuadra con el total de 1998 impreso (15.83 %) y los otros 11 meses | `texto_del_documento` |
 
 El nivel del índice de febrero de 1994 se lee 467.74 y da -2.88 %; la tabla imprime -3.00 %, que corresponde a 467.14 y
 cuadra con el mes siguiente (-4.57 %). Se usa el rendimiento impreso.

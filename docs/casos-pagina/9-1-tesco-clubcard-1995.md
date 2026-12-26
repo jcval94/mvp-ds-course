@@ -50,7 +50,7 @@ Cuaderno corto (backend, `cuadernos/caso_9_1_lo_que_sabe_la_tarjeta.ipynb`, ~20 
 | 5 | TODOS LOS CLIENTES (`todos`) | Ve la tabla, pone las cuatro columnas en la misma escala, agrupa con la misma receta de los centros (rondas animadas), mira el perfil de los grupos; reto 4; tarjeta que nombra la herramienta y lo que no decide por él (escala, inicio, cuántos grupos) |
 | 6 | LOS GRUPOS DEL ASISTENTE (`asistente`) | Escribe el encargo; recibe los grupos y la recomendación del asistente; los revisa con el perfil (mínimo y máximo) y un cliente a mano; reto del error plantado; anota su verificación |
 | 7 | FIRMA TU DECISION (`firma`) | Firma para Don Juan: qué volante va a cada grupo (o a cuál nada), con qué cifras, certeza, lo que no sabe y qué la cambiaría |
-| 8 | LA REVELACION (`revelacion`) | Lo que pasó en Tesco: la frase de Lord MacLaurin (contada por Dunn y Humby), 1995 y su matiz causal, 1997, el informe de 1999 (10 millones de miembros y un envío con 80,000 variaciones; reto), y quién hizo qué |
+| 8 | LA REVELACION (`revelacion`) | Lo que pasó en Tesco: la frase de Lord MacLaurin (repetida por la prensa; no hay acta), 1995 y su matiz causal, 1997, el informe de 1999 (10 millones de miembros y un envío con 80,000 variaciones; reto), y quién hizo qué |
 | 9 | TU PROPIA DECISION (`cierre`) | Mi decisión: qué grupos de su trabajo cambian una decisión y cuáles no; «CASO 9.1 RESUELTO» |
 
 **Criterio en una frase** (propuesta): «¿Qué decisión cambia con esto? Antes de partir a tus clientes en grupos, pregunta

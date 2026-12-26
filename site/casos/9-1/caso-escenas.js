@@ -259,10 +259,19 @@
         ctx.reto({ id: 'reto_promedio_visitas', titulo: '★ RETO 1', dificultad: 1, tipo: 'numero', etiqueta: 'Tu respuesta (visitas, con un decimal)',
           pregunta: 'El cliente promedio de la tarjeta: ¿cuántas visitas al mes hace, en promedio? Suma la columna de visitas de la libreta y divide entre 24. Escribe el resultado con un decimal.',
           pista: 'Abre «Ver la libreta» y suma las 24 visitas con la calculadora; luego divide entre 24.',
-          alResponder: function () { verPromedio(); }, alSaltar: function () { verPromedio(); } });
+          alResponder: function () { verPromedio(); }, alSaltar: function () { sinPromedio(); } });
         ctx.calculadora();
         cuerpo.appendChild(promedio);
+        /* Quien deja el reto 1 para después sigue sin ver la cifra del promedio, que es la respuesta del reto. */
+        function sinPromedio() {
+          if (promedio.childNodes.length) return;
+          var t = ctx.el('div', 'tarjeta'); t.setAttribute('data-sin-promedio', '1'); t.appendChild(ctx.el('h3', null, 'EL CLIENTE PROMEDIO'));
+          t.appendChild(ctx.el('p', null, 'Cuando contestes el reto 1, el cliente promedio aparece marcado en la gráfica. Mientras, mira los huecos: nadie viene entre 7 y 14 veces al mes, y nadie gasta entre 151 y 329 pesos por visita.'));
+          promedio.appendChild(t);
+          ctx.listo();
+        }
         function verPromedio() {
+          if (promedio.querySelector('[data-sin-promedio]')) promedio.innerHTML = '';
           if (promedio.childNodes.length) return;
           var pv = CL.reduce(function (s, c) { return s + c[1]; }, 0) / CL.length, pg = CL.reduce(function (s, c) { return s + c[2]; }, 0) / CL.length;
           var x = Math.round(sx(pv)), y = Math.round(sy(pg));
@@ -275,7 +284,8 @@
           promedio.appendChild(t);
           ctx.listo();
         }
-        if (hecho(ctx, 'reto_promedio_visitas')) verPromedio();
+        if (ctx.S.retos.reto_promedio_visitas) verPromedio();
+        else if (hecho(ctx, 'reto_promedio_visitas')) sinPromedio();
       } },
 
       /* 4 · la fricción: mover los centros, contar un grupo y un cuarto centro */
@@ -305,6 +315,7 @@
           if (cuarto.childNodes.length) return;
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'UN CUARTO CENTRO'));
           t.appendChild(ctx.el('p', null, 'Don Juan pregunta: «¿Y si armo cuatro grupos en lugar de tres? Más grupos, más fino, ¿no?». Aquí abajo está la misma libreta con un cuarto centro, D. Arrástralo dentro del grupo que quieras partir y repite hasta que nadie cambie de color.'));
+          t.appendChild(ctx.el('p', 'nota', 'A, B y C empiezan donde los dejaste arriba. Si arriba algún color quedó juntando clientes que no se parecen, pulsa EMPEZAR DE NUEVO en esta gráfica antes de poner D: así comparas cuatro grupos contra tres grupos bien hechos.'));
           cuarto.appendChild(t);
           var d4 = d.cuarto = d.cuarto || {};
           if (!d4.cen) { d4.cen = {}; ['A', 'B', 'C'].forEach(function (L) { d4.cen[L] = (d.cen && d.cen[L] ? d.cen[L] : INICIO[L]).slice(); }); ctx.guardar(); }

@@ -114,7 +114,7 @@
         cuerpo.appendChild(calendario(ctx, 'sp500', 'S&P 500'));
         ctx.desplegable('¿Qué quiere decir el asterisco?', ['Octubre de 1995, S&P 500: el escaneo corta el número; sale del nivel del índice que trae la misma tabla (de 584.41 a 581.50).',
           'Enero de 1998, S&P 500: el escaneo no deja ver el signo; el índice sube de 970.43 a 980.28.',
-          'Agosto de 1998: la fila no se lee. El S&P 500 sale del texto del mismo documento; el fondo, del total de 1998 que imprime la tabla.',
+          'Agosto de 1998: la fila no se lee en el escaneo. Los dos números salen del texto de las mismas notas, que citan ese mes; el del fondo cuadra además con el total de 1998 que imprime la tabla.',
           'Enero de 1993, S&P 500: la tabla no trae ese dato (es su primer mes).']);
         contadorDeMano(ctx, cuerpo, 'tally');
         var r2 = ctx.el('div'), despues = ctx.el('div');
@@ -235,7 +235,13 @@
           var f = ctx.el('div', 'acciones'); resto.appendChild(f);
           var lib;
           function anotar(a, t) { if (lib.notas.indexOf(t) < 0) ctx.registrar('comprobacion', { accion: a, texto: t }); lib.anotar(t); }
+          var aviso = ctx.el('p', 'nota'); aviso.setAttribute('role', 'status');
           ctx.boton('CONTAR LOS MESES QUE PROMEDIO EL ASISTENTE', function () {
+            /* Esta comprobación nombra los meses en que perdió el fondo: quien dejó los retos 1 a 3 para después la ve
+               solo cuando ya los intentó. */
+            var faltan = ['reto_meses_fondo', 'reto_meses_mercado', 'reto_gano_en_caidas'].filter(function (id) { return !ctx.S.retos[id]; });
+            if (faltan.length) { aviso.textContent = 'Esta comprobación usa los conteos de los retos 1 a 3. Contéstalos primero (siguen abiertos en LOS 87 MESES y CUANDO EL MERCADO BAJA) y vuelve a esta mesa.'; return; }
+            aviso.textContent = '';
             anotar('meses_promedio', 'Para el promedio del fondo en los meses malos, el asistente usó 3 meses: abril de 1993, febrero de 1994 y noviembre de 1994. Para el del S&P 500 usó la lista completa de meses en que el S&P 500 bajó.');
           }, 'sec', f);
           ctx.boton('REVISAR A MANO UN MES: AGOSTO DE 1997', function () {
@@ -246,6 +252,7 @@
             var p = 1; D.meses.forEach(function (x) { if (x.mes.slice(0, 4) === '1997') p *= 1 + x.fondo / 100; });
             anotar('total_1997', 'Los 12 meses de 1997 del fondo, uno tras otro, dan ' + ((p - 1) * 100).toFixed(2) + ' %: igual que el total que imprime la tabla. La tabla está bien copiada.');
           }, 'sec', f);
+          resto.appendChild(aviso);
           lib = ctx.libreta(ctx.controles('comprobacion').map(function (v) { return v.texto; }).filter(Boolean), resto, 'Todavía no compruebas nada.');
           var verif = ctx.el('div');
           ctx.reto({ id: 'reto_error_reporte', titulo: '★★ RETO 5', dificultad: 2, tipo: 'opcion', dentro: resto,
@@ -302,7 +309,7 @@
           'Octubre de 2005: Markopolos mandó otra queja, «The World\'s Largest Hedge Fund is a Fraud» (el fondo de cobertura más grande del mundo es un fraude), con unas 30 señales de alerta. De Fairfield Sentry, un fondo que invertía su dinero con Madoff, escribió: «Only 7 months or 4% of the months saw negative returns» (solo 7 meses, un 4 %, tuvieron rendimiento negativo).',
           'De junio de 1992 a diciembre de 2008, la SEC recibió seis quejas sustantivas sobre Madoff e hizo tres exámenes y dos investigaciones. Nunca verificó sus operaciones con un tercero independiente.',
           'Al 31 de enero de 2005, el estado de cuenta de un fondo alimentador decía tener unos 2,500 millones de dólares en acciones del S&P 100. En la cuenta de Madoff en la Depository Trust Company, donde se registran esas acciones, había menos de 18 millones. El informe de la SEC dice que una consulta simple a un tercero lo habría revelado de inmediato.',
-          'En diciembre de 2008, Madoff confesó. El 12 de marzo de 2009 se declaró culpable de 11 cargos y el 29 de junio fue sentenciado a 150 años de prisión. Miles de inversionistas perdieron miles de millones de dólares. Al 23 de diciembre de 2026, el fideicomisario de la liquidación había recuperado unos 15,543 millones de dólares.']));
+          'En diciembre de 2008, Madoff confesó. El 12 de marzo de 2009 se declaró culpable de 11 cargos y el 29 de junio fue sentenciado a 150 años de prisión. Miles de inversionistas perdieron miles de millones de dólares. Al 23 de diciembre de 2026, el fideicomisario de la liquidación había recuperado, o acordado recuperar, unos 15,543 millones de dólares.']));
         ctx.verificado('EL FONDO DE MADOFF · VERIFICADO', [
           ['LA TABLA', 'Real: los 87 meses, de enero de 1993 a marzo de 2000, tal como los imprime la tabla de 2001 que publicó la SEC. Cuatro celdas que el escaneo no deja leer se completaron con la misma tabla.'],
           ['LO RARO', 'No era cuánto ganaba: ganaba menos que el S&P 500. Era lo que faltaba: meses malos cuando el mercado caía. Una cartera de acciones cubierta con opciones pierde cuando sus acciones caen, aunque pierda menos.'],

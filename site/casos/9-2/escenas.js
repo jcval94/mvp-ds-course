@@ -215,9 +215,7 @@
     despues: ['Abres el expediente aquí mismo, en esta misma página.', 'Apuestas qué revisarías antes de ver los 87 meses.', 'Firmas qué hace la oficina con el fondo antes de saber qué pasó.'],
     fuentes: [
       { t: 'Notas para una reunión con la SEC y tabla de rendimientos mensuales, enero de 1993 a marzo de 2000 (enviadas el 1 de marzo de 2001; publicadas por la SEC en 2009, anexo 137 del informe OIG-509)', u: 'https://sec.gov/news/studies/2009/oig-509/exhibit-0137.pdf',
-        n: 'Las primeras filas de la primera escena, los 87 meses, la estrategia que decía seguir el fondo y los totales de cada año de la segunda escena.' },
-      { t: 'Oficina del Inspector General de la SEC (2009). Informe OIG-509, resumen ejecutivo', u: 'https://SEC.gov/files/oig-509-exec-summary.pdf',
-        n: 'Que la tabla llegó a la SEC en 2001 y que se decidió no investigar (p. 8); hasta cuándo siguió el fondo (p. 1).' }
+        n: 'Las primeras filas de la primera escena, los 87 meses, la estrategia que decía seguir el fondo y los totales de cada año de la segunda escena. Lo que decidió la SEC y hasta cuándo siguió el fondo se cita al final del caso, después de tu firma, para no adelantarte lo que pasó.' }
     ],
     escenas: [
       { alt: 'Boston de noche. Entre dos torres de ladrillo, un edificio de oficinas de piedra con muchas ventanas. Una persona de saco azul camina por la calle con una carpeta hacia la puerta, entre dos faroles, y las ventanas del edificio se encienden.',
