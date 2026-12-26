@@ -154,3 +154,26 @@ body { font-family: var(--font); }
 .block-row b { background: var(--accent); color: var(--on-accent); border-radius: 10px; }
 .block-row p { font-size: 15px; }
 .block-row a { color: var(--accent-text); font-size: 15px; }
+
+/* Nivel 2: colores literales de su hoja que aún quedaban en verde azulado */
+.module-nav a.active { background: var(--accent-soft); color: var(--accent-text); border-left-color: var(--accent); }
+.bar { fill: var(--accent); }
+.box { fill: var(--accent-soft); stroke: var(--accent-text); }
+.fit { stroke: var(--accent-text); }
+[stroke="#087f7b"] { stroke: var(--accent-text); }
+[fill="#087f7b"] { fill: var(--accent-text); }
+[fill="#dff3f1"] { fill: var(--accent-soft); }
+.exercise-evidence { border-left-color: var(--accent); background: var(--accent-soft); color: var(--text); font-size: 13px; }
+
+/* Nivel 2: sin notas de autor en el caso guiado (evidencia narrativa, regla de feedback, transferencia) */
+#practiceStory > p:nth-of-type(n+4):nth-of-type(-n+6) { display: none; }
+
+/* Nivel 2: portada como bandeja de tarjetas, igual que los demás niveles */
+.block-list:has(.enc-tarjeta) { border-top: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.block-row.enc-tarjeta { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.block-row.enc-tarjeta > b { width: 30px; height: 30px; font-size: 14px; background: var(--surface-soft); color: var(--muted); border-radius: 8px; }
+.block-row.enc-tarjeta h2 { font-size: 22px; }
+.block-row.enc-tarjeta .block-meta { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
+.block-row.enc-tarjeta > a { align-self: flex-end; margin-top: -30px; }
+.block-row.enc-tarjeta > a::after { content: " →"; }
+.block-row.enc-tarjeta:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }

@@ -183,7 +183,7 @@
       const slug = href.split("?")[0].replace(/\.html$/, "");
       const n = Number((t.textContent.match(/(\d+)\s+(?:lecciones|conceptos)/) || [])[1]) || 0;
       const r = Object.keys(conceptos).filter((k) => k.startsWith(`N${NIVEL}/${slug}/`)).length;
-      const nombre = (($("h2, h3, b, strong", t) || {}).textContent || slug).trim();
+      const nombre = (($("h2, h3", t) || $("b, strong", t) || {}).textContent || slug).trim();
       return { nombre, hecho: () => !!medallas[`N${NIVEL}/${slug}`] || (n > 0 && r >= n), abrir: () => { if (href) location.href = href; } };
     });
     const pintar = calle(ancla, paradas, "Calle del puesto: mapa del nivel, un farol por tema");
