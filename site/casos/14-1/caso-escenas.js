@@ -50,7 +50,7 @@
 
       { id: 'preparacion', titulo: 'EL EXPEDIENTE', render: function (ctx) {
         ctx.aviso('<b>Aviso de contenido.</b> Este caso trata de personas reales acusadas de delitos y de un puntaje que pesaba en si esperaban su juicio en libertad o en la cárcel. Habla de raza. No mostramos a nadie ni usamos nombres: trabajamos con conteos públicos. En la revelación aparece, una sola vez, a cuántas personas les tocó el error que vas a contar.');
-        ctx.p('Condado de Broward, Florida. En 2013 y 2014, la oficina del sheriff calificaba a cada persona detenida con un programa comercial llamado COMPAS. Con un cuestionario de <b>137 preguntas</b>, el programa da un <b>puntaje de riesgo del 1 al 10</b>. La raza no es una de las preguntas.');
+        ctx.p('Condado de Broward, Florida. En 2013 y 2014, el condado calificaba a cada persona detenida con un programa comercial llamado COMPAS. Con un cuestionario de <b>137 preguntas</b>, el programa da un <b>puntaje de riesgo del 1 al 10</b>. La raza no es una de las preguntas.');
         ctx.p('El puntaje ayudaba a decidir quién tenía un riesgo lo bastante bajo para salir bajo fianza mientras esperaba su juicio. Del 1 al 4 es riesgo bajo; del 5 al 10, medio o alto. Aquí llamamos <b>puntaje alto</b> a 5 o más, como en el análisis que vas a revisar.');
         ctx.p('<b>Tu encargo:</b> la comisión del condado te pide revisar si el puntaje es justo con las personas negras y con las blancas, y recomendar qué hacer con él. La comisión es una situación de práctica; el puntaje, las personas y las cuentas son reales.');
         ctx.desplegable('¿Qué es volver a ser detenida?', ['Volver a ser detenida: una detención nueva en los dos años que siguen al puntaje. Es la medida que usaron los análisis de este caso.',
@@ -187,7 +187,7 @@
             lib.anotar(t);
           }, 'sec', contar);
           ctx.reto({ id: 'reto_por_que_no_ambas', titulo: '★★★ RETO 4', dificultad: 3, tipo: 'opcion', dentro: r4,
-            pregunta: 'Con el corte de las blancas en 5, emparejar la barra del medio separa la primera; y con el mismo corte para los dos, pasa al revés. ¿Qué lo provoca?',
+            pregunta: 'Con el mismo corte para los dos grupos, la primera barra sale casi pareja y la del medio, muy separada (tus retos 1 y 2). ¿Qué provoca esa diferencia entre los grupos?',
             opciones: ['Que en un grupo vuelve a ser detenida una parte mayor de las personas que en el otro',
               'Que el puntaje usa la raza entre sus 137 preguntas y empuja hacia arriba a un grupo',
               'Que hay pocas personas blancas en el archivo y sus cuentas brincan con cada corte',
@@ -263,8 +263,8 @@
               'Saca los aciertos con las 7,214 personas, no solo con las negras y las blancas',
               'Suma mal las cuentas de las personas negras: no le dan las 3,696 del archivo',
               'Compara la regla con el puntaje de 5 o más, no con el de 8 o más del condado'],
-            pista: 'Compara cada número de la columna «Regla» con lo que anotaste en tu mesa de verificación.',
-            alResponder: paso6, alSaltar: paso6 });
+            pista: 'Compara cada número de los resultados del asistente con lo que anotaste en tu mesa de verificación.',
+            alResponder: paso6, alSaltar: verificar });
           resto.appendChild(r6); resto.appendChild(cierre6); resto.appendChild(verif);
           function paso6() {
             if (r6.childNodes.length) return;
@@ -275,13 +275,20 @@
               pista: 'Divide las personas blancas con puntaje alto que no volvieron entre todas las personas blancas que no volvieron, y multiplica por 100.',
               alResponder: paso7, alSaltar: paso7 });
           }
+          /* El reto 6 señala qué fila rehacer: solo aparece cuando el reto 5 ya tiene respuesta, para no delatarlo a quien
+             lo dejó para después. Quien lo salta pasa directo a escribir su verificación. */
           function paso7() {
             if (cierre6.childNodes.length) return;
             cierre6.appendChild(ctx.el('p', null, 'Con la cuenta bien hecha, compara tu número con el 46.9 de las personas negras. Quitar las 137 preguntas no cambió quién carga el error: la regla de dos datos también lo reparte desparejo.'));
+            verificar();
+          }
+          function verificar() {
+            if (verif.childNodes.length) return;
             ctx.verificacion({ dentro: verif, texto: 'Escribe qué revisaste para confiar, o no, en el informe y qué encontraste. Busca dos comprobaciones que no salgan de la misma cuenta.' });
           }
-          if (hecho(ctx, 'reto_error_regla') || ctx.S.respuestas.verificacion) paso6();
-          if (hecho(ctx, 'reto_regla_blancas') || ctx.S.respuestas.verificacion) paso7();
+          if (ctx.S.retos.reto_error_regla) paso6();
+          if (ctx.S.retos.reto_error_regla && hecho(ctx, 'reto_regla_blancas')) paso7();
+          if (hecho(ctx, 'reto_error_regla') || ctx.S.respuestas.verificacion) verificar();
         }
         if (ctx.S.respuestas.encargo) abrir();
       } },
@@ -348,7 +355,7 @@
           ['Los clientes de la noche pagan tarde más seguido que los de la mañana', 'Las proporciones de base son distintas entre los grupos'],
           ['Si la estrella avisa igual en los dos turnos, a más clientes puntuales de la noche les toca una estrella', 'Paridad predictiva con los errores desparejos'],
           ['Don Juan escoge qué error deja desparejo, y les dice a sus clientes cómo funciona la estrella', 'Elegir el error, decir quién lo paga y firmar']]));
-        ctx.cierre({ codigo: '14.1', pregunta: 'Piensa en una regla o un sistema de tu trabajo que pone una etiqueta a personas: un filtro de crédito, una alerta de fraude, una preselección de candidatos. ¿Qué querrías que <b>avisara lo mismo</b> en todos los grupos? ¿Qué error aceptas que caiga más en uno y <b>quién lo paga</b>?',
+        ctx.cierre({ codigo: '14.1', pregunta: 'Piensa en una regla o un sistema de tu trabajo que pone una etiqueta a personas: una preselección de candidatos, una calificación de clientes para darles crédito, una lista de quién recibe una visita de cobranza. ¿Qué querrías que <b>avisara lo mismo</b> en todos los grupos? ¿Qué error aceptas que caiga más en uno y <b>quién lo paga</b>?',
           etiqueta: 'Mi decisión: qué lectura de justo priorizo, qué error queda desparejo y quién lo paga',
           frase: '¿Quién paga el error? Si los grupos difieren, no puedes emparejar lo que avisa una señal y a quién señala sin razón: elige qué error dejas desparejo, di quién lo paga y fírmalo.' });
         ctx.desplegable('Glosario', [

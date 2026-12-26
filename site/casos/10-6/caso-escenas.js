@@ -151,7 +151,7 @@
       } },
 
       { id: 'cruce', titulo: 'OTRA VERSION DEL ARCHIVO', render: function (ctx, cuerpo) {
-        ctx.p('¿Pasa solo en una lista de ejemplo? Sweeney describió así la lista real de Cambridge: <b>' + F.sexos + '</b> valores para el sexo, <b>' + F.codigos_postales +
+        ctx.p('¿Pasa solo en una lista de ejemplo? La investigadora Latanya Sweeney describió así la lista real de Cambridge: <b>' + F.sexos + '</b> valores para el sexo, <b>' + F.codigos_postales +
           '</b> códigos postales de cinco dígitos, fechas de nacimiento en un rango de <b>' + F.dias + ' días</b> por <b>' + F.anios + ' años</b>, y <b>' + ctx.fmt(+F.votantes_cambridge_1997) + '</b> votantes.');
         ctx.p('Piensa en cada combinación posible de los tres datos como una caja, y en cada votante como alguien que entra en la caja de sus datos.', 'nota');
         var calc = ctx.el('div'), r3 = ctx.el('div'), real = ctx.el('div'), zona = ctx.el('div'), r4 = ctx.el('div'), nom = ctx.el('div');
@@ -183,7 +183,7 @@
         function nombrar() {
           if (nom.childNodes.length) return;
           ctx.nombre(['Cruzaste un archivo sin nombres con una lista pública que sí los tiene, usando los datos que comparten. Eso es una <b>reidentificación</b> por cruce de bases, también llamada <b>ataque de enlace</b>. El código postal, la fecha de nacimiento y el sexo no señalan a nadie por separado, pero juntos sí: se llaman <b>cuasi-identificadores</b>.',
-            'Contar cuántas personas caben en cada combinación es medir el <b>k-anonimato</b>: un archivo es k-anónimo si cada combinación de cuasi-identificadores aparece al menos k veces. Publicar menos detalle (solo el año, tres dígitos del código postal) se llama <b>generalización</b>. Verificar que un archivo es anónimo es intentar cruzarlo antes de que lo haga otro.'], null, nom);
+            'Contar cuántas personas caben en cada combinación es medir el <b>k-anonimato</b>: un archivo es k-anónimo si cada combinación de cuasi-identificadores aparece al menos k veces. Publicar un dato con menos detalle, por ejemplo una fecha sin el día, se llama <b>generalización</b>. Verificar que un archivo es anónimo es intentar cruzarlo antes de que lo haga otro.'], null, nom);
           ctx.listo();
         }
         function hecho(id) { return ctx.S.retos[id] || (ctx.S.datos._luego || {})[id]; }

@@ -64,9 +64,9 @@ ejercicios funcionen y se parezcan al caso real:
   nacimiento, 3 del mismo sexo y 1 en su código postal (en el ejemplo es una mujer, para no recrear a la persona real).
 - Los códigos postales son los cinco de Cambridge (02138 a 02142), pero las personas y las fechas son inventadas: nadie
   de la lista existe.
-- Con la fecha sola, cada uno de los ocho registros deja al menos 2 personas; con los tres datos, 6 de los 8 dejan a una
-  sola; con mes y año, código postal completo y sexo, al menos uno deja menos de 5; con solo el año, tres dígitos del
-  código postal y sexo, todos dejan cientos.
+- Las demás reglas fijas del generador (cuántas personas deja cada registro con cada combinación de filtros) son las
+  claves de los retos de la página: están en `valida()` de `generar.py` y, explicadas, solo en el documento privado del
+  backend (`docs/casos-pagina/10-6-sweeney-gobernador-1997-privado.md`).
 
 ## Licencia
 

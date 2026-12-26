@@ -6,9 +6,9 @@ fijas para que el ejercicio funcione:
 
 - El registro R-0417 reproduce los conteos que Sweeney (2002) publicó para el caso real: 6 personas con esa fecha de
   nacimiento, 3 de ellas del mismo sexo y 1 sola con el mismo código postal.
-- Con la fecha sola, cada uno de los ocho registros deja al menos 2 personas.
-- Con los tres datos, 6 de los 8 registros dejan a una sola persona.
-- Con mes y año, código postal completo y sexo, al menos un registro deja menos de 5 personas.
+- Las demás reglas (cuántas personas deja cada registro con cada combinación de filtros) son las claves de los retos
+  de la página: viven en valida() y, explicadas, solo en docs/casos-pagina/10-6-sweeney-gobernador-1997-privado.md del
+  backend. Este repositorio es público: no las escribas en prosa aquí ni en el README.
 
 Uso: python casos/data/sweeney-gobernador-1997/generar.py (desde la raíz del repo). Semilla 66.
 """
@@ -29,7 +29,7 @@ REGISTROS = [
     ("R-0088", 1, 9, "H", "02138", [("H", "02138"), ("M", "02140")]),
     ("R-0911", 2, 21, "M", "02142", [("M", "02142"), ("H", "02141"), ("M", "02140")]),
     ("R-0417", 3, 14, "M", "02139", [("M", "02139"), ("M", "02140"), ("M", "02141"), ("H", "02139"), ("H", "02138"), ("H", "02142")]),
-    ("R-0236", 4, 27, "M", "02140", [("M", "02140"), ("M", "02140"), ("H", "02139")]),
+    ("R-0236", 4, 27, "M", "02140", [("M", "02140"), ("M", "02139"), ("H", "02140")]),
     ("R-0391", 6, 5, "H", "02142", [("H", "02142"), ("H", "02138"), ("M", "02142")]),
     ("R-0522", 8, 18, "M", "02141", [("M", "02141"), ("H", "02141"), ("M", "02139"), ("H", "02140")]),
     ("R-0647", 9, 30, "H", "02139", [("H", "02139"), ("H", "02139"), ("H", "02139"), ("M", "02138"), ("M", "02139")]),
@@ -76,7 +76,7 @@ def valida(lista):
     r417 = next(r for r in REGISTROS if r[0] == "R-0417")
     mes_falla = sum(1 for r in REGISTROS if cuenta(lista, r, fecha="mes") < 5)
     anio_ok = all(cuenta(lista, r, fecha="anio", cp=3) >= 5 for r in REGISTROS)
-    return (unicos == 6 and solo_fecha == 2 and mes_falla >= 1 and anio_ok
+    return (unicos == 7 and solo_fecha == 2 and mes_falla >= 1 and anio_ok
             and (cuenta(lista, r417, cp=0, sexo=False), cuenta(lista, r417, cp=0), cuenta(lista, r417)) == (6, 3, 1))
 
 
