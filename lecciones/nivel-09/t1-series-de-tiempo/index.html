@@ -298,7 +298,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 </style>
 <style>
 /* agregados de N9 · Series de tiempo */
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .nota{font-size:13px;color:var(--muted);margin-top:8px}
 </style>
 </head>
@@ -320,11 +320,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Clase 8</b><span>Sáb 13 mar 2027</span></span><span class="min"></span></a>
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Causas sin experimento</b><span>Sáb 13 mar · Nueva Jersey y Hoy No Circula</span></span><span class="min">3 h</span></a>
         <a href="#tendencia"><span class="when despues">DESPUÉS</span><span class="what"><b>Tendencia</b><span>Cinco plantas para el noroeste · 1974</span></span><span class="min" data-min="tendencia">~15 min</span></a>
         <a href="#rezago"><span class="when antes">ANTES</span><span class="what"><b>Rezago</b><span>La niebla de diciembre · 1952</span></span><span class="min" data-min="rezago">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min"></span></a>
-        <a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Clase 18</b><span>Sáb 24 abr 2027</span></span><span class="min"></span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril de 2027"><span class="when clase">CLASE 15</span><span class="what"><b>Validar sin hacer trampa</b><span>Vie 16 abr · Netflix Prize y la mantequilla de Bangladesh</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 18, sábado 24 de abril de 2027"><span class="when clase">CLASE 18</span><span class="what"><b>Pronosticar la próxima ola</b><span>Sáb 24 abr · Influenza 2009 y Google Flu Trends</span></span><span class="min">3 h</span></a>
         <a href="#estacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Estacionalidad</b><span>Un verano en Asheville · 1948</span></span><span class="min" data-min="estacion">~15 min</span></a>
         <a href="#anomalia"><span class="when despues">DESPUÉS</span><span class="what"><b>Anomalía temporal</b><span>Agosto en Francia · 2003</span></span><span class="min" data-min="anomalia">~15 min</span></a>
       </div>
@@ -465,7 +465,7 @@ print(f"crece {np.expm1(pend):.0%} al año")
       <h3>¿Abrimos otra sucursal?</h3>
       <p class="body">Tacos Don Juan abrió hace 6 meses y sus ventas subieron 10 % cada mes. Paco quiere rentar un segundo local con contrato de 5 años, «porque a este ritmo en un año vendemos el triple». ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="t2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="tendencia" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="tendencia" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -599,7 +599,7 @@ for k in range(0, 15):
       <h3>¿Funcionaron los volantes?</h3>
       <p class="body">Don Juan repartió volantes el lunes en las oficinas de la colonia. El lunes las ventas no cambiaron, y Paco dice que los volantes no sirvieron. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="rezago" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rezago" data-bits="10" disabled>Terminar · +10 bits</button></div>
     </div>
   </article>
 
@@ -734,7 +734,7 @@ cambio = ventas_mensuales.pct_change(12)   <span class="c"># mismo mes, un año 
       <h3>La salsa de diciembre</h3>
       <p class="body">Don Juan estrenó una salsa de chile morita el 1 de diciembre y las ventas de diciembre subieron 30 % contra noviembre. Paco ya quiere ponerla en todos los tacos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="estacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="estacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -866,7 +866,7 @@ alerta = z > 2
       <h3>¿Martes malo?</h3>
       <p class="body">Este martes la taquería vendió 180 tacos, 40 % menos que el promedio de la semana. Paco ya habla de cambiar al taquero. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="anomalia" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="anomalia" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -883,7 +883,7 @@ alerta = z > 2
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -1212,11 +1212,13 @@ alerta = z > 2
 
   // ---------- avance ----------
   const terminados = new Set();
+  let bits = 0;
   $$("[data-terminar]").forEach((b) => (b.onclick = () => {
-    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso")); bits += +(b.dataset.bits || 15);
     b.textContent = "Terminado ✓"; b.disabled = true;
     const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
-    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+    $("#avance").textContent = `${terminados.size} de 4 · ${bits} bits`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
   }));
 })();
 </script>

@@ -12,9 +12,9 @@
 - **Nivel/bloque:** 9, Validación temporal.
 - **Objetivo:** Repetir evaluación usando pasado para futuro.
 - **Definición:** Backtesting simula decisiones históricas mediante varios cortes ordenados.
-- **Intuición:** El visual hace visible folds con train anterior y test posterior antes de resumirlo.
+- **Intuición:** El visual hace visible cortes con entrenamiento antes y prueba después antes de resumirlo.
 - **Error plausible:** Convertir una salida exploratoria o una métrica aislada en una decisión automática.
-- **Mecanismo visual:** folds con train anterior y test posterior.
+- **Mecanismo visual:** cortes con entrenamiento antes y prueba después.
 - **Estados:** Antes de decidir → Evidencia revisada.
 - **Unidad:** una observación es una noche ordenada o una asignación experimental, según el bloque.
 - **Variables:** fold, train_end, test_start.
