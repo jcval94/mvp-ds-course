@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "id": "boeing-737-max",
+  "title": "Boeing 737 MAX: un solo sensor (2012-2020)",
+  "decision_question": "Un sistema nuevo del avión puede bajar la nariz por su cuenta y decide con la lectura de un solo sensor. ¿Quién debe firmar que es seguro, y qué tiene que ver antes de firmar?",
+  "naive_answer": "La FAA: ella dio el certificado del 737-8 en marzo de 2017, así que ella revisó el sistema y su firma lo cubre.",
+  "ingenious_move": "Seguir la cadena de quién aprobó qué, fila por fila, hasta el certificado: la revisión de seguridad del MCAS quedó delegada en empleados de Boeing que aprobaban en nombre de la FAA, y quienes en la FAA aprobaron quitar el MCAS del manual no sabían del cambio de 2016. La firma del certificado no cubría lo que nadie de la FAA había visto. Igual que el sensor, la firma era un punto único de falla: debía ir con alguien que viera el cambio completo y no dependiera de quien lo diseñó.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "single-point-of-failure",
+    "redundancy",
+    "delegation",
+    "independent-review",
+    "accountability",
+    "sign-off",
+    "verification",
+    "human-ai-collaboration"
+  ],
+  "level_hint": 11,
+  "verified_claims": [
+    {
+      "claim": "Lion Air 610 (PK-LQP), 29 de octubre de 2018: murieron las 189 personas a bordo (8 de tripulación y 181 pasajeros). Ethiopian 302 (ET-AVJ), 10 de marzo de 2019: murieron las 157 personas a bordo. En total, 346.",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf",
+        "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf",
+        "https://bea.aero/fileadmin/user_upload/ET_302__B737-8MAX_ACCIDENT_FINAL_REPORT.pdf"
+      ]
+    },
+    {
+      "claim": "El 737-8 (MAX) tiene dos sensores de ángulo de ataque independientes, uno a cada lado de la nariz. Cada computadora de vuelo usa el sensor de su lado y el MCAS toma el ángulo de la computadora que va al mando, que se alterna entre izquierda y derecha de un vuelo a otro: decide con un sensor a la vez.",
+      "sources": [
+        "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf"
+      ]
+    },
+    {
+      "claim": "El sensor izquierdo de PK-LQP se cambió en Denpasar el 28 de octubre de 2018; el que se instaló tenía un sesgo de 21 grados que la prueba de instalación no detectó. En el vuelo del 29 de octubre, la diferencia entre el sensor izquierdo y el derecho fue de unos 21 grados.",
+      "sources": [
+        "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf"
+      ]
+    },
+    {
+      "claim": "El informe del KNKT (octubre de 2019) considera que el diseño y la certificación del MCAS fueron inadecuados y que el manual y el entrenamiento de los pilotos no lo incluían.",
+      "sources": [
+        "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf"
+      ]
+    },
+    {
+      "claim": "La alerta de desacuerdo entre sensores de ángulo de ataque solo se activaba si la aerolínea había elegido un indicador opcional (según Boeing, cerca del 20 % de las aerolíneas); no funcionaba en más del 80 % de los MAX y Boeing entregó a sabiendas unos 200 aviones así antes del accidente de Lion Air.",
+      "sources": [
+        "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf",
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf"
+      ]
+    },
+    {
+      "claim": "La FAA emitió la directiva de emergencia AD 2018-23-51 el 7 de noviembre de 2018 para los 737-8 y -9: una lectura errónea alta de un solo sensor de ángulo de ataque podía causar órdenes repetidas de bajar la nariz con el estabilizador. Afectaba a 45 aviones con matrícula de EE. UU.",
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/FR-2018-12-06/html/2018-26365.htm",
+        "https://www.aviationtoday.com/wp-content/uploads/2018/11/2018-23-51_emergency.pdf"
+      ]
+    },
+    {
+      "claim": "La FAA dio el certificado de tipo enmendado del 737-8 el 8 de marzo de 2017 y prohibió volar el 737 MAX con una orden de emergencia el 13 de marzo de 2019.",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf",
+        "https://www.faa.gov/sites/faa.gov/files/2022-08/737_RTS_Summary.pdf"
+      ]
+    },
+    {
+      "claim": "Los representantes autorizados (AR) son empleados de Boeing con permiso especial para representar los intereses de la FAA. Al menos cuatro sabían que en noviembre de 2012 un piloto de pruebas de Boeing tardó más de 10 segundos en responder a una activación del MCAS no ordenada en un simulador, y no lo reportaron a la FAA; la guía federal supone 4 segundos.",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf"
+      ]
+    },
+    {
+      "claim": "En 2013 un representante autorizado estuvo de acuerdo en no presentar el MCAS como «función nueva»; no hay evidencia de que lo compartiera con la FAA. En 2015 un representante autorizado preguntó si el MCAS era vulnerable a la falla de un solo sensor; el avión se entregó con el MCAS dependiendo de un solo sensor.",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf"
+      ]
+    },
+    {
+      "claim": "En marzo de 2016 Boeing aprobó rediseñar el MCAS para darle más autoridad sobre el estabilizador a baja velocidad; horas después pidió, y la FAA aprobó, quitar el MCAS del manual de los pilotos. Los funcionarios de la FAA que lo autorizaron no supieron del rediseño hasta después del accidente de Lion Air.",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf"
+      ]
+    },
+    {
+      "claim": "En una encuesta interna de Boeing de 2016, 39 % de los representantes autorizados que respondieron dijeron percibir «presión indebida».",
+      "sources": [
+        "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf"
+      ]
+    },
+    {
+      "claim": "La revisión técnica internacional JATR (11 de octubre de 2019), presidida por Christopher A. Hart con la FAA, la NASA y nueve autoridades de aviación de otros países, encontró que la FAA delegó en la organización de Boeing (ODA) la aceptación de cerca de 40 % de los planes de certificación; que los documentos de seguridad del sistema sobre el MCAS primero los retuvo la FAA y después los delegó; que la ODA tenía unas 1,500 personas y la oficina de la FAA que la supervisaba 45, de ellas 24 ingenieros; que el MCAS no se evaluó como una función completa e integrada; y que la participación de la FAA en su certificación probablemente habría llevado a cambios de diseño que mejoraran la seguridad.",
+      "sources": [
+        "https://www.faa.gov/sites/faa.gov/files/2021-08/Final_JATR_Submittal_to_FAA_Oct_2019.pdf",
+        "https://www.faa.gov/newsroom/finaljatrsubmittaltofaaoct2019"
+      ]
+    },
+    {
+      "claim": "El 18 de noviembre de 2020 la FAA publicó el resumen de su revisión: el MCAS nuevo compara los dos sensores y no usa uno que difiera del otro por más de 5.5 grados, actúa una sola vez por evento con 2.5 grados como máximo, la alerta de desacuerdo queda siempre activa, y la FAA retuvo todos los hallazgos de cumplimiento y las aprobaciones de los cambios de diseño del MCAS.",
+      "sources": [
+        "https://www.faa.gov/sites/faa.gov/files/2022-08/737_RTS_Summary.pdf"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El ID 10.8 es provisional: corresponde a E61 del temario («Boeing 737 MAX: un solo sensor», clase 22).",
+    "El informe final del KNKT se leyó en una copia (asianaviation.com) porque el sitio del KNKT no fue accesible desde el entorno; la lectura automática cortó el documento y no llegó a la lista de factores contribuyentes (sección 3.2). El caso usa solo la sinopsis y las secciones 1.1, 1.2, 1.6.4 y 1.6.5.",
+    "La JATR no da la fecha en que la FAA delegó la revisión de los documentos de seguridad del MCAS; el registro dice «durante la certificación».",
+    "El encabezado de la directiva AD 2018-23-51 se transcribió de una copia de la directiva de emergencia publicada por Aviation Today; la fecha y el número los confirma el Federal Register.",
+    "Que otra firma habría evitado los accidentes no se puede probar: la JATR dice que la participación de la FAA «probablemente» habría llevado a cambios de diseño.",
+    "El esquema del sistema en el caso es simplificado: no muestra los flaps, el piloto automático ni los umbrales de activación, que el caso no usa."
+  ],
+  "myths_to_avoid": [
+    "«Un solo culpable». Los informes reparten las causas: el diseño y la certificación del MCAS, el sensor mal reparado e instalado, la alerta que no funcionaba, el manual y el entrenamiento, y lo que hicieron o no las tripulaciones y el mantenimiento.",
+    "«La FAA no sabía que existía el MCAS». La JATR dice que la FAA no lo desconocía por completo; lo que no vio fue el cambio de 2016 ni revisó por sí misma sus documentos de seguridad.",
+    "«El avión tenía un solo sensor». Tenía dos; el MCAS leía uno a la vez.",
+    "«Los pilotos no hicieron nada». El KNKT documenta que la tripulación del vuelo anterior detuvo las activaciones; el caso no juzga a las tripulaciones.",
+    "«Con dos sensores no habría pasado». Es lo que la FAA exigió después, pero que habría evitado los accidentes no se puede probar."
+  ],
+  "sources": [
+    "https://democrats-transportation.house.gov/imo/media/doc/final_boeing_737_max_report.pdf",
+    "https://www.faa.gov/sites/faa.gov/files/2021-08/Final_JATR_Submittal_to_FAA_Oct_2019.pdf",
+    "https://www.faa.gov/newsroom/finaljatrsubmittaltofaaoct2019",
+    "https://asianaviation.com/wp-content/uploads/2018-035-PK-LQP-Final-Report.pdf",
+    "https://bea.aero/fileadmin/user_upload/ET_302__B737-8MAX_ACCIDENT_FINAL_REPORT.pdf",
+    "https://www.govinfo.gov/content/pkg/FR-2018-12-06/html/2018-26365.htm",
+    "https://www.aviationtoday.com/wp-content/uploads/2018/11/2018-23-51_emergency.pdf",
+    "https://www.faa.gov/sites/faa.gov/files/2022-08/737_RTS_Summary.pdf"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/boeing-737-max/cifras.csv",
+    "provenance": "cifras.csv: cifras reales con su fuente por fila (Cámara de Representantes 2020, JATR 2019, KNKT 2019, AIB de Etiopía 2022, FAA 2018 y 2020). cadena.csv: ocho decisiones de 2012 a 2018 transcritas en español de esos informes, cada una con su fuente.",
+    "license": "Informe de la Cámara, directiva y resumen de la FAA: dominio público (obras del gobierno federal de EE. UU.); de la JATR, el KNKT y el AIB solo cifras y hechos citados; transcripción CC0",
+    "sha256": "3f9feb4308a4832e92707b3464f2a4a522802c7db0281b066867ca048e25ac00"
+  },
+  "story_bridge": "La taquería: el sistema de pedidos vuelve a pedir tortillas cuando una sola báscula marca poco, y quien instaló el sistema aprueba sus propios cambios; Don Juan pide una segunda báscula y ver cada cambio antes de firmarlo.",
+  "analogy_limits": "En la taquería el error cuesta tortillas de más o de menos; en el 737 MAX costó 346 vidas. La taquería no tiene una autoridad que delega su firma."
+}
