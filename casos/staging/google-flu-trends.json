@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "id": "google-flu-trends",
+  "title": "Google Flu Trends: el estimado que dejó de funcionar (2008-2015)",
+  "decision_question": "Septiembre de 2013. Una oficina de salud planea el invierno 2013-14 y puede hacerlo con el estimado semanal de Google, que llega con un día de atraso, o con el dato del CDC, que llega con una o dos semanas. ¿Con cuál planea, y cómo sabe si el de Google sigue funcionando con semanas que su modelo nunca vio? En el caso (temario 10.3, clase 18 de la Generación 1): la curva real del CDC en la página y, en el cuaderno, la comparación semana por semana de Google contra la regla «lo mismo que hace dos semanas», con 522 semanas reales.",
+  "naive_answer": "Planear con Google: llega antes, está hecho con 50 millones de búsquedas y en su prueba de 2007-08 coincidió con el CDC (correlación 0.97). O medir a Google en las mismas temporadas con las que se construyó y creer que gana.",
+  "ingenious_move": "Comparar a Google, semana por semana y temporada por temporada, contra la regla más simple que se puede defender (el dato del CDC de hace dos semanas, que ya está publicado). La comparación con todas las semanas muestra que Google le ganaba a la regla hasta 2010-11 y que en 2011-12 y 2012-13 la regla quedó más cerca en la mayoría de las semanas: lo que funcionó con los datos con que se armó dejó de funcionar fuera de ellos.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "backtesting",
+    "naive-baseline",
+    "persistence-forecast",
+    "model-drift",
+    "overfitting",
+    "out-of-sample-validation",
+    "nowcasting"
+  ],
+  "level_hint": 9,
+  "verified_claims": [
+    {
+      "claim": "Ginsberg y otros (Nature 457: 1012-1014; en línea en noviembre de 2008, impreso el 19 de febrero de 2009), de Google Inc. y del CDC (Lynnette Brammer): calcularon series semanales de 50 millones de las búsquedas más comunes en EE. UU.; combinar las 45 con mejor puntaje dio el mejor ajuste; ajustaron con los porcentajes semanales de ILI de 2003 a 2007 de las nueve regiones (1,152 puntos) y, en 42 semanas de 2007-08 que no usaron para ajustar, obtuvieron una correlación promedio de 0.97. Su estimado salía con un día de atraso; los reportes del CDC, con una o dos semanas. Advirtieron que el sistema podía dar falsas alarmas si las búsquedas subían de golpe por otra razón.",
+      "sources": [
+        "https://www.cs.usfca.edu/~mmalensek/cs677/schedule/papers/ginsberg2009flu.pdf",
+        "https://ideas.repec.org/a/nat/nature/v457y2009i7232d10.1038_nature07634.html"
+      ]
+    },
+    {
+      "claim": "Butler (Nature 494: 155-156, 2013): la temporada 2012-13 empezó hacia noviembre y llegó a su pico justo después de Navidad; el estimado de Google para el pico nacional fue casi el doble que el del CDC. Google lanzó su sistema en 2008 y en 2009 tuvo que ajustar sus algoritmos porque subestimó mucho la gripe en la pandemia. La red del CDC tenía unos 2,700 centros de salud que registran unos 30 millones de consultas al año. Algunos investigadores atribuyeron el error a la amplia cobertura de los medios.",
+      "sources": [
+        "https://www.doi.org/10.1038/494155A"
+      ]
+    },
+    {
+      "claim": "Lazer, Kennedy, King y Vespignani (Science 343(6176): 1203-1205, 14 de marzo de 2014): del 21 de agosto de 2011 al 1 de septiembre de 2013, Google reportó una prevalencia demasiado alta en 100 de 108 semanas; en 2011-12 se pasó por más de 50 %; Google no documentó las 45 búsquedas; el método buscó entre 50 millones de términos para ajustar 1,152 datos y tuvo que quitar búsquedas estacionales sin relación con la gripe (como basquetbol de preparatoria); falló por completo la pandemia de 2009; los datos del CDC, normalmente con dos semanas de atraso, y aun los de hace tres semanas, proyectaban mejor la prevalencia actual que Google; error absoluto medio fuera de muestra de 0.486 para Google, 0.311 para un modelo con datos rezagados del CDC y estacionalidad y 0.232 combinando los dos; el blog de búsqueda de Google reportó 86 cambios solo en junio y julio de 2012; Google actualizó el algoritmo en 2009 y anunció cambios en octubre de 2013.",
+      "sources": [
+        "https://cdanfort.w3.uvm.edu/csc-reading-group/lazer-flu-science-2014.pdf"
+      ]
+    },
+    {
+      "claim": "Lazer y otros (2014, SSRN 2408560, «Google Flu Trends Still Appears Sick»): en la primera semana de 2012 el estimado de Google fue cerca de 64.7 % más alto que el del CDC; en 2013-14, con el modelo nuevo, Google todavía estimó un pico cerca de 30 % más alto que el del CDC.",
+      "sources": [
+        "https://gking.harvard.edu/files/ssrn-id2408560_2.pdf"
+      ]
+    },
+    {
+      "claim": "El 20 de agosto de 2015 Google anunció que dejaba de mantener su sitio de Flu Trends, que entregaría las señales directamente a instituciones asociadas y que los datos históricos seguirían disponibles.",
+      "sources": [
+        "https://www.research.google/blog/the-next-chapter-for-flu-trends/"
+      ]
+    },
+    {
+      "claim": "ILINet del CDC: enfermedad tipo influenza es fiebre de 100 °F (37.8 °C) o más con tos o dolor de garganta; el porcentaje nacional combina los estatales ponderados por población; los datos de cada semana son preliminares y pueden cambiar. Pico de 2007-08: 5.98 % la semana del 10 de febrero de 2008 (semana 20 de la temporada); pico de 2012-13: 6.06 % la semana del 23 de diciembre de 2012 (semana 13), con los valores de hoy.",
+      "sources": [
+        "https://www.cdc.gov/fluview/overview/index.html",
+        "https://github.com/datasets/us-flu-activity"
+      ]
+    },
+    {
+      "claim": "La serie semanal de Google para EE. UU. (copia del archivo data.txt de Google bajada el 26 de noviembre de 2014, github.com/jarad/ISDSWorkshop) reproduce las cifras publicadas: 100 de 108 semanas por encima del CDC del 14 de agosto de 2011 al 1 de septiembre de 2013, y 2.860 % contra 1.74 % del CDC la semana del 1 de enero de 2012 (64 % más). Su pico de 2012-13 fue 10.555 % (semana del 13 de enero de 2013). El encabezado del archivo dice que su uso está sujeto a los Términos de Servicio de Google y pide atribuirlo como «Data Source: Google Flu Trends (https://www.google.org/flutrends)».",
+      "sources": [
+        "https://github.com/jarad/ISDSWorkshop",
+        "https://cmu-delphi.github.io/delphi-epidata/api/gft.html"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "La página original de los datos (google.org/flutrends) ya no los sirve; las condiciones de uso se leyeron en copias del archivo y en la documentación de Delphi («Google Terms of Service»). No dan permiso expreso para redistribuir: la serie no va en el repositorio público y el cuaderno la descarga de una copia de terceros (Jarad Niemi, GitHub) con huella SHA-256. Decisión del autor si prefiere otra fuente (la API de Delphi) o pedir permiso.",
+    "En la copia de 2014, las semanas de 2009 siguen de cerca al CDC aunque el modelo de entonces falló al inicio de la pandemia: es probable que algunas semanas viejas se hayan recalculado con un modelo posterior. Por eso el caso trata 2003-04 a 2007-08 como las temporadas con las que se construyó y probó el modelo, y no afirma qué valores se publicaron en vivo antes de 2011.",
+    "Los valores del CDC son los de hoy, con correcciones posteriores; Lazer y otros usaron los de 2013-14. Por eso el 64.7 % publicado sale 64 % con los datos actuales.",
+    "El error absoluto medio de Lazer y otros (0.486, 0.311, 0.232) es de su figura 1 y no se comprobó en qué unidad está; el caso solo usa la proporción entre ellos.",
+    "La regla «lo mismo que hace dos semanas» supone que el dato del CDC de hace dos semanas ya estaba publicado; Ginsberg habla de un atraso de una a dos semanas y Lazer de «típicamente dos semanas». Con los datos corregidos de hoy la regla tiene un poco de ventaja frente a los reportes preliminares de entonces."
+  ],
+  "myths_to_avoid": [
+    "«Google Flu Trends nunca funcionó.» En su prueba de 2007-08 coincidió con el CDC (0.97) y, en la copia de sus datos, le gana a la regla de hace dos semanas en varias temporadas hasta 2010-11.",
+    "«El big data no sirve.» Lazer y otros muestran que combinar Google con los datos rezagados del CDC daba el menor error; el problema fue confiar en Google solo, sin compararlo con algo simple semana a semana.",
+    "«Google cerró Flu Trends por el error de 2013.» Google no dio esa razón: anunció en 2015 que dejaba de publicarlo y que entregaría las señales a instituciones asociadas.",
+    "«Se sabe qué 45 búsquedas usaba.» Google nunca las documentó (Lazer y otros, 2014)."
+  ],
+  "sources": [
+    "https://doi.org/10.1038/nature07634",
+    "https://www.cs.usfca.edu/~mmalensek/cs677/schedule/papers/ginsberg2009flu.pdf",
+    "https://www.doi.org/10.1038/494155A",
+    "https://cdanfort.w3.uvm.edu/csc-reading-group/lazer-flu-science-2014.pdf",
+    "https://gking.harvard.edu/files/ssrn-id2408560_2.pdf",
+    "https://www.research.google/blog/the-next-chapter-for-flu-trends/",
+    "https://www.cdc.gov/fluview/overview/index.html",
+    "https://github.com/datasets/us-flu-activity",
+    "https://github.com/jarad/ISDSWorkshop",
+    "https://cmu-delphi.github.io/delphi-epidata/api/gft.html"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/google-flu-trends/ilinet_dos_inviernos.csv",
+    "provenance": "CDC ILINet nacional (porcentaje ponderado), temporadas 2007-08 y 2012-13, de data/weekly.csv del commit baab4faf4b2180e28cd810576869eada152e7c4f de github.com/datasets/us-flu-activity (descarga de FluView Interactive del CDC). La serie de Google no se redistribuye: el cuaderno la descarga de github.com/jarad/ISDSWorkshop (commit 281fca837968fe8f22f6d883c3e873228cbf9f88) y comprueba su SHA-256. Detalle en casos/data/google-flu-trends/README.md.",
+    "license": "Dominio público (CDC, obra del gobierno de EE. UU., 17 U.S.C. 105)",
+    "sha256": "29c3f94a85e367da86ab1a40a4336deda8f8387e14743aaee9242b085cf959ec"
+  },
+  "story_bridge": "Google prometió ver la gripe en las búsquedas antes que el CDC y su prueba de 2007-08 salió casi perfecta. En la página el alumno compara el invierno de la prueba con el de 2012-13 y mide a mano la regla de hace dos semanas en el pico; en el cuaderno encarga la comparación semana por semana con 522 semanas, descubre que el asistente midió solo los inviernos con que se armó el modelo, ve temporada por temporada cuándo dejó de funcionar, y firma con qué planearía el invierno siguiente.",
+  "analogy_limits": "La regla «lo mismo que hace dos semanas» no es el modelo de Lazer y otros (que usaba estacionalidad y varios rezagos); es la comparación más simple que se puede hacer. Los valores del CDC son los corregidos de hoy. El informe del asistente es una reconstrucción con un error plantado, avisado."
+}
