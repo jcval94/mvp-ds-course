@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos con estética de arcade de 8 bits sobre detección de anomalías: rareza, umbral de anomalía y aislamiento. Tres casos reales con el final tapado; apuestas, juntas pistas, mueves umbrales, aíslas puntos con cortes al azar y firmas una decisión antes de ver qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 8 · Detección de anomalías, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -334,7 +334,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Clase 17</b><span>Vie 23 abr 2027</span></span><span class="min"></span></a>
+        <a href="#nota-clases" aria-label="Clase 17, viernes 23 de abril de 2027"><span class="when clase">CLASE 17</span><span class="what"><b>Encontrar lo raro</b><span>Vie 23 abr 2027 · Tesco y Madoff</span></span><span class="min">3 h</span></a>
         <a href="#rareza"><span class="when despues">DESPUÉS</span><span class="what"><b>Rareza</b><span>La estrella que parpadea · 2015</span></span><span class="min" data-min="rareza">~15 min</span></a>
         <a href="#umbral"><span class="when despues">DESPUÉS</span><span class="what"><b>Umbral de anomalía</b><span>Un mes de pitidos · 2013</span></span><span class="min" data-min="umbral">~15 min</span></a>
         <a href="#aislamiento"><span class="when despues">DESPUÉS</span><span class="what"><b>Aislamiento</b><span>35 órdenes en jueves · 2016</span></span><span class="min" data-min="aislamiento">~15 min</span></a>
@@ -467,7 +467,7 @@ percentil = (ref &lt; x).mean() * 100</pre>
       <h3>¿Hackearon la caja?</h3>
       <p class="body">Un martes, Tacos Don Juan vendió 340 tacos de suadero. El promedio es 120 y casi nunca pasa de 160. Paco jura que alguien hackeó la caja. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="rareza" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="rareza" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -593,7 +593,7 @@ for u in np.arange(1, 4, 0.5):
       <h3>El refri que no se calla</h3>
       <p class="body">La alarma del refrigerador de Tacos Don Juan suena cuando pasa de 4 °C. Abren la puerta 200 veces al día y suena 150. Ya nadie le hace caso. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="u2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="umbral" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="umbral" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -724,7 +724,7 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
       <h3>3,000 tickets y un posible robo</h3>
       <p class="body">En la caja de Tacos Don Juan hay 3,000 tickets del mes. Paco quiere revisarlos uno por uno para buscar robos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="aislamiento" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="aislamiento" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -781,7 +781,7 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hud = window.hud || ((el, v) => { el.textContent = v; }), golpe = window.golpe || (async () => {}), mosaico = window.mosaico || (() => {}), sellar = window.sellar || (() => {});
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -932,7 +932,7 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
     const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, B = 22, bw = (w - L - 70) / 40, top = Math.max(...bins);
     bins.forEach((v, i) => { const hh = (h - B - 14) * Math.sqrt(v / top); x.fillStyle = css("--teal"); x.fillRect(L + i * bw, h - B - hh, bw - 1, hh); });
     const X = (z) => L + (z + 5) * 4 * bw;
-    x.fillStyle = css("--muted"); x.font = "11px Inter"; [-4, -2, 0, 2, 4].forEach((z) => x.fillText(String(z), X(z) - 4, h - 6));
+    x.fillStyle = css("--muted"); x.font = "11px " + css("--font"); [-4, -2, 0, 2, 4].forEach((z) => x.fillText(String(z), X(z) - 4, h - 6));
     x.strokeStyle = css("--coral"); x.lineWidth = 2; x.beginPath(); x.moveTo(X(Math.min(5, mx)), 10); x.lineTo(X(Math.min(5, mx)), h - B); x.stroke();
     x.fillStyle = css("--coral"); x.fillText("la más rara", X(Math.min(5, mx)) - 30, 10);
     x.fillStyle = css("--amber"); x.fillText("22 % → z = 220 ⟶", w - 112, h / 2);
@@ -952,7 +952,7 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
     m.forEach((v) => { const b = Math.floor((Math.log10(v) + 2) / 4 * 48); if (b >= 0 && b < 48) bins[b]++; });
     const top = Math.max(...bins), bw = (w - L - R) / 48;
     bins.forEach((v, i) => { const hh = (h - B - 14) * v / top; x.fillStyle = css("--teal"); x.fillRect(L + i * bw, h - B - hh, bw - 1, hh); });
-    x.fillStyle = css("--muted"); x.font = "11px Inter"; [0.01, 0.1, 1, 10, 100].forEach((v) => x.fillText(num(v, v < 1 ? 2 : 0) + " %", X(v) - 12, h - 6));
+    x.fillStyle = css("--muted"); x.font = "11px " + css("--font"); [0.01, 0.1, 1, 10, 100].forEach((v, i, a) => { const fin = i === a.length - 1; x.textAlign = i === 0 ? "left" : fin ? "right" : "center"; x.fillText(num(v, v < 1 ? 2 : 0) + " %", i === 0 ? L : fin ? w - R : X(v), h - 6); }); x.textAlign = "left";
     x.strokeStyle = css("--coral"); x.lineWidth = 3; x.beginPath(); x.moveTo(X(22), 8); x.lineTo(X(22), h - B); x.stroke(); x.fillStyle = css("--coral"); x.fillText("22 %", X(22) - 36, 14);
   }
   $$("[data-rg]").forEach((b) => (b.onclick = () => { rg = +b.dataset.rg; $$("[data-rg]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); referencia(); }));
@@ -995,12 +995,12 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
     const sens = 1 - Phi(t - 3), fpr = 1 - Phi(t), fpr_real = sens > 0 ? (fpr * (1 - b)) / (sens * b) : Infinity;
     hud($("#u-sen"), Math.round(sens * 100) + " %"); hud($("#u-fpr"), isFinite(fpr_real) ? (fpr_real >= 10 ? fmt(fpr_real) : num(fpr_real, 1)) : "—");
     const cv = $("#u-dist"); if (!cv.clientWidth) return;
-    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, B = 22, X = (z) => L + (z + 3) / 9 * (w - 2 * L), Y = (d) => h - B - d / 0.4 * (h - B - 16);
+    const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.5)), L = 10, B = 22, X = (z) => L + (z + 3) / 9 * (w - 2 * L), Y = (d) => h - B - d / 0.46 * (h - B - 16);
     const curva = (mu, col, alfa) => { x.beginPath(); x.moveTo(X(-3), Y(0)); for (let z = -3; z <= 6; z += 0.05) x.lineTo(X(z), Y(Math.exp(-((z - mu) ** 2) / 2) / 2.5066)); x.lineTo(X(6), Y(0)); x.globalAlpha = alfa; x.fillStyle = col; x.fill(); x.globalAlpha = 1; x.strokeStyle = col; x.stroke(); };
     curva(0, css("--teal"), 0.18); curva(3, css("--coral"), 0.18);
     x.fillStyle = "rgba(0,0,0,.06)"; x.fillRect(X(t), 10, X(6) - X(t), h - B - 10);
     x.strokeStyle = css("--ink"); x.lineWidth = 2; x.beginPath(); x.moveTo(X(t), 8); x.lineTo(X(t), h - B); x.stroke(); x.lineWidth = 1;
-    x.font = "11px Inter"; x.fillStyle = css("--teal"); x.fillText("normales", X(0) - 24, Y(0.42)); x.fillStyle = css("--coral"); x.fillText("eventos reales", X(3) - 34, Y(0.42));
+    x.font = "11px " + css("--font"); x.fillStyle = css("--teal"); x.fillText("normales", X(0) - 24, Y(0.43)); x.fillStyle = css("--coral"); x.fillText("eventos reales", X(3) - 34, Y(0.43));
     x.fillStyle = css("--muted"); [-2, 0, 2, 4, 6].forEach((z) => x.fillText(String(z), X(z) - 3, h - 6)); x.fillStyle = css("--ink"); x.fillText("alarma →", Math.min(X(t) + 4, w - 60), 20);
   }
   $("#u-t").addEventListener("input", umbral); $("#u-b").addEventListener("input", umbral); cuando("u1", umbral);
@@ -1040,7 +1040,7 @@ sospechosas = X[puntaje &lt; np.quantile(puntaje, 0.01)]</pre>
   function aDibujar(cortes = [], k = 0, idx = -1) {
     const cv = $("#a-cortes"); if (!cv.clientWidth) return;
     const { x, w, h } = lienzo(cv, Math.round(Math.min(cv.clientWidth, 560) * 0.62)), X = (v) => 10 + (v + 4.5) / 9 * (w - 20), Y = (v) => 10 + (v + 4.5) / 9 * (h - 30);
-    x.fillStyle = css("--muted"); x.font = "11px Inter"; x.fillText("monto (escala log) →", w - 130, h - 4); x.fillText("hora ↓", 12, h - 4);
+    x.fillStyle = css("--muted"); x.font = "11px " + css("--font"); x.fillText("monto (escala log) →", w - 130, h - 4); x.fillText("hora ↓", 12, h - 4);
     PAG.forEach((p, i) => { let c = css("--teal"); if (PROM) { const t = Math.max(0, Math.min(1, (PROM[i] - 3) / 6)); c = `hsl(${Math.round(t * 170)},60%,45%)`; } x.fillStyle = c; x.fillRect(X(p[0]) - 2.5, Y(p[1]) - 2.5, 5, 5); });
     x.strokeStyle = css("--coral"); x.lineWidth = 1.5;
     cortes.slice(0, k).forEach((ct) => { x.beginPath(); if (ct.d === 0) { x.moveTo(X(ct.c), Y(ct.caja[2])); x.lineTo(X(ct.c), Y(ct.caja[3])); } else { x.moveTo(X(ct.caja[0]), Y(ct.c)); x.lineTo(X(ct.caja[1]), Y(ct.c)); } x.stroke(); });
