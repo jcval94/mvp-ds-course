@@ -24,7 +24,7 @@
   var NOTAS = {
     '2009-04-23': 'La OMS lo publicó al día siguiente, con corte a este día. Las 18 muestras se confirmaron en un laboratorio de Canadá.',
     '2009-04-26': 'Ese mismo día, la OPS daba 25 confirmados. El caso sigue la serie de la OMS, que tiene casi todos los días.',
-    '2009-04-28': 'La OPS aclara: hoy hay menos sospechosos que en su boletín anterior porque depuró los datos, no porque haya menos enfermos.',
+    '2009-04-28': 'La OPS aclara que estas cifras son menores que las de su informe anterior por el trabajo de investigación y limpieza de datos.',
     '2009-05-06': 'Parte de las 06:00 GMT: trae la misma cifra que el del día anterior.'
   };
   var DECIS = [['cerrar', 'Cerrar más'], ['igual', 'Dejar como está'], ['abrir', 'Reabrir']];
@@ -188,7 +188,7 @@
       } },
 
       /* 4 · del 30 de abril al 5 de mayo: la regla que espera y la curva que parecía bajar. La herramienta, al final. */
-      { id: 'fechas', titulo: 'DOS FECHAS PARA CADA CASO', render: function (ctx, cuerpo) {
+      { id: 'fechas', titulo: 'LA SEGUNDA SEMANA', render: function (ctx, cuerpo) {
         ctx.p('Sigue la semana. Cambia la escala de la gráfica, porque los números crecen: decide con cada parte antes de ver el siguiente.');
         var regla = ctx.el('div'), r3 = ctx.el('div'), curva = ctx.el('div'), r4 = ctx.el('div'), nom = ctx.el('div');
         ventana(ctx, cuerpo, { desde: 5, hasta: 10, max: 900, finTexto: 'Es martes 5 de mayo. Hoy termina la suspensión de labores y hay que decidir qué sigue.', alLlegar: function () { abrir(); } });
@@ -196,11 +196,11 @@
         function abrir() {
           if (regla.childNodes.length) return;
           var t = ctx.el('div', 'tarjeta'); t.appendChild(ctx.el('h3', null, 'LA REGLA DE ESPERAR'));
-          t.appendChild(ctx.el('p', null, 'Hubo quien pidió esperar a tener datos seguros. Imagina esta regla, escrita el jueves 23: «cierro las escuelas cuando el parte de la OMS llegue a 100 confirmados o más». Las escuelas del valle de México cerraron de verdad el viernes 24 de abril.'));
+          t.appendChild(ctx.el('p', null, 'Una postura posible era esperar a tener datos seguros. Imagina esta regla, escrita el jueves 23: «cierro las escuelas cuando el parte de la OMS llegue a 100 confirmados o más». La decisión real se tomó con el parte del jueves 23: las escuelas del valle de México cerraron al día siguiente, el viernes 24 de abril.'));
           regla.appendChild(t);
           ctx.reto({ id: 'reto_regla_cien', titulo: '★★ RETO 3', dificultad: 2, tipo: 'numero', dentro: r3, etiqueta: 'Tu respuesta (días)',
-            pregunta: 'Con los partes que ya viste, ¿cuántos días después del viernes 24 de abril habría cerrado las escuelas esa regla?',
-            pista: 'Busca el primer parte que llega a 100 confirmados y cuenta los días desde el 24 de abril. Abril tiene 30 días.',
+            pregunta: 'Con los partes que ya viste, ¿cuántos días después del parte del jueves 23 de abril llega el primer parte que habría disparado esa regla?',
+            pista: 'Busca el primer parte que llega a 100 confirmados y cuenta los días desde el 23 de abril. Abril tiene 30 días.',
             alResponder: function () { mirar(); }, alSaltar: function () { mirar(); } });
         }
         function mirar() {
@@ -211,14 +211,14 @@
             ['Del 15 de marzo al 17 de abril', '5 o menos'], ['18 de abril', 'Empieza una subida fuerte'],
             ['22 y 23 de abril', 'Unos 55: lo más alto de la curva'], ['26 de abril', 'Menos de 10']],
             { caja: 'La curva del informe de los CDC con datos al 30 de abril' }));
-          t.appendChild(ctx.el('p', null, 'Dos datos del mismo informe: la confirmación de 73 de esos 97 casos se informó la tarde del 29 de abril, y en abril el Laboratorio Nacional pasó de analizar unas 30 muestras al día a 900.'));
+          t.appendChild(ctx.el('p', null, 'Un dato del mismo informe: la confirmación de 73 de esos 97 casos se informó la tarde del 29 de abril. Y uno de un informe posterior de los CDC: desde mediados de abril, con la vigilancia reforzada, el Laboratorio Nacional pasó de analizar unas 30 muestras al día a 900.'));
           t.appendChild(ctx.el('p', 'nota', 'El informe trae una gráfica; aquí están solo las cifras que dice su texto. Los demás días no se inventan.'));
           curva.appendChild(t);
           ctx.reto({ id: 'reto_cola_baja', titulo: '★★ RETO 4', dificultad: 2, tipo: 'opcion', dentro: r4,
             pregunta: 'Con esa curva, el 30 de abril parecía que lo peor había sido el 22 y 23 y que los casos ya iban de bajada. ¿Por qué se veían tan pocos casos los últimos días?',
             opciones: ['A los enfermos de esos días todavía no les llegaba su resultado', 'El cierre de escuelas del 24 ya había frenado los contagios',
               'La gente dejó de ir al médico cuando cerraron las escuelas', 'El virus nuevo enfermaba menos a quien ya había tenido gripe'],
-            pista: 'Junta los dos datos del informe: cuándo se confirmaron casi todos los casos y cuántas muestras podía analizar el laboratorio.',
+            pista: 'Junta los dos datos de la tarjeta: cuándo se confirmaron casi todos los casos y cuántas muestras podía analizar el laboratorio.',
             alResponder: function () { nombrar(); }, alSaltar: function () { nombrar(); } });
         }
         function nombrar() {
@@ -370,7 +370,12 @@
       { id: 'laboratorio', titulo: 'LABORATORIO', render: function (ctx, cuerpo) {
         var d = ctx.datos; if (d.n == null) d.n = 200;
         ctx.h3('TU REGLA DE DISPARO');
-        ctx.p('Escribe una regla con un número: «cierro cuando el parte de la OMS llegue a N confirmados». Mueve N y mira qué día se habría disparado con los partes reales, comparado con el cierre del 24 de abril y con el día que, al final, tuvo más casos (27 de abril).');
+        /* El laboratorio cuenta los días de cualquier regla: con N = 100 daría hecha la respuesta del reto 3. */
+        if (!ctx.S.retos.reto_regla_cien) {
+          ctx.p('El laboratorio se abre cuando intentes el reto 3, en «La segunda semana»: aquí se ve cuántos días tarda cada regla. Vuelve a esa sección, contéstalo y regresa.', 'nota');
+          ctx.listo(); return;
+        }
+        ctx.p('Escribe una regla con un número: «cierro cuando el parte de la OMS llegue a N confirmados». Mueve N y mira qué día se habría disparado con los partes reales, comparado con el parte del 23 de abril (con el que se decidió el cierre del 24) y con el día que, al final, tuvo más casos (27 de abril).');
         var l = ctx.el('label', 'campo'), sp = ctx.el('span'); l.appendChild(sp);
         var r = document.createElement('input'); r.type = 'range'; r.min = 10; r.max = 2000; r.step = 1; r.value = d.n; r.style.minHeight = '44px'; r.style.width = '100%';
         l.appendChild(r); cuerpo.appendChild(l);
@@ -385,10 +390,10 @@
             marc.innerHTML = '<div><dt>SE DISPARA</dt><dd>no antes del 12 de mayo</dd></div>';
             frase.textContent = 'Con los partes del caso, esa regla no se habría disparado antes del 12 de mayo.';
           } else {
-            var tarde = diaDe(p.f) - 1, pico = diaDe(p.f) - 4;
-            marc.innerHTML = '<div><dt>SE DISPARA</dt><dd>' + fecha(p.f) + '</dd></div><div><dt>CONTRA EL CIERRE DEL 24</dt><dd>' + dias(tarde) +
+            var tarde = diaDe(p.f), pico = diaDe(p.f) - 4;
+            marc.innerHTML = '<div><dt>SE DISPARA</dt><dd>' + fecha(p.f) + '</dd></div><div><dt>CONTRA EL PARTE DEL 23</dt><dd>' + dias(tarde) +
               '</dd></div><div><dt>CONTRA EL 27 DE ABRIL</dt><dd>' + dias(pico) + '</dd></div>';
-            frase.textContent = pico > 0 ? 'Tu regla llega después del día con más casos: decide cuando lo peor del contagio ya pasó.' : 'Tu regla llega antes del día con más casos, pero con muy pocos confirmados: casi todo lo decide el laboratorio, no el contagio.';
+            frase.textContent = pico > 0 ? 'Tu regla llega después del día con más casos: decide cuando lo peor del contagio ya pasó.' : pico === 0 ? 'Tu regla se dispara el mismo día que, al final, tuvo más casos: no queda margen para adelantarse al contagio.' : 'Tu regla llega antes del día con más casos, pero con muy pocos confirmados: casi todo lo decide el laboratorio, no el contagio.';
           }
           if (d.n !== ultimo) { ultimo = d.n; clearTimeout(temp); temp = setTimeout(function () { ctx.registrar('laboratorio', { n: d.n }); }, 10000); }
         }
@@ -412,7 +417,8 @@
           alResponder: function () {}, alSaltar: function () {} });
         ctx.cierre({ codigo: '8.10', pregunta: 'Piensa en un número de tu trabajo que llega tarde o se corrige después: ventas por cobrar, quejas, inventario, reportes de campo. <b>¿Qué decisión cambia</b> si cuentas lo que todavía no llega? Escribe qué decides hoy con ese número, qué parte de él falta y qué dato, con qué valor, te haría cambiar.',
           etiqueta: 'Mi decisión: el número que llega tarde y el dato que me haría cambiar',
-          frase: '¿Qué decisión cambia con esto? Cuando los datos llegan tarde, decide antes qué dato te haría cambiar y no confundas lo que todavía no llega con lo que bajó.' });
+          frase: '¿Qué decisión cambia con esto? Cuando los datos llegan tarde, decide antes qué dato te haría cambiar y no confundas lo que todavía no llega con lo que bajó.',
+          siguiente: ['../10-3/', 'Google Flu Trends'] });
         ctx.desplegable('Glosario', ['Caso sospechoso: enfermedad respiratoria grave con fiebre, tos y dificultad para respirar; cada fuente usó su propia definición.',
           'Caso probable: un sospechoso con prueba positiva a influenza A.',
           'Caso confirmado: un probable en el que el laboratorio encontró el virus nuevo.',

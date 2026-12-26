@@ -104,7 +104,7 @@
         [[14, 'GOOGLE', '1 DIA', 'var(--tq-salsa)'], [106, 'CDC', '1-2 SEM', 'var(--tq-anil)']].forEach(function (m) {
           s += '<rect x="' + m[0] + '" y="14" width="40" height="32" fill="var(--tq-panel)"/><rect x="' + m[0] + '" y="14" width="40" height="2" fill="var(--tq-piedra)"/>' +
             '<rect x="' + (m[0] + 4) + '" y="20" width="32" height="10" fill="' + m[3] + '"/>' +
-            '<text x="' + (m[0] + 20) + '" y="40" font-size="5" text-anchor="middle" fill="var(--tq-luz)" font-family="Press Start 2P, monospace">' + m[2] + '</text>' +
+            '<text x="' + (m[0] + 20) + '" y="40" font-size="5.5" text-anchor="middle" fill="var(--tq-luz)" font-family="Press Start 2P, monospace">' + m[2] + '</text>' +
             '<text x="' + (m[0] + 20) + '" y="10" font-size="5.5" text-anchor="middle" fill="var(--tq-crema)" font-family="Press Start 2P, monospace">' + m[1] + '</text>';
         });
         s += '<text x="80" y="36" font-size="14" text-anchor="middle" fill="var(--tq-comal)" font-family="Press Start 2P, monospace">?</text>';

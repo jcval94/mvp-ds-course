@@ -40,9 +40,10 @@ SHA-256 de `cifras.csv`: `cc8fdd0dcf251990cac5651ca5be285e5fa9d8c1575ee51a2bfd13
   noviembre de 2014 y guardó en GitHub: <https://github.com/jarad/ISDSWorkshop>, commit
   `281fca837968fe8f22f6d883c3e873228cbf9f88`, archivo `data-raw/fluTrends.csv` (SHA-256
   `590d6adc363abefa30175cb28121c2fa2d8e76498cecc1478ed5b2345116f9fb`; columna `United.States`, en casos por cada 100,000
-  consultas). Con esa copia se reproducen las cifras publicadas: Google marcó más que el CDC en 100 de las 108 semanas del
-  14 de agosto de 2011 al 1 de septiembre de 2013 (Lazer y otros, 2014) y, en la primera semana de 2012, un 64 % más
-  (64.7 % según Lazer y otros, con los valores del CDC de entonces).
+  consultas). Con esa copia se reproducen las cifras publicadas: Google marcó más que el CDC en 100 de 108 semanas (Lazer y otros,
+  2014, que dan el periodo «del 21 de agosto de 2011 al 1 de septiembre de 2013»; en la copia, cuyas fechas son el
+  domingo en que empieza cada semana, esas 108 semanas van del 14 de agosto de 2011 al 1 de septiembre de 2013) y, en la
+  primera semana de 2012, un 64 % más (64.7 % según Lazer y otros, SSRN 2408560, con los valores del CDC de entonces).
 - Otra copia de la misma serie la sirve la API de Delphi (Carnegie Mellon), con la licencia «Google Terms of Service»:
   <https://cmu-delphi.github.io/delphi-epidata/api/gft.html>.
 

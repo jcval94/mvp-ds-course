@@ -322,7 +322,7 @@
           { t: 'Unos 34 millones de estudiantes vuelven a las aulas del país.', al: function () {} },
           { t: 'Toca la campana.', al: function (g) { g.sfx('pop'); } }
         ] },
-      { alt: 'Pantalla de juego dividida en dos. A la izquierda, un marcador sube a más de 854 neumonías en la capital. A la derecha, 18 tubos de ensayo se encienden y un marcador llega a 18 casos confirmados en Canadá. Entre los dos cae un letrero VS.',
+      { alt: 'Pantalla de juego dividida en dos. A la izquierda, un marcador sube a más de 854 neumonías en la capital. A la derecha, 18 tubos de ensayo se encienden y un marcador llega a 18 casos de México confirmados en Canadá. Entre los dos cae un letrero VS.',
         interactiva: true,
         camara: { x: 0, y: 0, w: 160 },
         arte: versus,
