@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: cuatro casos reales con el final oculto sobre modelo e inferencia, la diferencia entre app, workflow, agente y sistema, la ventana y el presupuesto de contexto, y cuándo usar un agente o un workflow. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 13 · Del modelo al sistema: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -294,7 +294,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
 .grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
 .grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
-.grid-px i.v{background:var(--teal)}
+.grid-px i.v{background:var(--tq-crema);box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .grid-px i.r{background:var(--tq-salsa)}
 .grid-px i.a{background:var(--tq-comal)}
 .grid-px i.g{background:var(--tq-anil)}
@@ -481,13 +481,13 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 1, viernes 19 de febrero de 2027"><span class="when clase">CLASE 1</span><span class="what"><b>Clase 1</b><span>Vie 19 feb 2027 · Wald y Puerto Rico</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 1, viernes 19 de febrero de 2027"><span class="when clase">CLASE 1</span><span class="what"><b>¿Qué aviones no volvieron?</b><span>Vie 19 feb 2027 · Wald y Puerto Rico</span></span><span class="min">3 h</span></a>
         <a href="#modelo"><span class="when despues">DESPUÉS</span><span class="what"><b>Modelo e inferencia</b><span>Un anuncio con telescopio · 2023</span></span><span class="min" data-min="modelo">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 16, sábado 17 de abril de 2027"><span class="when clase">CLASE 16</span><span class="what"><b>Clase 16</b><span>Sáb 17 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 16, sábado 17 de abril de 2027"><span class="when clase">CLASE 16</span><span class="what"><b>Cuánto cuesta equivocarse</b><span>Sáb 17 abr 2027 · Cuarta oportunidad y subsidios en Países Bajos</span></span><span class="min">3 h</span></a>
         <a href="#sistema"><span class="when despues">DESPUÉS</span><span class="what"><b>App, workflow, agente y sistema</b><span>Una camioneta en Watsonville · 2023</span></span><span class="min" data-min="sistema">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Clase 19</b><span>Vie 30 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Cómo piensa (y alucina) un LLM</b><span>Vie 30 abr 2027 · Frontera irregular y Avianca</span></span><span class="min">3 h</span></a>
         <a href="#ventana"><span class="when despues">DESPUÉS</span><span class="what"><b>Ventana y presupuesto de contexto</b><span>Charlas largas con Bing · 2023</span></span><span class="min" data-min="ventana">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Delegar a un agente sin perder el control</b><span>Sáb 1 may 2027 · Más lentos con IA y Replit</span></span><span class="min">3 h</span></a>
         <a href="#agente"><span class="when despues">DESPUÉS</span><span class="what"><b>Agente frente a workflow</b><span>Una tiendita en la oficina · 2025</span></span><span class="min" data-min="agente">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Cada tema va después de la clase que tiene arriba. Son el vocabulario para entender qué hay detrás de Claude, Codex y cualquier producto con IA. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -619,7 +619,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El teléfono del tortillero</h3>
       <p class="body">Don Juan le pide a un chat de IA el teléfono del proveedor de tortillas de su colonia, y el chat le da un número con mucha seguridad. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="modelo" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="modelo" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -662,7 +662,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
           <label><input type="checkbox" data-sc="tema"> <span>Filtro de tema antes del modelo</span></label>
           <label><input type="checkbox" data-sc="salida"> <span>Revisión de la respuesta antes de mostrarla</span></label>
         </div>
-        <div class="grid-px" id="s-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 mensajes: verdes si la respuesta siguió el guion, rojos si se salió"></div>
+        <div class="grid-px" id="s-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 mensajes: de color crema si la respuesta siguió el guion, rojos si se salió"></div>
         <div class="stats">
           <div class="stat"><small>Fuera de guion</small><span class="big" id="s-fuera">—</span></div>
           <div class="stat"><small>Clientes molestos</small><span class="big" id="s-bloq">—</span></div>
@@ -743,7 +743,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El chat de pedidos</h3>
       <p class="body">Lupe quiere poner un chat de IA en la página de pedidos de Tacos Don Juan. ¿Qué le recomiendas antes de prenderlo?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="sistema" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="sistema" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -781,7 +781,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       </ol>
       <p class="body">Pista 4: un chat de juguete lee una bandeja de 24 casillas. Sus instrucciones ocupan 3 y cada mensaje ocupa 2. Agrega mensajes y mira qué parte de lo que lee son sus instrucciones.</p>
       <div class="viz">
-        <div class="grid-px" id="v-bandeja" style="grid-template-columns:repeat(8,minmax(0,1fr))" role="img" aria-label="Bandeja de 24 casillas: instrucciones en ámbar, mensajes en verde, lo que se cayó en rojo"></div>
+        <div class="grid-px" id="v-bandeja" style="grid-template-columns:repeat(8,minmax(0,1fr))" role="img" aria-label="Bandeja de 24 casillas: instrucciones en naranja, mensajes en crema, lo que se cayó en rojo"></div>
         <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-comal)"></i>Instrucciones</span><span><i class="fig" style="background:var(--teal)"></i>Mensajes</span></div>
         <div class="row" style="justify-content:center"><button class="btn" type="button" id="v-msg">Otro mensaje</button><button class="btn ghost" type="button" id="v-reset">Vaciar</button></div>
         <div class="stats">
@@ -867,7 +867,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El chat del inventario</h3>
       <p class="body">Beto usa el mismo chat de Claude desde hace tres semanas para llevar el inventario, y el chat ya no sigue las reglas que le dio al principio. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="v2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="ventana" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ventana" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -994,7 +994,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La compra de cada lunes</h3>
       <p class="body">Don Juan quiere automatizar la compra semanal de insumos. Siempre es igual: revisar el inventario, calcular lo que falta y hacer el pedido al mismo proveedor. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="g2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="agente" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="agente" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -1011,7 +1011,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
@@ -1461,11 +1461,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   };
   function caja(series) {
     const svg = $("#g-caja"); svg.replaceChildren();
-    const L = 46, Rr = 10, T = 14, Bt = 24, W = 360, H = 170;
+    const L = 46, Rr = 10, T = 22, Bt = 24, W = 360, H = 170;
     const all = series ? series.flatMap((s) => s.v) : [0, 1000];
     const mx = Math.max(500, ...all), mn = Math.min(-500, ...all);
     const X = (d) => L + (d / 30) * (W - L - Rr), Y = (v) => T + (1 - (v - mn) / (mx - mn)) * (H - T - Bt);
-    [mn, 0, mx].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: v === 0 ? css("--ink") : css("--line") }, svg); txt(svg, L - 4, Y(v) + 4, `${v < 0 ? "−" : ""}$${fmt(Math.abs(v))}`, { "text-anchor": "end", "font-size": 9 }); });
+    [mn, 0, mx].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: v === 0 ? css("--ink") : css("--line") }, svg); if (v !== 0 && Math.abs(Y(v) - Y(0)) < 12) return; txt(svg, L - 4, Y(v) + 4, `${v < 0 ? "−" : ""}$${fmt(Math.abs(v))}`, { "text-anchor": "end", "font-size": 9 }); });
     txt(svg, L, H - 6, "día 0", { "text-anchor": "start", "font-size": 10 }); txt(svg, W - Rr, H - 6, "día 30", { "text-anchor": "end", "font-size": 10 });
     if (!series) return;
     series.forEach((s) => {

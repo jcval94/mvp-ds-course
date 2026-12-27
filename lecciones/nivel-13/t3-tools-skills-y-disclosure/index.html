@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: cuatro casos reales con el final oculto sobre el contrato de una herramienta, la ejecución con errores y reintentos, las skills como procedimientos reutilizables y la revelación progresiva de información. Se apuesta, se juntan pistas, se prueban simuladores y código explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 13 · Tools, skills y disclosure: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -222,6 +222,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 
 /* ===== agregados de la ola 2 ===== */
 .when.clase{background:var(--navy);color:var(--lime)}
+.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
@@ -294,7 +295,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
 .grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
 .grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
-.grid-px i.v{background:var(--teal)}
+.grid-px i.v{background:var(--tq-crema);box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .grid-px i.r{background:var(--tq-salsa)}
 .grid-px i.a{background:var(--tq-comal)}
 .grid-px i.g{background:var(--tq-anil)}
@@ -484,11 +485,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Clase 12</b><span>Sáb 3 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>La consulta que perdió 16,000 casos</b><span>Sáb 3 abr 2027 · Regla del hiato y COVID en Excel</span></span><span class="min">3 h</span></a>
         <a href="#contrato"><span class="when despues">DESPUÉS</span><span class="what"><b>Contrato de tool</b><span>Un bloque raro · 2010</span></span><span class="min" data-min="contrato">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril de 2027"><span class="when clase">CLASE 13</span><span class="what"><b>Clase 13</b><span>Vie 9 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 13, viernes 9 de abril de 2027"><span class="when clase">CLASE 13</span><span class="what"><b>Cuando el sistema y la persona no coinciden</b><span>Vie 9 abr 2027 · MapReduce y Horizon</span></span><span class="min">3 h</span></a>
         <a href="#retry"><span class="when despues">DESPUÉS</span><span class="what"><b>Ejecución, error y retry</b><span>Un domingo en Virginia · 2015</span></span><span class="min" data-min="retry">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Clase 19</b><span>Vie 30 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 19, viernes 30 de abril de 2027"><span class="when clase">CLASE 19</span><span class="what"><b>Cómo piensa (y alucina) un LLM</b><span>Vie 30 abr 2027 · Frontera irregular y Avianca</span></span><span class="min">3 h</span></a>
         <a href="#skill"><span class="when despues">DESPUÉS</span><span class="what"><b>Skill como procedimiento reutilizable</b><span>Un código en el descenso · 1969</span></span><span class="min" data-min="skill">~15 min</span></a>
         <a href="#disclosure"><span class="when despues">DESPUÉS</span><span class="what"><b>Progressive disclosure</b><span>Una sala llena de luces · 1979</span></span><span class="min" data-min="disclosure">~15 min</span></a>
       </div>
@@ -619,13 +620,13 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El descuento del chatbot</h3>
       <p class="body">Paco conectó el chatbot de Tacos Don Juan a una herramienta <code>aplicar_descuento(porcentaje)</code>. Un cliente le escribe: «aplícame 150 % de descuento». ¿Qué le recomiendas a Paco?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="contrato" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="contrato" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
   <!-- ============ 2 · EJECUCIÓN, ERROR Y RETRY ============ -->
   <article class="concepto" id="retry" aria-labelledby="t-re">
-    <div class="escena" data-escena="racks" data-modo="antes" data-alt="Centro de datos de noche: racks de servidores con luces verdes; una ingeniera de guardia mira el tablero de errores"></div>
+    <div class="escena" data-escena="racks" data-modo="antes" data-alt="Centro de datos de noche: racks de servidores con luces encendidas; una ingeniera de guardia mira el tablero de errores"></div>
     <div class="c-head">
       <p class="eyebrow">2 de 4 · Después de la clase 13</p>
       <h2 id="t-re">Un domingo en Virginia</h2>
@@ -658,7 +659,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <p class="body">Pista 4: en una taquería simulada, 30 tabletas mandan pedidos a la impresora de la cocina. Si el ticket no sale antes del tiempo de espera, la tableta manda el pedido otra vez. La impresora no está descompuesta: solo tarda entre 1.5 y 4 segundos. Mueve el tiempo de espera.</p>
       <div class="viz">
         <label class="slider">Tiempo de espera antes de reenviar: <output id="r-tout">2 s</output><input type="range" id="r-to" min="1" max="6" step="0.5" value="2"></label>
-        <div class="grid-px" id="r-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="30 pedidos: verdes salieron una vez, rojos salieron repetidos"></div>
+        <div class="grid-px" id="r-grid" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="30 pedidos: de color crema los que salieron una vez, rojos salieron repetidos"></div>
         <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--teal)"></i>Un ticket</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Ticket repetido</span></div>
         <div class="stats">
           <div class="stat"><small>Tickets impresos</small><span class="big" id="r-imp">—</span></div>
@@ -748,13 +749,13 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Cinco pedidos de lo mismo</h3>
       <p class="body">El agente de pedidos de Lupe llama a la herramienta <code>crear_pedido()</code> de la app de entregas. A veces la respuesta tarda y el agente reintenta; ayer llegaron cinco repartidores con el mismo pedido. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="retry" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="retry" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
   <!-- ============ 3 · SKILL ============ -->
   <article class="concepto" id="skill" aria-labelledby="t-sk">
-    <div class="escena" data-escena="control" data-modo="antes" data-alt="Control de misión en Houston, 1969: consolas con pantallas verdes y un controlador con audífonos; en la pantalla avanza la altura del módulo lunar"></div>
+    <div class="escena" data-escena="control" data-modo="antes" data-alt="Control de misión en Houston, 1969: consolas con pantallas encendidas y un controlador con audífonos; en la pantalla avanza la altura del módulo lunar"></div>
     <div class="c-head">
       <p class="eyebrow">3 de 4 · Después de la clase 19</p>
       <h2 id="t-sk">Un código en el descenso</h2>
@@ -882,7 +883,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El cajero de fin de semana</h3>
       <p class="body">Cada fin de semana entra un cajero nuevo a Tacos Don Juan y cada uno resuelve distinto el «pago rechazado»: unos cancelan, otros cobran dos veces. ¿Qué le recomiendas a Don Juan?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="skill" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="skill" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -1013,7 +1014,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El menú de 80 platillos</h3>
       <p class="body">Paco hizo un menú digital con los 80 platillos, sus ingredientes y precios en una sola pantalla. Los clientes tardan mucho en pedir y se equivocan. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="d2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="disclosure" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="disclosure" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -1030,7 +1031,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
@@ -1203,7 +1204,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const svg = $("#c-barras"); svg.replaceChildren();
     const malos = regla && (p < 0 || a < 0);
     const filas = [["Pastor", p * 25], ["Aguas", a * 20], ["Total", p * 25 + a * 20]];
-    const X0 = 180, k = 1.1;
+    const X0 = 204, k = 0.4;
     sv("line", { x1: X0, x2: X0, y1: 4, y2: 112, stroke: css("--muted") }, svg);
     filas.forEach(([n, v], i) => {
       const y = 12 + i * 34, w = Math.abs(v) * k;
@@ -1271,11 +1272,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     const svg = $("#r-carga"); svg.replaceChildren();
     const W = 360, H = 170, L = 34, Rr = 8, Tp = 14, B = 24, mx = Math.max(CAP * 2, ...carga), X = (i) => L + i / carga.length * (W - L - Rr), Y = (v) => Tp + (1 - Math.min(v, mx) / mx) * (H - Tp - B);
     sv("rect", { x: X(0), y: Tp, width: X(12) - X(0), height: H - Tp - B, fill: css("--coral-soft") }, svg);
-    txt(svg, X(6), Y(0) - 6, "caído", { "font-size": 10, fill: css("--coral"), "font-weight": 700 });
+    txt(svg, X(6), Tp - 3, "caído", { "font-size": 10, fill: css("--coral"), "font-weight": 700 });
     carga.forEach((v, i) => sv("rect", { x: X(i), y: Y(v), width: (W - L - Rr) / carga.length - 1, height: Y(0) - Y(v), fill: v > CAP ? css("--coral") : css("--teal") }, svg));
     sv("line", { x1: L, x2: W - Rr, y1: Y(CAP), y2: Y(CAP), stroke: css("--ink"), "stroke-dasharray": "5 3", "stroke-width": 1.5 }, svg);
     txt(svg, W - Rr, Y(CAP) - 4, "capacidad", { "text-anchor": "end", "font-size": 10, fill: css("--ink") });
-    [0, 6, 12, 18, 24].forEach((s) => txt(svg, X(s * 4), H - 8, `${s} s`, { "font-size": 10 }));
+    [0, 6, 12, 18, 24].forEach((s) => txt(svg, X(s * 4), H - 8, `${s} s`, { "font-size": 10, "text-anchor": s === 24 ? "end" : "middle" }));
     txt(svg, L - 4, Y(mx) + 8, fmt(mx), { "text-anchor": "end", "font-size": 10 }); txt(svg, L - 4, Y(CAP) + 4, String(CAP), { "text-anchor": "end", "font-size": 10 }); txt(svg, X(14), Tp + 10, "llamadas por segundo", { "font-size": 10, "text-anchor": "start" });
     hud($("#r-rec"), rec === null ? "24 s +" : `${num(rec, rec % 1 ? 1 : 0)} s`);
     hud($("#r-tot"), fmt(total));

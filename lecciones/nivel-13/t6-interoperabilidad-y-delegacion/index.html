@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección del curso The Agentic Data Scientist sobre delegación entre agentes, MCP e interoperabilidad, blueprint de un sistema de IA trazable y límites de los sistemas multiagente. Cuatro casos reales con el final tapado: apuestas, reúnes pistas, pruebas herramientas interactivas y firmas tu decisión antes de ver qué pasó. Estilo arcade de 8 bits con escenas animadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N13 · Interoperabilidad y delegación, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -271,7 +271,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 
 <style>
 /* ===== agregados de la ola 4: etiquetas libres, código explicado, bitácoras ===== */
-.when.libre{background:var(--coral-soft);color:var(--coral)}
+.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
 .chip.libre{background:#ffffff2e}
 .codigo{margin-top:14px;background:var(--navy);border-radius:12px;padding:10px;color:#e6edf3}
 .codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:#9fb0c0;padding:2px 6px 8px}
@@ -444,7 +444,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 2, sábado 20 de febrero de 2027"><span class="when clase">CLASE 2</span><span class="what"><b>Clase 2</b><span>Sáb 20 feb 2027</span></span><span class="min"></span></a><a href="#handoff"><span class="when despues">DESPUÉS</span><span class="what"><b>Delegación y handoffs</b><span>El pase de guardia · 2014</span></span><span class="min" data-min="handoff">~15 min</span></a><a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min"></span></a><a href="#mcp"><span class="when despues">DESPUÉS</span><span class="what"><b>MCP e interoperabilidad</b><span>Refuerzos para Baltimore · 1904</span></span><span class="min" data-min="mcp">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#blueprint"><span class="when despues">DESPUÉS</span><span class="what"><b>Blueprint trazable</b><span>La caja de La Haya · 2020</span></span><span class="min" data-min="blueprint">~15 min</span></a><a href="#multi"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Límites multiagente</b><span>Libros, sombreros y pelotas · 2017</span></span><span class="min" data-min="multi">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 2, sábado 20 de febrero de 2027"><span class="when clase">CLASE 2</span><span class="what"><b>2.4 millones de boletas equivocadas</b><span>Sáb 20 feb 2027 · Literary Digest y Gimli</span></span><span class="min">3 h</span></a><a href="#handoff"><span class="when despues">DESPUÉS</span><span class="what"><b>Delegación y handoffs</b><span>El pase de guardia · 2014</span></span><span class="min" data-min="handoff">~15 min</span></a><a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Delegar a un agente sin perder el control</b><span>Sáb 1 may 2027 · Más lentos con IA y Replit</span></span><span class="min">3 h</span></a><a href="#mcp"><span class="when despues">DESPUÉS</span><span class="what"><b>MCP e interoperabilidad</b><span>Refuerzos para Baltimore · 1904</span></span><span class="min" data-min="mcp">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Firmo esta decisión</b><span>Sáb 8 may 2027 · Bombardero y Boeing 737 MAX</span></span><span class="min">3 h</span></a><a href="#blueprint"><span class="when despues">DESPUÉS</span><span class="what"><b>Blueprint trazable</b><span>La caja de La Haya · 2020</span></span><span class="min" data-min="blueprint">~15 min</span></a><a href="#multi"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Límites multiagente</b><span>Libros, sombreros y pelotas · 2017</span></span><span class="min" data-min="multi">~15 min</span></a></div>
       <p class="fine" id="nota-clases">La primera va después de la clase 2; la segunda, después de la clase 20; la tercera, después de la clase 22. La cuarta es práctica libre: hazla cuando quieras. Tú le encargas trabajo a Codex y a Claude, y cada vez más ellos se lo pasan a otras herramientas; aquí ves qué se pierde en cada traspaso. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -573,7 +573,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Lupe se queda a cargo</h3>
       <p class="body">Paco se va una semana y Lupe se queda con los pedidos a proveedores. Paco piensa mandarle un audio de WhatsApp de camino a la central de autobuses. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="h2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="handoff" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="handoff" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -704,7 +704,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Tres asistentes y una hoja</h3>
       <p class="body">Paco, Lupe y don Juan usan tres asistentes de IA distintos. Los tres necesitan leer la hoja de inventario. Paco quiere pedirle a Codex un conector especial para cada asistente. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="mcp" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="mcp" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -835,7 +835,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El agente que toma pedidos</h3>
       <p class="body">Paco puso un agente de IA que contesta pedidos por WhatsApp y los manda a la cocina. Un cliente reclama que pidió sin cebolla y le llegó con cebolla. Paco no sabe si fue el agente o la cocina. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="b2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="blueprint" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="blueprint" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -958,7 +958,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El bot de las tortillas</h3>
       <p class="body">Paco puso un bot que pide tortillas cuando quedan pocas. La tortillería puso otro bot que, si un cliente pide más que la semana pasada, le sugiere aumentar el pedido. Paco acepta las sugerencias en automático. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="multi" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="multi" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>
@@ -975,7 +975,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";

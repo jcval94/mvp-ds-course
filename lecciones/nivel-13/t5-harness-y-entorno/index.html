@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: cuatro casos reales con el final oculto sobre reconstruir la trayectoria de un sistema, diseñar el harness que rodea a un modelo, usar hooks, checkpoints y reanudación, y separar el entorno de prueba del real. Se apuesta, se juntan pistas, se prueban simuladores, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 13 · Harness y entorno: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -222,6 +222,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 
 /* ===== agregados de la ola 2 ===== */
 .when.clase{background:var(--navy);color:var(--lime)}
+.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
@@ -294,7 +295,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .stepper .row .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
 .grid-px{display:grid;gap:4px;margin:10px auto 0;max-width:420px}
 .grid-px i{display:block;aspect-ratio:1;border-radius:3px;background:var(--tq-vacio);transition:background .25s,transform .25s}
-.grid-px i.v{background:var(--teal)}
+.grid-px i.v{background:var(--tq-crema);box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .grid-px i.r{background:var(--tq-salsa)}
 .grid-px i.a{background:var(--tq-comal)}
 .grid-px i.g{background:var(--tq-anil)}
@@ -484,12 +485,12 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo de 2027"><span class="when clase">CLASE 6</span><span class="what"><b>Clase 6</b><span>Sáb 6 mar 2027 · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo de 2027"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el fondo del mar</b><span>Sáb 6 mar 2027 · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
         <a href="#trayectoria"><span class="when despues">DESPUÉS</span><span class="what"><b>Reconstrucción de trayectoria</b><span>Un puente llamado Ronin · 2022</span></span><span class="min" data-min="trayectoria">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Clase 20</b><span>Sáb 1 may 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 20, sábado 1 de mayo de 2027"><span class="when clase">CLASE 20</span><span class="what"><b>Delegar a un agente sin perder el control</b><span>Sáb 1 may 2027 · Más lentos con IA y Replit</span></span><span class="min">3 h</span></a>
         <a href="#harness"><span class="when despues">DESPUÉS</span><span class="what"><b>Harness engineering</b><span>Una noche en Tempe · 2018</span></span><span class="min" data-min="harness">~15 min</span></a>
         <a href="#checkpoints"><span class="when despues">DESPUÉS</span><span class="what"><b>Hooks, checkpoints y resumibilidad</b><span>Una carpeta que se encoge · 1998</span></span><span class="min" data-min="checkpoints">~15 min</span></a>
-        <a href="#entorno"><span class="when antes">PRÁCTICA LIBRE</span><span class="what"><b>Environment engineering</b><span>Los avisos para pilotos · 2023</span></span><span class="min" data-min="entorno">~15 min</span></a>
+        <a href="#entorno"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Environment engineering</b><span>Los avisos para pilotos · 2023</span></span><span class="min" data-min="entorno">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Un agente no es solo el modelo: es el modelo más todo lo que lo rodea. Aquí practicas cómo leer lo que hizo, cómo se arma su arnés, cómo se protege y reanuda su trabajo, y dónde lo dejas practicar. La práctica libre no depende de una clase. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
@@ -608,7 +609,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El inventario que no cuadra</h3>
       <p class="body">El agente de inventario de Don Juan dice que faltan 40 kilos de carne. Paco quiere corregir el número final y seguir. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="t2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="trayectoria" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="trayectoria" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -738,7 +739,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El agente que compra</h3>
       <p class="body">Don Juan quiere que un agente de IA haga los pedidos a proveedores por su cuenta. El modelo es muy bueno calculando cantidades. ¿Qué le recomiendas antes de encenderlo?</p>
       <div class="mc" data-mc="h2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="harness" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="harness" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -868,7 +869,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El respaldo de la caja</h3>
       <p class="body">La caja de Tacos Don Juan respalda las ventas cada noche en una memoria USB y la app dice «respaldo completo». Nadie ha abierto nunca un respaldo. ¿Qué le recomiendas a Don Juan?</p>
       <div class="mc" data-mc="k2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="checkpoints" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="checkpoints" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -997,7 +998,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La cajera nueva</h3>
       <p class="body">Lupe entrena a una cajera nueva en la app real de cobro, con clientes de verdad, «para que aprenda rápido». Ayer se cobraron dos tarjetas por error. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="n2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="entorno" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="entorno" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>
@@ -1014,7 +1015,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
