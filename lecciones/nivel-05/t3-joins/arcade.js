@@ -274,7 +274,7 @@
     const PUNTOS = [[14, 22], [30, 14], [48, 26], [64, 16], [80, 24], [96, 12]];
     let pts = ""; PUNTOS.forEach(([x, y], i) => { pts += `<g class="pt" data-i="${i}">${R(x, y, 3, 3, T("anil-gris"))}</g>`; });
     const dup = `<g class="dup" opacity="0">${R(8, 30, 3, 3, T("salsa"))}${tx(10, 38, "PUNTO X", T("salsa"), 2.2, "", 'text-anchor="middle"')}${R(100, 30, 3, 3, T("salsa"))}${tx(102, 38, "PUNTO X", T("salsa"), 2.2, "", 'text-anchor="middle"')}</g>`;
-    let tablero = ""; for (let i = 0; i < 4; i++) tablero += `<g class="vuelo" data-i="${i}">${R(126, 14 + i * 7, 30, 6, T("panel"))}<text class="vt" x="128" y="${18.6 + i * 7}" font-family="'Press Start 2P',monospace" font-size="2.6" fill="${T("lime, #c8f36a")}">${["08:40 A TIEMPO", "08:55 A TIEMPO", "09:10 A TIEMPO", "09:25 A TIEMPO"][i]}</text></g>`;
+    let tablero = ""; for (let i = 0; i < 4; i++) tablero += `<g class="vuelo" data-i="${i}">${R(126, 14 + i * 7, 30, 6, T("panel"))}<text class="vt" x="128" y="${18.6 + i * 7}" font-family="'Press Start 2P',monospace" font-size="2.6" fill="${T("comal-claro")}">${["08:40 A TIEMPO", "08:55 A TIEMPO", "09:10 A TIEMPO", "09:25 A TIEMPO"][i]}</text></g>`;
     const maquina = (x, nom, cls) => `<g class="${cls}">${R(x, 50, 22, 26, T("anil-gris"))}${R(x, 50, 22, 2, T("vidrio"))}${R(x + 3, 55, 16, 6, T("tinta"))}${tx(x + 11, 59.5, nom, T("crema-suave"), 2.2, "", 'text-anchor="middle"')}${R(x + 9, 65, 4, 4, T("comal"), 'class="luz"')}</g>`;
     const svg = `<defs>${mapa}</defs>
       <g class="capa" data-f="0.4">${R(-20, -10, 200, 100, T("noche"))}${R(4, 4, 112, 40, `url(#${pre}-ma)`)}${R(4, 4, 112, 1, T("anil-gris"))}${R(4, 43, 112, 1, T("sombra"))}
@@ -296,16 +296,16 @@
         let k = 0, t0 = 500, fase = "tiras", ax = 0;
         const tira = () => nodo(vuelan, R(0, 0, 10, 3, T("papel")) + R(0, 0, 2, 3, T("anil")));
         const iluminar = (c) => pts.forEach((g, i) => setTimeout(() => { g.querySelector("rect").setAttribute("fill", c); pop(g); }, i * 90));
-        const reset = () => { pts.forEach((g) => g.querySelector("rect").setAttribute("fill", T("anil-gris"))); dup.setAttribute("opacity", 0); [l1, l2].forEach((l) => l.setAttribute("fill", T("comal"))); vuelos.forEach((v, i) => { v.querySelector(".vt").textContent = ["08:40 A TIEMPO", "08:55 A TIEMPO", "09:10 A TIEMPO", "09:25 A TIEMPO"][i]; v.querySelector(".vt").setAttribute("fill", T("lime, #c8f36a")); }); banner.style.opacity = 0; };
+        const reset = () => { pts.forEach((g) => g.querySelector("rect").setAttribute("fill", T("anil-gris"))); dup.setAttribute("opacity", 0); [l1, l2].forEach((l) => l.setAttribute("fill", T("comal"))); vuelos.forEach((v, i) => { v.querySelector(".vt").textContent = ["08:40 A TIEMPO", "08:55 A TIEMPO", "09:10 A TIEMPO", "09:25 A TIEMPO"][i]; v.querySelector(".vt").setAttribute("fill", T("comal-claro")); }); banner.style.opacity = 0; };
         if (REDUCIR) { p.paso(0, 16); dup.setAttribute("opacity", 1); if (fin) { l1.setAttribute("fill", T("salsa")); l2.setAttribute("fill", T("salsa")); banner.setAttribute("opacity", 1); } return; }
         E.loop((t, dt) => {
           p.paso(t, dt); mover(aire, dt); t0 -= dt;
           ax = (ax + dt * 0.02) % 110; avion.setAttribute("transform", `translate(${Math.round(6 + ax)} ${Math.round(20 + Math.sin(ax / 14) * 6)})`);
-          if (fase !== "caida") l1.setAttribute("fill", Math.floor(t / 300) % 2 ? T("comal") : T("lime, #c8f36a"));
+          if (fase !== "caida") l1.setAttribute("fill", Math.floor(t / 300) % 2 ? T("comal") : T("comal-claro"));
           if (fase === "tiras" && t0 < 0) {
             t0 = 1300;
-            if (k < 3) { k++; const s = tira(); volar(aire, s, 30, 56, 64, 54, 600, 10, () => { s.remove(); pop(m1); iluminar(T("lime, #c8f36a")); setTimeout(() => pts.forEach((g) => g.querySelector("rect").setAttribute("fill", T("anil-gris"))), 900); }); }
-            else { fase = "rara"; const s = tira(); s.querySelector("rect").setAttribute("fill", T("comal-claro")); volar(aire, s, 30, 56, 64, 54, 700, 10, () => { s.remove(); pop(m1); iluminar(T("lime, #c8f36a")); setTimeout(() => { dup.setAttribute("opacity", 1); pop(dup); E.destello(0.12); }, 800); }); t0 = 1900; }
+            if (k < 3) { k++; const s = tira(); volar(aire, s, 30, 56, 64, 54, 600, 10, () => { s.remove(); pop(m1); iluminar(T("comal-claro")); setTimeout(() => pts.forEach((g) => g.querySelector("rect").setAttribute("fill", T("anil-gris"))), 900); }); }
+            else { fase = "rara"; const s = tira(); s.querySelector("rect").setAttribute("fill", T("comal-claro")); volar(aire, s, 30, 56, 64, 54, 700, 10, () => { s.remove(); pop(m1); iluminar(T("comal-claro")); setTimeout(() => { dup.setAttribute("opacity", 1); pop(dup); E.destello(0.12); }, 800); }); t0 = 1900; }
           } else if (fase === "rara" && t0 < 0) {
             if (!fin) { p.reaccion("?"); fase = "fin"; t0 = 3200; }
             else { fase = "caida"; l1.setAttribute("fill", T("salsa")); E.sacudir(1); p.reaccion("!");
@@ -323,17 +323,17 @@
   // "antes": un solo tablero que cuenta tarjetas. "despues": otro tablero cuenta personas; las dentales se apartan.
   function inscritos(pre, modo) {
     const fin = modo === "despues";
-    const muro = pat(`${pre}-mu`, T("teal-soft, #e2f2ef"), T("piedra"), 3);
+    const muro = pat(`${pre}-mu`, T("arena"), T("piedra"), 3);
     const svg = `<defs>${muro}</defs>
       <g class="capa" data-f="0.4">${R(-20, -10, 200, 86, `url(#${pre}-mu)`)}${R(-20, 40, 200, 2, T("madera"))}
         ${R(6, 6, 64, 14, T("anil-gris"))}${tx(38, 15, "MERCADO DE SEGUROS", T("blanco"), 2.6, "", 'text-anchor="middle"')}
-        ${tablero(84, 4, 70, "INSCRITOS", "cn1")}${fin ? tablero(84, 22, 70, "PERSONAS", "cn2", T("lime, #c8f36a")) : ""}</g>
+        ${tablero(84, 4, 70, "INSCRITOS", "cn1")}${fin ? tablero(84, 22, 70, "PERSONAS", "cn2", T("comal-claro")) : ""}</g>
       <g class="capa" data-f="1">${R(-20, 76, 200, 14, T("suelo"))}${R(-20, 76, 200, 1, T("pared"))}
         ${R(52, 56, 34, 20, T("madera"))}${R(50, 54, 38, 3, T("madera-clara"))}
         <g class="urna">${R(118, 58, 18, 18, T("vidrio"))}${R(118, 58, 18, 18, T("anil-gris"), 'opacity=".4"')}${R(122, 58, 10, 2, T("sombra"))}</g>
         ${fin ? `<g class="dental">${R(142, 62, 14, 14, T("crema"))}${R(142, 62, 14, 2, T("salsa"))}${tx(149, 72, "DEN", T("salsa"), 2.4, "", 'text-anchor="middle"')}</g>` : ""}
         <g class="sujeto">${persona(pre + "-p", pal.cliente)}</g><g class="vuelan"></g>
-        <g class="banner" opacity="0">${R(26, 36, 108, 14, T("tinta"))}${R(26, 36, 108, 1, T("lime, #c8f36a"))}${tx(80, 45.5, "7.1 M  →  6.7 M", T("comal-claro"), 4, "", 'text-anchor="middle"')}</g></g>
+        <g class="banner" opacity="0">${R(26, 36, 108, 14, T("tinta"))}${R(26, 36, 108, 1, T("comal-claro"))}${tx(80, 45.5, "7.1 M  →  6.7 M", T("comal-claro"), 4, "", 'text-anchor="middle"')}</g></g>
       ${etiqueta(4, 80, "WASHINGTON 2014", 66)}`;
     const PLANES = [2, 1, 1, 2, 1, 2, 1, 1];
     return {
