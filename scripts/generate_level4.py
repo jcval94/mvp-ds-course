@@ -72,26 +72,31 @@ def make_dataset() -> list[dict[str, object]]:
     return rows
 
 
+def in_text(title: str) -> str:
+    """Título dentro de una oración: en minúscula, salvo apellidos (Pearson, Spearman)."""
+    return title if title in {"Pearson", "Spearman"} else title.lower()
+
+
 def lesson(slug: str, title: str, objective: str, definition: str, mechanism: str, setup: str, don: str, paco: str, subtitles: tuple[str, str], scene: int, episode: str, data_state: str, values: tuple[tuple[float, float], tuple[float, float]], kind: str = "scatter") -> dict[str, object]:
     def state(label: str, pair: tuple[float, float], note: str) -> dict[str, object]:
         return {"label": label, "summary": note, "bars": [
             {"label": "Medida A", "value": pair[0], "display": f"{pair[0]:.3f}"},
             {"label": "Medida B", "value": pair[1], "display": f"{pair[1]:.3f}"},
-        ], "markers": [slug, "48 noches"], "note": note}
+        ], "markers": [in_text(title), "48 noches"], "note": note}
     return {
         "id": slug, "title": title, "objective": objective, "definition": definition,
         "intuition": f"La visualización hace visible {mechanism} antes de resumirlo.",
         "error": "Convertir asociación en causa o ignorar grupos, extremos y denominadores.",
         "scene": f"L4-S{scene:02d}", "episode": episode, "setup": setup, "donJuan": don, "paco": paco,
         "subtitles": subtitles, "visualKind": kind, "mechanism": mechanism,
-        "action": f"Revelar {title.lower()}", "cue": f"Compara el estado inicial y final de {title.lower()}.",
+        "action": f"Revelar {in_text(title)}", "cue": f"Compara el estado inicial y final de {in_text(title)}.",
         "states": [state("Vista inicial", values[0], subtitles[0]), state("Comparación completa", values[1], subtitles[1])],
         "dataState": data_state, "unit": "una observación es una noche del puesto",
         "variables": "temperatura_c, espera_mediana_min, pedidos_totales, etapa_operativa y banderas de contexto",
         "limit": "Las asociaciones describen 48 noches sintéticas y no identifican efectos causales.",
         "practiceCases": [
-            {"question": f"¿Qué lectura de {title.lower()} está respaldada por el incidente guiado?", "correct": subtitles[1], "wrong1": "La primera variable causa necesariamente la segunda.", "wrong2": "Se puede decidir sin mirar los estados.", "feedback": subtitles[1], "hint": "Cita valores, grupo o denominador del estado final.", "evidence": f"Otra pareja de variables revela {mechanism}.", "context": f"otra noche compara {title.lower()} con variables operativas distintas", "pressure": "una compra o ajuste de fila depende de no exagerar la asociación", "decision": "describir la relación y dejar explícito el límite causal"},
-            {"question": f"Al transferir {title.lower()} a otro grupo, ¿qué debe conservarse?", "correct": "La unidad, los denominadores y la comparación visible antes de concluir.", "wrong1": "El mismo coeficiente aunque cambien los datos.", "wrong2": "Una explicación causal automática.", "feedback": "La unidad, los denominadores y la comparación visible deben permanecer trazables.", "hint": "La transferencia cambia datos, no el contrato de evidencia.", "evidence": f"Un segundo incidente cambia grupo o variable para {title.lower()}.", "context": "Paco recibe otra tabla de noches y no puede reutilizar la primera respuesta", "pressure": "Don Juan necesita saber si el patrón se sostiene en el nuevo contexto", "decision": "recorrer la evidencia nueva y comunicar una conclusión prudente"},
+            {"question": f"¿Qué lectura de {in_text(title)} está respaldada por el incidente guiado?", "correct": subtitles[1], "wrong1": "La primera variable causa necesariamente la segunda.", "wrong2": "Se puede decidir sin mirar los estados.", "feedback": subtitles[1], "hint": "Cita valores, grupo o denominador del estado final.", "evidence": f"Otra pareja de variables revela {mechanism}.", "context": f"Otra noche compara {in_text(title)} con variables operativas distintas", "pressure": "Una compra o ajuste de fila depende de no exagerar la asociación.", "decision": "describir la relación y dejar explícito el límite causal"},
+            {"question": f"Al transferir {in_text(title)} a otro contexto, ¿qué debe conservarse?", "correct": "La unidad, los denominadores y la comparación visible antes de concluir.", "wrong1": "El mismo coeficiente aunque cambien los datos.", "wrong2": "Una explicación causal automática.", "feedback": "La unidad, los denominadores y la comparación visible deben permanecer trazables.", "hint": "La transferencia cambia datos, no el contrato de evidencia.", "evidence": f"Un segundo incidente cambia grupo o variable para {in_text(title)}.", "context": "Paco recibe otra tabla de noches y no puede reutilizar la primera respuesta", "pressure": "Don Juan necesita saber si el patrón se sostiene en el nuevo contexto.", "decision": "recorrer la evidencia nueva y comunicar una conclusión prudente"},
         ],
     }
 

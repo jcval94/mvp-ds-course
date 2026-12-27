@@ -23,13 +23,13 @@
 ## LearningModule
 
 1. Los valores se convierten a rangos.
-2. Ejecutar **Revelar spearman**.
+2. Ejecutar **Revelar Spearman**.
 3. Cita una marca visible, responde la pregunta de Don Juan y nombra un límite.
 
 ## PracticeExercise
 
-- **Guiado:** Observa posiciones de rango y cita una marca visible. ¿Qué lectura de spearman está respaldada por el incidente guiado?
-- **Transferencia:** Observa posiciones de rango y cita una marca visible. Al transferir spearman a otro grupo, ¿qué debe conservarse?
+- **Guiado:** Observa posiciones de rango y cita una marca visible. ¿Qué lectura de Spearman está respaldada por el incidente guiado?
+- **Transferencia:** Observa posiciones de rango y cita una marca visible. Al transferir Spearman a otro contexto, ¿qué debe conservarse?
 - **Bloqueo:** 1 cambios y todas las marcas requeridas.
 - **Separación:** Aprender revela el mecanismo; los dos ejercicios usan incidentes y evidencia nuevos.
 

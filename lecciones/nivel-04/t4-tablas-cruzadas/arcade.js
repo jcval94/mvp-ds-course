@@ -232,7 +232,7 @@
           } else if (fase === 1) { // rocía y la manta cambia
             l.st.dir = XS[cama] < 70 ? -1 : 1; rociando = 900; l.st.agacha = 1; setTimeout(() => (l.st.agacha = 0), 700);
             const m = camas[cama].querySelector(".manta");
-            setTimeout(() => { m.innerHTML = R(7, 1, 13, 4, T("teal-pix")) + R(7, 1, 13, 1, T("crema")); pop(m); }, 600);
+            setTimeout(() => { m.innerHTML = R(7, 1, 13, 4, T("vidrio")) + R(7, 1, 13, 1, T("crema")); pop(m); }, 600);
             cama++; fase = cama < 4 ? 0 : 2; prox = 1300;
           } else if (fase === 2) { // el pizarrón cambia de periodo
             fenol = true; pzT.textContent = "1867-69"; pzN.textContent = N1; pzN.style.opacity = 0;
