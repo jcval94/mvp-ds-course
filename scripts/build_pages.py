@@ -219,6 +219,26 @@ def add_level2_provenance(destination: Path, manifest: dict, registry: dict) -> 
         html.write_text(text.replace("</body>", footer + "</body>", 1), encoding="utf-8")
 
 
+def add_level2_block_counts(destination: Path, manifest: dict) -> None:
+    """Portada del Nivel 2: «N conceptos» en cada tarjeta, como dicen las de los demás niveles.
+
+    Las capas vivo, encargos y calle (site/labs-*.js) leen ese número para la barra de avance,
+    el estado de la bandeja y los faroles de la calle. generated/ no cambia.
+    """
+    index = destination / "index.html"
+    text = index.read_text(encoding="utf-8")
+    for block in manifest["blocks"]:
+        anchor = f'<a href="{block["href"]}">'
+        start = text.find(anchor)
+        cut = text.rfind("</p></div>", 0, start)
+        if start < 0 or cut < 0 or text.count(anchor) != 1:
+            raise SystemExit(f"{index}: no encuentro la tarjeta de {block['href']}")
+        count = int(block["concept_count"])
+        meta = f'</p><span class="block-meta">{count} {"concepto" if count == 1 else "conceptos"}</span></div>'
+        text = text[:cut] + meta + text[cut + len("</p></div>"):]
+    index.write_text(text, encoding="utf-8")
+
+
 def strip_catalog_hashes(value: object) -> None:
     """Omit hashes from the public catalog; level dataset provenance stays intact."""
     if isinstance(value, dict):
@@ -389,6 +409,7 @@ def main(*, docente: bool = False) -> None:
             studentize_level(destination, int(manifest["level"]))
         if int(manifest["level"]) == 2:
             add_level2_provenance(destination, manifest, registry)
+            add_level2_block_counts(destination, manifest)
         level = {
             **manifest,
             "entrypoint": f"labs/level-{manifest['level']}/{manifest['entrypoint']}",
