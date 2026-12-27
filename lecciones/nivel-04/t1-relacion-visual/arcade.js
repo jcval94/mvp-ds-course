@@ -187,7 +187,7 @@
       extra: R(11, 8, 4, 1, T("madera-clara")) + R(14, 6, 2, 2, T("madera-clara")) + R(14, 5, 1, 1, T("crema-suave"), 'class="humo"') },
     keeling: { saco: T("anil-gris"), sacoLuz: T("vidrio"), sacoSom: T("gris"), pant: T("traje"), pantSom: T("tinta"), pelo: T("cafe-oscuro"),
       extra: `<g class="matraz">${R(14, 17, 3, 4, T("vidrio"), 'class="vidrio"')}${R(15, 15, 1, 2, T("crema"))}</g>` },
-    analista: { saco: T("teal"), sacoLuz: T("anil"), sacoSom: T("tinta"), pant: T("traje"), pantSom: T("tinta"), pelo: T("negro") },
+    analista: { saco: T("anil-gris"), sacoLuz: T("anil"), sacoSom: T("tinta"), pant: T("traje"), pantSom: T("tinta"), pelo: T("negro") },
     analista2: { saco: T("morado-claro"), sacoLuz: T("rosa"), sacoSom: T("morado"), pant: T("gris"), pantSom: T("tinta"), pelo: T("cafe") },
   };
 
@@ -314,7 +314,7 @@
 
   // 3 · Washington, 2016: en la pantalla, los dos grupos de 1962 se vuelven una sola nube y el letrero de «dos mundos» se cae.
   const MUESTRA = [[3,5.96,64.8,1.78,78],[3,2.8,69.5,1.5,81.3],[1,6.46,61.2,2.6,71.7],[3,2.21,69.5,1.57,74.8],[0,6.29,41.8,6.04,57.4],[0,7.5,39.5,4.76,59.1],[1,6.65,55.4,2.5,75.9],[3,2.66,68.8,1.86,80.9],[3,2.22,69.1,1.55,81],[2,5.18,68.5,1.17,83.7],[2,3.83,69.1,2.86,82.1],[2,7.31,63.8,2.55,80.3],[3,2.46,69.5,1.55,75.2],[0,6.75,30.1,6.81,60.2],[3,3.31,65.2,1.65,77.2],[1,7.18,52.4,2.42,78],[1,6.47,67,2.8,74.4],[3,2.34,68.5,1.61,71],[2,5.27,65.7,1.3,82],[1,6.88,58.5,1.87,74.8],[2,6.31,58,3.75,72.4],[2,6.18,48.5,2,79.2],[2,6.78,60.2,2.25,71.8],[0,6.9,44,4.4,64]];
-  const COLCONT = ["comal", "salsa", "anil", "teal-pix", "rosa"];
+  const COLCONT = ["comal", "salsa", "anil", "madera-clara", "rosa"];
   function banco(pre, modo) {
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("tinta"), T("panel"), 3);
@@ -381,7 +381,7 @@
     const auto = (cl, cl2) => `${R(0, 4, 22, 6, cl)}${R(0, 4, 22, 1, cl2)}${R(5, 0, 12, 5, cl)}${R(6, 1, 4, 3, T("vidrio"))}${R(12, 1, 4, 3, T("vidrio"))}${R(3, 9, 4, 4, T("negro"))}${R(15, 9, 4, 4, T("negro"))}`;
     const gas = `${R(4, 40, 46, 3, T("salsa"))}${R(4, 43, 46, 2, T("blanco"))}${R(8, 45, 2, 20, T("gris"))}${R(44, 45, 2, 20, T("gris"))}${R(18, 54, 4, 11, T("blanco"))}${R(19, 56, 2, 2, T("salsa"))}${R(30, 54, 4, 11, T("blanco"))}${R(31, 56, 2, 2, T("salsa"))}
       ${R(52, 30, 2, 36, T("gris"))}<g class="sinGas">${R(46, 24, 26, 9, T("papel"))}${R(46, 32, 26, 1, T("papel-sombra"))}${txt(59, 30.4, "SIN GAS", T("salsa"), 3.6, 'text-anchor="middle"')}</g>`;
-    let fila = ""; [[T("anil"), T("vidrio")], [T("teal-pix"), T("crema")], [T("rosa"), T("crema")]].forEach(([a, b], i) => (fila += `<g class="fa" data-i="${i}">${auto(a, b)}</g>`));
+    let fila = ""; [[T("anil"), T("vidrio")], [T("vidrio"), T("crema")], [T("rosa"), T("crema")]].forEach(([a, b], i) => (fila += `<g class="fa" data-i="${i}">${auto(a, b)}</g>`));
     const letrero = `<g class="l55" opacity="0">${R(126, 46, 1, 22, T("gris"))}${R(118, 30, 17, 18, T("blanco"))}${R(119, 31, 15, 16, T("negro"))}${R(120, 32, 13, 14, T("blanco"))}${txt(126.5, 37, "LIMITE", T("negro"), 2.2, 'text-anchor="middle"')}${txt(126.5, 44.5, "55", T("negro"), 6, 'text-anchor="middle"')}</g>`;
     let humo = ""; for (let i = 0; i < 6; i++) humo += R(0, 0, 2, 2, T("crema-suave"), 'class="hm" opacity="0"');
     const vel = `${R(130, 4, 26, 16, T("panel"))}${R(130, 4, 26, 1, T("anil-gris"))}${R(130, 19, 26, 1, T("sombra"))}<text class="mph" x="143" y="13" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="5" fill="${T("comal-claro")}">70</text>${txt(143, 18, "MPH", T("crema-suave"), 2.6, 'text-anchor="middle"')}`;

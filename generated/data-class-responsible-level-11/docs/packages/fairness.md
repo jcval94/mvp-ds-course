@@ -1,4 +1,4 @@
-# Paquete: Fairness
+# Paquete: Equidad
 
 ## Supuestos
 
@@ -11,7 +11,7 @@
 
 - **Nivel/bloque:** 11, Ética y sesgo.
 - **Objetivo:** Comparar tasas por grupo sin confundir una métrica con justicia total.
-- **Definición:** Fairness exige definir grupo, resultado y daño relevante.
+- **Definición:** La equidad exige definir grupo, resultado y daño relevante.
 - **Intuición:** El visual hace visible tasas con denominadores comparables antes de resumirlo.
 - **Error plausible:** Convertir una salida exploratoria o una métrica aislada en una decisión automática.
 - **Mecanismo visual:** tasas con denominadores comparables.
@@ -23,13 +23,13 @@
 ## LearningModule
 
 1. Las tasas de oferta difieren entre grupos agregados.
-2. Ejecutar **Comparar estados de fairness**.
+2. Ejecutar **Comparar estados de equidad**.
 3. Cita una marca visible, responde la pregunta de Don Juan y nombra un límite.
 
 ## PracticeExercise
 
-- **Guiado:** Observa tasas con denominadores comparables y cita una marca visible. ¿Qué conclusión guiada sobre fairness conserva el alcance?
-- **Transferencia:** Observa tasas con denominadores comparables y cita una marca visible. ¿Qué exige transferir fairness a otra decisión?
+- **Guiado:** Observa tasas con denominadores comparables y cita una marca visible. ¿Qué conclusión guiada sobre equidad conserva el alcance?
+- **Transferencia:** Observa tasas con denominadores comparables y cita una marca visible. ¿Qué exige transferir equidad a otra decisión?
 - **Bloqueo:** 1 cambios y todas las marcas requeridas.
 - **Separación:** Aprender revela el mecanismo; los dos ejercicios usan incidentes y evidencia nuevos.
 
@@ -42,6 +42,6 @@
 
 ## Prompts
 
-- **Codex:** Verifica una demo reproducible de Fairness con el snapshot público, cálculo y aserciones; no inventes filas ni causalidad.
-- **Gemini:** Facilita preguntas socráticas sobre Fairness; exige predicción, evidencia y límite.
-- **ChatGPT:** Revisa precisión y pedagogía de Fairness; detecta conclusiones que excedan el diseño.
+- **Codex:** Verifica una demo reproducible de Equidad con el snapshot público, cálculo y aserciones; no inventes filas ni causalidad.
+- **Gemini:** Facilita preguntas socráticas sobre Equidad; exige predicción, evidencia y límite.
+- **ChatGPT:** Revisa precisión y pedagogía de Equidad; detecta conclusiones que excedan el diseño.

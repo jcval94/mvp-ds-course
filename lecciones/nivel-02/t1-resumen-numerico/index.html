@@ -1352,17 +1352,17 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
   function pintarM() {
     const svg = $("#m-mesa"); svg.replaceChildren();
     const L = 40, Rr = 350, T0 = 14, Bt = 160, Y = (v) => Bt - (v / 80) * (Bt - T0), w = (Rr - L) / 6;
-    [0, 20, 40, 60, 80].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); const t = sv("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "₪" + v; });
+    [0, 20, 40, 60, 80].forEach((v) => { sv("line", { x1: L, x2: Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); const t = sv("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, svg); t.textContent = "₪" + v; });
     pedidos.forEach((v, i) => {
       const x = L + i * w + 8, base = BASE[i];
       sv("rect", { x, y: Y(base), width: w - 16, height: Bt - Y(base), fill: i === 0 ? css("--tq-comal") : css("--tq-anil") }, svg);
       if (v > base) sv("rect", { x, y: Y(v), width: w - 16, height: Y(base) - Y(v), fill: css("--tq-salsa") }, svg);
-      const t = sv("text", { x: x + (w - 16) / 2, y: Bt + 16, "text-anchor": "middle", "font-size": 11, fill: i === 0 ? css("--ink") : css("--muted"), "font-weight": i === 0 ? 700 : 400, "font-family": "Inter" }, svg); t.textContent = i === 0 ? "tú" : "C" + (i + 1);
+      const t = sv("text", { x: x + (w - 16) / 2, y: Bt + 16, "text-anchor": "middle", "font-size": 11, fill: i === 0 ? css("--ink") : css("--muted"), "font-weight": i === 0 ? 700 : 400 }, svg); t.textContent = i === 0 ? "tú" : "C" + (i + 1);
     });
     const m = pedidos.reduce((a, b) => a + b, 0) / pedidos.length;
     sv("line", { x1: L, x2: Rr, y1: Y(m), y2: Y(m), stroke: css("--ink"), "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
-    const t = sv("text", { x: Rr, y: Y(m) - 5, "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = "media " + shek(m);
-    const tl = sv("text", { x: (L + Rr) / 2, y: Bt + 34, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); tl.textContent = "lo que pidió cada comensal (rojo: postres)";
+    const t = sv("text", { x: Rr, y: Y(m) - 5, "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: css("--ink") }, svg); t.textContent = "media " + shek(m);
+    const tl = sv("text", { x: (L + Rr) / 2, y: Bt + 34, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, svg); tl.textContent = "lo que pidió cada comensal (rojo: postres)";
     hud($("#m-tuyo"), shek(pedidos[0])); hud($("#m-div"), shek(m)); hud($("#m-sub"), shek(Math.max(0, pedidos[0] - m)));
     $("#m-yo").disabled = pedidos[0] > BASE[0]; $("#m-todos").disabled = pedidos.every((v, i) => v > BASE[i]);
   }
@@ -1378,12 +1378,12 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     const svg = $("#m-bal"); svg.replaceChildren();
     const L = 20, Rr = 340, X = (c) => L + (c / 160) * (Rr - L);
     sv("rect", { x: L, y: 78, width: Rr - L, height: 6, fill: css("--tq-madera") }, svg);
-    [0, 40, 80, 120, 160].forEach((c) => { const t = sv("text", { x: X(c), y: 140, "text-anchor": "middle", "font-size": 12, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "₪" + c; });
+    [0, 40, 80, 120, 160].forEach((c) => { const t = sv("text", { x: X(c), y: 140, "text-anchor": "middle", "font-size": 12, fill: css("--muted") }, svg); t.textContent = "₪" + c; });
     const cuenta = {};
     v.forEach((c, i) => { const k = Math.round(X(c) / 9); cuenta[k] = (cuenta[k] || 0) + 1; const h = cuenta[k];
       sv("rect", { x: X(c) - 4, y: 78 - h * 11, width: 8, height: 9, fill: i === 5 ? css("--tq-salsa") : css("--tq-anil"), rx: 1 }, svg); });
     sv("polygon", { points: `${X(m)},86 ${X(m) - 11},112 ${X(m) + 11},112`, fill: css("--tq-comal") }, svg);
-    const t = sv("text", { x: X(m), y: 126, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = "media";
+    const t = sv("text", { x: X(m), y: 126, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--ink") }, svg); t.textContent = "media";
   }
   $("#m-x").addEventListener("input", balanza); balanza();
 
@@ -1460,7 +1460,7 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     const svg = $("#r-svg"); svg.replaceChildren();
     const L = 18, Rr = 342, X = (s) => L + ((s - 170000) / 192000) * (Rr - L);
     const filaR = (datos, y, nombre, ult) => {
-      const t = sv("text", { x: L, y: y - 26, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg);
+      const t = sv("text", { x: L, y: y - 26, "font-size": 12, "font-weight": 700, fill: css("--ink") }, svg);
       t.textContent = `${nombre} · rango $${fmt(Math.max(...datos) - Math.min(...datos))}`;
       sv("line", { x1: X(Math.min(...datos)), x2: X(Math.max(...datos)), y1: y, y2: y, stroke: css("--line"), "stroke-width": 8, "stroke-linecap": "round" }, svg);
       const usados = {};
@@ -1468,10 +1468,10 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
         sv("rect", { x: X(s) - 3, y: y - 3 - dy, width: 6, height: 6, fill: s === ult ? css("--tq-comal") : css("--tq-anil"), rx: 1 }, svg); });
       const med = medianaDe(datos);
       sv("line", { x1: X(med), x2: X(med), y1: y + 8, y2: y + 16, stroke: css("--coral"), "stroke-width": 2 }, svg);
-      const der = X(med) > 200; const m = sv("text", { x: X(med) + (der ? -4 : 4), y: y + 18, "text-anchor": der ? "end" : "start", "font-size": 11, fill: css("--coral"), "font-family": "Inter" }, svg); m.textContent = `la mitad gana menos de $${fmt(med)}`;
+      const der = X(med) > 200; const m = sv("text", { x: X(med) + (der ? -4 : 4), y: y + 18, "text-anchor": der ? "end" : "start", "font-size": 11, fill: css("--coral") }, svg); m.textContent = `la mitad gana menos de $${fmt(med)}`;
     };
     filaR(a, 52, "Empresa A", ultA); filaR(B, 128, "Empresa B", ultB);
-    [180000, 270000, 360000].forEach((s) => { const t = sv("text", { x: X(s), y: 166, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = "$" + fmt(s / 1000) + " mil"; });
+    [180000, 270000, 360000].forEach((s) => { const t = sv("text", { x: X(s), y: 166, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, svg); t.textContent = "$" + fmt(s / 1000) + " mil"; });
     return a;
   }
   $("#r-m").addEventListener("input", pintarR);
@@ -1497,7 +1497,7 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     const svg = $("#p-svg"); svg.replaceChildren();
     const L = 14, Rr = 346, X = (v) => L + ((v - 20) / 70) * (Rr - L);
     const tira = (datos, y, nombre, col) => {
-      const t = sv("text", { x: L, y: y - 30, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = nombre;
+      const t = sv("text", { x: L, y: y - 30, "font-size": 12, "font-weight": 700, fill: css("--ink") }, svg); t.textContent = nombre;
       const usados = {};
       datos.forEach((v) => { const k = Math.round(X(v) / 6); usados[k] = (usados[k] || 0) + 1; const dy = (usados[k] - 1) * 5;
         sv("rect", { x: X(v) - 2.5, y: y - dy, width: 5, height: 4, fill: v > medVieja ? col : css("--tq-pared") }, svg); });
@@ -1505,9 +1505,9 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     tira(VIEJA, 62, "Fila de referencia", css("--tq-anil"));
     tira(hoy, 148, `Alumnos de hoy (${anos} años después)`, css("--tq-comal"));
     sv("line", { x1: X(medVieja), x2: X(medVieja), y1: 26, y2: 160, stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
-    const m = sv("text", { x: X(medVieja) + 4, y: 176, "font-size": 11, fill: css("--coral"), "font-family": "Inter" }, svg); m.textContent = "la mitad de la fila vieja";
+    const m = sv("text", { x: X(medVieja) + 4, y: 176, "font-size": 11, fill: css("--coral") }, svg); m.textContent = "la mitad de la fila vieja";
     sv("line", { x1: X(s), x2: X(s), y1: 70, y2: 82, stroke: css("--ink"), "stroke-width": 2 }, svg);
-    const tu = sv("text", { x: X(s), y: 94, "text-anchor": "middle", "font-size": 11, fill: css("--ink"), "font-family": "Inter" }, svg); tu.textContent = "tú";
+    const tu = sv("text", { x: X(s), y: 94, "text-anchor": "middle", "font-size": 11, fill: css("--ink") }, svg); tu.textContent = "tú";
   }
   $("#p-a").addEventListener("input", pintarP); $("#p-s").addEventListener("input", pintarP); pintarP();
 
@@ -1520,7 +1520,7 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     let x = 10; const k = 14;
     ds.forEach((d, i) => { const lado = Math.max(2, Math.abs(d) * k); const ultimo = i === ds.length - 1;
       sv("rect", { x, y: 120 - Math.min(110, lado), width: Math.min(110, lado), height: Math.min(110, lado), fill: ultimo ? css("--tq-salsa") : css("--tq-anil"), opacity: 0.85 }, svg);
-      const t = sv("text", { x: x + Math.min(110, lado) / 2, y: 138, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = (d * d).toLocaleString("es-MX");
+      const t = sv("text", { x: x + Math.min(110, lado) / 2, y: 138, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, svg); t.textContent = (d * d).toLocaleString("es-MX");
       x += Math.min(110, lado) + 10; });
   }
   $("#v-d").addEventListener("input", cuadros); cuadros();
@@ -1531,9 +1531,9 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     const L = 14, Rr = 346, X = (d) => L + ((d + 7) / 14) * (Rr - L);
     sv("rect", { x: X(-5), y: 18, width: X(5) - X(-5), height: 150, fill: css("--tq-vacio"), opacity: 0.6 }, svg);
     sv("line", { x1: X(0), x2: X(0), y1: 18, y2: 168, stroke: css("--lime"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
-    [-5, 0, 5].forEach((d) => { const t = sv("text", { x: X(d), y: 184, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = d === 0 ? "objetivo" : (d > 0 ? "+5" : "−5"); });
+    [-5, 0, 5].forEach((d) => { const t = sv("text", { x: X(d), y: 184, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, svg); t.textContent = d === 0 ? "objetivo" : (d > 0 ? "+5" : "−5"); });
     const banda = (datos, y, nombre) => {
-      const t = sv("text", { x: L, y: y - 46, "font-size": 12, "font-weight": 700, fill: css("--ink"), "font-family": "Inter" }, svg); t.textContent = nombre;
+      const t = sv("text", { x: L, y: y - 46, "font-size": 12, "font-weight": 700, fill: css("--ink") }, svg); t.textContent = nombre;
       const usados = {};
       datos.slice(-200).forEach((d) => { const k = Math.round(X(d) / 7); usados[k] = (usados[k] || 0) + 1; const dy = Math.min(40, (usados[k] - 1) * 5);
         const fuera = Math.abs(d) > 5, cerca = Math.abs(d) < 5 / 3;
@@ -1555,15 +1555,15 @@ print((np.abs(z) &gt; 4).mean())             <span class="c"># proporción real 
     const k = +$("#s-k").value; $("#s-kout").textContent = k.toLocaleString("es-MX");
     const svg = $("#s-svg"); svg.replaceChildren();
     const L = 34, Rr = 352, T0 = 10, Bt = 176, X = (z) => L + ((z + 9) / 18) * (Rr - L), Y = (c) => Bt - (Math.log10(1 + c) / Math.log10(1 + 10000)) * (Bt - T0);
-    [1, 10, 100, 1000, 10000].forEach((c) => { sv("line", { x1: L, x2: Rr, y1: Y(c), y2: Y(c), stroke: css("--line") }, svg); const t = sv("text", { x: L - 4, y: Y(c) + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = c >= 1000 ? (c / 1000) + " mil" : c; });
-    [-8, -4, 0, 4, 8].forEach((z) => { const t = sv("text", { x: X(z), y: 192, "text-anchor": "middle", "font-size": 11, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = z; });
+    [1, 10, 100, 1000, 10000].forEach((c) => { sv("line", { x1: L, x2: Rr, y1: Y(c), y2: Y(c), stroke: css("--line") }, svg); const t = sv("text", { x: L - 4, y: Y(c) + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted") }, svg); t.textContent = c >= 1000 ? (c / 1000) + " mil" : c; });
+    [-8, -4, 0, 4, 8].forEach((z) => { const t = sv("text", { x: X(z), y: 192, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, svg); t.textContent = z; });
     sv("rect", { x: L, y: T0, width: X(-k) - L, height: Bt - T0, fill: css("--coral-soft"), opacity: 0.6 }, svg);
     sv("rect", { x: X(k), y: T0, width: Rr - X(k), height: Bt - T0, fill: css("--coral-soft"), opacity: 0.6 }, svg);
     const hist = (datos, col, off) => { if (!datos.length) return; const c = {}; datos.forEach((z) => { const b = Math.max(-9, Math.min(8.5, Math.floor(z * 2) / 2)); c[b] = (c[b] || 0) + 1; });
       Object.keys(c).forEach((b) => { const x = X(+b) + off, h = Bt - Y(c[b]); sv("rect", { x, y: Bt - h, width: 3.6, height: h, fill: col }, svg); }); };
     hist(sN, css("--teal"), 0.5); hist(sT, css("--coral"), 4.4);
     sv("line", { x1: L, x2: Rr, y1: Bt, y2: Bt, stroke: css("--muted") }, svg);
-    const t = sv("text", { x: Rr, y: T0 + 10, "text-anchor": "end", "font-size": 10, fill: css("--muted"), "font-family": "Inter" }, svg); t.textContent = sN.length ? "días por intervalo (escala logarítmica)" : "Simula para ver los días";
+    const t = sv("text", { x: Rr, y: T0 + 10, "text-anchor": "end", "font-size": 10, fill: css("--muted") }, svg); t.textContent = sN.length ? "días por intervalo (escala logarítmica)" : "Simula para ver los días";
     const cuenta = (a) => a.filter((z) => Math.abs(z) > k).length;
     if (sN.length) { hud($("#s-n"), `${fmt(cuenta(sN))} días`); hud($("#s-t"), `${fmt(cuenta(sT))} días`); }
     else { hud($("#s-n"), `${(colaNormal(k) * 20000).toLocaleString("es-MX", { maximumFractionDigits: 1 })} esp.`); $("#s-t").textContent = "—"; delete $("#s-t").dataset.v; }

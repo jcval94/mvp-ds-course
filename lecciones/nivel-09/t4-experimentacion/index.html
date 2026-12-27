@@ -221,7 +221,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== agregados de la ola 2 (Nivel 4) ===== */
-:root{--tq-teal-pix:#3fb5a5}
+
 .when.clase{background:var(--navy);color:var(--lime)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
@@ -235,7 +235,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
 .tbl tr.puesto td{color:var(--muted)}
 .tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .viz svg .pt{cursor:pointer}
 .viz svg .arr{cursor:grab;touch-action:none}
 .viz svg .arr:active{cursor:grabbing}
@@ -373,7 +373,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
         <a href="#practico"><span class="when despues">DESPUÉS</span><span class="what"><b>Efecto práctico</b><span>41 tonos de azul · 2009</span></span><span class="min" data-min="practico">~15 min</span></a>
         <a href="#nota-clases" aria-label="Clase 10, sábado 20 de marzo"><span class="when clase">CLASE 10</span><span class="what"><b>A/B: el botón, la carta y la paciencia</b><span>Sáb 20 mar · Cartas del fisco y Optimizely</span></span><span class="min">3 h</span></a>
         <a href="#multiples"><span class="when despues">DESPUÉS</span><span class="what"><b>Múltiples pruebas</b><span>Aspirina y horóscopo · 1988</span></span><span class="min" data-min="multiples">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>Rectas que pagan sueldos</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>La métrica que mentía</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
         <a href="#guardrails"><span class="when despues">DESPUÉS</span><span class="what"><b>Guardrails</b><span>El experimento del muro · 2012</span></span><span class="min" data-min="guardrails">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">En clase ves estas ideas con Progresa (clase 9), las cartas del fisco (clase 10) y Moneyball (clase 11). Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -508,7 +508,7 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
       <h3>El menú nuevo</h3>
       <p class="body">Las tres taquerías de Don Juan probaron un menú nuevo. El ticket promedio sube de $180.00 a $180.54, con p = 0.01. Cambiar todos los menús cuesta $40,000 y venden 30,000 tickets al año.</p>
       <div class="mc" data-mc="x2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="practico" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="practico" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -607,7 +607,7 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
     <div class="paso revela locked" data-after="f-multiples">
       <p class="paso-tag"><i>7</i>Revelación</p>
       <h3>Géminis y Libra</h3>
-      <div class="escena" data-escena="zodiaco" data-modo="despues" data-alt="La misma sala: al repartir los doce signos, Géminis y Libra se encienden en rojo y los demás en verde"></div>
+      <div class="escena" data-escena="zodiaco" data-modo="despues" data-alt="La misma sala: al repartir los doce signos, Géminis y Libra se encienden en rojo y los demás en azul"></div>
       <div class="body">
         <p>Tu decisión: <b data-eco-dec="multiples">—</b>. The Lancet publicó el corte por signos en agosto de 1988. Para Géminis y Libra, la aspirina «aumentaba» 9 % las muertes (con una desviación estándar de 13, nada significativo); para los otros diez signos, las bajaba 28 %.</p>
       </div>
@@ -637,7 +637,7 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
       <h3>El combo de los martes</h3>
       <p class="body">El asistente revisó el combo nuevo de Don Juan en 20 cortes: sucursal, día, horario y edad. En 19 no hubo diferencia clara; en «martes de 4 a 6 en Norte» subió 30 % con p = 0.03. Recomienda lanzarlo solo ahí. ¿Qué haces?</p>
       <div class="mc" data-mc="g2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="multiples" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="multiples" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -770,7 +770,7 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
       <h3>Tres promociones por semana</h3>
       <p class="body">Paco quiere probar mandar tres promociones por WhatsApp a la semana en vez de una. La métrica primaria: pedidos por WhatsApp. ¿Qué guardrail fija antes de lanzar?</p>
       <div class="mc" data-mc="h2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="guardrails" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="guardrails" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -1003,7 +1003,7 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
     return MESES.map((n) => {
       const a = binom(NA, PA), b = binom(NP, PP), lor = Math.log((a / (NA - a)) / (b / (NP - b))), se = Math.sqrt(1 / a + 1 / (NA - a) + 1 / b + 1 / (NP - b));
       const e = (Math.exp(lor) - 1) * 100, lo = (Math.exp(lor - 1.96 * se) - 1) * 100, up = (Math.exp(lor + 1.96 * se) - 1) * 100;
-      return { n, e, lo, up, c: e > 0 ? css("--tq-salsa") : up < 0 ? css("--teal") : css("--amber") };
+      return { n, e, lo, up, c: e > 0 ? css("--tq-salsa") : up < 0 ? css("--tq-anil") : css("--amber") };
     });
   }
   function gMostrar(f) {
@@ -1096,11 +1096,13 @@ print(ganancia, ganancia > costo)  <span class="c"># 5,000  False</span></pre>
   $("#h-n").addEventListener("input", hMde); hMde();
   // ---------- avance ----------
   const terminados = new Set();
+  let bits = 0;
   $$("[data-terminar]").forEach((b) => (b.onclick = () => {
-    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso")); bits += +(b.dataset.bits || 15);
     b.textContent = "Terminado ✓"; b.disabled = true;
     const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
-    $("#avance").textContent = `${terminados.size} de 3`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
+    $("#avance").textContent = `${terminados.size} de 3 · ${bits} bits`; $("#barra").style.width = (terminados.size / 3 * 100) + "%";
   }));
 })();
 </script>

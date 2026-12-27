@@ -26,7 +26,7 @@ Se mantienen la historia canónica `docs/stories/LEVEL_1.md`, los cinco concepto
 - Progreso local en el navegador mediante `localStorage` (sin cuentas ni solicitudes de red del JavaScript).
 - Navegación por botones y foco de teclado; texto de estados anunciado con `aria-live`.
 - Adaptación móvil y `prefers-reduced-motion`.
-- Sin librerías de JavaScript ni APIs externas; la tipografía usa Google Fonts con fallback a fuentes del sistema.
+- Sin librerías de JavaScript ni APIs externas; tipografía y colores del sistema del curso (`design/tokens/tokens.css`: Plus Jakarta Sans auto-hospedada, ámbar y crema, sin verde).
 
 ## Arquitectura
 

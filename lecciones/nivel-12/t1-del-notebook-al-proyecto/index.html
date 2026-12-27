@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre estructura de proyectos, ejecución reproducible de notebooks y el paso de un notebook a producción. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 12 · Del notebook al proyecto: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -184,6 +184,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
 .stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
 .stat::before{left:5px}.stat::after{right:5px}
 .stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+@media (max-width:420px){.stat small{font-size:10px;letter-spacing:0;padding:2px 6px;left:8px;max-width:calc(100% - 16px)}}
 .stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
 .stats{margin-top:22px}
 .od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
@@ -442,11 +443,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero de 2027"><span class="when clase">CLASE 3</span><span class="what"><b>Clase 3</b><span>Vie 26 feb 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 3, viernes 26 de febrero de 2027"><span class="when clase">CLASE 3</span><span class="what"><b>El mapa que detuvo una epidemia</b><span>Vie 26 feb 2027 · John Snow y el Challenger</span></span><span class="min">3 h</span></a>
         <a href="#estructura"><span class="when despues">DESPUÉS</span><span class="what"><b>Estructura y responsabilidades</b><span>Un Camry en Oklahoma · 2013</span></span><span class="min" data-min="estructura">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 5, viernes 5 de marzo de 2027"><span class="when clase">CLASE 5</span><span class="what"><b>Clase 5</b><span>Vie 5 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 5, viernes 5 de marzo de 2027"><span class="when clase">CLASE 5</span><span class="what"><b>¿Azar o descubrimiento?</b><span>Vie 5 mar 2027 · Semmelweis y Sally Clark</span></span><span class="min">3 h</span></a>
         <a href="#reproducible"><span class="when despues">DESPUÉS</span><span class="what"><b>Ejecución reproducible</b><span>Un millón de notebooks · 2018</span></span><span class="min" data-min="reproducible">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Clase 8</b><span>Sáb 13 mar 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 8, sábado 13 de marzo de 2027"><span class="when clase">CLASE 8</span><span class="what"><b>Causas sin experimento</b><span>Sáb 13 mar 2027 · Nueva Jersey y Hoy No Circula</span></span><span class="min">3 h</span></a>
         <a href="#produccion"><span class="when despues">DESPUÉS</span><span class="what"><b>Notebook frente a producción</b><span>Una batería en Dhahran · 1991</span></span><span class="min" data-min="produccion">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Estos tres temas son vocabulario del taller con IA: trabajas en Colab, guardas en Git y GitHub y le encargas código a Codex. Aquí ves qué separa un notebook que solo corre en tu máquina de un proyecto que otros pueden usar. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -570,7 +571,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El 2x1 de los martes</h3>
       <p class="body">El sistema de pedidos de Tacos Don Juan es un solo archivo donde todas las funciones leen y cambian la variable <code>precio</code>. Paco quiere agregar el 2x1 de los martes. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="estructura" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="estructura" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -695,7 +696,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El notebook de Lupe</h3>
       <p class="body">Lupe hizo un notebook con las ventas de la semana. En su laptop corre perfecto; a Beto le truena en la primera celda. ¿Qué le recomiendas a Lupe?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="reproducible" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="reproducible" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -825,7 +826,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El pronóstico de tortillas</h3>
       <p class="body">Paco hizo un notebook que pronostica cuántas tortillas pedir. Quiere dejarlo corriendo solo todas las noches en la computadora del local. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="produccion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="produccion" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -842,7 +843,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
@@ -1154,10 +1155,11 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       else if (eSel < 11) afect.add(eSel + 1);
     }
     if (ekm === "pizarron") {
-      sv("rect", { x: cx - 46, y: cy - 30, width: 92, height: 60, rx: 4, fill: css("--tq-panel"), stroke: css("--tq-anil-gris"), "stroke-width": 2 }, svg);
-      txt(svg, cx, cy - 17, "PIZARRÓN", { fill: css("--tq-comal-claro"), "font-size": 9, "font-weight": 700 });
-      DATO.forEach((d, k) => txt(svg, cx, cy - 5 + k * 8.2, d, { fill: eSel >= 0 && RW[eSel][1].includes(k) ? css("--lime") : css("--tq-crema-suave"), "font-size": 8.5, "font-family": "JetBrains Mono" }));
+      // Las líneas van primero para que no crucen el texto del pizarrón.
       pos.forEach(([x, y], i) => { const on = i === eSel || afect.has(i); sv("line", { x1: x, y1: y, x2: cx, y2: cy, stroke: on ? (i === eSel ? css("--teal") : css("--coral")) : css("--line"), "stroke-width": on ? 2.2 : 1 }, svg); });
+      sv("rect", { x: cx - 46, y: cy - 33, width: 92, height: 66, rx: 4, fill: css("--tq-panel"), stroke: css("--tq-anil-gris"), "stroke-width": 2 }, svg);
+      txt(svg, cx, cy - 20, "PIZARRÓN", { fill: css("--tq-comal-claro"), "font-size": 9, "font-weight": 700 });
+      DATO.forEach((d, k) => txt(svg, cx, cy - 7 + k * 9.2, d, { fill: eSel >= 0 && RW[eSel][1].includes(k) ? css("--lime") : css("--tq-crema-suave"), "font-size": 8.5, "font-family": "JetBrains Mono" }));
     } else {
       for (let i = 0; i < 11; i++) { const [x1, y1] = pos[i], [x2, y2] = pos[i + 1]; const on = i === eSel; sv("line", { x1, y1, x2, y2, stroke: on ? css("--coral") : css("--line"), "stroke-width": on ? 2.4 : 1.2, "stroke-dasharray": "4 3" }, svg); }
       txt(svg, cx, cy - 4, "cada una le entrega", { "font-size": 11 }); txt(svg, cx, cy + 10, "a la siguiente", { "font-size": 11 });
@@ -1249,7 +1251,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   function memoria() {
     const d = +$("#p-dias").value; $("#p-dout").textContent = d === 0 ? "5 minutos" : d === 1 ? "1 día" : `${d} días`;
     const svg = $("#p-mem"); svg.replaceChildren();
-    const W = 360, H = 180, L = 46, Rr = 10, T = 16, B = 26, X = (v) => L + v / 30 * (W - L - Rr), Y = (v) => T + (1 - v / 2400) * (H - T - B);
+    const W = 360, H = 180, L = 56, Rr = 10, T = 16, B = 26, X = (v) => L + v / 30 * (W - L - Rr), Y = (v) => T + (1 - v / 2400) * (H - T - B);
     [0, 1000, 2000].forEach((v) => { sv("line", { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: css("--line") }, svg); txt(svg, L - 6, Y(v) + 4, fmt(v) + " MB", { "text-anchor": "end", "font-size": 9 }); });
     sv("line", { x1: L, x2: W - Rr, y1: Y(LIM), y2: Y(LIM), stroke: css("--coral"), "stroke-width": 2, "stroke-dasharray": "5 3" }, svg);
     txt(svg, W - Rr, Y(LIM) - 5, "límite del equipo", { "text-anchor": "end", fill: css("--coral"), "font-size": 9.5, "font-weight": 700 });

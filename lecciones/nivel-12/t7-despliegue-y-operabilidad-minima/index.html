@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de ciencia de datos en español con estética de arcade de 8 bits: tres casos reales con el final oculto sobre handoff versionado, servicio y configuración por entorno, y logs y fallos de arranque. Se apuesta, se juntan pistas, se prueban simuladores y código Python explicado línea por línea, se firma una decisión y luego se revela qué pasó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 12 · Despliegue y operabilidad mínima: estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -184,6 +184,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
 .stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
 .stat::before{left:5px}.stat::after{right:5px}
 .stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+@media (max-width:420px){.stat small{font-size:10px;letter-spacing:0;padding:2px 6px;left:8px;max-width:calc(100% - 16px)}}
 .stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
 .stats{margin-top:22px}
 .od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
@@ -329,7 +330,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 
 
 /* ===== agregados de esta lección ===== */
-.when.libre{background:var(--soft);color:var(--teal-dark);border:1px solid var(--teal)}
+.when.libre{background:var(--coral-soft);color:var(--coral)}
 .logbox{margin-top:10px;background:var(--navy);color:#dfe7ee;border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:7em}
 .logbox .w{color:var(--tq-comal-claro)}.logbox .e{color:var(--tq-salsa-clara)}.logbox .d{color:#8aa0b4}.logbox .ok{color:var(--lime)}
 .chat{display:grid;gap:6px;margin-top:10px}
@@ -481,10 +482,10 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril de 2027"><span class="when clase">CLASE 11</span><span class="what"><b>Clase 11</b><span>Vie 2 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril de 2027"><span class="when clase">CLASE 11</span><span class="what"><b>La métrica que mentía</b><span>Vie 2 abr 2027 · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
         <a href="#handoff"><span class="when despues">DESPUÉS</span><span class="what"><b>Handoff versionado</b><span>Cables entre Hamburgo y Toulouse · 2006</span></span><span class="min" data-min="handoff">~15 min</span></a>
-        <a href="#entornos"><span class="when libre">LIBRE</span><span class="what"><b>Servicio y configuración por entorno</b><span>Un simulacro en Honolulu · 2018</span></span><span class="min" data-min="entornos">~15 min</span></a>
-        <a href="#logs"><span class="when libre">LIBRE</span><span class="what"><b>Logs y fallos de arranque</b><span>Reinicios en Ares Vallis · 1997</span></span><span class="min" data-min="logs">~15 min</span></a>
+        <a href="#entornos"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Servicio y configuración por entorno</b><span>Un simulacro en Honolulu · 2018</span></span><span class="min" data-min="entornos">~15 min</span></a>
+        <a href="#logs"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Logs y fallos de arranque</b><span>Reinicios en Ares Vallis · 1997</span></span><span class="min" data-min="logs">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">El primer tema va después de la clase 11 (viernes 2 de abril de 2027). Los otros dos son práctica libre: hazlos cuando quieras. Son el vocabulario para entregar y operar lo que construyes con Claude o Codex. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
@@ -616,7 +617,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El cuaderno del pronóstico</h3>
       <p class="body">Don Juan le pasa a su sobrino Paco el cuaderno de Colab que pronostica cuántos kilos de pastor comprar. En la compu de Paco sale un número distinto. ¿Qué le recomiendas a Don Juan para la próxima entrega?</p>
       <div class="mc" data-mc="h2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="handoff" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="handoff" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -745,7 +746,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El bot de WhatsApp</h3>
       <p class="body">Lupe programó con Claude un bot que toma pedidos por WhatsApp. Quiere probar cambios sin que le lleguen pedidos falsos a la cocina. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="entornos" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="entornos" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -875,7 +876,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El tablero que no arranca</h3>
       <p class="body">El tablero de ventas que Beto subió a la nube se cae cada vez que arranca, desde el lunes. Beto quiere arreglarlo hoy. ¿Por dónde le recomiendas empezar?</p>
       <div class="mc" data-mc="l2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="logs" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="logs" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -892,7 +893,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
@@ -1188,7 +1189,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     sv("rect", { x: 8, y: 50, width: 70, height: 50, rx: 6, fill: css("--teal-soft"), stroke: css("--teal") }, svg);
     txt(svg, 43, 80, "Cajero", { "font-weight": 700, fill: css("--teal-dark") });
     sv("rect", { x: 250, y: 14, width: 100, height: 44, rx: 6, fill: css("--amber-soft"), stroke: css("--amber") }, svg);
-    txt(svg, 300, 40, "Impresora de práctica", { "font-size": 10, fill: css("--amber") });
+    txt(svg, 300, 33, "Impresora", { "font-size": 10, fill: css("--amber") }); txt(svg, 300, 46, "de práctica", { "font-size": 10, fill: css("--amber") });
     sv("rect", { x: 250, y: 92, width: 100, height: 44, rx: 6, fill: css("--coral-soft"), stroke: css("--coral") }, svg);
     txt(svg, 300, 118, "Cocina real", { "font-size": 11, fill: css("--coral"), "font-weight": 700 });
     if (ec === "separada") { sv("line", { x1: 160, x2: 160, y1: 8, y2: 142, stroke: css("--ink"), "stroke-width": 3, "stroke-dasharray": "6 4" }, svg); txt(svg, 160, 148, "apps separadas", { "font-size": 9 }); }

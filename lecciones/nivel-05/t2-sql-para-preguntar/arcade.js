@@ -260,7 +260,7 @@
         const d = animarPersona(el, pre + "-d", 90, 48); d.st.dir = -1;
         const ecg = el.querySelector(".ecg"), bl = el.querySelector(".bl"), cps = [...el.querySelectorAll(".cp")], resG = el.querySelector(".res");
         let fase = "mira", t0 = 1800, k = 0;
-        const latido = (t) => { let s = ""; for (let x = 0; x < 26; x++) { const f = (x + Math.floor(t / 70)) % 13; const y = f === 5 ? 17 : f === 6 ? 26 : f === 7 ? 20 : 22; s += R(98 + x, 14 + (y - 14) * 0.8, 1, 1, "#7fe08a"); } ecg.innerHTML = s; };
+        const latido = (t) => { let s = ""; for (let x = 0; x < 26; x++) { const f = (x + Math.floor(t / 70)) % 13; const y = f === 5 ? 17 : f === 6 ? 26 : f === 7 ? 20 : 22; s += R(98 + x, 14 + (y - 14) * 0.8, 1, 1, T("comal-claro")); } ecg.innerHTML = s; };
         const alto = (h) => { bl.setAttribute("y", 40 - h); bl.setAttribute("height", h); };
         if (REDUCIR) { d.paso(0, 16); latido(0); resG.setAttribute("opacity", 1); if (fin) alto(10); return; }
         E.loop((t, dt) => {

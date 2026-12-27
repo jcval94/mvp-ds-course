@@ -187,8 +187,8 @@
       extra: R(5, 5, 3, 2, T("vidrio"), 'opacity=".75"') + R(8, 5, 3, 2, T("vidrio"), 'opacity=".75"') + R(7, 10, 2, 5, T("anil")) },
     papa: { saco: T("anil-gris"), sacoLuz: T("vidrio"), sacoSom: T("gris"), pant: T("cafe"), pantSom: T("cafe-oscuro"), pelo: T("cafe-oscuro"),
       extra: `<g class="lentes">${R(5, 5, 3, 3, T("negro"))}${R(8, 5, 3, 3, T("negro"))}${R(6, 6, 1, 1, T("vidrio"))}${R(9, 6, 1, 1, T("vidrio"))}</g>` },
-    uro: { saco: T("teal-pix"), sacoLuz: T("crema"), sacoSom: T("teal"), pant: T("teal-pix"), pantSom: T("teal"), pelo: T("negro"),
-      extra: R(4, 1, 8, 2, T("teal-pix")) + R(5, 7, 6, 3, T("crema")) },
+    uro: { saco: T("vidrio"), sacoLuz: T("crema"), sacoSom: T("anil-gris"), pant: T("vidrio"), pantSom: T("anil-gris"), pelo: T("negro"),
+      extra: R(4, 1, 8, 2, T("vidrio")) + R(5, 7, 6, 3, T("crema")) },
   };
 
   // 1 · Laboratorio en Seattle: llueve, las pastillas naranjas caen al frasco y la gráfica de la pared avanza.
@@ -326,7 +326,7 @@
   // "antes": solo los totales, con la corona en la percutánea. "despues": la compuerta separa por tamaño y la corona cambia de lado.
   function piedras(pre, modo) {
     const fin = modo === "despues";
-    const muro = pat(`${pre}-mu`, T("teal-pix"), T("teal"), 1);
+    const muro = pat(`${pre}-mu`, T("vidrio"), T("anil-gris"), 1);
     const rampa = (x, rot) => `${R(x, 10, 26, 3, T("gris"))}${R(x + 11, 13, 4, 22, T("anil-gris"))}${R(x + 11, 13, 1, 22, T("vidrio"))}${txt(x + 13, 8, rot, T("crema"), 2.8, 'text-anchor="middle"')}`;
     const charola = (x, c) => `<g class="cha-${c}">${R(x, 52, 34, 2, T("crema"))}${R(x, 40, 2, 14, T("crema"))}${R(x + 32, 40, 2, 14, T("crema"))}<g class="div" opacity="0">${R(x + 16, 38, 2, 16, T("comal"))}</g></g>`;
     const marcador = (x, c) => `${R(x, 18, 34, 14, T("panel"))}${R(x, 18, 34, 1, T("anil-gris"))}<text class="m-${c}" x="${x + 17}" y="28" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="5" fill="${T("comal-claro")}">--</text><text class="s-${c}" x="${x + 17}" y="22.6" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="2.4" fill="${T("crema")}">TOTAL</text>`;
@@ -378,7 +378,7 @@
         function soltar(i) {
           const lado = i % 2 ? "p" : "a", rt = RT[lado], tam = Math.random() < rt.pgr ? "gr" : "ch";
           const ok = Math.random() < rt[tam], g = rocas[i], s = tam === "gr" ? 4 : 2;
-          g.innerHTML = R(0, 0, s, s, tam === "gr" ? T("cafe") : T("piedra-oscura")) + R(0, 0, s, 1, T("arena")) + R(s - 1, -3, 3, 3, ok ? T("teal-pix") : T("salsa"), 'class="ok" opacity="0"');
+          g.innerHTML = R(0, 0, s, s, tam === "gr" ? T("cafe") : T("piedra-oscura")) + R(0, 0, s, 1, T("arena")) + R(s - 1, -3, 3, 3, ok ? T("vidrio") : T("salsa"), 'class="ok" opacity="0"');
           const slot = pila[lado].length;
           const x = (lado === "a" ? 36 : 120), xf = (lado === "a" ? 22 : 106) + 2 + (slot % 6) * 5, yf = 50 - s - Math.floor(slot / 6) * 4;
           pila[lado].push({ g, tam, slot, x: xf, y: yf });

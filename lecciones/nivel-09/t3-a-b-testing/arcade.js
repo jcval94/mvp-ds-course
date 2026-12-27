@@ -191,7 +191,7 @@
     paciente: { saco: T("crema"), sacoLuz: T("blanco"), sacoSom: T("crema-suave"), pant: T("crema-suave"), pantSom: T("papel-sombra"), pelo: T("cafe") },
     lind: { saco: T("anil-gris"), sacoLuz: T("vidrio"), sacoSom: T("gris"), pant: T("crema"), pantSom: T("crema-suave"), pelo: T("blanco"), sombrero: T("negro") },
     marinero: { saco: T("blanco"), sacoLuz: T("crema"), sacoSom: T("crema-suave"), pant: T("anil"), pantSom: T("anil-gris"), pelo: T("cafe-oscuro") },
-    usuario: { saco: T("teal-pix"), sacoLuz: T("crema"), sacoSom: T("teal"), pant: T("gris"), pantSom: T("tinta"), pelo: T("cafe-oscuro") },
+    usuario: { saco: T("vidrio"), sacoLuz: T("crema"), sacoSom: T("anil-gris"), pant: T("gris"), pantSom: T("tinta"), pelo: T("cafe-oscuro") },
   };
   const sobre = (c = T("crema")) => `${R(0, 0, 7, 5, c)}${R(0, 0, 7, 1, T("papel-sombra"))}${R(1, 1, 1, 1, T("papel-sombra"))}${R(2, 2, 3, 1, T("papel-sombra"))}${R(5, 1, 1, 1, T("papel-sombra"))}`;
   const moverA = (el, x0, y0, x1, y1, ms, arco = 14) => new Promise((res) => {
@@ -241,7 +241,7 @@
           await espera(1500);
           moneda.getAnimations().forEach((a) => a.cancel()); moneda.setAttribute("transform", "translate(64 60)"); moneda.style.opacity = 0;
           await golpe(moneda, { escena: E, alto: 12 });
-          btxt.textContent = fin ? (lado === "A" ? "SIGN UP" : "LEARN MORE") : "VERSION " + lado; boton.setAttribute("fill", !fin ? T("gris") : lado === "A" ? T("salsa") : T("teal-pix")); pop(boton);
+          btxt.textContent = fin ? (lado === "A" ? "SIGN UP" : "LEARN MORE") : "VERSION " + lado; boton.setAttribute("fill", !fin ? T("gris") : lado === "A" ? T("salsa") : T("vidrio")); pop(boton);
           setTimeout(() => (moneda.style.opacity = 0), 300);
           v.ir(lado === "A" ? 134 : 174);
           await espera(1300);
@@ -271,7 +271,7 @@
       <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${R(4, 6, 38, 26, T("madera"))}${R(6, 8, 34, 22, T("crema"))}${txt(9, 15, "MRC", T("tinta"), 4)}${txt(9, 22, "1947", T("salsa"), 3.4)}${R(9, 25, 28, 1, T("gris"))}${R(-20, 32, 200, 1, T("piedra-oscura"))}</g>
       <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("madera"))}${[0, 1, 2, 3, 4].map((k) => R(-20 + k * 44, 74, 1, 20, T("cafe"))).join("")}
         ${R(24, 62, 30, 3, T("madera-clara"))}${R(26, 65, 3, 9, T("madera-clara"))}${R(49, 65, 3, 9, T("madera-clara"))}${pila}
-        ${cama(98, T("teal-pix"), "S")}${cama(130, T("anil-gris"), "C")}
+        ${cama(98, T("vidrio"), "S")}${cama(130, T("anil-gris"), "C")}
         <g class="sujeto">${persona(pre + "-h", pal.hill)}</g><g transform="translate(0 0)">${persona(pre + "-p", pal.paciente)}</g>
         <g class="tarjeta" opacity="0">${R(0, 0, 10, 12, T("blanco"))}${R(0, 0, 10, 1, T("gris"))}<text class="tl" x="5" y="9" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="6" fill="${T("salsa")}">S</text></g></g>
       ${etiqueta(4, 80, "LONDRES 1947", 58)}${fin ? `<g class="meses" opacity="0">${etiqueta(84, 4, "MURIERON S4 C14", 70)}</g>` : ""}`;
@@ -288,7 +288,7 @@
           ocupado = true; const l = SEQ[k++ % SEQ.length];
           p.st.x = -30; p.ir(60); await espera(2400);
           h.ir(22); h.st.agacha = 1; await espera(400); h.st.agacha = 0;
-          tl.textContent = l; tl.setAttribute("fill", l === "S" ? T("teal") : T("anil-gris"));
+          tl.textContent = l; tl.setAttribute("fill", l === "S" ? T("vidrio") : T("anil-gris"));
           tarj.getAnimations().forEach((a) => a.cancel()); tarj.setAttribute("transform", "translate(38 36)"); tarj.setAttribute("opacity", 1); tarj.style.opacity = 0;
           await golpe(tarj, { escena: E, alto: 10 });
           h.reaccion(l); p.reaccion(l === "S" ? "+" : "-");
@@ -322,7 +322,7 @@
       <g class="capa casco" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-ta)`)}${R(-20, 22, 200, 3, T("cafe-oscuro"))}${lin}${R(132, 26, 10, 10, T("negro"))}${R(133, 27, 8, 8, T("cielo-bajo"), 'class="ojo"')}</g>
       <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("cafe-oscuro"))}${R(-20, 74, 200, 1, T("madera-clara"))}${hamacas}
         <g class="sujeto">${persona(pre + "-l", pal.lind)}</g><g transform="translate(0 0)">${persona(pre + "-m", pal.marinero)}</g>
-        <g class="fruta" opacity="0">${R(0, 1, 4, 3, T("naranja"))}${R(1, 0, 2, 5, T("naranja"))}${R(1, 0, 1, 1, T("teal-pix"))}</g>
+        <g class="fruta" opacity="0">${R(0, 1, 4, 3, T("naranja"))}${R(1, 0, 2, 5, T("naranja"))}${R(1, 0, 1, 1, T("cafe"))}</g>
         <g class="hud-dia">${R(126, 2, 32, 9, T("panel"))}<text class="dia" x="142" y="8.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="3.6" fill="${T("comal-claro")}">DIA 1</text></g></g>
       ${etiqueta(4, 80, "HMS SALISBURY 1747", 78)}`;
     return {
@@ -359,15 +359,15 @@
     };
   }
 
-  // 4 · Bing, 2012: un usuario busca y busca; en la pared, las gráficas de búsquedas e ingresos suben en verde.
+  // 4 · Bing, 2012: un usuario busca y busca; en la pared, las gráficas de búsquedas e ingresos suben en azul.
   // "antes": el usuario busca; el tablero aún no da cifras. "despues": búsquedas e ingresos suben y las sesiones caen.
   function tablero(pre, modo) {
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("tinta"), T("panel"), 2);
-    const graf = (x, l, cls) => `${R(x, 6, 40, 30, T("negro"))}${R(x + 1, 7, 38, 28, T("panel"))}${txt(x + 3, 13, l, T("crema-suave"), 2.6)}<polyline class="${cls}" fill="none" stroke="${T("teal-pix")}" stroke-width="1.2" points=""/><text class="${cls}-v" x="${x + 37}" y="13" text-anchor="end" font-family="'Press Start 2P',monospace" font-size="3" fill="${T("comal-claro")}">+0%</text>`;
+    const graf = (x, l, cls) => `${R(x, 6, 40, 30, T("negro"))}${R(x + 1, 7, 38, 28, T("panel"))}${txt(x + 3, 13, l, T("crema-suave"), 2.6)}<polyline class="${cls}" fill="none" stroke="${T("vidrio")}" stroke-width="1.2" points=""/><text class="${cls}-v" x="${x + 37}" y="13" text-anchor="end" font-family="'Press Start 2P',monospace" font-size="3" fill="${T("comal-claro")}">+0%</text>`;
     const escritorio = `${R(92, 58, 50, 3, T("madera-clara"))}${R(94, 61, 3, 13, T("madera"))}${R(136, 61, 3, 13, T("madera"))}${R(116, 40, 22, 16, T("negro"))}${R(117, 41, 20, 13, T("crema"))}${R(119, 43, 16, 3, T("blanco"))}${R(119, 43, 16, 3, "none", `stroke="${T("gris")}" stroke-width=".4"`)}<text class="qtxt" x="120" y="45.6" font-family="'Press Start 2P',monospace" font-size="2" fill="${T("tinta")}"></text>${R(119, 48, 14, 1, T("comal"), 'class="r1"')}${R(119, 50, 12, 1, T("gris"))}${R(119, 52, 10, 1, T("gris"))}${R(125, 56, 4, 2, T("gris"))}`;
     const svg = `<defs>${muro}</defs>
-      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${graf(4, "BUSQ/USR", "g1")}${graf(48, "INGR/USR", "g2")}${R(4, 40, 84, 10, T("panel"))}${txt(7, 47, "SESIONES", T("crema-suave"), 2.6)}${R(40, 43, 44, 4, T("negro"))}${R(40, 43, 44, 4, T("teal-pix"), 'class="ses"')}</g>
+      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${graf(4, "BUSQ/USR", "g1")}${graf(48, "INGR/USR", "g2")}${R(4, 40, 84, 10, T("panel"))}${txt(7, 47, "SESIONES", T("crema-suave"), 2.6)}${R(40, 43, 44, 4, T("negro"))}${R(40, 43, 44, 4, T("vidrio"), 'class="ses"')}</g>
       <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("suelo"))}${R(-20, 74, 200, 1, T("gris"))}${escritorio}<g class="sujeto">${persona(pre + "-u", pal.usuario)}</g></g>
       ${etiqueta(4, 80, "BING 2012", 46)}`;
     return {
@@ -396,7 +396,7 @@
           p1.push(Math.min(24, (p1[p1.length - 1] || 0) + 2)); p2.push(Math.min(24, (p2[p2.length - 1] || 0) + 1));
           if (fin) sesiones = Math.max(10, sesiones - 3); ses.setAttribute("width", sesiones); if (sesiones < 20) ses.setAttribute("fill", T("salsa"));
           pinta(); k++;
-          if (p1.length > 11) { p1 = []; p2 = []; sesiones = 44; ses.setAttribute("fill", T("teal-pix")); E.sacudir(0.6); }
+          if (p1.length > 11) { p1 = []; p2 = []; sesiones = 44; ses.setAttribute("fill", T("vidrio")); E.sacudir(0.6); }
         }
       },
     };

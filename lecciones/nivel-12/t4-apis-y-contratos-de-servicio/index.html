@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: tres casos reales de APIs con el final tapado (errores y versionado, request y response, health check con FastAPI). El alumno apuesta, revisa pistas, prueba simuladores y código explicado línea por línea, y firma una decisión antes de ver qué pasó. Estilo arcade de 8 bits con escenas pixeladas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N12 · APIs y contratos de servicio, estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -184,6 +184,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px}
 .stat::before,.stat::after{content:"";position:absolute;top:5px;width:4px;height:4px;background:var(--tq-oro);box-shadow:inset -1px -1px 0 var(--tq-cafe)}
 .stat::before{left:5px}.stat::after{right:5px}
 .stat small{position:absolute;top:-11px;left:12px;background:var(--tq-comal);color:var(--tq-comal-texto);font-weight:800;font-size:11px;letter-spacing:.03em;padding:2px 8px;border-radius:3px 3px 0 0;box-shadow:2px 2px 0 var(--tq-sombra);max-width:calc(100% - 24px);white-space:nowrap}
+@media (max-width:420px){.stat small{font-size:10px;letter-spacing:0;padding:2px 6px;left:8px;max-width:calc(100% - 16px)}}
 .stat .big{font-family:var(--pixel);font-size:clamp(14px,4.4vw,22px);line-height:1;letter-spacing:-.02em;color:var(--tq-crema);text-shadow:2px 2px 0 var(--tq-sombra);display:block;white-space:nowrap;overflow:hidden;transform-origin:left center;min-height:1em}
 .stats{margin-top:22px}
 .od{display:inline-block;vertical-align:top;height:1em;overflow:hidden;line-height:1}
@@ -462,7 +463,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo de 2027"><span class="when clase">CLASE 9</span><span class="what"><b>Clase 9</b><span>Vie 19 mar 2027</span></span><span class="min"></span></a><a href="#errores"><span class="when despues">DESPUÉS</span><span class="what"><b>Errores y versionado</b><span>Clientes de Twitter · 2023</span></span><span class="min" data-min="errores">~15 min</span></a><a href="#request"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Request y response</b><span>Una liga de First American · 2019</span></span><span class="min" data-min="request">~15 min</span></a><a href="#salud"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>FastAPI y health check</b><span>Los DNS de Facebook · 2021</span></span><span class="min" data-min="salud">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo de 2027"><span class="when clase">CLASE 9</span><span class="what"><b>El sorteo que convenció al mundo</b><span>Vie 19 mar 2027 · Progresa y Scared Straight</span></span><span class="min">3 h</span></a><a href="#errores"><span class="when despues">DESPUÉS</span><span class="what"><b>Errores y versionado</b><span>Clientes de Twitter · 2023</span></span><span class="min" data-min="errores">~15 min</span></a><a href="#request"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>Request y response</b><span>Una liga de First American · 2019</span></span><span class="min" data-min="request">~15 min</span></a><a href="#salud"><span class="when libre">PRÁCTICA LIBRE</span><span class="what"><b>FastAPI y health check</b><span>Los DNS de Facebook · 2021</span></span><span class="min" data-min="salud">~15 min</span></a></div>
       <p class="fine" id="nota-clases">La primera va después de la clase 9. Las otras dos son práctica libre: hazlas cuando quieras. Tú trabajas en Colab, guardas en Git y GitHub y le encargas código a Codex; aquí ves qué pasa cuando ese código habla con otros servicios. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -594,7 +595,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La tableta que reintenta</h3>
       <p class="body">La tableta de Tacos Don Juan recibe pedidos de una app de entregas. Desde ayer, la API responde <code>401 Unauthorized</code> a cada petición. Paco quiere que la tableta reintente cada 5 segundos hasta que entre. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="errores" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="errores" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -731,7 +732,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>«Consulta tu pedido»</h3>
       <p class="body">Paco hizo una página para que cada cliente vea su pedido: <code>tacosdonjuan.mx/pedido?n=1043</code>. Los números van en orden. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="request" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="request" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -868,7 +869,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Tres tabletas y una impresora</h3>
       <p class="body">Tacos Don Juan tiene tres tabletas para tomar pedidos. Paco programó que cada una se apague sola si no ve la impresora de la cocina. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="salud" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="salud" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -885,7 +886,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";

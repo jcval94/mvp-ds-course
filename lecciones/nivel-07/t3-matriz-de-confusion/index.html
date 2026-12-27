@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre la matriz de confusión: verdaderos y falsos positivos, verdaderos y falsos negativos. Dos casos reales con el final oculto, herramientas jugables y escenas de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -284,7 +284,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .genes i.on.v1,.genes i.on.v2,.genes i.on.v3{background:var(--tq-comal-claro);box-shadow:0 0 0 1px var(--tq-crema) inset}
 .split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:10px;font-family:var(--mono);font-size:11px;font-weight:600}
 .split span{display:grid;place-items:center;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
-.matriz{--c-tp:#c8f36a;--c-fp:#f4a63b;--c-fn:#e04b3a;--c-tn:#5b6fa8;display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr) minmax(0,1fr);gap:6px;margin:14px auto 0;max-width:420px;font-size:13px;align-items:stretch}
+.matriz{--c-tp:var(--tq-crema);--c-fp:#f4a63b;--c-fn:#e04b3a;--c-tn:#5b6fa8;display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr) minmax(0,1fr);gap:6px;margin:14px auto 0;max-width:420px;font-size:13px;align-items:stretch}
 .matriz .mx-x{grid-column:2/4;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark);white-space:nowrap}
 .matriz .mx-x::before,.matriz .mx-x::after{content:"";flex:1;height:2px;background:currentColor;opacity:.35}
 .matriz .mx-y{grid-row:2;align-self:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-dark);line-height:1.3;padding-bottom:4px}
@@ -303,7 +303,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .leyenda-m.m2 span{white-space:nowrap}
 canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-rendering:pixelated;border-radius:6px;background:var(--tq-noche)}
 .leyenda-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
-.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.leyenda-m i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .cinta{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
 .maleta{border:0;padding:0;aspect-ratio:1.2;border-radius:4px;background:var(--tq-madera);box-shadow:inset 0 -3px 0 var(--tq-cafe-oscuro);position:relative;cursor:pointer}
 .maleta::before{content:"";position:absolute;left:35%;top:-3px;width:30%;height:4px;background:var(--tq-cafe-oscuro);border-radius:2px 2px 0 0}
@@ -351,7 +351,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Nivel 7 · Medir un modelo sin hacerte trampa</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 7 · Matriz de confusión</h1>
     <p class="lede">Dos casos reales con el final tapado, uno por cada lado de la matriz. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
@@ -402,7 +402,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <p class="body">Pista 4: otra prueba inventada, para otra enfermedad. Hazla a 1,000 personas simuladas y luego mira solo a las que salieron positivas.</p>
       <div class="viz">
         <canvas class="puntos" id="g-pista" width="400" height="250" role="img" aria-label="1,000 personas simuladas coloreadas según su resultado"></canvas>
-        <div class="leyenda-m m2"><span><i style="background:#c8f36a"></i><b>TP</b> enferma, positiva</span><span><i style="background:#f4a63b"></i><b>FP</b> sana, positiva</span><span><i style="background:#e04b3a"></i><b>FN</b> enferma, negativa</span><span><i style="background:#5b6fa8"></i><b>TN</b> sana, negativa</span></div>
+        <div class="leyenda-m m2"><span><i style="background:var(--tq-crema)"></i><b>TP</b> enferma, positiva</span><span><i style="background:#f4a63b"></i><b>FP</b> sana, positiva</span><span><i style="background:#e04b3a"></i><b>FN</b> enferma, negativa</span><span><i style="background:#5b6fa8"></i><b>TN</b> sana, negativa</span></div>
         <div class="seg" role="group" aria-label="Qué ver" style="justify-content:center">
           <button type="button" data-gv="todas" aria-pressed="true">Todas</button>
           <button type="button" data-gv="pos" aria-pressed="false">Solo positivas</button>
@@ -420,7 +420,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <p class="paso-tag"><i>4</i>Fricción</p>
       <h3>Muchas sanas, pocos enfermos</h3>
       <div class="body">
-        <p>Entre las positivas de la prueba inventada, las anaranjadas (sanas con positivo) superan a las verdes (enfermas con positivo). Son pocas de cada 100 sanas, pero las sanas son casi todas.</p>
+        <p>Entre las positivas de la prueba inventada, las anaranjadas (sanas con positivo) superan a las de color crema (enfermas con positivo). Son pocas de cada 100 sanas, pero las sanas son casi todas.</p>
         <p>Y la paciente está enfrente, esperando un número. «La prueba acierta 90 %» suena a respuesta, y es la que está en la hoja.</p>
       </div>
     </div>
@@ -503,13 +503,13 @@ print("sensibilidad:", tp / (tp + fn)) <span class="c"># la pregunta del laborat
       <h3>La alarma del trompo</h3>
       <p class="body">Don Juan instaló un sensor que avisa si un trompo de pastor se está quemando. Se quema 1 de cada 100. El sensor detecta 95 % de los que se queman, pero también suena con 10 % de los que están bien. Suena la alarma. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="g2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="positivos" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="positivos" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
   <!-- ============ 2 · TN Y FN ============ -->
   <article class="concepto" id="negativos" aria-labelledby="t-neg">
-    <div class="escena" data-escena="aeropuerto" data-modo="antes" data-alt="Un filtro de seguridad de aeropuerto en 2015: maletas pasan por la banda y el arco detector, casi todas con una palomita verde"></div>
+    <div class="escena" data-escena="aeropuerto" data-modo="antes" data-alt="Un filtro de seguridad de aeropuerto en 2015: maletas pasan por la banda y el arco detector, casi todas con una palomita"></div>
     <div class="c-head">
       <p class="eyebrow">2 de 2 · Después de la clase 16</p>
       <h2 id="t-neg">El examen secreto del aeropuerto</h2>
@@ -636,7 +636,7 @@ print("FN:", ((y_real == 1) &amp; (y_pred == 0)).sum())</pre>
       <h3>El checador de órdenes</h3>
       <p class="body">Antes de que salga cada orden para llevar, Beto revisa que lleve todo. En un mes revisó 3,000 órdenes y solo marcó 5 como incompletas. Dice que su revisión tiene 99.8 % de exactitud. ¿Cómo sabe Don Juan si de verdad funciona?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="negativos" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="negativos" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -653,7 +653,7 @@ print("FN:", ((y_real == 1) &amp; (y_pred == 0)).sum())</pre>
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -765,7 +765,7 @@ print("FN:", ((y_real == 1) &amp; (y_pred == 0)).sum())</pre>
   });
 
   const barajar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const COL = { tp: "#c8f36a", fn: "#e04b3a", fp: "#f4a63b", tn: "#5b6fa8" };
+  const COL = { tp: css("--tq-crema"), fn: "#e04b3a", fp: "#f4a63b", tn: "#5b6fa8" };
   const NOMBRE = { tp: "TP · verdadero positivo", fp: "FP · falso positivo", fn: "FN · falso negativo", tn: "TN · verdadero negativo" };
   // Nube de 1,000 puntos en un canvas de 40 x 25; «foco» atenúa lo que no está en las celdas elegidas.
   function nube(cv, cats, foco) {

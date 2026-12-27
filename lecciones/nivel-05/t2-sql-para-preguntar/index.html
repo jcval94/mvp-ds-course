@@ -288,7 +288,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .sqlx{margin-top:12px;background:var(--navy);border-radius:12px;padding:8px;font-family:var(--mono);font-size:13px}
 .sqlx button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:#e6edf3;padding:5px 8px;cursor:pointer;white-space:pre-wrap;word-break:break-word;line-height:1.45;font-family:var(--mono);font-size:13px;min-height:30px}
 .sqlx button:hover{background:#ffffff12}
-.sqlx button[aria-pressed="true"]{background:#c8f36a26;box-shadow:inset 3px 0 0 var(--lime)}
+.sqlx button[aria-pressed="true"]{background:color-mix(in srgb,var(--lime) 15%,transparent);box-shadow:inset 3px 0 0 var(--lime)}
 .sqlx .k{color:var(--lime);font-weight:600}
 .sqlx .s{color:#f6c177}
 .sqlx .exp{margin:6px 4px 2px;padding:10px 12px;border-radius:8px;background:#ffffff14;color:#dfe7ee;font-family:var(--font);font-size:14px;line-height:1.45}
@@ -350,14 +350,14 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 5 · Bases de datos y SQL</p>
+    <p class="eyebrow">Módulo 6 · Dónde viven los datos</p>
     <h1>Nivel 5 · SQL para preguntar</h1>
     <p class="lede">Dos casos reales con el final tapado. Una consulta siempre contesta algo; la pregunta es si contesta lo que preguntaste. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril de 2027"><span class="when clase">CLASE 12</span><span class="what"><b>Sesión en vivo</b><span>Sáb 3 abr 2027 · 8:00 a 11:00</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 12, sábado 3 de abril"><span class="when clase">CLASE 12</span><span class="what"><b>La consulta que perdió 16,000 casos</b><span>Sáb 3 abr · Regla del hiato y COVID en Excel</span></span><span class="min">3 h</span></a>
         <a href="#pregunta"><span class="when despues">DESPUÉS</span><span class="what"><b>Consulta orientada a pregunta</b><span>Inglaterra · julio de 2020</span></span><span class="min" data-min="pregunta">~15 min</span></a>
         <a href="#agregacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Agregación y grupos</b><span>Leeds · marzo de 2013</span></span><span class="min" data-min="agregacion">~15 min</span></a>
       </div>
@@ -510,7 +510,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>¿Cuántos clientes nuevos?</h3>
       <p class="body">Don Juan pregunta cuántos clientes nuevos tuvo en enero. Paco corre <code>SELECT COUNT(*) FROM tickets WHERE mes = 'enero'</code> y le dice 3,200. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="q2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="pregunta" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pregunta" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -648,7 +648,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>¿Quién tiene más quejas?</h3>
       <p class="body">Don Juan calcula quejas por pedido de cada taquero. Lupe sale con el doble que los demás, pero una semana los pedidos del turno de noche, que es el suyo, no se guardaron en la tabla. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="agregacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="agregacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 </main>

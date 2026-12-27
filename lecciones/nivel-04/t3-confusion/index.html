@@ -220,7 +220,6 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== agregados de la ola 2 (Nivel 4) ===== */
-:root{--tq-teal-pix:#3fb5a5}
 .when.clase{background:var(--navy);color:var(--lime)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
@@ -234,7 +233,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
 .tbl tr.puesto td{color:var(--muted)}
 .tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .viz svg .pt{cursor:pointer}
 .viz svg .arr{cursor:grab;touch-action:none}
 .viz svg .arr:active{cursor:grabbing}
@@ -335,7 +334,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 7, viernes 12 de marzo"><span class="when clase">CLASE 7</span><span class="what"><b>Admisiones en Berkeley</b><span>Vie 12 mar · y terapia hormonal</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 7, viernes 12 de marzo"><span class="when clase">CLASE 7</span><span class="what"><b>Admisiones en Berkeley</b><span>Vie 12 mar · Berkeley y terapia hormonal</span></span><span class="min">3 h</span></a>
         <a href="#causalidad"><span class="when despues">DESPUÉS</span><span class="what"><b>Causalidad</b><span>La pastilla naranja · Seattle</span></span><span class="min" data-min="causalidad">~15 min</span></a>
         <a href="#confusores"><span class="when despues">DESPUÉS</span><span class="what"><b>Confusores</b><span>La lamparita del cuarto · Filadelfia</span></span><span class="min" data-min="confusores">~15 min</span></a>
         <a href="#agregacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Sesgo de agregación</b><span>Dos cirugías, un riñón · 1986</span></span><span class="min" data-min="agregacion">~15 min</span></a>
@@ -401,7 +400,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
           <span><i class="fig" style="background:var(--tq-comal)"></i>Con pastilla Z</span>
           <span><i class="fig" style="background:var(--tq-anil-gris)"></i>Sin pastilla Z</span>
           <span><i class="fig" style="background:var(--tq-salsa)"></i>Enfermó</span>
-          <span id="ca-leyhab" hidden><i class="fig" style="background:var(--tq-teal-pix)"></i>Hábitos sanos</span>
+          <span id="ca-leyhab" hidden><i class="fig" style="background:var(--tq-vidrio)"></i>Hábitos sanos</span>
         </div>
         <div class="row"><button class="btn ghost" type="button" id="ca-ver" aria-pressed="false">Ver hábitos</button><button class="btn ghost" type="button" id="ca-otra">Otro pueblo</button></div>
         <div class="vs" id="ca-vs" aria-label="Enfermos en cada grupo">
@@ -682,7 +681,7 @@ print(tabla)</pre>
         <div class="seg" role="group" aria-label="Cómo mirar"><button type="button" data-ag="todo" aria-pressed="true">Todos juntos</button><button type="button" data-ag="tam" aria-pressed="false">Por tamaño</button></div>
         <canvas id="ag-grid" class="pgrid" role="img" aria-label="350 pacientes por cirugía; éxitos y fracasos, juntos o separados por tamaño de piedra"></canvas>
         <div class="legend">
-          <span><i class="fig" style="background:var(--tq-teal-pix)"></i>Funcionó</span>
+          <span><i class="fig" style="background:var(--tq-vidrio)"></i>Funcionó</span>
           <span><i class="fig" style="background:var(--tq-salsa)"></i>No funcionó</span>
           <span>Cuadro con punto: piedra grande</span>
         </div>
@@ -847,7 +846,7 @@ print(tabla)</pre>
   const semilla = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   const colores = {};
-  ["comal", "anil-gris", "salsa", "teal-pix", "crema", "crema-suave", "noche", "pared", "piel", "oro", "tinta", "vacio", "comal-claro"].forEach((k) => (colores[k] = css("--tq-" + k)));
+  ["comal", "anil-gris", "salsa", "vidrio", "crema", "crema-suave", "noche", "pared", "piel", "oro", "tinta", "vacio", "comal-claro"].forEach((k) => (colores[k] = css("--tq-" + k)));
   // Lienzo nítido al ancho de su contenedor.
   function lienzo(cv, alto) {
     const w = Math.max(200, Math.floor(cv.parentElement.getBoundingClientRect().width - 30)), dpr = Math.min(2, devicePixelRatio || 1);
@@ -904,7 +903,7 @@ print(tabla)</pre>
       const ancho = Math.max(1, Math.round(Math.abs(Math.cos(giro)) * 3 * u));
       cx.fillStyle = colores.oro; cx.fillRect(fx + 2 * u - ancho / 2, fy - 3 * u, ancho, 2 * u);
     }
-    cx.fillStyle = CA.ver ? (p.sano ? colores["teal-pix"] : colores.pared) : colores.piel;
+    cx.fillStyle = CA.ver ? (p.sano ? colores["vidrio"] : colores.pared) : colores.piel;
     cx.fillRect(fx + u, fy, 2 * u, 2 * u);
     cx.fillStyle = e ? colores.salsa : (A ? colores.comal : colores["anil-gris"]);
     cx.fillRect(fx, fy + 2 * u, 4 * u, 2 * u); cx.fillRect(fx, fy + 4 * u, u, 2 * u); cx.fillRect(fx + 3 * u, fy + 4 * u, u, 2 * u);
@@ -1095,7 +1094,7 @@ print(tabla)</pre>
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       c.x = c.x0 + (c.tx - c.x0) * e; c.y = c.y0 + (c.ty - c.y0) * e;
       const x = Math.round(c.x), y = Math.round(c.y);
-      cx.fillStyle = c.ok ? colores["teal-pix"] : colores.salsa; cx.fillRect(x, y, cel - 1, cel - 1);
+      cx.fillStyle = c.ok ? colores["vidrio"] : colores.salsa; cx.fillRect(x, y, cel - 1, cel - 1);
       if (c.tam === "gr" && cel >= 5) { cx.fillStyle = colores.noche; const s = Math.max(1, Math.floor(cel / 4)); cx.fillRect(x + Math.floor((cel - 1 - s) / 2), y + Math.floor((cel - 1 - s) / 2), s, s); }
     });
     cx.font = "7px 'Press Start 2P', monospace";
