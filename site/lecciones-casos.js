@@ -53,11 +53,15 @@
     const i = indiceDe(location.hash);
     if (i >= 0) mostrar(i, true);
   });
-  // El indicador original mide posiciones; con un solo caso visible lo dejamos fijo en el actual.
+  // El indicador original mide posiciones al desplazar y al cambiar el tamaño de la ventana; con un solo
+  // caso visible lo dejamos fijo en el actual (antes saltaba a «CASO 4/4» al girar el teléfono).
   let pend = false;
-  addEventListener("scroll", () => {
+  const repintar = () => {
     if (pend) return;
     pend = true;
     requestAnimationFrame(() => requestAnimationFrame(() => { pend = false; pintar(); }));
-  }, { passive: true });
+  };
+  addEventListener("scroll", repintar, { passive: true });
+  addEventListener("resize", repintar);
+  addEventListener("orientationchange", repintar);
 })();

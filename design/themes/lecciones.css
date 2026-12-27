@@ -15,8 +15,10 @@
   --navy: var(--hero);
   --lime: var(--accent);
   --coral: var(--critical);
-  --amber: var(--accent-text);
-  --amber-soft: var(--accent-soft);
+  /* --amber era el mismo ámbar que --teal: ANTES y DESPUÉS, o dos series de una gráfica, se veían
+     iguales. Segundo tono: añil de la paleta 8 bits (no verde, contraste 4.9:1 sobre blanco). */
+  --amber: var(--tq-anil-gris);
+  --amber-soft: color-mix(in srgb, var(--tq-anil-gris) 13%, var(--surface));
 }
 
 body { font-family: var(--font); }

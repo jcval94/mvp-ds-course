@@ -63,6 +63,24 @@
       msg: "Separaste el error de captura del dato raro que sí pasó. Un valor extremo se investiga antes de borrarlo." },
   };
 
+  // Temas de los Niveles 3 a 14: el build (scripts/build_pages.py) pone en la etiqueta el tema, su nombre, lo que
+  // sigue y los temas del nivel. Comparten la escena «libreta» hasta que cada tema tenga la suya; su mensaje es
+  // común y lo puede reemplazar el autor con una entrada propia en TEMAS (revisión de los 13 niveles, 27 dic 2026).
+  const CIELOS = [["noche", "cielo-bajo"], ["cielo-bajo", "morado-claro"], ["ventana-noche", "cielo"], ["cielo", "morado"]];
+  const LOMAS = ["morado", "pared", "gris", "tinta"];
+  const PROTAS = Object.keys(P);
+  (function temaDeLaEtiqueta() {
+    const d = SCRIPT ? SCRIPT.dataset : {};
+    const m = /^N(\d+)·T(\d+)$/.exec(d.tema || "");
+    if (!m || TEMAS[d.tema] || !d.nombre) return;
+    const nivel = +m[1], k = +m[2];
+    const temas = (d.temas || "").split(",").filter(Boolean);
+    if (!NIVELES[nivel]) NIVELES[nivel] = { temas: temas.length > 1 ? temas : [d.tema], cielo: CIELOS[nivel % CIELOS.length], lomas: LOMAS[nivel % LOMAS.length], siguiente: d.nivelSig ? +d.nivelSig : 0 };
+    TEMAS[d.tema] = { nivel, nombre: d.nombre, lugar: "libreta", rotulo: `N${nivel} T${k}`, prota: P[PROTAS[(nivel + k) % PROTAS.length]], sig: d.sig || "Mi avance",
+      msg: `Resolviste cada concepto de ${d.nombre} con evidencia que puedes citar.` };
+    NIVELES[nivel].temas.forEach((x, i) => { if (!TEMAS[x]) TEMAS[x] = { nivel, nombre: `Tema ${i + 1}` }; });
+  })();
+
   // =================== bits y medallas (locales hasta l06) ===================
   const CLAVE = "tads-lecciones-v1", TOPE_SEMANA = 100, BITS_SIN_DATO = 15; // botón sin data-bits: 15 (pendiente de decisión del autor)
   let memoria = null;
@@ -97,7 +115,7 @@
 
   // =================== estilos ===================
   const CSS = `
-.celx{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:12px;background:rgba(7,6,26,.82);font-family:Inter,system-ui,sans-serif;color:var(--tq-crema)}
+.celx{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:12px;background:rgba(7,6,26,.82);font-family:var(--font,Inter),system-ui,sans-serif;color:var(--tq-crema)}
 .celx *{box-sizing:border-box;min-width:0}
 .celx-caja{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--tq-tinta);border:4px solid;border-color:var(--tq-anil-gris) var(--tq-sombra) var(--tq-sombra) var(--tq-anil-gris);border-radius:8px;padding:10px;box-shadow:6px 6px 0 var(--tq-sombra)}
 .celx-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -452,6 +470,14 @@
     },
   };
 
+  LUGARES.libreta = {
+    arte: () => `${R(0, 0, 40, 26, T("pared"))}${R(0, 21, 40, 5, T("madera"))}${R(0, 21, 40, 1, T("madera-clara"))}
+      ${R(8, 3, 24, 18, T("papel"))}${R(8, 3, 2, 18, T("salsa-clara"))}${R(31, 3, 1, 18, T("papel-sombra"))}
+      ${[0, 1, 2, 3].map((i) => `${R(13, 6 + i * 4, 16, 1, T("papel-pliegue"))}<g class="palomita" opacity="0">${R(11, 5 + i * 4, 1, 1, T("comal"))}${R(12, 6 + i * 4, 1, 1, T("comal"))}${R(13, 4 + i * 4, 1, 2, T("comal"))}</g>`).join("")}
+      ${R(33, 8, 2, 12, T("comal"))}${R(33, 20, 2, 1, T("tinta"))}`,
+    jugar() { qa(".palomita").forEach((g, i) => at(380 + i * 260, () => { op(g, 1); sfx("pop"); })); },
+  };
+
   // =================== escena: Mapa del nivel ===================
   function arte(t) {
     const N = NIVELES[t.nivel], m = N.temas.length;
@@ -471,7 +497,7 @@
     const suelo = pat("cxsu", T("suelo"), T("vacio"), 3);
     const puerta = `${R(138, 40, 20, 26, T("pared"))}${R(138, 40, 20, 2, T("gris"))}${R(140, 36, 4, 4, T("pared"))}${R(152, 36, 4, 4, T("pared"))}${R(146, 36, 4, 4, T("pared"))}
       ${R(143, 50, 10, 16, T("sombra"))}<g id="cxhl">${R(143, 50, 5, 16, T("madera"))}${R(143, 50, 1, 16, T("madera-clara"))}</g><g id="cxhr">${R(148, 50, 5, 16, T("madera"))}${R(152, 50, 1, 16, T("cafe"))}</g>
-      ${tx(148, 47, "N" + (t.nivel + 1), T("comal-claro"), 3.6, 'text-anchor="middle"')}`;
+      ${tx(148, 47, N.siguiente === 0 ? "FIN" : "N" + (N.siguiente || t.nivel + 1), T("comal-claro"), 3.6, 'text-anchor="middle"')}`;
     let est2 = ""; for (let i = 0; i < 16; i++) est2 += R(ri(36, 106), ri(2, 30), 1, 1, T(i % 4 ? "crema-suave" : "crema"), 'class="cxest"');
     const L2 = LUGARES[t.lugar];
     const ventana = `${R(VX - 3, VY - 3, 46, 32, T("sombra"))}${R(VX - 2, VY - 2, 44, 30, T("panel"))}${R(VX - 2, VY - 2, 44, 1, T("anil-gris"))}${R(VX - 2, VY - 2, 1, 30, T("anil-gris"))}
