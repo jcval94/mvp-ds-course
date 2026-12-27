@@ -196,11 +196,11 @@
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("crema"), T("papel"), 2);
     let tira = ""; for (let i = 0; i < 41; i++) tira += R(20 + i * 3, 12, 3, 10, azulP(i));
-    const monitor = `${R(102, 34, 34, 22, T("negro"))}${R(104, 36, 30, 17, T("blanco"))}${R(106, 40, 22, 2, azulP(0), 'class="enl"')}${R(106, 44, 16, 1, T("teal-pix"))}${R(106, 47, 24, 1, T("gris"))}${R(117, 56, 4, 4, T("gris"))}`;
+    const monitor = `${R(102, 34, 34, 22, T("negro"))}${R(104, 36, 30, 17, T("blanco"))}${R(106, 40, 22, 2, azulP(0), 'class="enl"')}${R(106, 44, 16, 1, T("vidrio"))}${R(106, 47, 24, 1, T("gris"))}${R(117, 56, 4, 4, T("gris"))}`;
     const escritorio = `${R(96, 60, 48, 3, T("madera-clara"))}${R(98, 63, 3, 11, T("madera"))}${R(139, 63, 3, 11, T("madera"))}`;
     const caja = `<g class="caja" opacity="0">${R(0, 0, 10, 7, T("madera-clara"))}${R(0, 0, 10, 1, T("madera"))}${R(2, -2, 2, 3, T("vidrio"))}${R(6, -3, 2, 4, T("salsa"))}</g>`;
     const svg = `<defs>${muro}</defs>
-      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${R(-20, -10, 200, 6, T("anil"))}${R(-20, -4, 200, 2, T("salsa"))}${R(-20, -2, 200, 2, T("comal"))}${R(-20, 0, 200, 2, T("teal-pix"))}
+      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${R(-20, -10, 200, 6, T("anil"))}${R(-20, -4, 200, 2, T("salsa"))}${R(-20, -2, 200, 2, T("comal"))}${R(-20, 0, 200, 2, T("vidrio"))}
         ${R(16, 8, 131, 18, T("panel"))}${tira}<g class="cursor">${R(0, 0, 3, 3, T("blanco"))}${R(1, 3, 1, 2, T("blanco"))}</g>${txt(18, 31, "41 AZULES", T("tinta"), 3.4)}
         ${R(110, 2, 46, 9, T("panel"))}<text class="din" x="154" y="8.5" text-anchor="end" font-family="'Press Start 2P',monospace" font-size="3.6" fill="${T("comal-claro")}">${fin ? "$0" : "$?"}</text></g>
       <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("piedra"))}${R(-20, 74, 200, 1, T("blanco"))}${escritorio}${monitor}
@@ -272,7 +272,7 @@
         async function paso() {
           if (k < 12) {
             const f = sg[k], mal = fin && (k === 2 || k === 6);
-            f.setAttribute("fill", mal ? T("salsa") : fin ? T("teal") : T("anil-gris")); pop(f.parentNode);
+            f.setAttribute("fill", mal ? T("salsa") : fin ? T("vidrio") : T("anil-gris")); pop(f.parentNode);
             if (mal) { E.sacudir(0.8); p.reaccion("!"); p.ir(76 + (k % 4) * 19 - 4); }
             k++; return;
           }
@@ -293,7 +293,7 @@
     let posts = ""; for (let k = 0; k < 4; k++) posts += post(k);
     const pantalla = `${R(86, 4, 46, 46, T("negro"))}${R(88, 6, 42, 40, T("anil-gris"))}${R(88, 6, 42, 4, T("anil"))}<g class="feed">${posts}</g>${R(104, 50, 8, 6, T("gris"))}${R(96, 56, 24, 2, T("gris"))}`;
     const svg = `<defs>${pared}</defs>
-      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${R(6, 6, 52, 26, T("panel"))}${txt(9, 13, "ESCRIBE", T("crema-suave"), 3)}${R(9, 17, 46, 4, T("negro"))}${R(9, 17, 46, 4, T("teal-pix"), 'class="pal"')}${txt(9, 28, "689,003", T("comal-claro"), 3.4)}</g>
+      <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${R(6, 6, 52, 26, T("panel"))}${txt(9, 13, "ESCRIBE", T("crema-suave"), 3)}${R(9, 17, 46, 4, T("negro"))}${R(9, 17, 46, 4, T("vidrio"), 'class="pal"')}${txt(9, 28, "689,003", T("comal-claro"), 3.4)}</g>
       <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("suelo"))}${R(-20, 74, 200, 1, T("pared"))}${R(80, 58, 60, 3, T("madera-clara"))}${R(82, 61, 3, 13, T("madera"))}${R(135, 61, 3, 13, T("madera"))}${pantalla}
         <g class="sujeto">${persona(pre + "-l", pal.lector)}</g><g class="nube" opacity="1">${R(0, 0, 9, 7, T("crema"))}${R(1, 7, 2, 2, T("crema"))}${R(2, 2, 5, 3, T("comal"), 'class="animo"')}</g>
         <g class="puff" opacity="0">${R(0, 2, 2, 2, T("crema"))}${R(4, 0, 2, 2, T("crema"))}${R(8, 3, 2, 2, T("crema"))}${R(3, 5, 2, 2, T("crema"))}</g></g>

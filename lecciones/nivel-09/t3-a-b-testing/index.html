@@ -221,7 +221,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== agregados de la ola 2 (Nivel 4) ===== */
-:root{--tq-teal-pix:#3fb5a5}
+
 .when.clase{background:var(--navy);color:var(--lime)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
@@ -235,7 +235,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
 .tbl tr.puesto td{color:var(--muted)}
 .tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .viz svg .pt{cursor:pointer}
 .viz svg .arr{cursor:grab;touch-action:none}
 .viz svg .arr:active{cursor:grabbing}
@@ -374,7 +374,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
         <a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo"><span class="when clase">CLASE 9</span><span class="what"><b>El sorteo que convenció al mundo</b><span>Vie 19 mar · Progresa y Scared Straight</span></span><span class="min">3 h</span></a>
         <a href="#asignacion"><span class="when despues">DESPUÉS</span><span class="what"><b>Asignación aleatoria</b><span>Los sobres de la estreptomicina · 1947</span></span><span class="min" data-min="asignacion">~15 min</span></a>
         <a href="#muestra"><span class="when despues">DESPUÉS</span><span class="what"><b>Tamaño de muestra</b><span>Doce marineros · 1747</span></span><span class="min" data-min="muestra">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>Rectas que pagan sueldos</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>La métrica que mentía</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
         <a href="#metrica"><span class="when despues">DESPUÉS</span><span class="what"><b>Métrica primaria</b><span>Un error en Bing · 2012</span></span><span class="min" data-min="metrica">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">En clase ves estas ideas con el salario mínimo (clase 8), Progresa (clase 9) y Moneyball (clase 11). Aquí las practicas con otros casos. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -514,7 +514,7 @@ print(visitantes * efecto_abs)         <span class="c"># 40,000 correos extra</s
       <h3>El letrero nuevo</h3>
       <p class="body">Paco puso un letrero nuevo en la sucursal Centro y el sábado se vendieron 120 órdenes de suadero. Don Juan pregunta cuál fue el efecto del letrero.</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="efecto" disabled>Terminar · +10 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="efecto" data-bits="10" disabled>Terminar · +10 bits</button></div>
     </div>
   </article>
 
@@ -649,7 +649,7 @@ print(visitantes * efecto_abs)         <span class="c"># 40,000 correos extra</s
       <h3>El mensaje de WhatsApp</h3>
       <p class="body">Don Juan quiere saber si un mensaje de WhatsApp hace volver a los clientes. Tiene 400 clientes con teléfono y quiere mandárselo a 200. ¿Cómo eliges a quiénes?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="asignacion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="asignacion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -723,7 +723,7 @@ print(visitantes * efecto_abs)         <span class="c"># 40,000 correos extra</s
         <label class="slider">Se recupera con el remedio B: <output id="m-bout">10 %</output><input type="range" id="m-b" min="1" max="999" value="100"></label>
         <label class="slider">Personas por grupo: <output id="m-nout">2</output><input type="range" id="m-n" min="0" max="100" value="0"></label>
         <div class="row"><button class="btn" type="button" id="m-zarpa">Zarpar 1,000 viajes</button></div>
-        <svg id="m-viajes" viewBox="0 0 360 120" role="img" aria-label="Cien de los viajes simulados: verde si la diferencia se detectó, gris si no"></svg>
+        <svg id="m-viajes" viewBox="0 0 360 120" role="img" aria-label="Cien de los viajes simulados: ámbar si la diferencia se detectó, gris si no"></svg>
         <div class="stats">
           <div class="stat"><small>Lo detectan</small><span class="big" id="m-pot">—</span></div>
           <div class="stat"><small>n de la regla</small><span class="big" id="m-reg">—</span></div>
@@ -791,7 +791,7 @@ NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 
       <h3>La salsa y la propina</h3>
       <p class="body">Don Juan cree que la salsa nueva sube la propina promedio de 10 % a 10.5 %. Paco quiere probarla dos noches, con unas 30 mesas cada noche.</p>
       <div class="mc" data-mc="m2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="muestra" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="muestra" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -895,7 +895,7 @@ NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 
     <div class="paso revela locked" data-after="f-metrica">
       <p class="paso-tag"><i>7</i>Revelación</p>
       <h3>El error que subió las ganancias</h3>
-      <div class="escena" data-escena="tablero" data-modo="despues" data-alt="La misma sala: las gráficas de búsquedas e ingresos suben en verde mientras la barra de sesiones se encoge"></div>
+      <div class="escena" data-escena="tablero" data-modo="despues" data-alt="La misma sala: las gráficas de búsquedas e ingresos suben en azul mientras la barra de sesiones se encoge"></div>
       <div class="body">
         <p>Tu decisión: <b data-eco-dec="metrica">—</b>. Con los resultados malos, las búsquedas distintas por usuario subieron más de 10 % y los ingresos por usuario, más de 30 %. Si esas eran las métricas para decidir, había que lanzar el error a todo el mundo.</p>
       </div>
@@ -919,7 +919,7 @@ NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 
       <h3>Más toques en la app</h3>
       <p class="body">Con el menú nuevo de la app de pedidos de la taquería, los toques por pedido subieron 25 %. El proveedor de la app lo presenta como «más interacción». ¿Qué hace Paco?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="metrica" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="metrica" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -1326,11 +1326,13 @@ NormalIndPower().solve_power(h, alpha=0.05, power=0.8)    <span class="c"># ≈ 
 
   // ---------- avance ----------
   const terminados = new Set();
+  let bits = 0;
   $$("[data-terminar]").forEach((b) => (b.onclick = () => {
-    const id = b.dataset.terminar; terminados.add(id); sellar(b.closest(".paso"));
+    const id = b.dataset.terminar; if (terminados.has(id)) return;
+    terminados.add(id); sellar(b.closest(".paso")); bits += +(b.dataset.bits || 15);
     b.textContent = "Terminado ✓"; b.disabled = true;
     const m = $(`[data-min="${id}"]`); if (m) { m.textContent = "✓ hecho"; m.classList.add("done"); }
-    $("#avance").textContent = `${terminados.size} de 4`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
+    $("#avance").textContent = `${terminados.size} de 4 · ${bits} bits`; $("#barra").style.width = (terminados.size / 4 * 100) + "%";
   }));
 })();
 </script>
