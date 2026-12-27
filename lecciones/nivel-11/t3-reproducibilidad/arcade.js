@@ -184,7 +184,7 @@
   const pal = {
     nav: { saco: T("blanco"), sacoLuz: T("crema"), sacoSom: T("crema-suave"), pant: T("anil-gris"), pantSom: T("gris"), pelo: T("cafe"), extra: R(7, 10, 2, 7, T("anil")) },
     contra: { saco: T("anil-gris"), sacoLuz: T("vidrio"), sacoSom: T("gris"), pant: T("traje"), pantSom: T("tinta"), pelo: T("negro") },
-    inv: { saco: T("teal-pix"), sacoLuz: T("crema"), sacoSom: T("teal"), pant: T("traje"), pantSom: T("tinta"), pelo: T("cafe-oscuro"),
+    inv: { saco: T("vidrio"), sacoLuz: T("crema"), sacoSom: T("anil-gris"), pant: T("traje"), pantSom: T("tinta"), pelo: T("cafe-oscuro"),
       extra: R(5, 5, 3, 2, T("vidrio"), 'opacity=".7"') + R(8, 5, 3, 2, T("vidrio"), 'opacity=".7"') },
     tec: { saco: T("gris"), sacoLuz: T("anil-gris"), sacoSom: T("tinta"), pant: T("traje"), pantSom: T("tinta"), pelo: T("oro"), extra: R(4, 12, 8, 1, T("comal")) },
     est: { saco: T("salsa"), sacoLuz: T("salsa-clara"), sacoSom: T("ladrillo"), pant: T("anil-gris"), pantSom: T("gris"), pelo: T("cafe-oscuro"), sombrero: T("anil"), sombreroLuz: T("vidrio") },
@@ -206,10 +206,10 @@
     const planeta = `${R(112, 30, 60, 60, T("ladrillo"))}${R(108, 38, 4, 52, T("ladrillo"))}${R(116, 26, 52, 4, T("ladrillo"))}${R(124, 36, 10, 6, T("naranja"))}${R(146, 50, 12, 5, T("naranja"))}${R(118, 30, 6, 40, T("salsa-clara"), 'opacity=".25"')}`;
     const edif = (x, rot, c) => `${R(x, 50, 22, 24, T("piedra-oscura"))}${R(x, 50, 22, 2, T("piedra"))}${R(x + 4, 56, 4, 4, T("ventana"))}${R(x + 12, 56, 4, 4, T("ventana"))}${R(x + 8, 64, 6, 10, T("cafe-oscuro"))}${R(x + 9, 44, 2, 6, T("gris"))}${R(x + 6, 42, 8, 2, c)}${txt(x + 11, 48.5, rot, T("crema"), 2.2, 'text-anchor="middle"')}`;
     const svg = `<g class="capa" data-f="0.2">${R(-20, -10, 200, 100, T("noche"))}${estrellas}${planeta}
-        <path d="M-4 8 Q 70 6 112 22" fill="none" stroke="${T("teal-pix")}" stroke-width="1" stroke-dasharray="3 2"/>
+        <path d="M-4 8 Q 70 6 112 22" fill="none" stroke="${T("vidrio")}" stroke-width="1" stroke-dasharray="3 2"/>
         <g class="nave">${R(-3, -2, 6, 4, T("crema"))}${R(-7, -1, 4, 2, T("anil"))}${R(3, -1, 4, 2, T("anil"))}</g>
-        <g class="senal">${[0, 1, 2, 3].map((k) => R(4 + k * 3, 14 - k * 2, 2, 2 + k * 2, T("teal-pix"), `class="bar" data-k="${k}"`)).join("")}</g></g>
-      <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("tinta"))}${R(-20, 74, 200, 1, T("gris"))}${edif(6, "LM", T("anil-gris"))}${edif(76, "JPL", T("teal-pix"))}
+        <g class="senal">${[0, 1, 2, 3].map((k) => R(4 + k * 3, 14 - k * 2, 2, 2 + k * 2, T("vidrio"), `class="bar" data-k="${k}"`)).join("")}</g></g>
+      <g class="capa" data-f="1">${R(-20, 74, 200, 20, T("tinta"))}${R(-20, 74, 200, 1, T("gris"))}${edif(6, "LM", T("anil-gris"))}${edif(76, "JPL", T("vidrio"))}
         <g class="sujeto">${persona(pre + "-c", pal.contra)}${persona(pre + "-n", pal.nav)}</g>
         <g class="paq" opacity="0">${R(0, 0, 14, 7, T("papel"))}${R(0, 0, 14, 1, T("blanco"))}${txt(7, 5.2, fin ? "LBF·S" : "DATOS", fin ? T("salsa") : T("tinta"), 2.4, 'text-anchor="middle"')}</g>
         <g class="leido" opacity="0">${R(0, 0, 14, 7, T("comal"))}${txt(7, 5.2, fin ? "N·S?" : "N·S", T("comal-texto"), 2.4, 'text-anchor="middle"')}</g></g>
@@ -250,8 +250,8 @@
   function semillas(pre, modo) {
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("anil-gris"), T("gris"), 3);
-    let mons = ""; for (let i = 0; i < 10; i++) { const x = 8 + (i % 5) * 20, y = i < 5 ? 8 : 30, c = i < 5 ? T("teal-pix") : T("salsa"); mons += `${R(x, y, 18, 14, c)}${R(x + 1, y + 1, 16, 12, T("sombra"))}<polyline class="cu" data-i="${i}" points="" fill="none" stroke="${T("luz")}" stroke-width="1"/>${R(x + 7, y + 14, 4, 3, T("gris"))}`; }
-    const marcador = `${R(114, 8, 40, 30, T("panel"))}${R(114, 8, 40, 1, T("anil-gris"))}${txt(120, 18, "A", T("teal-pix"), 5)}${txt(144, 18, "B", T("salsa-clara"), 5)}<g class="gana" transform="translate(130 26)">${txt(0, 0, fin ? "<" : "?", T("comal-claro"), 6, 'class="flecha" text-anchor="middle"')}</g>${fin ? txt(134, 34, "MISMO", T("crema-suave"), 2.4, 'text-anchor="middle"') : ""}`;
+    let mons = ""; for (let i = 0; i < 10; i++) { const x = 8 + (i % 5) * 20, y = i < 5 ? 8 : 30, c = i < 5 ? T("vidrio") : T("salsa"); mons += `${R(x, y, 18, 14, c)}${R(x + 1, y + 1, 16, 12, T("sombra"))}<polyline class="cu" data-i="${i}" points="" fill="none" stroke="${T("luz")}" stroke-width="1"/>${R(x + 7, y + 14, 4, 3, T("gris"))}`; }
+    const marcador = `${R(114, 8, 40, 30, T("panel"))}${R(114, 8, 40, 1, T("anil-gris"))}${txt(120, 18, "A", T("vidrio"), 5)}${txt(144, 18, "B", T("salsa-clara"), 5)}<g class="gana" transform="translate(130 26)">${txt(0, 0, fin ? "<" : "?", T("comal-claro"), 6, 'class="flecha" text-anchor="middle"')}</g>${fin ? txt(134, 34, "MISMO", T("crema-suave"), 2.4, 'text-anchor="middle"') : ""}`;
     const mesa = R(4, 60, 100, 3, T("madera-clara")) + R(4, 63, 100, 2, T("madera")) + R(8, 65, 3, 9, T("madera")) + R(96, 65, 3, 9, T("madera"));
     const svg = `<defs>${muro}</defs>
       <g class="capa" data-f="0.3">${R(-20, -10, 200, 84, `url(#${pre}-mu)`)}${mons}${marcador}</g>
@@ -310,7 +310,7 @@
         const tec = animarPersona(el, pre + "-t", -20, 44);
         const leds = [...el.querySelectorAll(".led")], hora = el.querySelector(".hora"), perd = el.querySelector(".perd"), alarma = el.querySelector(".alarma"), disco = el.querySelector(".disco");
         const pinta = (i, c) => leds[i].setAttribute("fill", T(c));
-        if (REDUCIR) { tec.paso(0, 16); leds.forEach((_, i) => pinta(i, !fin ? "comal" : i < 7 ? "teal-pix" : "salsa")); hora.textContent = fin ? "9:30" : "8:00"; if (!fin) perd.textContent = "$? M"; return; }
+        if (REDUCIR) { tec.paso(0, 16); leds.forEach((_, i) => pinta(i, !fin ? "comal" : i < 7 ? "vidrio" : "salsa")); hora.textContent = fin ? "9:30" : "8:00"; if (!fin) perd.textContent = "$? M"; return; }
         if (!fin) perd.textContent = "$? M";
         let fase = 0, i = 0, prox = 800, dinero = 0, parp = 0;
         E.loop((t, dt) => {
@@ -318,7 +318,7 @@
           if (fase === 2) { parp += dt; dinero += dt / 100; perd.textContent = `$${Math.round(dinero)} M`; if (parp > 260) { parp = 0; const on = alarma.getAttribute("opacity") === "0"; alarma.setAttribute("opacity", on ? 0.18 : 0); pinta(7, on ? "salsa" : "tinta"); } }
           if (prox > 0) return;
           if (fase === 0) {
-            if (i < (fin ? 7 : 8)) { const x = 6 + i * 19; tec.ir(x - 1); prox = 1100; const k = i++; setTimeout(async () => { tec.st.agacha = 1; disco.setAttribute("transform", `translate(${x + 5} 46)`); disco.setAttribute("opacity", 1); await espera(260); disco.setAttribute("opacity", 0); tec.st.agacha = 0; pinta(k, fin ? "teal-pix" : "comal"); pop(leds[k]); }, 760); }
+            if (i < (fin ? 7 : 8)) { const x = 6 + i * 19; tec.ir(x - 1); prox = 1100; const k = i++; setTimeout(async () => { tec.st.agacha = 1; disco.setAttribute("transform", `translate(${x + 5} 46)`); disco.setAttribute("opacity", 1); await espera(260); disco.setAttribute("opacity", 0); tec.st.agacha = 0; pinta(k, fin ? "vidrio" : "comal"); pop(leds[k]); }, 760); }
             else { fase = 1; tec.ir(176); prox = 2400; }
           } else if (fase === 1 && !fin) { fase = 3; prox = 2600; hora.textContent = "9:30"; pop(hora); tec.st.x = 176; tec.ir(150); setTimeout(() => tec.reaccion("?"), 900); }
           else if (fase === 1) { fase = 2; prox = 4200; hora.textContent = "9:30"; pop(hora); E.sacudir(0.8); tec.st.x = 176; tec.ir(140); setTimeout(() => tec.reaccion("!"), 900); }
@@ -333,7 +333,7 @@
   function hoja(pre, modo) {
     const fin = modo === "despues";
     const muro = pat(`${pre}-mu`, T("morado"), T("cielo-bajo"), 3);
-    let filas = ""; for (let i = 0; i < 20; i++) { const y = 10 + i * 2.2; filas += `${R(66, y, 6, 1.4, T("crema-suave"), 'opacity=".5"')}${R(74, y, 24, 1.4, T("crema-suave"), 'opacity=".35"')}${R(100, y, 10, 1.4, i < 15 || !fin ? T("teal-pix") : T("salsa-clara"), `class="${i < 15 ? "dentro" : "fuera"}" opacity=".8"`)}`; }
+    let filas = ""; for (let i = 0; i < 20; i++) { const y = 10 + i * 2.2; filas += `${R(66, y, 6, 1.4, T("crema-suave"), 'opacity=".5"')}${R(74, y, 24, 1.4, T("crema-suave"), 'opacity=".35"')}${R(100, y, 10, 1.4, i < 15 || !fin ? T("vidrio") : T("salsa-clara"), `class="${i < 15 ? "dentro" : "fuera"}" opacity=".8"`)}`; }
     const monitor = `${R(60, 4, 58, 52, T("piedra-oscura"))}${R(62, 6, 54, 48, T("sombra"))}${filas}<rect class="rango" x="98.5" y="9.5" width="13" height="${fin ? 33.6 : 44.6}" fill="none" stroke="${T("comal")}" stroke-width="1"/>${R(84, 56, 10, 4, T("piedra-oscura"))}${R(78, 60, 22, 2, T("piedra"))}`;
     const ventana = `${R(124, 10, 30, 26, T("madera"))}${R(126, 12, 26, 22, T("ventana-noche"))}${R(138, 12, 1, 22, T("madera"))}${R(144, 16, 3, 3, T("crema"))}`;
     const mesa = R(50, 62, 80, 3, T("madera-clara")) + R(50, 65, 80, 2, T("madera")) + R(54, 67, 3, 7, T("madera")) + R(122, 67, 3, 7, T("madera"));

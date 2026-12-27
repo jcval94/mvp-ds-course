@@ -12,9 +12,9 @@
 - **Nivel/bloque:** 11, Reproducibilidad.
 - **Objetivo:** Ejecutar carga, validación, análisis y salida sin estado oculto.
 - **Definición:** Un notebook limpio ejecuta de principio a fin sin estado oculto.
-- **Intuición:** El visual hace visible pipeline ordenado y verificable antes de resumirlo.
+- **Intuición:** El visual hace visible flujo ordenado y verificable antes de resumirlo.
 - **Error plausible:** Convertir una salida exploratoria o una métrica aislada en una decisión automática.
-- **Mecanismo visual:** pipeline ordenado y verificable.
+- **Mecanismo visual:** flujo ordenado y verificable.
 - **Estados:** Antes de decidir → Evidencia revisada.
 - **Unidad:** una observación es una celda semanal agregada con al menos 25 elegibles; no hay registros individuales.
 - **Variables:** periodo_semana, grupo_auditoria_agregado.
