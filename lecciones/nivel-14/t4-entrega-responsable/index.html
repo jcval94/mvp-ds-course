@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes: cuatro casos reales sobre fichas de modelo (model cards), bitácoras de auditoría, runbooks y el retiro de un modelo, con el final tapado. El alumno apuesta, revisa pistas, prueba simuladores, lee código explicado línea por línea y firma una decisión. Estilo arcade de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
-/* N12 · Integración y entrega continua, estilo v2 con reglas de la auditoría. Celular primero. */
+/* N14 · Entrega responsable, estilo v2 con reglas de la auditoría. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -296,7 +296,7 @@ canvas.mapa{display:block;width:100%;max-width:420px;margin:0 auto;image-renderi
 .bitacora button[aria-pressed="true"]{outline:2px solid var(--tq-crema)}
 .rejilla{display:grid;gap:5px;margin:0 auto;max-width:420px;background:var(--tq-noche);padding:10px;border-radius:6px}
 .rejilla i{display:block;aspect-ratio:1;border-radius:2px;background:var(--tq-vacio);transition:background .25s}
-.rejilla i.ok{background:var(--teal)}
+.rejilla i.ok{background:var(--tq-crema)}
 .rejilla i.mal{background:var(--tq-salsa)}
 .rejilla i.aviso{background:var(--tq-comal)}
 .rejilla i.off{background:var(--tq-pared);opacity:.5}
@@ -375,7 +375,7 @@ pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visibl
 .cx{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-family:var(--pixel);font-size:10px;border-radius:2px;color:var(--navy)}
 .cx.llena{background:var(--tq-madera-clara);box-shadow:inset -3px -3px 0 var(--tq-cafe),inset 3px 3px 0 var(--tq-oro)}
 .cx.vacia{background:transparent;border:2px dashed var(--tq-gris)}
-.cx.ok{background:var(--lime);box-shadow:inset -3px -3px 0 #0000002e}
+.cx.ok{background:var(--tq-crema);box-shadow:inset -3px -3px 0 #0000002e}
 .cx.mal{background:var(--tq-salsa);color:#fff;box-shadow:inset -3px -3px 0 #8f2a20}
 .cx.warn{background:var(--tq-comal);color:var(--tq-comal-texto);box-shadow:inset -3px -3px 0 var(--tq-cafe)}
 .cx.gris{background:var(--tq-vacio);color:#cfd8e0}
@@ -383,12 +383,12 @@ pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visibl
 .cx.chica{width:16px;height:16px;font-size:7px}
 .bpx{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px;color:#e6edf3}
 .bpx i{display:block;height:16px;width:var(--w);min-width:3px;background:var(--teal);box-shadow:inset -3px -3px 0 #00000040}
-.bpx i.ok{background:var(--lime)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
+.bpx i.ok{background:var(--tq-crema)}.bpx i.mal{background:var(--tq-salsa)}.bpx i.warn{background:var(--tq-comal)}.bpx i.gris{background:var(--tq-gris)}
 .bpx b{font-family:var(--mono);font-size:14px;white-space:nowrap}
 .sello{display:inline-block;margin:0;font-family:var(--pixel);font-size:12px;line-height:1.5;padding:8px 10px;border:3px solid currentColor;box-shadow:3px 3px 0 var(--tq-sombra);overflow-wrap:anywhere}
-.sello.ok{color:var(--lime)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
+.sello.ok{color:var(--tq-crema)}.sello.mal{color:var(--tq-salsa-clara)}.sello.warn{color:var(--tq-comal-claro)}
 .rc-msg{margin-top:8px;font-size:15px;font-weight:700}
-.rc-msg.ok{color:var(--lime)}
+.rc-msg.ok{color:var(--tq-crema)}
 .rc-msg.mal{color:var(--tq-salsa-clara)}
 .rc-msg.warn{color:var(--tq-comal-claro)}
 .rc-msg code{font-family:var(--mono);font-size:14px;font-weight:400;color:#e6edf3;overflow-wrap:anywhere}
@@ -446,7 +446,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo de 2027"><span class="when clase">CLASE 21</span><span class="what"><b>Clase 21</b><span>Vie 7 may 2027</span></span><span class="min"></span></a><a href="#card"><span class="when despues">DESPUÉS</span><span class="what"><b>Model card</b><span>Una prueba con 535 caras · 2018</span></span><span class="min" data-min="card">~15 min</span></a><a href="#audit"><span class="when despues">DESPUÉS</span><span class="what"><b>Audit log</b><span>Una filtración en UCLA · 2008</span></span><span class="min" data-min="audit">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Clase 22</b><span>Sáb 8 may 2027</span></span><span class="min"></span></a><a href="#runbook"><span class="when despues">DESPUÉS</span><span class="what"><b>Runbook</b><span>Un script de limpieza · 2022</span></span><span class="min" data-min="runbook">~15 min</span></a><a href="#retiro"><span class="when libre">LIBRE</span><span class="what"><b>Retiro</b><span>Un servicio que lee caras · 2022</span></span><span class="min" data-min="retiro">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo de 2027"><span class="when clase">CLASE 21</span><span class="what"><b>Lo que el modelo no debía saber</b><span>Vie 7 may 2027 · COMPAS y Sweeney</span></span><span class="min">3 h</span></a><a href="#card"><span class="when despues">DESPUÉS</span><span class="what"><b>Model card</b><span>Una prueba con 535 caras · 2018</span></span><span class="min" data-min="card">~15 min</span></a><a href="#audit"><span class="when despues">DESPUÉS</span><span class="what"><b>Audit log</b><span>Una filtración en UCLA · 2008</span></span><span class="min" data-min="audit">~15 min</span></a><a href="#nota-clases" aria-label="Clase 22, sábado 8 de mayo de 2027"><span class="when clase">CLASE 22</span><span class="what"><b>Firmo esta decisión</b><span>Sáb 8 may 2027 · El bombardero y el 737 MAX</span></span><span class="min">3 h</span></a><a href="#runbook"><span class="when despues">DESPUÉS</span><span class="what"><b>Runbook</b><span>Un script de limpieza · 2022</span></span><span class="min" data-min="runbook">~15 min</span></a><a href="#retiro"><span class="when libre">LIBRE</span><span class="what"><b>Retiro</b><span>Un servicio que lee caras · 2022</span></span><span class="min" data-min="retiro">~15 min</span></a></div>
       <p class="fine" id="nota-clases">Las dos primeras van después de la clase 21; la tercera, después de la clase 22; la cuarta es práctica libre, cuando quieras. Entregar un modelo o un tablero no termina cuando funciona: hay que decir para qué sirve, dejar rastro de quién lo usa, escribir cómo se repara y planear cómo se apaga. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -571,7 +571,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>El modelo de pedidos</h3>
       <p class="body">Paco entrenó un modelo que predice cuántos tacos de pastor se venden por día en la sucursal del centro. Don Juan quiere usarlo también en la nueva sucursal junto a la universidad. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="card" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="card" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -698,7 +698,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>La hoja de clientes frecuentes</h3>
       <p class="body">La hoja de clientes frecuentes (con teléfonos y cumpleaños) está en Drive y todos la abren con la cuenta de la taquería. Alguien le mandó la lista a una competencia. ¿Qué le recomiendas a Don Juan?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="audit" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="audit" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -826,7 +826,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Si se cae la terminal</h3>
       <p class="body">Paco escribió en una hoja qué hacer si la terminal de cobro se cae: «reiniciar y cobrar en efectivo». Nadie lo ha intentado. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="runbook" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="runbook" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -869,7 +869,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
           <button type="button" data-tm="1" aria-pressed="false">Por fases</button>
         </div>
         <label class="slider">Mes: <output id="t-mout">0</output><input type="range" id="t-mes" min="0" max="12" step="1" value="0"></label>
-        <div class="rejilla" id="t-lect" style="grid-template-columns:repeat(15,minmax(0,1fr))" role="img" aria-label="60 lectores: verdes con el mapa, azules ya con el sustituto, rojos que se quedaron sin nada"></div>
+        <div class="rejilla" id="t-lect" style="grid-template-columns:repeat(15,minmax(0,1fr))" role="img" aria-label="60 lectores: color crema con el mapa, azules ya con el sustituto, rojos que se quedaron sin nada"></div>
         <div class="stats">
           <div class="stat"><small>Sin nada</small><span class="big" id="t-sin">—</span></div>
           <div class="stat"><small>Fase</small><span class="big" id="t-fase">—</span></div>
@@ -904,7 +904,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
           <button type="button" data-tx="1" aria-pressed="false">Una excepción revisada</button>
         </div>
         <label class="slider">Mes: <output id="t-pout">0</output><input type="range" id="t-pm" min="0" max="12" step="1" value="0"></label>
-        <div class="rejilla" id="t-esc" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 escuelas: verdes con el modelo viejo, azules ya migradas, rojas rotas"></div>
+        <div class="rejilla" id="t-esc" style="grid-template-columns:repeat(10,minmax(0,1fr))" role="img" aria-label="40 escuelas: color crema con el modelo viejo, azules ya migradas, rojas rotas"></div>
         <div class="stats">
           <div class="stat"><small>Escuelas rotas</small><span class="big" id="t-rotas">—</span></div>
           <div class="stat"><small>Aún con el viejo</small><span class="big" id="t-viejo">—</span></div>
@@ -959,7 +959,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Adiós al modelo de pedidos</h3>
       <p class="body">El modelo que predice cuántos tacos vender ya no sirve desde que abrió la universidad, y Lupe hizo uno nuevo. Tres sucursales leen todavía el viejo cada mañana. ¿Qué le recomiendas a Paco?</p>
       <div class="mc" data-mc="t2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="retiro" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="retiro" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -976,7 +976,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";
@@ -1140,7 +1140,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const cola = (x, m, s) => { const z = (x - m) / (s * Math.SQRT2), t = 1 / (1 + 0.3275911 * Math.abs(z)); const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z); return 0.5 * (1 - (z >= 0 ? e : -e)); };
 
   // ---------- 1 · Model card: el detector inventado de billetes ----------
-  const LOTES = [["nuevos", 35, 9, "--teal"], ["usados", 52, 11, "--tq-comal"]];
+  const LOTES = [["nuevos", 35, 9, "--tq-vidrio"], ["usados", 52, 11, "--tq-comal"]];
   function billetes() {
     const u = +$("#c-umbral").value; $("#c-uout").textContent = u;
     const svg = $("#c-hist"); svg.replaceChildren();
@@ -1154,7 +1154,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       txt(svg, k ? 300 : 70, 18, `Lote ${n}`, { fill: css(c), "font-size": 11, "font-weight": 700 });
     });
     sv("line", { x1: X(u), x2: X(u), y1: 24, y2: 138, stroke: css("--tq-salsa-clara"), "stroke-width": 2 }, svg);
-    txt(svg, X(u), 152, "umbral", { fill: css("--tq-crema"), "font-size": 10 });
+    txt(svg, X(u) - 4, 36, "umbral", { fill: css("--tq-crema"), "font-size": 10, "text-anchor": "end" });
     txt(svg, 20, 152, "menos raro", { fill: css("--tq-crema"), "font-size": 9, "text-anchor": "start" }); txt(svg, 340, 152, "más raro", { fill: css("--tq-crema"), "font-size": 9, "text-anchor": "end" });
     hud($("#c-fa"), fmt(cola(u, 35, 9) * 1000)); hud($("#c-fb"), fmt(cola(u, 52, 11) * 1000));
   }
