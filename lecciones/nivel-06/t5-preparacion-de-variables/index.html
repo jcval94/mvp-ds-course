@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Lección del curso The Agentic Data Scientist sobre codificación de categorías, escalado de variables y fuga de datos, con tres casos reales (la ecuación eGFR de 2021, el Índice de Desarrollo Humano 2010, la predicción de guerras civiles), escenas de 8 bits y simuladores interactivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 6 · Preparación de variables: estilo v2 (final tapado, nombres a la vista, herramientas con otros datos). Celular primero. */
 /* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
@@ -15,7 +15,7 @@
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -358,17 +358,17 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 6 · Modelos que deciden</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 6 · Preparación de variables</h1>
     <p class="lede">Tres casos reales con el final tapado. Antes de entrenar un modelo hay que decidir cómo entra cada columna: cómo se vuelve número una categoría, en qué escala se miden las cosas y qué información no debería estar ahí. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr · Dolor de pecho y gasto contra necesidad</span></span><span class="min">3 h</span></a>
         <a href="#encoding"><span class="when despues">DESPUÉS</span><span class="what"><b>Codificación (encoding)</b><span>Una casilla en el laboratorio · 2021</span></span><span class="min" data-min="encoding">~15 min</span></a>
         <a href="#scaling"><span class="when despues">DESPUÉS</span><span class="what"><b>Escalado (scaling)</b><span>Dólares contra años de vida · 2010</span></span><span class="min" data-min="scaling">~15 min</span></a>
-        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril"><span class="when clase">CLASE 15</span><span class="what"><b>Clase 15</b><span>Vie 16 abr 2027</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 15, viernes 16 de abril"><span class="when clase">CLASE 15</span><span class="what"><b>Validar sin hacer trampa</b><span>Vie 16 abr · Netflix Prize y mantequilla de Bangladesh</span></span><span class="min">3 h</span></a>
         <a href="#leakage"><span class="when despues">DESPUÉS</span><span class="what"><b>Fuga de datos (leakage)</b><span>Predecir la próxima guerra · 2016</span></span><span class="min" data-min="leakage">~15 min</span></a>
       </div>
       <p class="fine" id="nota-clases">Codificación y escalado van después de la clase 14; fuga de datos, después de la clase 15. Práctica opcional: da bits, no cuenta para tu calificación.</p>
@@ -498,7 +498,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Tres sucursales, tres números</h3>
       <p class="body">Don Juan quiere predecir las ventas de cada sucursal: Centro, Norte y Sur. Paco las capturó como 1, 2 y 3 en la columna «sucursal». ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="encoding" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="encoding" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -624,7 +624,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Clientes parecidos</h3>
       <p class="body">Para agrupar clientes parecidos y mandarles promociones, Paco usa «gasto al mes» (de 200 a 6,000 pesos) y «visitas al mes» (de 1 a 12). ¿Qué le recomiendas antes de medir distancias?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="scaling" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="scaling" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -754,7 +754,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <h3>Clientes que regresan</h3>
       <p class="body">Para predecir qué clientes regresarán el mes que entra, Paco mete al modelo la columna «puntos ganados el mes que entra». La prueba da 99 % de exactitud. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="f2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="leakage" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="leakage" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -771,7 +771,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

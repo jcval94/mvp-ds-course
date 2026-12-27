@@ -6,14 +6,14 @@
 <title>Nivel 6 · Regresión lineal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N6 · Regresión lineal, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -220,7 +220,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== agregados de la ola 2 (Nivel 4) ===== */
-:root{--tq-teal-pix:#3fb5a5}
+:root{--tq-teal-pix:#fdaa3e}
 .when.clase{background:var(--navy);color:var(--lime)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
@@ -234,7 +234,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .tbl button.put{border:1.5px solid var(--teal);background:var(--paper);color:var(--teal-dark);border-radius:8px;min-height:36px;min-width:44px;font-weight:700;cursor:pointer;font-size:13px}
 .tbl tr.puesto td{color:var(--muted)}
 .tbl tr.puesto button.put{background:var(--teal-soft);border-color:var(--line);color:var(--muted)}
-.viz svg text{font-family:Inter,system-ui,sans-serif}
+.viz svg text{font-family:var(--font)}
 .viz svg .pt{cursor:pointer}
 .viz svg .arr{cursor:grab;touch-action:none}
 .viz svg .arr:active{cursor:grabbing}
@@ -251,7 +251,7 @@ canvas.mosaico{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .trio .caja.bad{border-color:var(--coral);background:var(--coral-soft)}
 .hist{margin-top:10px}
 /* ===== agregados de la ola 2f (Nivel 6 y Nivel 11) ===== */
-:root{--tq-teal:#0b8f80}
+:root{--tq-teal:#c47a17}
 .viz .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .viz svg .asa{cursor:grab;touch-action:none}
 .viz svg .asa:active{cursor:grabbing}
@@ -380,14 +380,14 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 6 · Modelos que explican</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 6 · Regresión lineal</h1>
     <p class="lede">Cinco casos reales con el final tapado. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>Rectas que pagan sueldos</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 11, viernes 2 de abril"><span class="when clase">CLASE 11</span><span class="what"><b>La métrica que mentía</b><span>Vie 2 abr · Moneyball y Volkswagen</span></span><span class="min">3 h</span></a>
         <a href="#ajuste"><span class="when despues">DESPUÉS</span><span class="what"><b>Ajuste</b><span>La ecuación del vino · Princeton</span></span><span class="min" data-min="ajuste">~15 min</span></a>
         <a href="#pendiente"><span class="when despues">DESPUÉS</span><span class="what"><b>Pendiente</b><span>Tres por uno · Washington</span></span><span class="min" data-min="pendiente">~12 min</span></a>
         <a href="#intercepto"><span class="when despues">DESPUÉS</span><span class="what"><b>Intercepto</b><span>El 140 de la fórmula · Canadá</span></span><span class="min" data-min="intercepto">~12 min</span></a>
@@ -528,7 +528,7 @@ print(((kilos - predicho) ** 2).sum())   <span class="c"># la suma más chica po
       <h3>«Mi recta es perfecta»</h3>
       <p class="body">Paco trazó una recta entre la temperatura del día y los tacos vendidos, para saber cuánta carne pedir. Dice que es perfecta porque la suma de los errores da cero. ¿Qué le dices?</p>
       <div class="mc" data-mc="a2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="ajuste" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="ajuste" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -653,7 +653,7 @@ print(((kilos - predicho) ** 2).sum())   <span class="c"># la suma más chica po
       <h3>La recta de las propinas</h3>
       <p class="body">Paco ajustó una recta con las notas del mes: propina = 10 + 0.2 × cuenta, todo en pesos. ¿Cómo se lee el 0.2?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="pendiente" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="pendiente" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -772,7 +772,7 @@ print(((kilos - predicho) ** 2).sum())   <span class="c"># la suma más chica po
       <h3>¿Tacos a 0 °C?</h3>
       <p class="body">Paco ajustó «ventas = 120 + 15 × temperatura» con los días de un año en la Ciudad de México, que tuvieron entre 10&nbsp;°C y 30&nbsp;°C. Don Juan lee: «Entonces, si un día hace 0&nbsp;°C, vendemos 120 tacos». ¿Qué le dices?</p>
       <div class="mc" data-mc="i2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="intercepto" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="intercepto" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -893,7 +893,7 @@ print(((kilos - predicho) ** 2).sum())   <span class="c"># la suma más chica po
       <h3>Los viernes de Paco</h3>
       <p class="body">La recta de Paco predice tacos vendidos con la temperatura. Cada viernes vende unos 40 tacos más de lo que dice la recta, y los demás días los residuales se ven como ruido. ¿Qué hace?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="residuales" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="residuales" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -1010,7 +1010,7 @@ if not (x_min &lt;= nuevo &lt;= x_max):
       <h3>La reservación de 40</h3>
       <p class="body">Paco ajustó una recta de tacos por mesa según el número de comensales, con mesas de 1 a 6 personas. Llega una reservación para 40. La recta dice 120 tacos. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="s2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="supuestos" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="supuestos" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>

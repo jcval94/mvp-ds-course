@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva del curso The Agentic Data Scientist sobre modelos interpretables para principiantes: árbol de decisión, reglas de puntos e importancia de variables. Cada concepto es un caso real con el final tapado: apuestas, juntas pistas, pruebas una herramienta con datos simulados y firmas tu decisión antes de ver qué pasó. Estilo de videojuego de 8 bits con escenas pixeladas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* Nivel 6 · Modelos interpretables, estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -331,13 +331,13 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 6 · Modelos que se pueden leer</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 6 · Modelos interpretables</h1>
     <p class="lede">Tres casos reales con el final tapado. Un modelo que decide sobre pacientes tiene que poder leerse: en un árbol, en una tarjeta de puntos o en una lista de lo que más pesa. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
 
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tus clases y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>Clase 14</b><span>Sáb 10 abr 2027</span></span><span class="min"></span></a><a href="#arbol"><span class="when despues">DESPUÉS</span><span class="what"><b>Árbol de decisión</b><span>Diecinueve datos por paciente · San Diego</span></span><span class="min" data-min="arbol">~15 min</span></a><a href="#reglas"><span class="when despues">DESPUÉS</span><span class="what"><b>Reglas</b><span>Una tarjeta para la warfarina · 2001</span></span><span class="min" data-min="reglas">~15 min</span></a><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo"><span class="when clase">CLASE 21</span><span class="what"><b>Clase 21</b><span>Vie 7 may 2027</span></span><span class="min"></span></a><a href="#importancia"><span class="when despues">DESPUÉS</span><span class="what"><b>Importancia</b><span>Quién se va a casa · años noventa</span></span><span class="min" data-min="importancia">~15 min</span></a></div>
+      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr · Dolor de pecho y gasto contra necesidad</span></span><span class="min">3 h</span></a><a href="#arbol"><span class="when despues">DESPUÉS</span><span class="what"><b>Árbol de decisión</b><span>Diecinueve datos por paciente · San Diego</span></span><span class="min" data-min="arbol">~15 min</span></a><a href="#reglas"><span class="when despues">DESPUÉS</span><span class="what"><b>Reglas</b><span>Una tarjeta para la warfarina · 2001</span></span><span class="min" data-min="reglas">~15 min</span></a><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo"><span class="when clase">CLASE 21</span><span class="what"><b>Lo que el modelo no debía saber</b><span>Vie 7 may · COMPAS y Sweeney</span></span><span class="min">3 h</span></a><a href="#importancia"><span class="when despues">DESPUÉS</span><span class="what"><b>Importancia</b><span>Quién se va a casa · años noventa</span></span><span class="min" data-min="importancia">~15 min</span></a></div>
       <p class="fine" id="nota-clases">Árbol de decisión y reglas van después de la clase 14; importancia, después de la clase 21. Práctica opcional: da bits, no cuenta para tu calificación.</p>
     </div>
   </section>
@@ -430,7 +430,7 @@ print(arbol.score(X_prueba, y_prueba))   <span class="c"># ¿funciona con pacien
       <h3>El suadero que se acaba</h3>
       <p class="body">Paco quiere predecir qué días se acaba el suadero antes de las 10 de la noche, para preparar más. Tiene datos de un año. ¿Qué le recomiendas?</p>
       <div class="mc" data-mc="arbol2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="arbol" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="arbol" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -522,7 +522,7 @@ print(roc_auc_score(y, X @ pesos), roc_auc_score(y, X @ puntos))</pre>
       <h3>Pedidos que salen mal</h3>
       <p class="body">Lupe propone una regla para revisar dos veces un pedido antes de que salga: +1 si es de más de 10 tacos, +1 si lleva salsas aparte, +2 si es para un evento. Paco quiere una fórmula con decimales. ¿Qué le recomiendas a Don Juan?</p>
       <div class="mc" data-mc="reglas2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="reglas" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="reglas" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -614,7 +614,7 @@ for nombre, valor in sorted(zip(X_prueba.columns, imp.importances_mean), key=lam
       <h3>El postre y la propina</h3>
       <p class="body">Paco entrenó un modelo para predecir propinas altas. La variable que más pesa es «pidió postre». Propone ofrecer postre gratis para subir las propinas. ¿Qué le dices a Don Juan?</p>
       <div class="mc" data-mc="importancia2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="importancia" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="importancia" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 
@@ -632,7 +632,7 @@ for nombre, valor in sorted(zip(X_prueba.columns, imp.importances_mean), key=lam
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
