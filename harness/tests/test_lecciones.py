@@ -87,6 +87,48 @@ def test_build_escribe_el_indice_que_usa_mi_avance(tmp_path, monkeypatch):
     assert next(l for l in lecciones if l["nivel"] == 2)["nivel_titulo"] is None
 
 
+def test_cada_leccion_regresa_a_mi_avance_y_a_su_nivel(tmp_path, monkeypatch):
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    build_pages = importlib.import_module("build_pages")
+    destino = tmp_path / "_site"
+    monkeypatch.setattr(build_pages, "BUILD", destino)
+    build_pages.publish_lessons({1: "Fundamentos"})
+    paginas = sorted((destino / "labs").glob("level-*/lecciones/*/index.html"))
+    assert len(paginas) == 63
+    for pagina in paginas:
+        nivel = int(pagina.parents[2].name.rsplit("-", 1)[-1])
+        texto = pagina.read_text(encoding="utf-8")
+        # Arriba y al final del contenido: a Mi avance abierta en su nivel y a la portada del nivel.
+        assert texto.count('<nav class="leccion-regreso') == 2, pagina
+        assert texto.count(f'href="../../../../alumno.html#lecciones-n{nivel}"') == 2, pagina
+        assert texto.count('class="leccion-regreso-nivel" href="../../"') == 2, pagina
+        assert texto.index('<main class="wrap"><nav class="leccion-regreso"') < texto.index('class="leccion-regreso leccion-regreso-fin"')
+        assert texto.index('class="leccion-regreso leccion-regreso-fin"') < texto.index("</main>")
+        # Las rutas relativas llegan a la raíz del build (donde va site/alumno.html) y a la portada del nivel.
+        assert (pagina.parent / "../../../..").resolve() == destino.resolve()
+        assert (pagina.parent / "../..").resolve() == (destino / "labs" / f"level-{nivel}").resolve()
+    assert (ROOT / "site" / "alumno.html").is_file()
+    uno = (destino / "labs" / "level-1" / "lecciones" / "t1-alfabetizacion-de-datos" / "index.html").read_text(encoding="utf-8")
+    assert ">Nivel 1 · Fundamentos</a>" in uno
+    dos = (destino / "labs" / "level-2" / "lecciones" / "t2-distribuciones" / "index.html").read_text(encoding="utf-8")
+    assert ">Nivel 2</a>" in dos
+
+
+def test_regreso_rechaza_una_leccion_sin_main_unico():
+    import importlib
+    import sys
+
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    build_pages = importlib.import_module("build_pages")
+    with pytest.raises(SystemExit):
+        build_pages.lesson_back_links("<body><p>sin main</p></body>", 1, None, "nivel-01/t9-prueba")
+
+
 def test_la_leccion_es_la_entrada_de_cada_tema(tmp_path, monkeypatch):
     import importlib
     import sys

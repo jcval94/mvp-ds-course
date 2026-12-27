@@ -76,7 +76,7 @@ def browser():
 def abrir(browser):
     pages = []
 
-    def _abrir(viewport, **cambios):
+    def _abrir(viewport, ruta="alumno.html", **cambios):
         page = browser.new_page(viewport=viewport)
         errores = []
         page.on("pageerror", lambda e: errores.append(str(e)))
@@ -99,7 +99,7 @@ def abrir(browser):
                 req.fulfill(status=404, body="")
 
         page.route("**/*", route)
-        page.goto("http://curso.test/alumno.html")
+        page.goto("http://curso.test/" + ruta)
         expect(page.locator("#vistaAvance")).to_be_visible()
         expect(page.locator("#casos .case")).to_have_count(2)
         pages.append((page, errores))
@@ -208,6 +208,14 @@ def test_lecciones_por_nivel_con_su_clase_y_acceso(abrir):
     expect(filas.nth(1)).to_contain_text("Clase 2 ·")
     expect(filas.nth(2).locator(".lesson-meta")).to_be_empty()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_llegada_desde_una_leccion_abre_su_nivel(abrir):
+    # Cada lección publicada enlaza alumno.html#lecciones-nN (scripts/build_pages.py → lesson_back_links).
+    page = abrir({"width": 390, "height": 844}, ruta="alumno.html#lecciones-n3")
+    pago = page.locator("#lecciones .lesson-level[data-nivel='3']")
+    expect(pago).to_have_attribute("open", "")
+    expect(pago.locator("a.lesson-row")).to_be_in_viewport()
 
 
 def test_lecciones_terminadas_en_este_navegador(abrir):

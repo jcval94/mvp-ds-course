@@ -25,3 +25,15 @@ body { font-family: var(--font); }
 body.un-caso article.concepto:not(.caso-activo),
 body.un-caso .caso-cierre:not(.caso-activo) { display: none; }
 body.un-caso article.concepto.caso-activo { margin-top: 32px; }
+
+/* Regreso a Mi avance y al nivel (lo agrega scripts/build_pages.py al inicio y al final de <main>).
+   Pedido del autor el 26 dic 2026. */
+.leccion-regreso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 16px 0 0; font-family: var(--font); font-size: 14px; }
+.leccion-regreso a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; }
+.leccion-regreso a.leccion-regreso-avance { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-text); }
+.leccion-regreso a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.leccion-regreso a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.leccion-regreso.leccion-regreso-fin { margin: 40px 0 24px; padding: 18px 20px; border-radius: var(--r-card); background: var(--hero); }
+.leccion-regreso.leccion-regreso-fin a { border-color: color-mix(in srgb, var(--hero-text) 24%, transparent); background: transparent; color: var(--hero-text); }
+.leccion-regreso.leccion-regreso-fin a.leccion-regreso-avance { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.leccion-regreso.leccion-regreso-fin a:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }

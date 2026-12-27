@@ -75,7 +75,7 @@ Caso **4.2 · ¿Discriminaba Berkeley a las mujeres?** (tiempo estimado visible 
 
 ### Invitación por WhatsApp
 
-> Hola ____, estoy probando el curso de ciencia de datos que voy a dar en enero y me ayudaría mucho que lo pruebes antes que nadie. Es una sesión de 1.5 a 2 horas, gratis, el ____ a las ____, por Google Meet. Resolverás un caso real (¿discriminaba la Universidad de Berkeley a las mujeres?) sin saber programar. Solo necesitas una laptop con Windows o macOS y una cuenta de Gmail. Si aceptas, la grabo para mejorar el curso; si no, no se graba. ¿Te late? Si sí, mándame tu nombre completo y tu Gmail.
+> Hola ____, estoy probando el curso de ciencia de datos que empiezo a dar el 19 de febrero y me ayudaría mucho que lo pruebes antes que nadie. Es una sesión de 1.5 a 2 horas, gratis, el ____ a las ____, por Google Meet. Resolverás un caso real (¿discriminaba la Universidad de Berkeley a las mujeres?) sin saber programar. Solo necesitas una laptop con Windows o macOS y una cuenta de Gmail. Si aceptas, la grabo para mejorar el curso; si no, no se graba. ¿Te late? Si sí, mándame tu nombre completo y tu Gmail.
 
 ### Invitación por correo
 
@@ -83,7 +83,7 @@ Caso **4.2 · ¿Discriminaba Berkeley a las mujeres?** (tiempo estimado visible 
 
 > Hola ____:
 >
-> En enero empiezo The Agentic Data Scientist, un curso de ciencia de datos desde cero con casos reales. Antes de abrirlo quiero probar un caso con 2 o 3 personas y me encantaría que fueras una.
+> El 19 de febrero empiezo The Agentic Data Scientist, un curso de ciencia de datos desde cero con casos reales. Antes de abrirlo quiero probar un caso con 2 o 3 personas y me encantaría que fueras una.
 >
 > - **Qué es:** resolver el caso de Berkeley 1973 (¿discriminaba la universidad a las mujeres?) en Google Colab, sin programar.
 > - **Cuándo y cuánto dura:** ____ a las ____, de 90 a 120 minutos, por Google Meet.
