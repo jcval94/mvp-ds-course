@@ -178,4 +178,4 @@ decisión» puede hacerse por teléfono o en la siguiente sesión de dudas.
   en la descripción del PR.
 - No hay micro-casos de práctica marcados para las clases 17 a 22 en `sql/practica/microcasos.sql` (backend): la
   recuperación usa «5 de lo que ya vio el grupo».
-- Las clases 3 y 4 tampoco tienen guion todavía.
+- El guion de las clases 3 y 4 está en `GUION_CLASES_3_4.md`.
