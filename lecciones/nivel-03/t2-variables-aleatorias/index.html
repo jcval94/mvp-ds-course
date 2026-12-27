@@ -6,14 +6,14 @@
 <title>Nivel 3 · Variables aleatorias</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Variables aleatorias, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -315,7 +315,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="clase" aria-labelledby="claseT">
       <h2 id="claseT">Tu clase y esta lección</h2>
       <div class="tl">
-        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el mar</b><span>Sáb 6 mar · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
+        <a href="#nota-clases" aria-label="Clase 6, sábado 6 de marzo"><span class="when clase">CLASE 6</span><span class="what"><b>Encontrar un avión en el fondo del mar</b><span>Sáb 6 mar · Vuelo 447 y Fukushima</span></span><span class="min">3 h</span></a>
         <a href="#poisson"><span class="when despues">DESPUÉS</span><span class="what"><b>Poisson</b><span>¿Apuntaban las bombas? · 1944</span></span><span class="min" data-min="poisson">~12 min</span></a>
         <a href="#normal"><span class="when despues">DESPUÉS</span><span class="what"><b>Normal</b><span>Los reclutas de Quetelet · 1846</span></span><span class="min" data-min="normal">~15 min</span></a>
         <a href="#nota-clases" aria-label="Clase 9, viernes 19 de marzo"><span class="when clase">CLASE 9</span><span class="what"><b>El sorteo que convenció al mundo</b><span>Vie 19 mar · Progresa y Scared Straight</span></span><span class="min">3 h</span></a>
@@ -459,7 +459,7 @@ print([round(e, 1) for e in esperados])           <span class="c"># [89.3, 133.9
       <h3>Cinco quejas en una semana</h3>
       <p class="body">Don Juan recibe en promedio 2 quejas por semana. Esta semana llegaron 5, y quiere correr al taquero nuevo, que entró el lunes. ¿Qué le preguntas primero?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="poisson" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="poisson" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -588,7 +588,7 @@ faltan = esperados - ((calif &gt;= 56) &amp; (calif &lt; 60)).sum()</pre>
       <h3>Las órdenes de 100 gramos</h3>
       <p class="body">Cada orden de suadero debe pesar al menos 100 g. En la báscula de Tacos Don Juan aparecen muchísimas órdenes de 100 o 101 g y casi ninguna de 96 a 99 g. ¿Qué le dices a Don Juan?</p>
       <div class="mc" data-mc="n2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="normal" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="normal" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -716,7 +716,7 @@ print(x[:10], x.mean())                       <span class="c"># unos y ceros; el
       <h3>70 % y no llovió</h3>
       <p class="body">La app del clima dijo 70 % de lluvia para el sábado y no llovió. Don Juan ya había guardado las mesas de la terraza y dice que la app «no sirve». ¿Qué le contestas?</p>
       <div class="mc" data-mc="b2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="bernoulli" disabled>Terminar · +10 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="bernoulli" data-bits="10" disabled>Terminar · +10 bits</button></div>
     </div>
   </article>
 
@@ -849,7 +849,7 @@ print(binom.cdf(80, n, p))               <span class="c"># 40 % o menos: ~0.003<
       <h3>El sorteo de la comida gratis</h3>
       <p class="body">Cada semana Paco saca de una urna, a mano, al ganador de una comida gratis. La mitad de los clientes viene en la mañana. En un año, de 52 ganadores, 40 fueron clientes de la mañana. ¿Qué le dices a Don Juan?</p>
       <div class="mc" data-mc="k2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="binomial" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="binomial" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -866,7 +866,7 @@ print(binom.cdf(80, n, p))               <span class="c"># 40 % o menos: ~0.003<
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const LETRA = "ABCDE";
