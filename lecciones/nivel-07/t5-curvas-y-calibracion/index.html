@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre umbral y costo, calibración y curvas ROC y PR. Tres casos reales con el final oculto, herramientas jugables y escenas de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -134,7 +134,7 @@ p{margin:0}
 .slider input{width:100%;accent-color:var(--teal)}
 .slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .tbl th{font-size:12px;color:var(--muted);font-weight:600}
@@ -317,7 +317,7 @@ canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-
 .fila-d i.ll{background:var(--tq-anil)}
 .mananas{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:420px;margin:10px auto 0;background:var(--tq-noche);padding:8px;border-radius:6px}
 .mananas i{display:block;aspect-ratio:1;border-radius:1px;background:var(--tq-vacio)}
-.mananas i.tp{background:var(--lime)}.mananas i.fn{background:var(--tq-salsa)}.mananas i.fp{background:var(--tq-comal)}
+.mananas i.tp{background:var(--tq-crema)}.mananas i.fn{background:var(--tq-salsa)}.mananas i.fp{background:var(--tq-comal)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .dos svg{background:var(--paper);border-radius:8px}
 
@@ -361,7 +361,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Módulo 7 · Medir un modelo sin hacerte trampa</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 7 · Curvas y calibración</h1>
     <p class="lede">Tres casos reales con el final tapado. Un modelo no dice «sí» o «no»: da un puntaje o una probabilidad, y alguien decide qué hacer con ella. Apuestas, juntas pistas, pruebas la herramienta y firmas. Solo entonces ves qué pasó.</p>
 
@@ -507,7 +507,7 @@ umbrales[np.argmin(costo)]</pre>
       <h3>¿Tirar la salsa?</h3>
       <p class="body">Un sensor le da a cada olla de salsa un puntaje de «se echó a perder». Tirar una olla buena cuesta 200 pesos. Servir una olla echada a perder puede enfermar a los clientes y cerrar el changarro. ¿Dónde pones el umbral para tirarla?</p>
       <div class="mc" data-mc="u2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="umbral" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="umbral" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -635,13 +635,13 @@ real, dicho = calibration_curve(llovio, prob_pronostico, n_bins=10)
       <h3>¿Llega el pedido?</h3>
       <p class="body">Una app le dice a Don Juan la probabilidad de que el proveedor de tortillas llegue tarde. Él anotó 50 días en que la app dijo «10 %»: el proveedor llegó tarde en 15 de ellos. ¿Qué concluye?</p>
       <div class="mc" data-mc="c2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="calibracion" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="calibracion" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
   <!-- ============ 3 · ROC Y PR ============ -->
   <article class="concepto" id="roc" aria-labelledby="t-roc">
-    <div class="escena" data-escena="radar" data-modo="antes" data-alt="Una estación de radar en lo alto de una colina en Hawái, al amanecer: dos soldados frente a la pantalla verde ven aparecer una mancha"></div>
+    <div class="escena" data-escena="radar" data-modo="antes" data-alt="Una estación de radar en lo alto de una colina en Hawái, al amanecer: dos soldados frente a la pantalla del radar ven aparecer una mancha"></div>
     <div class="c-head">
       <p class="eyebrow">3 de 3 · Después de la clase 16 · práctica posterior</p>
       <h2 id="t-roc">Una mancha en el radar</h2>
@@ -675,7 +675,7 @@ real, dicho = calibration_curve(llovio, prob_pronostico, n_bins=10)
       <div class="viz">
         <label class="slider">Doy la alarma desde una mancha de tamaño: <output id="r-tout">6</output><input type="range" id="r-tam" min="1" max="10" step="1" value="6"></label>
         <div class="mananas" id="r-man" aria-label="200 mañanas simuladas"></div>
-        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--lime)"></i>Ataque avisado</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Ataque sin aviso</span><span><i class="fig" style="background:var(--tq-comal)"></i>Falsa alarma</span></div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-crema)"></i>Ataque avisado</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Ataque sin aviso</span><span><i class="fig" style="background:var(--tq-comal)"></i>Falsa alarma</span></div>
         <div class="stats">
           <div class="stat"><small>Avisados</small><span class="big" id="r-hit">—</span></div>
           <div class="stat"><small>Falsas alarmas</small><span class="big" id="r-fa">—</span></div>
@@ -770,7 +770,7 @@ average_precision_score(y, puntaje)  <span class="c"># área de la PR: sí cambi
       <h3>Dos detectores de humo</h3>
       <p class="body">Don Juan compara dos detectores de humo para la cocina. Los dos tienen el mismo AUC. Con el ajuste de fábrica, el A suena con el humo del comal casi a diario; el B casi nunca suena con el comal, pero tarda en detectar un incendio de verdad. ¿Qué le dices?</p>
       <div class="mc" data-mc="r2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="roc" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="roc" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -787,7 +787,7 @@ average_precision_score(y, puntaje)  <span class="c"># área de la PR: sí cambi
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

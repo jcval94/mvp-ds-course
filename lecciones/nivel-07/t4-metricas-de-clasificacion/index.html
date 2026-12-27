@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Lección interactiva de un curso de ciencia de datos para principiantes sobre métricas de clasificación: precision, recall, specificity y F1. Dos casos reales con el final oculto: apuestas, pistas, herramientas jugables y firma de decisión. Estilo de videojuego de 8 bits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap">
 <style>
 /* N3 · Muestreo, ajuste de estilo v2: final tapado, nombres a la vista, herramientas con otros datos. Celular primero. */
 :root{
   --cream:#fbf6eb; --paper:#fff; --soft:#edf4f2; --line:#dbe4e1; --ink:#162231; --muted:#5b6878;
   --teal:#087f73; --teal-dark:#056964; --navy:#101b28; --lime:#c8f36a; --coral:#d85c41;
   --coral-soft:#fbe9e4; --teal-soft:#e2f2ef; --amber:#b7791f; --amber-soft:#fdf3e1;
-  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:16px;
   --tq-sombra:#07061a;--tq-noche:#0e0d22;--tq-panel:#121829;--tq-tinta:#1b2236;--tq-cielo:#161533;--tq-cielo-bajo:#1e1c40;--tq-vacio:#2c2a48;--tq-pared:#3a3558;--tq-suelo:#2a2640;--tq-ventana-noche:#1e2a55;--tq-morado:#2f2058;--tq-morado-claro:#5a2c62;--tq-rosa-oscuro:#a1485c;--tq-rosa:#d9708a;--tq-naranja:#e08a4a;--tq-ladrillo:#8a4b3c;--tq-cafe-oscuro:#3b2a1a;--tq-cafe:#5a3920;--tq-madera:#7a4e2d;--tq-madera-clara:#9a6a40;--tq-piedra:#cdbf9a;--tq-piedra-oscura:#a89c78;--tq-arena:#d9cba5;--tq-oro:#c9a45a;--tq-papel:#f4ecd8;--tq-papel-sombra:#b9ae92;--tq-crema:#fff4d6;--tq-crema-suave:#c9c2ae;--tq-piel:#e8b98a;--tq-ventana:#f6d36b;--tq-luz:#ffd98a;--tq-comal:#f4a63b;--tq-comal-claro:#ffc15c;--tq-comal-texto:#2a1c05;--tq-anil:#6f7ee8;--tq-anil-gris:#5b6fa8;--tq-vidrio:#7fb0e8;--tq-salsa:#e04b3a;--tq-salsa-clara:#f08a70;--tq-blanco:#fff;--tq-traje:#2b2b3a;--tq-gris:#4a4570;--tq-negro:#111;--tq-suadero:#9c5a35;
   --pixel:"Press Start 2P",ui-monospace,monospace;
@@ -134,7 +134,7 @@ p{margin:0}
 .slider input{width:100%;accent-color:var(--teal)}
 .slider output{font-family:var(--mono);font-weight:600;color:var(--teal-dark)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;box-shadow:inset 0 0 0 1px rgba(16,27,40,.3)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .tbl th{font-size:12px;color:var(--muted);font-weight:600}
@@ -308,7 +308,7 @@ canvas.puntos{display:block;width:100%;max-width:420px;margin:10px auto 0;image-
 .ruido{border:0;padding:0;aspect-ratio:1;min-height:40px;border-radius:4px;background:var(--tq-pared);position:relative;cursor:default;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 .ruido.alerta{background:var(--tq-comal);cursor:pointer}
 .ruido.alerta::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:12px;color:var(--tq-comal-texto)}
-.ruido.si{background:var(--lime)}.ruido.si::after{content:"✓";color:var(--navy)}
+.ruido.si{background:var(--tq-crema)}.ruido.si::after{content:"✓";color:var(--navy)}
 .ruido.no{background:var(--tq-anil-gris)}.ruido.no::after{content:"·";color:var(--tq-crema)}
 .ruido.fn{background:var(--tq-salsa);opacity:1}.ruido.fn::after{content:"✗";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--pixel);font-size:11px;color:#fff}
 .ruido:disabled:not(.fn){opacity:.6}
@@ -355,7 +355,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Nivel 7 · Medir un modelo sin hacerte trampa</p>
+    <p class="eyebrow">Módulo 7 · Predecir sin engañarte</p>
     <h1>Nivel 7 · Métricas de clasificación</h1>
     <p class="lede">Dos casos reales con el final tapado. En cada uno, una sola cifra parecía decirlo todo. Apuestas, juntas pistas, pruebas la herramienta y firmas tu decisión. Solo entonces ves qué pasó.</p>
 
@@ -406,7 +406,7 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
       <p class="body">Pista 4: eres el despachador en una noche inventada. Hubo 30 estruendos en el barrio y el sensor mandó alertas. Toca cada alerta para mandar una patrulla y ver qué encuentra.</p>
       <div class="viz">
         <div class="ruidos" id="p-noche" role="group" aria-label="30 estruendos de una noche simulada"></div>
-        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-comal)"></i>Alerta sin revisar</span><span><i class="fig" style="background:var(--lime)"></i>Disparo con evidencia</span><span><i class="fig" style="background:var(--tq-anil-gris)"></i>No encontró nada</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Disparo sin alerta</span></div>
+        <div class="legend" style="justify-content:center"><span><i class="fig" style="background:var(--tq-comal)"></i>Alerta sin revisar</span><span><i class="fig" style="background:var(--tq-crema)"></i>Disparo con evidencia</span><span><i class="fig" style="background:var(--tq-anil-gris)"></i>No encontró nada</span><span><i class="fig" style="background:var(--tq-salsa)"></i>Disparo sin alerta</span></div>
         <div class="stats">
           <div class="stat"><small>Con evidencia</small><span class="big" id="p-prec">—</span></div>
           <div class="stat"><small>Con alerta</small><span class="big" id="p-rec">?</span></div>
@@ -497,7 +497,7 @@ recall_score(real, alerta)      <span class="c"># de los disparos, cuántos tuvi
       <h3>La alarma de la puerta</h3>
       <p class="body">Don Juan instaló una alarma que avisa cuando alguien se va sin pagar. En el mes sonó 40 veces y solo 4 eran de verdad. Hubo 5 clientes que se fueron sin pagar. ¿Cómo describes la alarma?</p>
       <div class="mc" data-mc="p2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="precision" disabled>Terminar · +15 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="precision" data-bits="15" disabled>Terminar · +15 bits</button></div>
     </div>
   </article>
 
@@ -540,7 +540,7 @@ recall_score(real, alerta)      <span class="c"># de los disparos, cuántos tuvi
           <button type="button" data-esp="0.999" aria-pressed="true">99.9 %</button>
           <button type="button" data-esp="0.9999" aria-pressed="false">99.99 %</button>
         </div>
-        <canvas class="mapa" id="e-pob" width="400" height="400" aria-label="10,000 personas simuladas: verde, infectadas detectadas; naranja, sanas con resultado positivo"></canvas>
+        <canvas class="mapa" id="e-pob" width="400" height="400" aria-label="10,000 personas simuladas: crema, infectadas detectadas; naranja, sanas con resultado positivo"></canvas>
         <div class="row" style="justify-content:center"><button class="btn" type="button" id="e-aplicar">Aplicar la prueba</button></div>
         <div class="stats">
           <div class="stat"><small>Verdaderos +</small><span class="big" id="e-tp">—</span></div>
@@ -637,7 +637,7 @@ f1_score(real, prueba)         <span class="c"># mezcla precision y recall; igno
       <h3>El detector de billetes</h3>
       <p class="body">Don Juan compra un detector de billetes falsos. A la semana recibe unos 2,000 billetes buenos y, con suerte, uno falso. El vendedor dice que detecta 99 % de los falsos y que su F1 en la prueba de fábrica fue muy alto. ¿Qué dato le falta a Don Juan?</p>
       <div class="mc" data-mc="e2"></div>
-      <div class="row"><button class="btn" type="button" data-terminar="specificity" disabled>Terminar · +20 bits</button></div>
+      <div class="row"><button class="btn" type="button" data-terminar="specificity" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
 </main>
@@ -654,7 +654,7 @@ f1_score(real, prueba)         <span class="c"># mezcla precision y recall; igno
   const SVGNS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": "Inter", "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
+  const txt = (svg, x, y, s, extra = {}) => { const t = sv("text", Object.assign({ x, y, "font-size": 11, fill: css("--muted"), "font-family": css("--font"), "text-anchor": "middle" }, extra), svg); t.textContent = s; return t; };
   const REDUCIR = window.REDUCIR;
   const hud = window.hud, golpe = window.golpe, mosaico = window.mosaico, sellar = window.sellar;
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -829,7 +829,7 @@ f1_score(real, prueba)         <span class="c"># mezcla precision y recall; igno
   // ---------- 2 · Specificity: 10,000 personas simuladas ----------
   const cv = $("#e-pob"), cx = cv.getContext("2d"), N = 10000, LADO = 100, PX = 4;
   let esp = 0.999, infectados = new Set();
-  const COLOR = { sano: "#2c2a48", fp: "#f4a63b", tp: "#c8f36a", fn: "#e04b3a" };
+  const COLOR = { sano: "#2c2a48", fp: "#f4a63b", tp: css("--tq-crema"), fn: "#e04b3a" };
   function pintarPob(estado) {
     cx.fillStyle = "#0e0d22"; cx.fillRect(0, 0, cv.width, cv.height);
     for (let i = 0; i < N; i++) { cx.fillStyle = COLOR[estado ? estado[i] : "sano"]; cx.fillRect((i % LADO) * PX, Math.floor(i / LADO) * PX, PX - 1, PX - 1); }
