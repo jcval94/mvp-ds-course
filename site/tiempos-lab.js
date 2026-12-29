@@ -13,7 +13,7 @@
     + ".tiempo-lab.en-cabecera{flex:0 1 auto;min-width:0;max-width:52%;margin:0 12px 0 auto;padding:5px 10px;border-radius:999px;font-size:12px;line-height:1.3;box-shadow:none}"
     + ".tiempo-lab.en-cabecera .tiempo-lab-texto{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
     + "@media (max-width:1180px){.tiempo-lab.en-cabecera .tiempo-lab-detalle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}"
-    + "@media (max-width:560px){.tiempo-lab.en-cabecera{margin-right:6px;padding:4px 8px;font-size:11px}.tiempo-lab.en-cabecera .tiempo-lab-bloque{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}";
+    + "@media (max-width:560px){.tiempo-lab.en-cabecera{flex-shrink:0;margin-right:6px;padding:4px 8px;font-size:11px}.tiempo-lab.en-cabecera button{display:none}.tiempo-lab.en-cabecera .tiempo-lab-bloque{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}";
   function barra() {
     for (const s of ["#app > header", "body > header", ".app-header", "header.header"]) {
       const h = document.querySelector(s);

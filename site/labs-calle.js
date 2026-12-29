@@ -58,6 +58,10 @@
     return `<svg class="calle-mundo" viewBox="0 0 ${W} 60" aria-hidden="true">${o}</svg>`;
   }
 
+  // Farol chico de la tira (la calle encogida al bajar).
+  const FAROL_CHICO = '<svg viewBox="0 0 7 12" aria-hidden="true"><rect x="2" y="0" width="3" height="1" fill="var(--tq-gris)"/><rect class="calle-tf-foco" x="1" y="1" width="5" height="3"/><rect x="3" y="4" width="1" height="8" fill="var(--tq-gris)"/></svg>';
+  const TIRA_ALTO = 52;
+
   // ---------- la calle ----------
   // paradas: [{ nombre, hecho: () => bool, abrir: () => void }]
   function calle(ancla, paradas, rotulo) {
@@ -65,7 +69,8 @@
     const sec = document.createElement("section");
     sec.className = "calle";
     sec.setAttribute("aria-label", rotulo);
-    sec.innerHTML = `<div class="calle-vista"><div class="calle-cam"></div></div><p class="calle-pie"><span class="calle-donde"></span><span class="calle-cuenta"></span></p>`;
+    // La tira de faroles es la calle encogida al bajar (elegida por el autor el 29 dic 2026: «Solo faroles»).
+    sec.innerHTML = `<div class="calle-vista"><div class="calle-cam"></div></div><p class="calle-pie"><span class="calle-donde"></span><span class="calle-cuenta"></span></p><div class="calle-tira" role="group" aria-label="Faroles de la calle">${paradas.map((p, i) => `<button type="button" class="calle-tf" data-i="${i}">${FAROL_CHICO}<span>${i + 1}</span></button>`).join("")}</div>`;
     ancla.insertAdjacentElement("beforebegin", sec);
     const vista = $(".calle-vista", sec), cam = $(".calle-cam", sec);
     let paco = null, marca = null, W = 0, paso = PASO, visibleArmado = -1;
@@ -94,10 +99,12 @@
     function pintar(i) {
       const lit = paradas.map((p) => p.hecho());
       $$(".calle-farol", sec).forEach((g, k) => { g.classList.toggle("on", lit[k]); g.classList.toggle("aqui", k === i && !lit[k]); });
-      $$(".calle-parada", sec).forEach((b, k) => {
+      $$(".calle-parada, .calle-tf", sec).forEach((b) => {
+        const k = Number(b.dataset.i);
         b.setAttribute("aria-label", `Parada ${k + 1} de ${n}: ${paradas[k].nombre}${lit[k] ? ", resuelta" : ""}`);
         if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
       });
+      $$(".calle-tf", sec).forEach((b, k) => { b.classList.toggle("on", lit[k]); b.classList.toggle("aqui", k === i); });
       // Un farol que se acaba de encender: destello y moneda que sube.
       if (encendidos && !reducir) lit.forEach((v, k) => { if (v && !encendidos[k]) destello(k); });
       const todos = lit.every(Boolean);
@@ -136,7 +143,7 @@
       setTimeout(() => mon.remove(), 1000);
     }
     sec.addEventListener("click", (e) => {
-      const b = e.target.closest(".calle-parada");
+      const b = e.target.closest(".calle-parada, .calle-tf");
       if (b) paradas[Number(b.dataset.i)].abrir();
     });
     const alCambiar = () => {
@@ -153,7 +160,49 @@
     if (window.ResizeObserver) { const ro = new ResizeObserver(alCambiar); ro.observe(vista); }
     else window.addEventListener("resize", alCambiar);
     fijar(sec);
+    encoger(sec);
     return pintar;
+  }
+
+  // ---------- la calle encogida: solo faroles ----------
+  // Cuando ya va fija arriba y bajas un poco más, la calle se vuelve una tira delgada con los faroles numerados
+  // (encendidos, apagados y el de ahorita marcado). Al regresar a donde estaba, vuelve a ser la calle completa.
+  // Lo que deja de ocupar queda como margen, para que el contenido de abajo no brinque.
+  function encoger(sec) {
+    const centinela = document.createElement("div");
+    centinela.className = "calle-centinela";
+    centinela.setAttribute("aria-hidden", "true");
+    sec.insertAdjacentElement("beforebegin", centinela);
+    const vista = $(".calle-vista", sec), pie = $(".calle-pie", sec);
+    let chica = false;
+    function medidas() {
+      if (chica) return;
+      const vh = vista.offsetHeight;
+      sec.style.setProperty("--calle-vh", `${vh}px`);
+      sec.style.setProperty("--calle-comp", `${Math.max(0, vh + pie.offsetHeight - TIRA_ALTO)}px`);
+    }
+    function poner(v) {
+      if (v === chica) return;
+      medidas();
+      // El foco no se queda en un botón que se esconde: pasa al mismo farol en la otra vista.
+      const f = document.activeElement, enCalle = f && sec.contains(f) && f.dataset.i != null ? f.dataset.i : null;
+      chica = v;
+      sec.classList.toggle("calle-chica", v);
+      if (enCalle != null) { const otro = $(`${v ? ".calle-tf" : ".calle-parada"}[data-i="${enCalle}"]`, sec); if (otro) otro.focus({ preventScroll: true }); }
+    }
+    function revisar() {
+      const fija = getComputedStyle(sec).position === "sticky";
+      const top = parseFloat(sec.style.getPropertyValue("--calle-top")) || 0;
+      const y = centinela.getBoundingClientRect().top;
+      // Con un margen para que no tiemble justo en la orilla.
+      if (!fija) poner(false);
+      else if (!chica && y < top - 24) poner(true);
+      else if (chica && y > top - 4) poner(false);
+    }
+    let pend = false;
+    addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; revisar(); }); } }, { passive: true });
+    addEventListener("resize", () => { medidas(); revisar(); });
+    medidas(); revisar();
   }
 
   // ---------- la calle fija arriba ----------
