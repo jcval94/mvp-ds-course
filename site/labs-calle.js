@@ -152,7 +152,39 @@
     };
     if (window.ResizeObserver) { const ro = new ResizeObserver(alCambiar); ro.observe(vista); }
     else window.addEventListener("resize", alCambiar);
+    fijar(sec);
     return pintar;
+  }
+
+  // ---------- la calle fija arriba ----------
+  // Se pega debajo de lo que ya va fijo arriba (la barra de la página y, en algunos niveles, la tira de temas o de
+  // conceptos), y reserva su alto en
+  // scroll-padding-top para que el foco del teclado y los saltos a un ancla no queden tapados por la calle.
+  function fijar(sec) {
+    // Lo que ya va fijo arriba antes de la calle (la barra y, según el nivel y el ancho, la tira de temas o de
+    // conceptos): la calle se pega debajo de todo eso.
+    const fijos = () => {
+      const out = [];
+      for (const el of document.body.getElementsByTagName("*")) {
+        if (el === sec) break;
+        if (el.contains(sec)) continue;
+        const cs = getComputedStyle(el);
+        if ((cs.position !== "sticky" && cs.position !== "fixed") || cs.top === "auto" || cs.display === "none") continue;
+        const h = el.getBoundingClientRect().height;
+        if (h > 0 && h < innerHeight / 2) out.push(el);
+      }
+      return out;
+    };
+    const medir = () => {
+      const lista = fijos();
+      const top = Math.round(lista.reduce((t, e) => Math.max(t, (parseFloat(getComputedStyle(e).top) || 0) + e.getBoundingClientRect().height), 0));
+      sec.style.setProperty("--calle-top", `${top}px`);
+      const fija = getComputedStyle(sec).position === "sticky";
+      document.documentElement.style.scrollPaddingTop = fija ? `${top + sec.offsetHeight + 8}px` : "";
+    };
+    medir();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(sec); fijos().forEach((e) => ro.observe(e)); }
+    window.addEventListener("resize", medir);
   }
 
   // ---------- laboratorio: un farol por concepto ----------

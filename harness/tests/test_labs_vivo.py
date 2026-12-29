@@ -59,3 +59,16 @@ def test_la_calle_del_puesto_solo_dibuja_el_avance():
     estilos = (ROOT / "design" / "themes" / "calle.css").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in estilos
     assert "green" not in estilos
+
+
+def test_aviso_de_tiempo_en_la_barra_y_calle_fija():
+    """Pedido del autor (29 dic 2026): el aviso «Este bloque ≈ …» va en la barra de arriba de la página, no
+    como bloque encima del contenido, y la calle de faroles queda fija arriba al bajar."""
+    aviso = (ROOT / "site" / "tiempos-lab.js").read_text(encoding="utf-8")
+    assert "en-cabecera" in aviso and "header-actions" in aviso
+    estilos = (ROOT / "design" / "themes" / "calle.css").read_text(encoding="utf-8")
+    assert "position: sticky" in estilos and "--calle-top" in estilos
+    # Un contenedor con overflow: hidden impide que la calle se pegue arriba; clip recorta igual sin impedirlo.
+    assert "overflow-x: clip" in estilos
+    script = (ROOT / "site" / "labs-calle.js").read_text(encoding="utf-8")
+    assert "scrollPaddingTop" in script

@@ -5,6 +5,14 @@
    y se apaga con prefers-reduced-motion. */
 
 .calle { margin: 0 0 16px; border-radius: var(--r-card); overflow: hidden; background: var(--tq-noche); color: var(--tq-crema); font-family: var(--font); }
+/* La calle queda fija arriba al bajar (pedido del autor, 29 dic 2026), justo debajo de la barra de la página si esa
+   barra también es fija (labs-calle.js mide su alto en --calle-top). En pantallas muy bajas no se fija, para no tapar
+   el contenido. Los contenedores que recortaban con overflow: hidden pasan a clip, que recorta igual pero deja
+   que la calle se pegue arriba. */
+.calle { position: sticky; top: var(--calle-top, 0px); z-index: 4; box-shadow: 0 6px 18px color-mix(in srgb, var(--tq-noche) 28%, transparent); }
+html.con-calle, .con-calle body { overflow-x: clip; }
+.con-calle .main-stage { overflow: clip; }
+@media (max-height: 620px) { .calle { position: relative; } }
 .calle-vista { position: relative; height: clamp(132px, 20vw, 196px); overflow: hidden; background: var(--tq-cielo); }
 .calle-cam { position: absolute; inset: 0 auto 0 0; height: 100%; min-width: 100%; transition: transform .9s cubic-bezier(.45, .05, .3, 1); }
 .calle-mundo { display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
