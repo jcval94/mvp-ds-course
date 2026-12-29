@@ -43,7 +43,6 @@ Cada inscrito recibe su código en el correo de bienvenida y en Mi avance. Píde
 Mensaje sugerido para que el alumno lo reenvíe por WhatsApp (cópialo en tu bienvenida):
 
 > Me inscribí a **The Agentic Data Scientist**, un curso en vivo de ciencia de datos e IA desde cero con casos reales (Wald y los bombarderos, Semmelweis, Berkeley). Empieza el viernes 19 de febrero, viernes y sábados, 11 semanas por Meet y con grabación. Con mi código **TDDK7P3Q** pagas 10 % menos: $8,019 de contado, $8,910 a 3 meses sin intereses o 3 pagos de $2,970 (precio de fundador, solo esta generación). Inscríbete aquí: https://learninglabs.pages.dev/inscripcion.html?codigo=TDDK7P3Q
-> Aquí te inscribes con el código ya puesto: https://learninglabs.pages.dev/inscripcion.html?ref=ANA-7K3P
 
 (Cada alumno cambia `TDDK7P3Q` por su código.)
 
