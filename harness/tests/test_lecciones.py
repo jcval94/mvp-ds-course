@@ -58,7 +58,15 @@ def test_build_publica_lecciones_bajo_su_nivel(tmp_path, monkeypatch):
     assert f"<style data-student-layout></style>{build_pages.LESSON_THEME}</head>" in texto
     assert f"{build_pages.LESSON_SCRIPT}</body>" in texto
     assert (pagina.parent / "celebracion.js").is_file()
+    assert 'rel="icon" href="../../../../favicon.svg"' in texto
+    # Desde el Nivel 3 el build pone la celebración (una sola copia en la raíz) con los datos del tema.
+    muestreo = (destino / "labs" / "level-3" / "lecciones" / "t3-muestreo" / "index.html").read_text(encoding="utf-8")
     assert not (destino / "labs" / "level-3" / "lecciones" / "t3-muestreo" / "celebracion.js").exists()
+    assert (destino / "celebracion.js").is_file()
+    assert ('<script src="../../../../celebracion.js" data-tema="N3·T3" data-nombre="Muestreo" '
+            'data-sig="Incertidumbre" data-temas="N3·T1,N3·T2,N3·T3,N3·T4,N3·T5" data-nivel-sig="4"></script></body>') in muestreo
+    ultima = (destino / "labs" / "level-9" / "lecciones" / "t4-experimentacion" / "index.html").read_text(encoding="utf-8")
+    assert 'data-sig="Nivel 11"' in ultima and 'data-nivel-sig="11"' in ultima
 
 
 def test_build_escribe_el_indice_que_usa_mi_avance(tmp_path, monkeypatch):

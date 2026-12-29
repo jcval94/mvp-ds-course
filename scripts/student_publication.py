@@ -82,6 +82,75 @@ def _remove_teacher_ui(script: str, level: int) -> str:
     return script
 
 
+# Textos que el alumno ve en los laboratorios generados (Niveles 2 a 14). generated/ queda como se aprobó;
+# solo la copia publicada se limpia de notas de fábrica (27 dic 2026, revisión de los 13 niveles):
+# - la etiqueta interna del estado de datos («particiones@L7.1») en marcas y marcadores;
+# - el id en inglés del concepto («true-positive») en las marcas, que pasa a su título («TP»);
+# - siglas que la plantilla escribió en minúscula («estados de tp» → «estados de TP»);
+# - minúscula después de punto («...preparación. merma y faltantes...»);
+# - conteos con decimales («48.000») en los valores que muestran las gráficas.
+LEVEL_TAG = re.compile(r"\s*(?:·|→)?\s*\b[a-z0-9_]+@L\d+(?:\.\d+)*")
+SENTENCE_START = re.compile(r"(?<![A-Za-z])([A-Za-zÁÉÍÓÚÑáéíóúñ0-9)»”\"]+)\. ([a-záéíóúñ])")
+ABBREVIATIONS = {"p", "ej", "etc", "aprox", "vs", "núm", "pág", "cf", "e", "i"}
+ZERO_DECIMALS = re.compile(r"^-?\d+\.0+$")
+
+
+def _capitalize_sentences(text: str) -> str:
+    def upper(match: re.Match[str]) -> str:
+        word = match.group(1)
+        if word.lower() in ABBREVIATIONS:
+            return match.group(0)
+        return f"{word}. {match.group(2).upper()}"
+    return SENTENCE_START.sub(upper, text)
+
+
+def _is_acronym(title: str) -> bool:
+    letters = [c for c in title if c.isalpha()]
+    return bool(letters) and all(c.isupper() for c in letters) and len(title) <= 6
+
+
+def _clean_string(text: str, acronyms: list[str]) -> str:
+    text = LEVEL_TAG.sub("", text).strip() if "@L" in text else text
+    for acronym in acronyms:
+        text = re.sub(rf"(?<![\w-]){re.escape(acronym.lower())}(?![\w-])", acronym, text)
+    return _capitalize_sentences(text)
+
+
+def clean_visible_text(data: object) -> None:
+    """Limpia en el lugar los textos visibles de un curriculum.js de Niveles 2 a 14."""
+
+    def walk(node: object, lesson: dict | None, acronyms: list[str], key: str = "") -> object:
+        if isinstance(node, dict):
+            if isinstance(node.get("id"), str) and isinstance(node.get("title"), str) and "visual" in node:
+                lesson, acronyms = node, ([node["title"]] if _is_acronym(node["title"]) else [])
+            for child_key, child in list(node.items()):
+                if child_key in {"id", "evidenceId", "evidenceIds", "href", "dataset_id", "kind"}:
+                    continue
+                node[child_key] = walk(child, lesson, acronyms, child_key)
+            if "evidenceId" in node and isinstance(node.get("value"), str) and lesson is not None:
+                value = node["value"]
+                if not value or value == lesson["id"]:
+                    node["value"] = lesson["title"]
+            if isinstance(node.get("display"), str) and isinstance(node.get("value"), (int, float)):
+                value = 0 if abs(node["value"]) < 1e-9 else node["value"]
+                if float(value).is_integer() and ZERO_DECIMALS.match(node["display"]):
+                    node["display"] = str(int(value))
+            if isinstance(node.get("pressure"), str) and node["pressure"][:1].islower():
+                node["pressure"] = node["pressure"][:1].upper() + node["pressure"][1:]
+            return node
+        if isinstance(node, list):
+            cleaned = [walk(child, lesson, acronyms, key) for child in node]
+            if key == "markers":
+                cleaned = [lesson["title"] if lesson is not None and item == lesson["id"] else item
+                           for item in cleaned if item != ""]
+            return cleaned
+        if isinstance(node, str):
+            return _clean_string(node, acronyms)
+        return node
+
+    walk(data, None, [])
+
+
 def _student_curriculum(path: Path, level: int) -> None:
     text = path.read_text(encoding="utf-8")
     if level == 1:
@@ -131,6 +200,7 @@ def _student_curriculum(path: Path, level: int) -> None:
         scrub(data)
         if not removed[0]:
             raise ValueError(f"Nivel {level}: faltan packs docentes; revisar contrato")
+        clean_visible_text(data)
         text = prefix + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     if "liveTeachingPack" in text or "teacherScript" in text:
         raise ValueError(f"Nivel {level}: curriculum.js conserva guion docente")

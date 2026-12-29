@@ -162,6 +162,33 @@ LAB_STREET_STYLE = "themes/calle.css"
 LAB_STREET_SCRIPT = '<script src="../../labs-calle.js"></script>'
 
 
+RENDERER_2X2_OLD = 'Number(v).toFixed(2),"value-label")'
+RENDERER_2X2_NEW = '(Number.isInteger(Number(v))?String(Number(v)):Number(v).toFixed(2)),"value-label")'
+
+
+# Portadas de los Niveles 3 a 14 (shell de estudio): no traían la barra de marca ni el «Abrir laboratorio» que
+# sí tienen los Niveles 1 y 2. Revisión de los 13 niveles, 27 dic 2026.
+STUDIO_HOME = '<main class="home">'
+STUDIO_HOME_TITLE = re.compile(r'<main class="home"><h1>([^<]+)</h1>')
+STUDIO_CARD_END = re.compile(r'(<a class="card" [^>]*>.*?)(</a>)', re.S)
+
+
+def studio_home_bar(text: str, brand: str) -> str:
+    """Barra de marca arriba y «Abrir laboratorio →» en cada tarjeta de la portada del shell de estudio."""
+    if STUDIO_HOME not in text or 'class="app-header' in text:
+        return text
+    match = STUDIO_HOME_TITLE.search(text)
+    nivel = escape(match.group(1)) if match else ""
+    bar = (
+        '<header class="app-header portada-cab">'
+        f'<a class="brand" href="../../index.html"><span>{escape(brand)}</span></a>'
+        f'<div class="portada-nivel">{nivel}</div>'
+        '<a class="portada-home" href="../../index.html">HOME</a></header>'
+    )
+    text = text.replace(STUDIO_HOME, bar + STUDIO_HOME, 1)
+    return STUDIO_CARD_END.sub(r'\1<span class="card-abrir">Abrir laboratorio →</span>\2', text)
+
+
 def apply_course_theme(destination: Path, level_number: int, themes: dict[str, object]) -> bool:
     """Publish a level with the course visual system when design/themes/levels.json lists it.
 
@@ -187,6 +214,8 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
         if "</head>" not in text:
             raise SystemExit(f"{html} no tiene </head>; no se puede aplicar el tema")
         text = text.replace("</head>", links + "</head>", 1).replace("DataClass Forge", brand)
+        if html.name == "index.html":
+            text = studio_home_bar(text, brand)
         if text.count("</body>") != 1:
             raise SystemExit(f"{html} debe tener un solo </body> para la capa vivo")
         text = text.replace("</body>", f"{LAB_LIVE_SCRIPT}{LAB_TASKS_SCRIPT}{LAB_STREET_SCRIPT}</body>", 1)
@@ -194,6 +223,12 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
     app = destination / "assets" / "app.js"
     if app.exists():
         app.write_text(app.read_text(encoding="utf-8").replace("DataClass Forge", brand), encoding="utf-8")
+    renderers = destination / "assets" / "renderers.js"
+    if renderers.exists():
+        # Los conteos de la tabla 2×2 se dibujaban como «8.00». Ya está corregido en
+        # scripts/assets/educational_svg_registry.js; las copias generadas antes lo traen así.
+        text = renderers.read_text(encoding="utf-8")
+        renderers.write_text(text.replace(RENDERER_2X2_OLD, RENDERER_2X2_NEW), encoding="utf-8")
     shutil.copy2(SITE_SOURCE / "favicon.svg", destination / "assets" / "favicon.svg")
     return True
 
@@ -259,6 +294,7 @@ LESSON_CLASS = re.compile(r'aria-label="Clase (\d+),')
 # Sistema visual del curso en cada lección publicada (design/themes/lecciones.css) y un caso a la vez
 # (site/lecciones-casos.js). La lección vive en labs/level-N/lecciones/tK-*/: cuatro niveles bajo la raíz.
 LESSON_THEME = (
+    '<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">'
     '<link rel="stylesheet" href="../../../../design/tokens/tokens.css">'
     '<link rel="stylesheet" href="../../../../design/themes/lecciones.css">'
 )
@@ -285,6 +321,22 @@ def lesson_back_links(text: str, level: int, level_title: str | None, carpeta: s
     return text.replace(LESSON_MAIN, LESSON_MAIN + arriba, 1).replace("</main>", abajo + "</main>", 1)
 # Portadas de nivel: dónde va la lista de lecciones (antes de la lista de laboratorios de cada shell).
 LEVEL_INDEX_ANCHORS = ('<section class="module-list">', '<section class="block-list">', '<div class="cards">')
+
+
+def celebration_tag(text: str, lesson: dict, todas: list[dict]) -> str:
+    """Carga lecciones/comun/celebracion.js con el tema, su nombre, lo que sigue y los temas del nivel."""
+    nivel, tema = int(lesson["nivel"]), int(lesson["tema"])
+    del_nivel = sorted((l for l in todas if int(l["nivel"]) == nivel), key=lambda l: int(l["tema"]))
+    siguiente = next((l for l in del_nivel if int(l["tema"]) == tema + 1), None)
+    niveles = sorted({int(l["nivel"]) for l in todas})
+    nivel_sig = next((n for n in niveles if n > nivel), None)
+    sig = siguiente["titulo"] if siguiente else (f"Nivel {nivel_sig}" if nivel_sig else "Mi avance")
+    temas = ",".join(f"N{nivel}·T{int(l['tema'])}" for l in del_nivel)
+    tag = (f'<script src="../../../../celebracion.js" data-tema="N{nivel}·T{tema}" data-nombre="{escape(str(lesson["titulo"]))}" '
+           f'data-sig="{escape(sig)}" data-temas="{temas}" data-nivel-sig="{nivel_sig or ""}"></script>')
+    if text.count("</body>") != 1:
+        raise SystemExit(f"{lesson['carpeta']}: index.html debe tener un solo </body>")
+    return text.replace("</body>", tag + "</body>", 1)
 
 
 def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
@@ -321,8 +373,15 @@ def publish_lessons(level_titles: dict[int, str] | None = None) -> int:
             .replace("</body>", f"{LESSON_SCRIPT}</body>", 1),
             encoding="utf-8",
         )
+        # Bits y medallas en todas las lecciones (antes solo N1 y N2). Las de N1 y N2 traen su propia etiqueta
+        # (lecciones.json celebracion: true); en las demás la pone el build con los datos del tema.
+        # Una sola copia compartida en la raíz para esas, como lecciones-casos.js.
         if lesson["celebracion"]:
             shutil.copy2(shared, destination / "celebracion.js")
+        else:
+            page.write_text(celebration_tag(page.read_text(encoding="utf-8"), lesson, index["lecciones"]),
+                            encoding="utf-8")
+            shutil.copy2(shared, BUILD / "celebracion.js")
         public.append({
             "nivel": level,
             "nivel_titulo": (level_titles or {}).get(level),

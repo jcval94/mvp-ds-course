@@ -21,9 +21,16 @@
   // ---------- dibujo 8 bits (paleta --tq-* de design/tokens) ----------
   const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--tq-${f})"/>`;
   const PACO = `<svg viewBox="0 0 10 16" aria-hidden="true">${R(2, 0, 6, 2, "cafe-oscuro")}${R(1, 1, 1, 3, "cafe-oscuro")}${R(2, 2, 6, 4, "piel")}${R(2, 2, 6, 1, "cafe-oscuro")}${R(3, 3, 1, 1, "negro")}${R(6, 3, 1, 1, "negro")}${R(4, 5, 2, 1, "rosa-oscuro")}${R(1, 6, 8, 5, "anil")}${R(4, 6, 2, 2, "blanco")}${R(0, 7, 1, 3, "piel")}${R(9, 7, 1, 3, "piel")}${R(2, 11, 6, 2, "traje")}<g class="calle-p1">${R(2, 13, 2, 2, "traje")}${R(2, 15, 2, 1, "negro")}</g><g class="calle-p2">${R(6, 13, 2, 2, "traje")}${R(6, 15, 2, 1, "negro")}</g></svg>`;
-  const PASO = 50, INICIO = 44;
-  function mundo(n) {
-    const W = INICIO + (n - 1) * PASO + 31;
+  // La calle llena el ancho de su tarjeta: el mundo mide al menos lo que se ve (alto fijo de 60) y los faroles se
+  // reparten para que quepan todos cuando hay lugar; si no caben, la cámara sigue a Paco (revisión de niveles,
+  // 27 dic 2026: antes quedaba un hueco oscuro a la derecha o se cortaban los faroles de las orillas).
+  const PASO = 50, INICIO = 44, FIN = 31, PASO_MIN = 30, PASO_MAX = 120;
+  function medidas(n, visible) {
+    const libre = n > 1 ? (visible - INICIO - FIN) / (n - 1) : PASO;
+    const paso = visible > 0 ? Math.max(PASO_MIN, Math.min(PASO_MAX, libre)) : PASO;
+    return { paso, W: Math.ceil(Math.max(INICIO + (n - 1) * paso + FIN, visible || 0)) };
+  }
+  function mundo(n, paso, W) {
     let o = R(0, 0, W, 30, "cielo") + R(0, 30, W, 18, "cielo-bajo");
     for (let x = 7; x < W; x += 23) o += R(x, 2 + ((x * 7) % 12), 1, 1, "crema");
     o += R(W - 18, 4, 6, 6, "crema") + R(W - 16, 3, 2, 8, "crema") + R(W - 19, 6, 8, 2, "crema");
@@ -45,25 +52,39 @@
     o += R(8, 29, 4, 9, "suadero") + R(7, 31, 6, 5, "naranja") + `<rect class="calle-brasa" x="9" y="28" width="2" height="1" fill="var(--tq-comal-claro)"/>`;
     o += R(4, 37, 24, 11, "madera") + R(4, 37, 24, 2, "madera-clara") + R(14, 35, 9, 2, "negro");
     for (let i = 0; i < n; i++) {
-      const s = INICIO + i * PASO;
+      const s = Math.round(INICIO + i * paso);
       o += `<g class="calle-farol" data-i="${i}"><circle class="calle-halo" cx="${s + 0.5}" cy="30" r="11" fill="var(--tq-luz)"/>${R(s, 30, 1, 17, "gris")}<rect class="calle-foco" x="${s - 2}" y="27" width="5" height="3"/>${R(s - 1, 26, 3, 1, "gris")}${R(s - 4, 40, 9, 6, "papel")}<text x="${s + 0.5}" y="45" font-size="5" text-anchor="middle" fill="var(--tq-tinta)" font-family="var(--font-pixel)">${i + 1}</text></g>`;
     }
-    return { svg: `<svg class="calle-mundo" viewBox="0 0 ${W} 60" aria-hidden="true">${o}</svg>`, W };
+    return `<svg class="calle-mundo" viewBox="0 0 ${W} 60" aria-hidden="true">${o}</svg>`;
   }
 
   // ---------- la calle ----------
   // paradas: [{ nombre, hecho: () => bool, abrir: () => void }]
   function calle(ancla, paradas, rotulo) {
     const n = paradas.length;
-    const { svg, W } = mundo(n);
     const sec = document.createElement("section");
     sec.className = "calle";
     sec.setAttribute("aria-label", rotulo);
-    sec.innerHTML = `<div class="calle-vista"><div class="calle-cam" style="aspect-ratio:${W}/60">${svg}<span class="calle-marca" aria-hidden="true">!</span><span class="calle-paco" style="left:${(20 / W) * 100}%">${PACO}</span>${paradas.map((p, i) => `<button type="button" class="calle-parada" data-i="${i}" style="left:${((INICIO + i * PASO) / W) * 100}%"></button>`).join("")}</div></div><p class="calle-pie"><span class="calle-donde"></span><span class="calle-cuenta"></span></p>`;
+    sec.innerHTML = `<div class="calle-vista"><div class="calle-cam"></div></div><p class="calle-pie"><span class="calle-donde"></span><span class="calle-cuenta"></span></p>`;
     ancla.insertAdjacentElement("beforebegin", sec);
-    const vista = $(".calle-vista", sec), cam = $(".calle-cam", sec), paco = $(".calle-paco", sec), marca = $(".calle-marca", sec);
-    const x = (i) => ((INICIO + i * PASO) / W) * 100;
+    const vista = $(".calle-vista", sec), cam = $(".calle-cam", sec);
+    let paco = null, marca = null, W = 0, paso = PASO, visibleArmado = -1;
+    const x = (i) => ((INICIO + i * paso) / W) * 100;
     let actual = -1, encendidos = null, colocado = false;
+    // Dibuja la calle al ancho que se ve; se vuelve a dibujar si la tarjeta cambia de ancho.
+    function armar() {
+      const visible = vista.clientHeight ? Math.round((vista.clientWidth / vista.clientHeight) * 60) : 0;
+      if (Math.abs(visible - visibleArmado) < 4) return false;
+      visibleArmado = visible;
+      ({ paso, W } = medidas(n, visible));
+      cam.style.aspectRatio = `${W}/60`;
+      const izq = paco && paco.classList.contains("izq");
+      cam.innerHTML = `${mundo(n, paso, W)}<span class="calle-marca" aria-hidden="true">!</span><span class="calle-paco${izq ? " izq" : ""}" style="left:${actual < 0 ? (20 / W) * 100 : x(actual)}%">${PACO}</span>${paradas.map((p, i) => `<button type="button" class="calle-parada" data-i="${i}" style="left:${x(i)}%"></button>`).join("")}`;
+      paco = $(".calle-paco", sec); marca = $(".calle-marca", sec);
+      if (actual >= 0) marca.style.left = `${x(actual)}%`;
+      return true;
+    }
+    armar();
 
     function camara() {
       const ancho = vista.clientWidth, cw = cam.offsetWidth;
@@ -118,7 +139,19 @@
       const b = e.target.closest(".calle-parada");
       if (b) paradas[Number(b.dataset.i)].abrir();
     });
-    if (window.ResizeObserver) { const ro = new ResizeObserver(camara); ro.observe(vista); }
+    const alCambiar = () => {
+      if (armar()) {
+        // Dibujo nuevo: faroles y Paco en su lugar, sin destellos ni caminata.
+        if (encendidos) {
+          const pv = actual; encendidos = null; actual = -2; colocado = false;
+          pintar(pv < 0 ? -1 : pv);
+          if (pv < 0) actual = pv;
+        }
+      }
+      camara();
+    };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(alCambiar); ro.observe(vista); }
+    else window.addEventListener("resize", alCambiar);
     return pintar;
   }
 
@@ -130,11 +163,11 @@
     }
     return [];
   }
-  const tituloActual = () => (($(".lesson-intro h1") || $("#lessonTitle") || {}).textContent || "").trim();
+  const tituloActual = () => (($(".lesson-intro h1") || $("#lessonTitle") || $("main.lesson #title") || {}).textContent || "").trim();
   const firmados = new Set();
   function laboratorio() {
     const botones = botonesConcepto();
-    const ancla = $(".lesson-intro") || $("main section.intro") || $(".intro");
+    const ancla = $(".lesson-intro") || $("main section.intro") || $(".intro") || $("main.lesson > .scene-card");
     if (botones.length < 2 || !ancla) return;
     const nombres = botones.map((b) => b.textContent.trim());
     const paradas = nombres.map((nombre, i) => ({
