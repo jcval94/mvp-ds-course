@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "tesco-clubcard-1995",
+  "title": "Tesco, 1994-1999: lo que sabe la tarjeta (Clubcard y dunnhumby)",
+  "decision_question": "Tesco prueba en 1994 una tarjeta de cliente en unas pocas tiendas y una empresa de análisis revisa tres meses de compras. La tarjeta cuesta: regala vales a cambio de anotar cada compra. ¿Qué decisión cambia con lo que sabe la tarjeta? En la taquería: Don Juan puede imprimir volantes con promociones para los clientes de su tarjeta de puntos; ¿cuántos grupos de clientes necesita y qué volante le toca a cada uno?",
+  "naive_answer": "Diseñar una sola promoción para el cliente promedio, o partir a los clientes en tantos grupos como salgan de los datos sin preguntar si cada grupo recibe algo distinto. Con un asistente: aceptar sus grupos porque dice que son estables, sin revisar en qué unidades midió la cercanía.",
+  "ingenious_move": "Agrupar a los clientes que compran parecido moviendo centros (cada cliente al centro más cercano, cada centro al medio de su grupo, y repetir) y quedarse con los grupos que cambian la decisión: un volante distinto para cada uno. En el caso: a mano con 24 clientes en la página; en Colab, la misma receta con la tabla completa y cuatro columnas puestas en la misma escala, y la revisión de los grupos de un asistente que midió la cercanía en pesos.",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "customer-segmentation",
+    "k-means",
+    "feature-scaling",
+    "decision-relevance",
+    "loyalty-card-data",
+    "average-hides-groups",
+    "ai-output-verification"
+  ],
+  "level_hint": 8,
+  "verified_claims": [
+    {
+      "claim": "En noviembre de 1993 la revista Campaign informó que Tesco había puesto tarjetas electrónicas en tres tiendas; el libro de Humby, Hunt y Phillips (Scoring Points) cita esa nota y advierte que sus «fuentes» no eran las oficiales. Otros relatos hablan de nueve tiendas (Edwina Dunn, que añade «we didn't invent it, we made it work»: la idea era de Tesco) o de «un puñado» (Mark Hay en Computer Weekly; MoneyWeek): las fuentes no coinciden en cuántas tiendas tuvo la prueba.",
+      "sources": [
+        "https://www.oreilly.com/library/view/scoring-points-2nd/9780749453381/Text/ScoringPoints_chap-3.xhtml",
+        "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty",
+        "https://moneyweek.com/419435/profile-of-edwina-dunn-and-clive-humby",
+        "https://www.oreilly.com/library/view/scoring-points-2nd/9780749453381/"
+      ]
+    },
+    {
+      "claim": "En 1994 dunnhumby analizó los datos de venta de la prueba durante unos tres meses y concluyó que la gente volvía más seguido y compraba más cuando recibía promociones de descuento (Computer Weekly, 22 de enero de 2025, con entrevistas a Edwina Dunn y Mark Hay).",
+      "sources": [
+        "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty"
+      ]
+    },
+    {
+      "claim": "Computer Weekly (22 de enero de 2025) cuenta que el presidente de Tesco, Lord MacLaurin, «famously declared» al ver el análisis: «What scares me is that you know more about my customers after three months than I know after 30 years» (lo que me asusta es que ustedes saben más de mis clientes después de tres meses que yo después de 30 años); Wikipedia da una versión casi igual y la atribuye a The Independent (2003). En una entrevista de 2004 (CustomerThink), Clive Humby cuenta ese momento sin nombrar a quien habló y con otras palabras. Es una frase repetida por la prensa, no una grabación ni un acta.",
+      "sources": [
+        "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty",
+        "https://en.wikipedia.org/wiki/Tesco_Clubcard",
+        "https://customerthink.com/clive_humby_tesco_shines_at_loyalty/"
+      ]
+    },
+    {
+      "claim": "La Clubcard llegó a todas las tiendas de Tesco en 1995: Edwina Dunn da el 13 de febrero de 1995 y dice que se imprimieron 16 millones de tarjetas; Supermarket News (5 de mayo de 1997) dice que Tesco lanzó en 1995 el primer programa de tarjeta de lealtad del Reino Unido; una nota de Marketing Week sobre los resultados anuales de Tesco de 1995 habla del lanzamiento «hace dos meses».",
+      "sources": [
+        "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty",
+        "https://supermarketnews.com/grocery-operations/u-k-retailers-loyal-customer-card-wars-prove-costly",
+        "https://www.marketingweek.com/tescos-sales-overtake-sainsburys-for-first-time/"
+      ]
+    },
+    {
+      "claim": "En sus resultados anuales de 1995 (la nota de Marketing Week no trae fecha; menciona el lanzamiento de la Clubcard «hace dos meses» y la compra de William Low «en septiembre pasado»), Tesco pasó por primera vez a Sainsbury's en ventas de supermercado (ventas del grupo de 10,900 millones de libras), algo que dos años antes parecía inconcebible según Marketing Week; otra medición (IGD) todavía ponía a Sainsbury's apenas arriba (11.8 % contra 11.4 % de las ventas de supermercado). La misma nota atribuye parte del avance a la compra de William Low.",
+      "sources": [
+        "https://www.marketingweek.com/tescos-sales-overtake-sainsburys-for-first-time/"
+      ]
+    },
+    {
+      "claim": "En mayo de 1997 Tesco decía tener 9.5 millones de miembros de la Clubcard, y, según su director de finanzas, la tarjeta le costó «about 0.2% in profit margin» (cerca de 0.2 % de margen de utilidad) en el año que cerró el 31 de marzo (Supermarket News, 5 de mayo de 1997).",
+      "sources": [
+        "https://supermarketnews.com/grocery-operations/u-k-retailers-loyal-customer-card-wars-prove-costly"
+      ]
+    },
+    {
+      "claim": "Informe anual de Tesco de 1999: la Clubcard tiene 10 millones de miembros; en el año los clientes recibieron más de 260 millones de libras en vales y cupones; el envío de finales de febrero de 1999 tuvo 80,000 variaciones de carta, oferta y revista, con 50 millones de libras en vales de recompensa y 25 millones en cupones de producto; «la base de datos de Clubcard nos ayuda a dar a los clientes una oferta todavía mejor y más enfocada». El gráfico «Clubcard rewards» (p. 4) da los vales acumulados: 12 millones de libras (mayo de 1995), 81 (mayo de 1996), 185 (mayo de 1997), 363 (mayo de 1998) y 496 (febrero de 1999), «casi 500 millones» desde que se introdujo la tarjeta en mayo de 1995.",
+      "sources": [
+        "https://www.tescoplc.com/media/1440/annual_review_1999.pdf"
+      ]
+    },
+    {
+      "claim": "Grant Harrison, exdirector de la Clubcard en Tesco, escribió en 2025 que dunnhumby no diseñó la tarjeta (la diseñó un equipo pequeño de Tesco, con proveedores para las tarjetas, los envíos y los lectores) y que su aporte fue el análisis de datos, ayudando con la segmentación de clientes en los primeros seis meses (Decision Marketing, 11 de febrero de 2025).",
+      "sources": [
+        "https://www.decisionmarketing.co.uk/?p=121991"
+      ]
+    },
+    {
+      "claim": "dunnhumby se fundó en Londres en 1989 y su relación con Tesco empezó en 1995 con el lanzamiento de la Clubcard; en 2014 era subsidiaria de Tesco. Tesco compró el 53 % en 2001 y subió al 84 % en 2006 (Computer Weekly).",
+      "sources": [
+        "https://www.dunnhumby.com/sites/default/files/filepicker/1/dunnhumby_-_Corporate_Backgrounder__Oct_2014_.pdf",
+        "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Cuántas tiendas tuvo la prueba: tres (Campaign, 1993, citado en Scoring Points), nueve (Edwina Dunn, 2025) o «un puñado». El caso dice «unas pocas tiendas».",
+    "La fecha del lanzamiento nacional: Dunn da el 13 de febrero de 1995 y Marketing Week (1995) habla de dos meses antes de los resultados anuales; el gráfico del informe anual de Tesco de 1999 dice «introducida en mayo de 1995» (probablemente la fecha del primer corte de vales). El caso dice solo «1995».",
+    "La frase de Lord MacLaurin se conoce por la prensa (Computer Weekly 2025; The Independent 2003, según Wikipedia); Clive Humby la cuenta en 2004 sin nombrar a quien habló y con otras palabras. No se encontró un acta ni una grabación. El caso la presenta en la revelación como una frase repetida por la prensa.",
+    "Cuánto de la subida de Tesco se debe a la tarjeta: la nota de Marketing Week de 1995 también menciona la compra de William Low, precios y servicio. El caso no atribuye el resultado a la tarjeta sola.",
+    "Cuánto aportó dunnhumby a la tarjeta: Edwina Dunn dice «we didn't invent it, we made it work» (la idea era de Tesco); Grant Harrison (2025) dice que su papel se exagera y que su aporte fue el análisis. El caso dice que dunnhumby analizó los datos, en lo que ambos relatos coinciden.",
+    "El libro Scoring Points (Humby, Hunt y Phillips, 2.ª ed., Kogan Page, agosto de 2008, según O'Reilly) solo se pudo leer en la vista previa del capítulo 3; ninguna cifra del caso sale solo de él.",
+    "Los datos de compra de la Clubcard y los grupos que armó dunnhumby no son públicos: los 24 clientes de la página y la tabla del cuaderno son simulados."
+  ],
+  "myths_to_avoid": [
+    "«La tarjeta hizo a Tesco el número uno.» El primer año coincide con el lanzamiento, pero la misma nota de 1995 menciona la compra de William Low y otra medición todavía ponía a Sainsbury's arriba: no hay forma de aislar el efecto de la tarjeta con estos datos.",
+    "«dunnhumby inventó la Clubcard.» Circula así, pero Edwina Dunn dice que la idea era de Tesco y ellos la hicieron funcionar, y un exdirector de la tarjeta en Tesco dice que su papel se exagera. Ambos coinciden en que dunnhumby analizó los datos.",
+    "«Más grupos es mejor segmentación.» Un grupo que recibe la misma acción que otro no cambia ninguna decisión: el número de grupos lo pone la decisión, no solo los datos.",
+    "«Si el algoritmo dice que los grupos son estables, están bien.» Estable no es correcto: si la cercanía se mide en pesos, el gasto tapa a las visitas y los grupos salen estables y equivocados."
+  ],
+  "sources": [
+    "https://www.tescoplc.com/media/1440/annual_review_1999.pdf",
+    "https://www.computerweekly.com/feature/Clubcard-at-30-the-evolution-of-retail-loyalty",
+    "https://www.marketingweek.com/tescos-sales-overtake-sainsburys-for-first-time/",
+    "https://supermarketnews.com/grocery-operations/u-k-retailers-loyal-customer-card-wars-prove-costly",
+    "https://www.decisionmarketing.co.uk/?p=121991",
+    "https://moneyweek.com/419435/profile-of-edwina-dunn-and-clive-humby",
+    "https://www.oreilly.com/library/view/scoring-points-2nd/9780749453381/Text/ScoringPoints_chap-3.xhtml",
+    "https://www.dunnhumby.com/sites/default/files/filepicker/1/dunnhumby_-_Corporate_Backgrounder__Oct_2014_.pdf",
+    "https://en.wikipedia.org/wiki/Tesco_Clubcard",
+    "https://www.oreilly.com/library/view/scoring-points-2nd/9780749453381/",
+    "https://customerthink.com/clive_humby_tesco_shines_at_loyalty/"
+  ],
+  "dataset": {
+    "kind": "synthetic",
+    "path": "casos/data/tesco-clubcard-1995/clientes_tarjeta.csv",
+    "provenance": "24 clientes inventados de la tarjeta de puntos de Tacos Don Juan (visitas en un mes y gasto por visita), hechos a mano el 26 dic 2026 para agrupar en la página; los datos de la Clubcard son privados. Las cifras reales de Tesco están en casos/data/tesco-clubcard-1995/cifras.csv con su fuente. La tabla completa del cuaderno también es simulada (backend).",
+    "license": "Datos simulados para practicar (sin licencia de terceros)",
+    "sha256": "50c9f4f5324a5c5e1f8b79140017a38720d081a7de8e6d5a39774527120b06e9"
+  },
+  "story_bridge": "Don Juan probó una tarjeta de puntos con sus clientes y puede imprimir tres volantes (la décima visita gratis, agua de litro en cuentas grandes y un 2x1 para volver). Agrupa a sus clientes por cómo compran y decide qué volante le toca a cada grupo, y a cuál no le manda nada.",
+  "analogy_limits": "Las cifras de Tesco son reales; los clientes de la taquería y sus volantes son inventados para practicar. Tesco agrupó a millones de clientes con muchas más columnas que las de Don Juan, y sus grupos reales no son públicos: el caso no dice cuáles fueron ni cuántos."
+}

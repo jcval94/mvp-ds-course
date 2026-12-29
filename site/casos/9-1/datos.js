@@ -1,0 +1,5 @@
+/* Copia de casos/data/tesco-clubcard-1995/clientes_tarjeta.csv (DATOS SIMULADOS: 24 clientes inventados de la tarjeta de
+   puntos de Tacos Don Juan, porque los datos de compra de la Clubcard son privados) y de las cifras reales de Tesco que
+   usa la página (cifras.csv). Las cuentas las hace el alumno. La tabla completa del cuaderno (1,240 clientes) es simulada
+   y vive en el backend. */
+window.DatosTarjeta = {"aviso": "SIMULADO: clientes inventados de la tarjeta de puntos de Tacos Don Juan", "clientes": [["C01", 20, 65], ["C02", 2, 150], ["C03", 17, 70], ["C04", 16, 85], ["C05", 1, 90], ["C06", 17, 100], ["C07", 20, 95], ["C08", 21, 75], ["C09", 3, 125], ["C10", 3, 470], ["C11", 5, 460], ["C12", 1, 130], ["C13", 6, 400], ["C14", 3, 80], ["C15", 18, 55], ["C16", 2, 440], ["C17", 15, 60], ["C18", 19, 80], ["C19", 3, 380], ["C20", 4, 330], ["C21", 21, 50], ["C22", 2, 110], ["C23", 4, 420], ["C24", 5, 360]], "taqueria": {"clientes": 1240, "columnas": 4}, "tesco": {"meses_prueba": 3, "vales_1995": 12, "vales_1999": 496}};

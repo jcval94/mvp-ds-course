@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "compas-broward-2016",
+  "title": "COMPAS y el riesgo de reincidencia (condado de Broward, Florida; ProPublica y Northpointe, 2016)",
+  "decision_question": "Un condado usa un puntaje de riesgo del 1 al 10 para ayudar a decidir quién espera su juicio en libertad. ¿Es justo con las personas negras y con las blancas? ¿Qué tendría que salir igual en los dos grupos, qué error se puede dejar desparejo y quién lo paga? ¿Alcanza una regla de dos datos?",
+  "naive_answer": "Creer que hay una sola forma de medir si el puntaje es justo: o bien mirar que un puntaje alto avise lo mismo en los dos grupos (y concluir que es justo), o bien mirar a quién señala por error (y concluir que es injusto); o creer que quitar la raza del cuestionario, o cambiar el programa por una regla más sencilla, resuelve el problema.",
+  "ingenious_move": "Leer la misma tabla de cuatro casillas por filas y por columnas, ver que las dos lecturas son ciertas a la vez, y descubrir que lo que impide emparejarlas es que la proporción de personas que vuelve a ser detenida difiere entre los grupos (el teorema de imposibilidad de Kleinberg, Mullainathan y Raghavan, 2016, y de Chouldechova, 2017). Con eso la pregunta pasa de «¿es justo?» a «¿qué error dejo desparejo y quién lo paga?».",
+  "status": "candidate",
+  "access": "public",
+  "concepts": [
+    "fairness-metrics",
+    "predictive-parity",
+    "error-rate-balance",
+    "base-rate",
+    "impossibility-theorem",
+    "simple-baseline"
+  ],
+  "level_hint": 11,
+  "verified_claims": [
+    {
+      "claim": "ProPublica publicó «Machine Bias» (Julia Angwin, Jeff Larson, Surya Mattu y Lauren Kirchner) el 23 de mayo de 2016. Obtuvo los puntajes de riesgo de más de 7,000 personas detenidas en el condado de Broward, Florida, en 2013 y 2014. La oficina del sheriff usaba los puntajes para ayudar a identificar qué personas acusadas tenían un riesgo lo bastante bajo para salir bajo fianza antes del juicio. El producto de Northpointe es un conjunto de puntajes que salen de 137 preguntas, y la raza no es una de ellas. El artículo concluye que la fórmula señalaba por error como futuros delincuentes a las personas negras casi al doble de la tasa de las blancas, y que a las blancas las marcaba por error como de riesgo bajo más seguido. Northpointe respondió que no estaba de acuerdo con los resultados.",
+      "sources": [
+        "https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing/"
+      ]
+    },
+    {
+      "claim": "La metodología de ProPublica define reincidencia como una detención nueva en dos años; COMPAS etiqueta los puntajes 1 a 4 como bajo, 5 a 7 como medio y 8 a 10 como alto, y el análisis trató todo lo que no es bajo como riesgo mayor. Tablas de cuatro casillas con dos años de seguimiento (7,214 personas): todas, bajo 2,681 no volvieron y 1,216 volvieron, alto 1,282 y 2,035; personas negras, bajo 990 y 532, alto 805 y 1,369; personas blancas, bajo 1,139 y 461, alto 349 y 505. La raza viene de los registros de la oficina del sheriff. La metodología publica además, por grupo, las tasas de falsos positivos y negativos y el valor predictivo positivo que salen de esas tablas.",
+      "sources": [
+        "https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+      ]
+    },
+    {
+      "claim": "El repositorio github.com/propublica/compas-analysis contiene compas-scores-two-years.csv (7,214 filas, con columnas de nombre, fecha de nacimiento, raza, decile_score, priors_count y two_year_recid) y no declara licencia: no hay archivo LICENSE y la página no muestra ninguna. Al agregar el archivo por raza, decile_score de 5 o más y two_year_recid, salen exactamente las tablas de la metodología. Los conteos por puntaje (1 a 10) de casos/data/compas-broward-2016/ salen de ese archivo.",
+      "sources": [
+        "https://github.com/propublica/compas-analysis",
+        "https://raw.githubusercontent.com/propublica/compas-analysis/master/compas-scores-two-years.csv"
+      ]
+    },
+    {
+      "claim": "Los términos de los datos gratuitos de ProPublica piden no republicar los datos crudos completos, no cambiarlos salvo para actualizarlos o corregirlos, no cobrar por verlos y citar a ProPublica al publicar con ellos. La hoja de datos del archivo de COMPAS dice que no se especifica licencia, que las personas están nombradas en el archivo y que los registros se unieron por nombre y apellido.",
+      "sources": [
+        "https://projects.propublica.org/datastore/terms/",
+        "https://criminaljustice-datasheets.github.io/assets/Datasheets_Html/COMPAS_datasheet.tex.html"
+      ]
+    },
+    {
+      "claim": "Dieterich, Mendoza y Brennan (Northpointe, 8 de julio de 2016), «COMPAS Risk Scales: Demonstrating Accuracy Equity and Predictive Parity»: rechazan que el puntaje esté sesgado contra las personas negras; dicen que es igual de preciso para los dos grupos (AUC de la escala general en la muestra principal: 0.693 en personas blancas y 0.692 en negras) y que entre las personas con puntaje que no es bajo vuelve una proporción parecida en los dos grupos (el informe da el valor predictivo positivo de cada grupo); acusan a ProPublica de usar errores que ignoran las proporciones de base y de juntar los niveles medio y alto.",
+      "sources": [
+        "https://go.volarisgroup.com/rs/430-MBX-989/images/ProPublica_Commentary_Final_070616.pdf"
+      ]
+    },
+    {
+      "claim": "Kleinberg, Mullainathan y Raghavan, «Inherent Trade-Offs in the Fair Determination of Risk Scores» (arXiv, enviado el 19 de septiembre de 2016; ITCS 2017): formalizan tres condiciones de equidad y muestran que, salvo en casos especiales muy restringidos, ningún método puede cumplirlas a la vez.",
+      "sources": [
+        "https://arxiv.org/abs/1609.05807"
+      ]
+    },
+    {
+      "claim": "Chouldechova, «Fair prediction with disparate impact: A study of bias in recidivism prediction instruments» (Big Data 5(2): 153-163; versión de arXiv 1703.00056 de febrero de 2017): FPR = p/(1−p) · (1−PPV)/PPV · (1−FNR); cuando la prevalencia difiere entre grupos, un puntaje con paridad predictiva no puede tener iguales las tasas de falsos positivos y de falsos negativos. Con los datos de COMPAS, la prevalencia es 51 % en personas negras y 39 % en blancas.",
+      "sources": [
+        "https://ar5iv.labs.arxiv.org/html/1610.07524",
+        "https://arxiv.org/abs/1703.00056",
+        "https://www.microsoft.com/en-us/research/?p=923826"
+      ]
+    },
+    {
+      "claim": "ProPublica (Julia Angwin y Jeff Larson, 30 de diciembre de 2016), «Bias in Criminal Risk Scores Is Mathematically Inevitable, Researchers Say»: varios grupos de investigación concluyen que un puntaje no puede cumplir las dos definiciones de equidad cuando los grupos tienen tasas distintas; la fórmula ajustada de Chouldechova para igualar los errores dejó igual el acierto en las personas blancas y lo subió de 63 % a 69 % en las negras; las autoridades de Broward dijeron que no habían cambiado cómo usan los puntajes.",
+      "sources": [
+        "https://www.propublica.org/article/bias-in-criminal-risk-scores-is-mathematically-inevitable-researchers-say"
+      ]
+    },
+    {
+      "claim": "Dressel y Farid, «The accuracy, fairness, and limits of predicting recidivism», Science Advances 4(1): eaao5580, 17 de enero de 2018 (CC BY-NC 4.0): 400 participantes de Amazon Mechanical Turk vieron 7 datos de 50 personas acusadas cada uno (1,000 en total, de las 7,214 de Broward); su voto mayoritario acertó 67.0 %, contra 65.2 % de COMPAS con las mismas 1,000; con la base completa, COMPAS acierta 65.4 %, una regresión logística con 7 datos 66.6 % y una con 2 datos (edad y número total de condenas previas) 66.8 %. Tasa de falsos positivos de la regresión de 2 datos: 45.6 % en personas negras y 25.3 % en blancas; sin la raza a la vista, los participantes también tuvieron 37.1 % contra 27.2 %. La medida es la detención nueva en dos años, que no es lo mismo que volver a delinquir.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5777393"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "El repositorio de ProPublica no declara licencia y el archivo trae nombres de personas acusadas: por eso el caso no reparte el archivo ni usa un cuaderno, y solo publica conteos agregados con cita. Si el autor quiere el tramo mixto original, hace falta permiso de ProPublica.",
+    "Los conteos por puntaje (1 a 10) y la regla de dos datos del asistente son cuentas propias con el archivo de ProPublica, no cifras publicadas; con el corte en 5 coinciden exactamente con las tablas de la metodología. La regla «menor de 25 o 4 o más antecedentes» se eligió probando unos pocos cortes con el mismo archivo.",
+    "El informe de Northpointe se leyó en una copia alojada en go.volarisgroup.com (grupo empresarial de la empresa), no en un sitio de Northpointe o Equivant.",
+    "El año 2017 de Chouldechova en Big Data sale de la versión de arXiv (febrero de 2017) y del encargo; la página de la revista no se abrió.",
+    "No se sabe cuánto pesó el puntaje en cada decisión de fianza ni cuántas personas quedaron detenidas por él; el caso no lo afirma. Volver a ser detenida depende también de dónde y a quién detiene la policía.",
+    "La entrada del blog de investigadores de Stanford en The Washington Post (octubre de 2016) se cita solo como la resume ProPublica; no se leyó.",
+    "La comisión del condado que pide la decisión es una situación de práctica."
+  ],
+  "myths_to_avoid": [
+    "«ProPublica se equivocó» o «Northpointe mintió»: con el mismo archivo, las dos lecturas son ciertas; miden cosas distintas.",
+    "«El programa usa la raza»: la raza no está entre las 137 preguntas; aun así, los errores caen distinto entre grupos.",
+    "«Quitar la raza o usar una regla simple lo arregla»: una regla de dos datos reparte el error igual de desparejo (Dressel y Farid, 2018).",
+    "«Volver a ser detenido es volver a delinquir»: es una detención nueva, que también depende de la vigilancia policial.",
+    "«Las matemáticas deciden cuál definición es la justa»: el teorema dice que no se pueden tener las dos; escoger cuál es una decisión sobre quién paga el error.",
+    "«Un programa complejo predice mejor que las personas»: 400 personas reclutadas en internet, juntando votos, acertaron lo mismo que el programa."
+  ],
+  "sources": [
+    "https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing/",
+    "https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm",
+    "https://github.com/propublica/compas-analysis",
+    "https://raw.githubusercontent.com/propublica/compas-analysis/master/compas-scores-two-years.csv",
+    "https://projects.propublica.org/datastore/terms/",
+    "https://criminaljustice-datasheets.github.io/assets/Datasheets_Html/COMPAS_datasheet.tex.html",
+    "https://go.volarisgroup.com/rs/430-MBX-989/images/ProPublica_Commentary_Final_070616.pdf",
+    "https://arxiv.org/abs/1609.05807",
+    "https://ar5iv.labs.arxiv.org/html/1610.07524",
+    "https://arxiv.org/abs/1703.00056",
+    "https://www.microsoft.com/en-us/research/?p=923826",
+    "https://www.propublica.org/article/bias-in-criminal-risk-scores-is-mathematically-inevitable-researchers-say",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5777393"
+  ],
+  "dataset": {
+    "kind": "real",
+    "path": "casos/data/compas-broward-2016/conteos_por_puntaje.csv",
+    "provenance": "Conteos agregados por raza (negras y blancas), puntaje del 1 al 10 y detención nueva en dos años, sacados de compas-scores-two-years.csv del repositorio de ProPublica (7,214 personas, Broward 2013-2014), con regla_dos_datos.csv (corte en 5 y la regla del asistente). Sin filas individuales. Detalle y comprobación en casos/data/compas-broward-2016/README.md.",
+    "license": "El repositorio de ProPublica no declara licencia; términos de datos de ProPublica (citar, no republicar los datos crudos completos). Aquí solo hay conteos agregados con cita.",
+    "sha256": "24335729f9175132b401578a15d31fe0bfc37659a3788054dca8450357a7048c"
+  },
+  "story_bridge": "La comisión del condado (situación de práctica) pide saber si el puntaje es justo: el alumno lee la tabla de dos años por filas y por columnas, intenta emparejar las dos lecturas moviendo el corte de cada grupo, descubre que la proporción de base lo impide, revisa el informe de un asistente que compara con una regla de dos datos y firma qué error deja desparejo y quién lo paga. En la taquería: Don Juan fía y marca con una estrella a quien cree que pagará tarde; si un turno paga tarde más seguido, la estrella no puede avisar igual y equivocarse parejo a la vez.",
+  "analogy_limits": "Las personas, los puntajes y lo que pasó después son reales y públicos (solo conteos). La comisión del condado y su pregunta son de práctica. El informe del asistente es una reconstrucción con un error plantado, avisado. La regla de dos datos es una cuenta propia, cercana a la de Dressel y Farid pero no igual."
+}

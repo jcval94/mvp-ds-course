@@ -51,6 +51,24 @@ HERRAMIENTA = {"1-1": ("faltantes", ["sesgo de supervivencia", "sesgo de sobrevi
                "7-10": ("valor", ["valor esperado", "punto de equilibrio", "umbral de decision", "analisis de sensibilidad"]),
                "8-8": ("grupos", ["falsos positivos", "falso positivo", "tasa de falsos positivos", "matriz de confusion",
                                   "equidad de los errores"]),
+               "9-2": ("contraste", ["deteccion de anomalias", "punto de referencia", "benchmark", "correlacion"]),
+               "8-10": ("fechas", ["retraso de notificacion", "fecha de inicio de sintomas", "fecha de reporte", "nowcasting",
+                                   "pronosticar el presente"]),
+               "9-6": ("prueba", ["frontera tecnologica irregular", "frontera irregular", "dentro de la frontera",
+                                  "fuera de la frontera", "caso dorado", "casos dorados"]),
+               "12-7": ("registro", ["fuente primaria", "verificacion independiente"]),
+               "9-7": ("esperado", ["razon observado entre esperado", "observado entre esperado", "ajustar por una covariable",
+                                    "covariable"]),
+               "15-4": ("permisos", ["minimo privilegio", "menor privilegio", "privilegio minimo", "separacion de entornos",
+                                     "punto de aprobacion"]),
+               "14-1": ("balanza", ["proporcion de base", "tasa base", "paridad predictiva", "calibracion",
+                                    "equilibrio de los errores", "equilibrio de errores", "teorema de imposibilidad",
+                                    "imposibilidad"]),
+               "10-6": ("cruce", ["reidentificacion", "ataque de enlace", "cuasi-identificador", "cuasi-identificadores",
+                                  "k-anonimato", "generalizacion"]),
+               "10-7": ("pasos", ["lista de verificacion", "listas de verificacion", "checklist", "punto de pausa",
+                                  "puntos de pausa", "pasos criticos"]),
+               "10-8": ("cadena", ["punto unico de falla", "revision independiente", "redundancia"]),
                "13-11": ("kilos", ["factor de conversion", "factores de conversion", "validar rangos", "validar el rango",
                                    "validacion de rangos", "analisis dimensional", "unidades de medida"])}
 # Ids de secciones y de retos, en orden, tal como están registrados en la base del curso.
@@ -125,6 +143,37 @@ RECORRIDO = {"1-1": (["preparacion", "apuesta", "registro", "asistente", "faltan
                        "reto_diferencia_completa", "reto_que_cambia", "reto_taqueria_domingo"]),
              "8-8": (["preparacion", "apuesta", "muestra", "grupos", "asistente", "firma", "revelacion", "cierre"],
                      ["reto_bien_clasificadas", "reto_senaladas_b", "reto_veces_mas", "reto_mover_umbral", "reto_error_auditoria"]),
+             "9-1": (["preparacion", "apuesta", "libreta", "centros"], ["reto_promedio_visitas", "reto_grupo_diario", "reto_cuarto_centro"]),
+             "9-2": (["preparacion", "apuesta", "serie", "contraste", "asistente", "firma", "revelacion", "cierre"],
+                     ["reto_meses_fondo", "reto_meses_mercado", "reto_gano_en_caidas", "reto_que_esperar", "reto_error_reporte"]),
+             "8-10": (["preparacion", "apuesta", "partes", "fechas", "asistente", "reabrir", "firma", "revelacion",
+                       "laboratorio", "cierre"],
+                      ["reto_sospechosos_por_confirmado", "reto_tres_dias", "reto_regla_cien", "reto_cola_baja",
+                       "reto_error_informe", "reto_dato_reabrir", "reto_taqueria_pedidos"]),
+             "10-3": (["preparacion", "apuesta", "curva", "regla"], ["reto_semanas_antes", "reto_que_dice_prueba", "reto_error_pico"]),
+             "9-6": (["preparacion", "apuesta", "calzado", "marcas", "prueba", "semana", "firma", "revelacion", "cierre"],
+                     ["reto_calidad_calzado", "reto_puntos_menos", "reto_se_ve_mejor", "reto_sucursal", "reto_que_la_saca",
+                      "reto_error_calificacion", "reto_taqueria_sabados"]),
+             "12-7": (["preparacion", "apuesta", "escrito", "registro", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_federales", "reto_que_afirmas", "reto_tal_cual", "reto_zicherman", "reto_error_informe"]),
+             "9-7": (["preparacion", "apuesta", "reloj", "esperado", "asistente", "creyeron", "firma", "revelacion",
+                      "laboratorio", "cierre"],
+                     ["reto_mas_tiempo", "reto_que_mide_crudo", "reto_razon_con_ia", "reto_contra_estimacion", "reto_error_informe",
+                      "reto_que_mide_creencia", "reto_taqueria_reloj"]),
+             "15-4": (["preparacion", "apuesta", "bitacora", "permisos", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_que_separaba", "reto_reales_una_base", "reto_reales_separada", "reto_donde_firma", "reto_error_tabla"]),
+             "14-1": (["preparacion", "apuesta", "marca", "errores", "balanza", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_vuelven_blancas", "reto_senaladas_negras", "reto_emparejar", "reto_por_que_no_ambas",
+                       "reto_error_regla", "reto_regla_blancas"]),
+             "10-6": (["preparacion", "apuesta", "lista", "cruce", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_solo_fecha", "reto_ocho_registros", "reto_cajas_por_votante", "reto_version_archivo",
+                       "reto_error_memo"]),
+             "10-7": (["preparacion", "apuesta", "informe", "pasos", "asistente", "prueba", "firma", "revelacion",
+                       "laboratorio", "cierre"],
+                      ["reto_mas_practica", "reto_todas_las_formas", "reto_por_que_tres", "reto_error_controles",
+                       "reto_simple_o_rediseno", "reto_taqueria_pausa"]),
+             "10-8": (["preparacion", "apuesta", "sistema", "cadena", "asistente", "firma", "revelacion", "cierre"],
+                      ["reto_sensores_bastan", "reto_personas_por_ingeniero", "reto_donde_reviso_faa", "reto_error_resumen"]),
              "13-11": (["preparacion", "apuesta", "cuentas", "asistente", "kilos", "firma", "revelacion", "cierre"],
                        ["reto_litros_total", "reto_error_factor", "reto_kilos_reales"])}
 # Casos mixtos (docs/PAGINA_O_COLAB.md, regla 3): la página termina en la fricción y una sola estafeta a un cuaderno corto;
@@ -135,7 +184,10 @@ MIXTOS = {"5-6": ["pruebas de significancia repetidas", "significancia repetida"
           "13-8": ["mapreduce", "map reduce", "map/reduce", "funcion map", "funcion reduce", "combinador", "combiner"],
           "8-1": ["linea base", "fuera de muestra"],
           "8-4": ["conjunto de prueba", "entrenamiento y prueba", "fuera de muestra", "validacion temporal",
-                  "validacion fuera de muestra"]}
+                  "validacion fuera de muestra"],
+          "9-1": ["k-means", "k medias", "kmeans", "k-medias", "clustering", "centroide", "segmentacion", "algoritmo de lloyd"],
+          "10-3": ["prueba hacia atras", "backtesting", "backtest", "linea base ingenua", "linea base", "pronostico ingenuo",
+                   "deriva"]}
 # El único lugar de un caso mixto donde puede ir el enlace de Colab: la constante de su estafeta.
 CUADERNO_MIXTO = re.compile(r"var CUADERNO_URL = '(?:https://colab\.research\.google\.com/drive/[\w-]+)?';")
 
@@ -782,3 +834,201 @@ def test_algoritmo_salud_usa_los_agregados_sinteticos() -> None:
     for prohibido in ("536",):
         assert prohibido not in caso, prohibido
     assert "Aviso de contenido" in caso and "sintétic" in caso
+
+
+def test_sweeney_usa_las_cifras_y_la_lista() -> None:
+    import csv
+    d = _datos_js("10-6")
+    base = ROOT / "casos/data/sweeney-gobernador-1997"
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        assert d["cifras"] == {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    with (base / "padron_ilustrativo.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    assert d["padron"] == [[int(r["votante"]), r["codigo_postal"], int(r["mes"]), int(r["dia"]), r["sexo"]] for r in filas]
+    assert {r["anio"] for r in filas} == {str(d["anio"])} and len(filas) == 750
+    with (base / "registros_ilustrativos.csv").open(encoding="utf-8", newline="") as f:
+        regs = [[r["registro"], r["codigo_postal"], int(r["mes"]), int(r["dia"]), r["sexo"]] for r in csv.DictReader(f)]
+    assert d["registros"] == regs and len(regs) == 8
+    # El registro R-0417 reproduce los conteos publicados para el caso real: 6, 3 y 1.
+    r = next(x for x in regs if x[0] == "R-0417")
+    fecha = [p for p in d["padron"] if (p[2], p[3]) == (r[2], r[3])]
+    assert [len(fecha), sum(p[4] == r[4] for p in fecha), sum(p[4] == r[4] and p[1] == r[1] for p in fecha)] == \
+        [int(d["cifras"][k]) for k in ("gobernador_misma_fecha", "gobernador_mismo_sexo", "gobernador_mismo_cp")]
+    caso = (ROOT / "site/casos/10-6/caso-escenas.js").read_text(encoding="utf-8")
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/10-6/escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("6.66", "6.7", "365000", "365,000"):
+        assert prohibido not in caso, prohibido
+
+
+def test_replit_usa_las_citas_publicadas() -> None:
+    import csv
+    import hashlib
+    texto = (ROOT / "site/casos/15-4/datos.js").read_text(encoding="utf-8")
+    d = json.loads(texto[texto.index("=") + 1: texto.rindex(";")])
+    base = ROOT / "casos/data/replit-agente-2025"
+    with (base / "cronologia.csv").open(encoding="utf-8", newline="") as f:
+        cron = [dict(r, orden=int(r["orden"])) for r in csv.DictReader(f)]
+    assert d["cronologia"] == cron
+    with (base / "acciones_ilustrativas.csv").open(encoding="utf-8", newline="") as f:
+        acc = [dict(r, id=int(r["id"])) for r in csv.DictReader(f)]
+    assert d["acciones"] == acc and len(acc) == 8
+    ficha = json.loads((ROOT / "casos/staging/replit-agente-2025.json").read_text(encoding="utf-8"))
+    assert ficha["dataset"]["sha256"] == hashlib.sha256((base / "cronologia.csv").read_bytes()).hexdigest()
+    assert all(r["original"] and r["traduccion"] and r["fuente"] in {"register-0721", "register-0722", "pcgamer-0721", "saastr-0802"}
+               for r in cron)
+    partes = [r["parte"] for r in cron]
+    assert partes == sorted(partes, key=["bitacora", "revelacion"].index)
+    intro = re.sub(r"/\*.*?\*/", "", (ROOT / "site/casos/15-4/escenas.js").read_text(encoding="utf-8"), flags=re.S).lower()
+    assert "restaur" not in intro and "separ" not in intro and "rollback" not in intro
+
+
+def test_avianca_usa_los_datos_reales() -> None:
+    import csv
+    d = _datos_js("12-7")
+    base = ROOT / "casos/data/avianca-precedentes-2023"
+    with (base / "citas_escrito.csv").open(encoding="utf-8", newline="") as f:
+        esc = [{"n": int(r["n"]), "nombre": r["nombre"], "ref": r["referencia"], "tribunal": r["tribunal_citado"], "anio": int(r["anio_citado"]),
+                "porNombre": r["registro_por_nombre"] or None, "enRef": r["registro_en_la_referencia"] or None} for r in csv.DictReader(f)]
+    with (base / "citas_copia.csv").open(encoding="utf-8", newline="") as f:
+        cop = [{"n": int(r["n"]), "nombre": r["nombre"], "ref": r["referencia"], "tribunal": r["tribunal_citado"], "anio": int(r["anio_citado"]),
+                "enRef": r["registro_en_la_referencia"]} for r in csv.DictReader(f)]
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    assert d["escrito"] == esc and len(esc) == 9 and d["copia"] == cop and len(cop) == 11
+    assert {k: str(v) for k, v in d["cifras"].items()} == cifras
+
+
+def test_compas_usa_los_conteos_reales() -> None:
+    import csv
+    d = _datos_js("14-1")
+    base = ROOT / "casos/data/compas-broward-2016"
+    with (base / "conteos_por_puntaje.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    for g in ("negras", "blancas"):
+        assert d["deciles"][g] == [[int(r["no_volvio"]), int(r["volvio"])] for r in filas if r["grupo"] == g]
+    with (base / "regla_dos_datos.csv").open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            assert d["tablas"][r["metodo"]][r["grupo"]][r["senalada"]] == [int(r["no_volvio"]), int(r["volvio"])], r
+    t = d["tablas"]["puntaje_5_o_mas"]
+    assert (t["negras"]["no"], t["negras"]["si"]) == ([990, 532], [805, 1369])
+    assert (t["blancas"]["no"], t["blancas"]["si"]) == ([1139, 461], [349, 505])
+    for g in ("negras", "blancas"):
+        assert [sum(x[0] for x in d["deciles"][g][4:]), sum(x[1] for x in d["deciles"][g][4:])] == t[g]["si"]
+    caso = (ROOT / "site/casos/14-1/caso-escenas.js").read_text(encoding="utf-8")
+    texto = (ROOT / "site/casos/14-1/datos.js").read_text(encoding="utf-8")
+    for prohibido in ("59.1", "44.8", "28.4"):
+        assert prohibido not in caso + texto, prohibido
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/14-1/escenas.js").read_text(encoding="utf-8")
+
+
+def test_google_flu_usa_los_datos_reales() -> None:
+    import csv
+    d = _datos_js("10-3")
+    base = ROOT / "casos/data/google-flu-trends"
+    with (base / "ilinet_dos_inviernos.csv").open(encoding="utf-8", newline="") as f:
+        filas = [{"temporada": r["temporada"], "semana": int(r["semana"]), "inicio": r["inicio_semana"], "epi": int(r["semana_epi"]),
+                  "v": float(r["ili_ponderado_pct"])} for r in csv.DictReader(f)]
+    assert d["inviernos"] == filas and len(filas) == 104
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    assert set(d["cifras"]) == set(cifras)
+    for k, v in d["cifras"].items():
+        assert str(v) == cifras[k] or float(v) == float(cifras[k]), k
+    caso = (ROOT / "site/casos/10-3/caso-escenas.js").read_text(encoding="utf-8")
+    texto = (ROOT / "site/casos/10-3/datos.js").read_text(encoding="utf-8")
+    assert "10.555" not in texto and "7.904" not in texto
+    for prohibido in ("2.62", "7 semanas"):
+        assert prohibido not in caso + texto, prohibido
+
+
+def test_tarjeta_usa_la_libreta_simulada() -> None:
+    import csv
+    d = _datos_js("9-1")
+    with (ROOT / "casos/data/tesco-clubcard-1995/clientes_tarjeta.csv").open(encoding="utf-8", newline="") as f:
+        filas = [[r["cliente"], int(r["visitas_mes"]), int(r["gasto_visita"])] for r in csv.DictReader(f)]
+    assert d["clientes"] == filas and len(filas) == 24
+    assert sum(r[1] for r in filas) == 228 and sum(r[2] for r in filas) == 4680
+    with (ROOT / "casos/data/tesco-clubcard-1995/cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: float(r["valor"]) for r in csv.DictReader(f)}
+    assert d["tesco"]["vales_1995"] == cifras["vales_acumulados_may_1995"] and d["tesco"]["vales_1999"] == cifras["vales_acumulados_feb_1999"]
+    caso = (ROOT / "site/casos/9-1/caso-escenas.js").read_text(encoding="utf-8")
+    for prohibido in ("36.3", "80,000", "80000", "MacLaurin"):
+        assert prohibido not in caso + (ROOT / "site/casos/9-1/datos.js").read_text(encoding="utf-8"), prohibido
+    assert "simulad" in caso.lower()
+
+
+def test_boeing_737_max_usa_los_datos_reales() -> None:
+    import csv
+    d = _datos_js("10-8")
+    base = ROOT / "casos/data/boeing-737-max"
+    with (base / "cadena.csv").open(encoding="utf-8", newline="") as f:
+        cad = [{"orden": int(r["orden"]), "cuando": r["cuando"], "que": r["que_se_decidio"], "quien": r["quien"],
+                "faa": r["llego_a_la_faa"], "fuente": r["fuente"]} for r in csv.DictReader(f)]
+    assert d["cadena"] == cad and len(cad) == 8
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: r["valor"] for r in csv.DictReader(f)}
+    assert set(d["cifras"]) == set(cifras)
+    for k, v in d["cifras"].items():
+        assert float(v) == float(cifras[k]), k
+    caso = (ROOT / "site/casos/10-8/caso-escenas.js").read_text(encoding="utf-8")
+    texto = (ROOT / "site/casos/10-8/datos.js").read_text(encoding="utf-8")
+    assert "62.5" not in caso + texto
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/10-8/escenas.js").read_text(encoding="utf-8")
+
+
+def test_influenza_usa_los_partes_reales() -> None:
+    import csv
+    datos = (ROOT / "site/casos/8-10/datos.js").read_text(encoding="utf-8")
+    partes = json.loads(datos[datos.index("D08_PARTES =") + len("D08_PARTES ="): datos.rindex(";")])
+    filas = list(csv.DictReader((ROOT / "casos/data/influenza-mexico-2009/partes.csv").open(encoding="utf-8")))
+    assert [p["f"] for p in partes] == [f["fecha_parte"] for f in filas]
+    assert [p["c"] for p in partes] == [int(f["confirmados_oms"]) for f in filas]
+    assert [p.get("s") for p in partes] == [int(f["sospechosos"]) if f["sospechosos"] else None for f in filas]
+    assert all("muert" not in json.dumps(p, ensure_ascii=False).lower() for p in partes)
+
+
+def test_boeing_299_usa_los_hechos() -> None:
+    import csv
+    base = ROOT / "casos/data/boeing-299-wright-field-1935"
+    with (base / "hechos.csv").open(encoding="utf-8", newline="") as f:
+        hechos = {r["id"]: r for r in csv.DictReader(f)}
+    assert all(r["fuente"].startswith("https://") for r in hechos.values())
+    caso = (ROOT / "site/casos/10-7/caso-escenas.js").read_text(encoding="utf-8")
+    intro = (ROOT / "site/casos/10-7/escenas.js").read_text(encoding="utf-8")
+    assert (hechos["murieron"]["valor"], hechos["pedidos_b18"]["valor"], hechos["pedidos_yb17"]["valor"]) == ("2", "133", "13")
+    assert "valores: [133, 13]" in caso and "2,100" in intro and "1918" in intro
+    with (base / "lista_b17f_extracto.csv").open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            assert r["paso_es"].split(":")[0].lower() in caso.lower(), r["paso_original"]
+    assert "Aviso de contenido" in caso and "aviso:" in intro
+    assert "too much airplane" not in (caso + intro).lower()
+
+
+def test_markopolos_usa_la_tabla_real() -> None:
+    import csv
+    texto = (ROOT / "site/casos/9-2/datos.js").read_text(encoding="utf-8")
+    d = json.loads(texto[texto.index("=") + 1: texto.rindex(";")])
+    base = ROOT / "casos/data/markopolos-madoff-2001"
+    with (base / "serie_mensual.csv").open(encoding="utf-8", newline="") as f:
+        filas = [{"fila": int(r["fila"]), "mes": r["mes"], "fondo": float(r["fondo"]), "estado_fondo": r["estado_fondo"],
+                  "sp500": float(r["sp500"]) if r["sp500"] else None, "estado_sp500": r["estado_sp500"]} for r in csv.DictReader(f)]
+    assert d["meses"] == filas and len(filas) == 87
+    with (base / "cifras.csv").open(encoding="utf-8", newline="") as f:
+        cifras = {r["id"]: float(r["valor"]) for r in csv.DictReader(f) if r["unidad"] == "%"}
+    # Los 12 meses de cada año, compuestos, dan el total que imprime la tabla (y el que muestra la intro).
+    for a in d["anual"]:
+        p = 1.0
+        for x in filas:
+            if x["mes"].startswith(str(a["anio"])):
+                p *= 1 + x["fondo"] / 100
+        assert abs((p - 1) * 100 - a["fondo"]) < 0.02 and a["fondo"] == cifras["anual_fondo_%d" % a["anio"]]
+        assert a["sp500"] == cifras["anual_sp500_%d" % a["anio"]]
+    assert d["promedio"] == {"fondo": cifras["rend_anual_prom_fondo"], "sp500": cifras["rend_anual_prom_sp500"]}
+    caso = (ROOT / "site/casos/9-2/caso-escenas.js").read_text(encoding="utf-8")
+    assert "Aviso de contenido" in caso and "aviso:" in (ROOT / "site/casos/9-2/escenas.js").read_text(encoding="utf-8")
+    # El fondo no se nombra antes de la revelación.
+    antes = caso[: caso.index("id: 'revelacion'")]
+    assert "madoff" not in antes.lower() and "markopolos" not in antes.lower()
+    for archivo in ("escenas.js", "index.html", "caso.html", "medios.json", "datos.js"):
+        t = (ROOT / "site/casos/9-2" / archivo).read_text(encoding="utf-8")
+        assert "madoff" not in t.lower() and "markopolos" not in t.lower(), archivo

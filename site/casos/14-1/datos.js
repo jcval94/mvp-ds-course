@@ -1,0 +1,5 @@
+/* Conteos del caso 14.1 (copia de casos/data/compas-broward-2016/). REALES y AGREGADOS: personas registradas como negras
+   o blancas en el archivo público de ProPublica (compas-scores-two-years.csv, 7,214 personas con dos años de seguimiento),
+   contadas por puntaje del 1 al 10 y por si volvieron a ser detenidas: [no volvió, volvió]. «tablas»: las cuatro casillas
+   con el corte en 5 y con la regla de dos datos (menor de 25 años o 4 o más antecedentes). Ninguna fila de ninguna persona. */
+window.Compas = {"deciles": {"negras": [[307, 91], [274, 119], [201, 145], [208, 177], [189, 176], [169, 215], [163, 237], [114, 245], [111, 269], [59, 227]], "blancas": [[539, 142], [248, 113], [180, 93], [172, 113], [130, 111], [83, 111], [55, 88], [32, 82], [30, 68], [19, 45]]}, "tablas": {"puntaje_5_o_mas": {"negras": {"si": [805, 1369], "no": [990, 532]}, "blancas": {"si": [349, 505], "no": [1139, 461]}, "todas": {"si": [1282, 2035], "no": [2681, 1216]}}, "menor_de_25_o_4_antecedentes": {"negras": {"si": [841, 1443], "no": [954, 458]}, "blancas": {"si": [422, 515], "no": [1066, 451]}, "todas": {"si": [1439, 2181], "no": [2524, 1070]}}}};

@@ -1,0 +1,142 @@
+{
+ "schema_version": 1,
+ "id": "metr-desarrolladores-ia-2025",
+ "title": "Más lentos con IA, y convencidos de ir más rápido (METR, 2025)",
+ "decision_question": "Un equipo dice que la IA le ahorra tiempo y pide que la empresa la pague para todos. Antes de decidir, ¿qué número usas: lo que la gente siente, lo que esperaba o lo que marcó el reloj, y qué mide realmente cada uno?",
+ "naive_answer": "Creerle al equipo: si 16 desarrolladores expertos sienten al terminar que la IA les ahorró cerca de 20 % del tiempo, y antes esperaban 24 %, la IA los hace más rápidos. Esa cifra mide lo que creen, no el tiempo; el reloj de las mismas tareas marcó 19 % más tiempo con IA permitida.",
+ "ingenious_move": "Separar lo que mide cada número (pronóstico, impresión al terminar, minutos anotados) y comparar el tiempo medido contra una base que no dependa de la suerte del sorteo: dividir el tiempo real de cada grupo entre la estimación que los propios programadores hicieron antes del sorteo. El promedio crudo mezcla la IA con el tamaño de las tareas (al grupo con IA le tocaron tareas estimadas en 116.1 minutos contra 106.2); contra su propia estimación la diferencia baja, y la regresión de METR, con la misma idea, da 19 % más tiempo.",
+ "status": "candidate",
+ "access": "public",
+ "concepts": [
+  "perceived-vs-measured",
+  "self-report-bias",
+  "randomized-trial",
+  "observed-to-expected-ratio",
+  "covariate-adjustment",
+  "confidence-interval",
+  "selection-bias"
+ ],
+ "level_hint": 13,
+ "verified_claims": [
+  {
+   "claim": "METR (Becker, Rush, Barnes y Rein) hizo un ensayo aleatorizado con 16 desarrolladores experimentados de código abierto que completaron 246 tareas reales de sus propios proyectos; cada tarea se asignó al azar (una moneda simulada) a IA permitida o no permitida: 136 con IA y 110 sin IA. Artículo arXiv:2507.09089 (v1 12 jul 2025, v2 25 jul 2025), licencia CC BY 4.0.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+   ]
+  },
+  {
+   "claim": "Los proyectos promediaban cerca de 23,000 estrellas y 1,100,000 líneas de código (la publicación de METR: «22k+ stars and 1M+ lines of code»); los desarrolladores llevaban en promedio 5 años en su proyecto; cobraban 150 dólares por hora; cada tarea duraba en promedio cerca de dos horas.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+   ]
+  },
+  {
+   "claim": "Con IA permitida usaron sobre todo Cursor Pro con Claude 3.5/3.7 Sonnet, herramientas de punta entre febrero y junio de 2025; 93 % había usado herramientas como ChatGPT y 44 % había usado Cursor.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+   ]
+  },
+  {
+   "claim": "Antes de cada tarea, y antes del sorteo, cada desarrollador estimó cuánto tardaría con IA y sin IA. En conjunto pronosticaron que la IA reduciría el tiempo 24 %; al terminar estimaron que lo había reducido 20 %.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+   ]
+  },
+  {
+   "claim": "34 expertos en economía pronosticaron 39 % menos tiempo y 54 expertos en aprendizaje automático, 38 % menos.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089"
+   ]
+  },
+  {
+   "claim": "Medición: con IA permitida las tareas tomaron 19 % más tiempo (regresión del log del tiempo total con el log de la estimación previa; el repositorio de METR reproduce 0.188). Intervalo de confianza de 95 %: de +2 % a +39 % (METR, 24 feb 2026; el repositorio da 0.016 a 0.39 con errores agrupados por desarrollador). La razón de los promedios sin ajustar da más (nota al pie 12 del artículo).",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2026-02-24-uplift-update/",
+    "https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs"
+   ]
+  },
+  {
+   "claim": "Promedios calculados con la tabla pública de METR (data_complete.csv, 246 filas) y el tiempo total de su regression.py: 134.5 minutos con IA y 100.6 sin IA; la estimación previa sin IA promedia 116.1 minutos en el grupo con IA y 106.2 en el grupo sin IA. El promedio de las columnas de estimación es 85.2 (con IA) y 111.6 (sin IA) minutos. Detalle y script en casos/data/metr-desarrolladores-ia-2025/.",
+   "sources": [
+    "https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs",
+    "https://cmustatistics.github.io/data-repository/technology/metr-ai.html"
+   ]
+  },
+  {
+   "claim": "En las grabaciones de pantalla, con IA pasaron menos tiempo programando y buscando y más tiempo escribiendo instrucciones, esperando a la IA, revisando lo que generó o sin actividad; cerca de 9 % del tiempo fue revisar y limpiar lo generado y cerca de 4 %, esperar. Aceptaron menos de 44 % de lo que generó la IA.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089"
+   ]
+  },
+  {
+   "claim": "El artículo estima que 75 % de los desarrolladores tuvo más tiempo con IA; el único con más de 50 horas de experiencia con Cursor mostró aceleración (nota al pie 15: otra persona del estudio corrigió después que tenía más de 100 horas, y con sus tareas ese grupo pasa de cerca de 25 % de aceleración a cerca de 0 %).",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089"
+   ]
+  },
+  {
+   "claim": "Factores que los autores creen que contribuyen: exceso de optimismo sobre la IA, gran familiaridad con sus proyectos, proyectos grandes y complejos, baja confiabilidad de la IA y contexto implícito del proyecto. No afirman que la IA no sirva ni que sus resultados valgan para todo el desarrollo de software.",
+   "sources": [
+    "https://arxiv.org/abs/2507.09089",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+   ]
+  },
+  {
+   "claim": "Seguimiento (METR, 24 feb 2026): un segundo estudio desde agosto de 2025 con 57 desarrolladores, 143 repositorios y más de 800 tareas dio −18 % de tiempo para los 10 desarrolladores del primer estudio (intervalo −38 % a +9 %) y −4 % para los 47 nuevos (−15 % a +9 %). METR lo llama evidencia muy débil porque cada vez más desarrolladores se negaban a trabajar sin IA, entre 30 % y 50 % dijo haber dejado fuera tareas que no querían hacer sin IA, y el pago bajó de 150 a 50 dólares por hora. Aun así, METR cree probable que hoy la IA acelere más que a principios de 2025 (el sesgo de selección haría que −18 % se quede corto) y está rediseñando el experimento.",
+   "sources": [
+    "https://metr.org/blog/2026-02-24-uplift-update/"
+   ]
+  },
+  {
+   "claim": "METR (11 may 2026) publicó una encuesta a 349 trabajadores técnicos (febrero a abril de 2026) sobre el impacto de la IA que ellos mismos reportan: la respuesta mediana fue que la IA los hacía 3 veces más rápidos y que su trabajo valía entre 1.4 y 2 veces más; METR advierte que son autorreportes, que la velocidad probablemente exagera el valor y que no es una medición nueva.",
+   "sources": [
+    "https://metr.org/blog/2026-05-11-ai-usage-survey/"
+   ]
+  },
+  {
+   "claim": "La tabla de METR (data_complete.csv) no declara licencia en su repositorio de GitHub ni en la copia de Carnegie Mellon; por eso el caso no copia sus filas y usa promedios calculados.",
+   "sources": [
+    "https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs",
+    "https://cmustatistics.github.io/data-repository/technology/metr-ai.html"
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Son 16 desarrolladores muy experimentados en proyectos grandes que conocen bien, con las herramientas de principios de 2025; los autores no dicen que el resultado valga para otros programadores, otros proyectos u otras herramientas.",
+  "El intervalo de confianza del efecto va de +2 % a +39 %: el estudio descarta, con esa confianza, que la IA los haya acelerado, pero no fija el tamaño del retraso.",
+  "La cuenta a mano del caso (minutos reales entre estimados, por grupo) es una aproximación con promedios, no la cifra del estudio; la regresión de METR, con logaritmos, da 19 %.",
+  "En 16 tareas falta el tiempo de correcciones después de la revisión y METR usa el promedio de su grupo; el caso sigue ese mismo tiempo total.",
+  "El segundo estudio (2026) sugiere que el efecto pudo cambiar, pero METR lo considera evidencia muy débil por sesgo de selección; no hay todavía una cifra confiable para 2026.",
+  "La tabla de METR no tiene licencia declarada; si el autor quiere mostrar filas, necesita permiso o una licencia abierta.",
+  "El «16 % menos tareas por hora» que acompaña al 19 % es una cuenta propia (1 ÷ 1.19), no una cifra del artículo."
+ ],
+ "myths_to_avoid": [
+  "«METR demostró que la IA hace más lentos a todos los programadores.» Midió a 16 desarrolladores expertos en sus propios proyectos con herramientas de principios de 2025, y los autores dicen que no vale para todo.",
+  "«Si sientes que vas más rápido, vas más rápido.» Al terminar creían 20 % menos tiempo y el reloj marcó 19 % más.",
+  "«El estudio dice que la IA no sirve para programar.» Los autores dicen que es plausible o probable que sea útil en muchos otros contextos.",
+  "«19 % más tiempo es lo mismo que 19 % más lento.» Con 1.19 veces el tiempo se terminan cerca de 16 % menos tareas por hora (cuenta propia).",
+  "«El seguimiento de 2026 ya probó que ahora la IA acelera.» METR dice que esos datos son evidencia muy débil por sesgo de selección."
+ ],
+ "sources": [
+  "https://arxiv.org/abs/2507.09089",
+  "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+  "https://metr.org/blog/2026-02-24-uplift-update/",
+  "https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs",
+  "https://cmustatistics.github.io/data-repository/technology/metr-ai.html",
+  "https://metr.org/blog/2026-05-11-ai-usage-survey/"
+ ],
+ "dataset": {
+  "kind": "real",
+  "path": "casos/data/metr-desarrolladores-ia-2025/cifras.csv",
+  "provenance": "Cifras publicadas por METR (artículo CC BY 4.0 y publicaciones de 2025 y 2026) y promedios calculados con su tabla pública data_complete.csv (246 tareas) con calcular.py; las filas no se copian porque la tabla no declara licencia. Detalle en casos/data/metr-desarrolladores-ia-2025/README.md.",
+  "license": "CC0 1.0 (compilación de cifras publicadas y calculadas, citadas por renglón)",
+  "sha256": "936ebd968cbe1431b376a9787e1dfe2c58e5cea384fe7fff3e0b459bb1a72d70"
+ },
+ "story_bridge": "La app de pedidos de Tacos Don Juan presume que el tiempo de entrega bajó; antes de creerle, Don Juan pregunta desde qué momento empieza a contar su reloj.",
+ "analogy_limits": "Las cifras del estudio son reales (METR, 2025 y 2026) y los promedios del caso salen de su tabla pública. Son el caso 9.7, id provisional que corresponde a S21 del temario (clase 20). El papel del alumno (llevar una cifra a un comité) es inventado, el informe del agente es una reconstrucción con un error plantado y avisado, y los números de la taquería son inventados."
+}
