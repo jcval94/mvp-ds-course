@@ -37,6 +37,10 @@
 .calle-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 9px 14px; font-size: 14px; font-weight: 700; color: var(--tq-crema); }
 .calle-cuenta { color: var(--tq-comal-claro); }
 
+/* Fondos de la calle (site/labs-calle-fondos.js): dos cuadros que se turnan (pregones, teles, vapor, chispas). */
+.calle-alt, .calle-alt-b { animation: calle-turno 3s steps(1) infinite; }
+.calle-alt-b { animation-delay: -1.5s; }
+
 /* En la portada del nivel, la calle va justo encima de la bandeja de encargos. */
 .enc-bandeja-cab + .calle, .calle + .enc-bandeja-cab { margin-top: 8px; }
 
@@ -47,8 +51,11 @@
 @keyframes calle-salta { 40% { transform: translateX(-50%) translateY(-14px); } }
 @keyframes calle-rebota { 50% { transform: translateX(-50%) translateY(-6px); } }
 @keyframes calle-ondea { 50% { transform: translateY(1px); } }
+@keyframes calle-turno { 50% { visibility: hidden; } }
 @keyframes calle-sube { 0% { transform: translateY(0) scale(.6); } 60% { transform: translateY(-34px) scale(1.15); } 100% { transform: translateY(-46px) scale(.9); visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
   .calle *, .calle-cam, .calle-paco, .calle-marca { animation: none !important; transition: none !important; }
 }
+/* Sin movimiento, cada fondo que se turna se queda en su primer cuadro. */
+@media (prefers-reduced-motion: reduce) { .calle-alt-b { visibility: hidden; } }
