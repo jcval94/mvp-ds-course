@@ -59,3 +59,27 @@ def test_la_calle_del_puesto_solo_dibuja_el_avance():
     estilos = (ROOT / "design" / "themes" / "calle.css").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in estilos
     assert "green" not in estilos
+
+
+def test_aviso_de_tiempo_en_la_barra_y_calle_fija():
+    """Pedido del autor (29 dic 2026): el aviso «Este bloque ≈ …» va en la barra de arriba de la página, no
+    como bloque encima del contenido, y la calle de faroles queda fija arriba al bajar."""
+    aviso = (ROOT / "site" / "tiempos-lab.js").read_text(encoding="utf-8")
+    assert "en-cabecera" in aviso and "header-actions" in aviso
+    estilos = (ROOT / "design" / "themes" / "calle.css").read_text(encoding="utf-8")
+    assert "position: sticky" in estilos and "--calle-top" in estilos
+    # Un contenedor con overflow: hidden impide que la calle se pegue arriba; clip recorta igual sin impedirlo.
+    assert "overflow-x: clip" in estilos
+    script = (ROOT / "site" / "labs-calle.js").read_text(encoding="utf-8")
+    assert "scrollPaddingTop" in script
+
+
+def test_calle_se_encoge_a_solo_faroles_al_bajar():
+    """Elección del autor (29 dic 2026, «Solo faroles»): al bajar, la calle fija se vuelve una tira con los faroles
+    numerados, que abren la misma parada, y vuelve a ser la calle completa al regresar."""
+    script = (ROOT / "site" / "labs-calle.js").read_text(encoding="utf-8")
+    assert "calle-chica" in script and "calle-tira" in script and "calle-tf" in script
+    estilos = (ROOT / "design" / "themes" / "calle.css").read_text(encoding="utf-8")
+    assert ".calle-chica .calle-tira { display: flex; }" in estilos
+    # Sin movimiento cuando la persona lo pide: la calle tampoco anima su cambio de alto.
+    assert ".calle, .calle *, .calle-cam" in estilos
