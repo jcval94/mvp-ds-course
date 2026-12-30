@@ -11,6 +11,8 @@
   };
   let points = [], angle = 0, best = 0, total = 0, radius = 1, cov = [];
   let entryIndex = 0, loadToken = 0;
+  // Vista previa estática de cada visualización (capturas de la página publicada, en previews/).
+  const PREVIEWS = {"pca-cinema-v1":"previews/cinema.webp","pca-axes-v1":"previews/ejes.webp","pca-rotation-v1":"previews/demo.webp"};
   function eligible(e) {
     return e && ["pca-rotation-v1","pca-cinema-v1","pca-axes-v1"].includes(e.renderer) && /^data\/[a-z0-9-]+\.json$/.test(e.data) &&
       (e.kind === "synthetic" && e.approval === null ||
@@ -136,6 +138,8 @@
         b.className="gallery-card";if(cinema){b.href=e.renderer==="pca-axes-v1"?"ejes/":"cinema/";b.classList.add("gallery-featured");}else{b.type="button";b.setAttribute("aria-pressed","false");}
         const title=document.createElement("strong"), desc=document.createElement("span");
         title.textContent=e.title;desc.textContent=e.kind==="synthetic"?"Demo sintética · "+e.concept:e.episode+" · "+e.concept;
+        const preview=PREVIEWS[e.renderer];
+        if(preview){const img=document.createElement("img");img.className="gallery-preview";img.src=preview;img.alt="";img.width=720;img.height=405;img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>img.remove());b.classList.add("has-preview");b.append(img);}
         b.append(title,desc);if(cinema){const cta=document.createElement("span");cta.className="gallery-cta";cta.textContent=e.renderer==="pca-axes-v1"?"Explorar los 12 componentes →":"Entrar al universo →";b.append(cta);}else b.addEventListener("click",()=>select(e,i));$("catalog").append(b);
       });
       if(entries[0].renderer!=="pca-rotation-v1")set("status","Episodio disponible · El universo multidimensional de Bob Ross");else await select(entries[0],0);

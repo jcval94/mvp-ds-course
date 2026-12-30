@@ -20,6 +20,8 @@ CINEMA_FILES = {"cinema/index.html", "cinema/cinema.js", "cinema/cinema.css", "c
 MOTIFS = {"arboles","montanas","lagos","rios","mar","nieve","cascadas","estructuras","nubes","rocas","sol","flores"}
 AI_LANDSCAPE_FILES = {f"ejes/art/{key}.webp" for key in MOTIFS | {"neutral"}}
 AXES_FILES |= AI_LANDSCAPE_FILES | {"ejes/art/manifest.json"}
+# Vistas previas de las tarjetas (capturas de cada página publicada): WebP pequeños con nombre fijo.
+PREVIEW_FILES = {f"previews/{name}.webp" for name in ("cinema", "ejes", "demo")}
 
 def _text(value):
     return isinstance(value, str) and 0 < len(value.strip()) <= 2000
@@ -193,8 +195,12 @@ def validate_gallery(root: Path = ROOT) -> list[str]:
                 total+=len(raw)
             if total>1_300_000 or total!=art_manifest["total_webp_bytes"]:
                 raise ValueError("presupuesto total de paisajes IA excedido")
+        for name in PREVIEW_FILES:
+            raw = (base / name).read_bytes()
+            if len(raw) > 40_000 or raw[:4] != b"RIFF" or raw[8:12] != b"WEBP":
+                raise ValueError("vista previa inválida o excede el presupuesto")
         actual = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file() or p.is_symlink()}
-        if actual != FILES | listed | (CINEMA_FILES if cinema else set()) | (AXES_FILES if axes else set()) or any(p.is_symlink() for p in base.rglob("*")):
+        if actual != FILES | PREVIEW_FILES | listed | (CINEMA_FILES if cinema else set()) | (AXES_FILES if axes else set()) or any(p.is_symlink() for p in base.rglob("*")):
             raise ValueError("archivos no registrados o faltantes en galería")
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as error:
         return [f"visualizaciones: {error}"]
