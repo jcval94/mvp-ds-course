@@ -153,3 +153,16 @@ def test_ai_landscape_integrity_and_size(package):
     f=path.parent/"ejes/art/mar.webp"
     f.write_bytes(f.read_bytes()+b"!")
     assert validate_gallery(root)
+
+def test_preview_must_be_small_webp(package):
+    root, path = package
+    preview = path.parent/"previews"/"ejes.webp"
+    preview.write_bytes(b"not a webp")
+    assert validate_gallery(root)
+    preview.write_bytes(b"RIFF\0\0\0\0WEBP" + b"\0"*40_000)
+    assert validate_gallery(root)
+
+def test_preview_required(package):
+    root, path = package
+    (path.parent/"previews"/"demo.webp").unlink()
+    assert validate_gallery(root)
