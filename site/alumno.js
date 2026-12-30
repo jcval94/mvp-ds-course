@@ -843,8 +843,11 @@
   if (TDD.iniciar()) {
     cargar().catch((e) => {
       if (e.message === "sesion") { TDD.olvidar(); mostrarEntrar(); aviso("Tu sesión expiró. Vuelve a entrar con Google.", false); return; }
+      // El motivo va en la consola y, corto, en el aviso: sin él no se distingue una red caída de un error de la página.
+      console.error("Mi avance no cargó:", e);
+      const detalle = String((e && e.message) || e || "").slice(0, 140);
       soloVista(null); $("#session").hidden = false;
-      aviso("No pudimos cargar tu avance. Revisa tu conexión y recarga la página. Si sigue fallando, escríbenos a", true, CONTACTO);
+      aviso(`No pudimos cargar tu avance${detalle ? ` (detalle: ${detalle})` : ""}. Revisa tu conexión y recarga la página. Si sigue fallando, escríbenos a`, true, CONTACTO);
     });
   }
 })();
