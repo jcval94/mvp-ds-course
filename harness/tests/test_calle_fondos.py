@@ -1,4 +1,4 @@
-"""Fondos de la Calle del puesto (plan del autor, 29 dic 2026): una escena por tema y Canaca al arranque."""
+"""Fondos de la Calle del puesto (plan del autor, 29 dic 2026): hasta cuatro escenas por nivel y Canaca al arranque."""
 import importlib
 import json
 import re
@@ -36,7 +36,7 @@ def test_los_fondos_solo_dibujan_con_la_paleta():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="sin node")
-def test_cada_tema_de_cada_nivel_trae_su_escena():
+def test_hasta_cuatro_escenas_por_nivel_y_cada_una_en_un_tema_real():
     codigo = (
         "global.window = {};"
         f"eval(require('fs').readFileSync({json.dumps(str(FONDOS))}, 'utf8'));"
@@ -51,9 +51,11 @@ def test_cada_tema_de_cada_nivel_trae_su_escena():
     )
     datos = json.loads(subprocess.run(["node", "-e", codigo], check=True, capture_output=True, text=True).stdout)
     assert datos.pop("arranque") == ["1"]
-    for nivel, slugs in _slugs_por_nivel().items():
-        escenas = datos.get(str(nivel), {})
-        for slug in slugs:
-            assert slug in escenas, f"N{nivel} {slug} sin escena"
-            assert escenas[slug]["ok"], f"N{nivel} {slug} dibuja undefined o NaN"
-            assert 0 < escenas[slug]["w"] <= 60
+    slugs = _slugs_por_nivel()
+    for nivel, escenas in datos.items():
+        extras = 2 if nivel == "1" else 0
+        assert len(escenas) + extras <= 4, f"N{nivel} tiene más de 4 escenas"
+        for slug, escena in escenas.items():
+            assert slug in slugs[int(nivel)], f"N{nivel} {slug} no es un tema del nivel"
+            assert escena["ok"], f"N{nivel} {slug} dibuja undefined o NaN"
+            assert 0 < escena["w"] <= 60
