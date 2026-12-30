@@ -37,27 +37,39 @@ html.con-calle, .con-calle body { overflow-x: clip; }
 .calle-tf:hover { background: color-mix(in srgb, var(--tq-crema) 8%, transparent); }
 .calle-tf:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .calle-vista { position: relative; height: clamp(132px, 20vw, 196px); overflow: hidden; background: var(--tq-cielo); }
-.calle-cam { position: absolute; inset: 0 auto 0 0; height: 100%; min-width: 100%; transition: transform .9s cubic-bezier(.45, .05, .3, 1); }
-.calle-mundo { display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
+.calle-cam { position: absolute; inset: 0 auto 0 0; height: 100%; min-width: 100%; transition: transform var(--calle-dur, .9s) cubic-bezier(.45, .05, .3, 1); }
+.calle-mundo { position: relative; display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
+/* Tres capas con profundidad (30 dic 2026): el cielo y los edificios de atrás se mueven menos que la calle cuando la
+   cámara sigue a Paco (labs-calle.js les pone su translateX). */
+.calle-capa { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; transition: transform var(--calle-dur, .9s) cubic-bezier(.45, .05, .3, 1); }
 
 .calle-foco { fill: var(--tq-vacio); }
 .calle-halo { opacity: 0; transition: opacity .6s; transform-box: fill-box; transform-origin: center; }
 .calle-farol.on .calle-foco { fill: var(--tq-ventana); }
-.calle-farol.on .calle-halo { opacity: .22; }
+.calle-farol.on .calle-halo { opacity: .22; animation: calle-titila 5s steps(1) infinite; }
+/* Un farol encendido alumbra: cono de luz, charco en la banqueta y dos polillas. Apagado, la calle sigue oscura. */
+.calle-luz { opacity: 0; transition: opacity .6s; }
+.calle-farol.on .calle-luz { opacity: 1; }
+.calle-polilla { display: none; }
+.calle-farol.on .calle-polilla { display: inline; animation: calle-polilla 1.4s steps(1) infinite; }
 .calle-farol.aqui .calle-foco { animation: calle-parpadea 1s steps(2) infinite; }
 .calle-farol.prende .calle-halo { animation: calle-destello .8s ease-out; }
 .calle-brasa { animation: calle-parpadea .7s steps(2) infinite; }
 .calle-completa .calle-papel { animation: calle-ondea 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * -.2s); transform-box: fill-box; }
 
-.calle-paco { position: absolute; bottom: 18%; height: 28%; aspect-ratio: 10 / 16; transform: translateX(-50%); transition: left .9s linear; pointer-events: none; }
-.calle-paco svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; }
+.calle-paco { position: absolute; bottom: 18%; height: 28%; aspect-ratio: 10 / 16; transform: translateX(-50%); transition: left var(--calle-dur, .9s) linear; pointer-events: none; }
+.calle-paco svg { display: block; width: 100%; height: 100%; overflow: visible; image-rendering: pixelated; shape-rendering: crispEdges; }
+.calle-paco::before { content: ""; position: absolute; left: 5%; bottom: -6%; width: 90%; height: 9%; border-radius: 50%; background: color-mix(in srgb, var(--tq-sombra) 55%, transparent); }
 .calle-paco.izq svg { transform: scaleX(-1); }
-.calle-paco.anda .calle-p1 { animation: calle-pierna .25s steps(2) infinite; }
-.calle-paco.anda .calle-p2 { animation: calle-pierna .25s steps(2) infinite reverse; }
+/* Paco: parado parpadea; al caminar, cuatro cuadros (brazos, piernas y un brinquito). */
+.calle-cuadro { visibility: hidden; }
+.calle-paco.anda .calle-quieto { visibility: hidden; }
+.calle-paco.anda .calle-cuadro { animation: calle-cuadro .48s steps(1) infinite; animation-delay: calc(var(--c) * .12s - .48s); }
+.calle-ojos { animation: calle-parpadeo 4.2s steps(1) infinite; }
 .calle-paco:not(.anda) { animation: calle-respira 1.6s ease-in-out infinite; }
 .calle-fiesta .calle-paco { animation: calle-salta .5s ease-out 3; }
 
-.calle-marca { position: absolute; bottom: 72%; transform: translateX(-50%); font: 16px/1 var(--font-pixel); color: var(--tq-comal-claro); transition: left .9s linear; animation: calle-rebota .8s ease-in-out infinite; pointer-events: none; }
+.calle-marca { position: absolute; bottom: 72%; transform: translateX(-50%); font: 16px/1 var(--font-pixel); color: var(--tq-comal-claro); transition: left var(--calle-dur, .9s) linear; animation: calle-rebota .8s ease-in-out infinite; pointer-events: none; }
 .calle-marca[hidden] { display: none; }
 .calle-moneda { position: absolute; bottom: 62%; width: 14px; height: 14px; margin-left: -7px; border-radius: 3px; background: var(--tq-comal); box-shadow: inset -3px -3px 0 var(--tq-suadero), inset 3px 3px 0 var(--tq-comal-claro); animation: calle-sube 1s ease-out both; pointer-events: none; }
 
@@ -72,12 +84,34 @@ html.con-calle, .con-calle body { overflow-x: clip; }
 .calle-alt, .calle-alt-b { animation: calle-turno 3s steps(1) infinite; }
 .calle-alt-b { animation-delay: -1.5s; }
 
+/* Vida de la calle (30 dic 2026). Todo va a saltos (steps), como en un juego de 8 bits, y se detiene fuera de la
+   pantalla, con la calle encogida o cuando la persona pide menos movimiento. */
+.calle-r, .calle-r-b { animation: calle-turno .6s steps(1) infinite; }
+.calle-r-b { animation-delay: -.3s; }
+.calle-estrella { animation: calle-estrella 3.2s steps(1) infinite; animation-delay: calc(var(--k) * -.45s); }
+.calle-nube { animation: calle-nube 48s steps(24) infinite alternate; animation-delay: calc(var(--k) * -16s); }
+.calle-fugaz { opacity: 0; animation: calle-fugaz 19s infinite; }
+.calle-antena { animation: calle-turno 2.4s steps(1) infinite; }
+.calle-tv { animation: calle-tv 1.8s steps(1) infinite; }
+.calle-vapor { opacity: 0; animation: calle-vapor 1.8s steps(6) infinite; animation-delay: calc(var(--k) * -.6s); }
+.calle-cohete { opacity: 0; transform-box: fill-box; transform-origin: center; animation: calle-estalla 1.2s steps(6) both; animation-delay: calc(var(--k) * .4s); }
+.calle-pausa *, .calle-chica .calle-vista * { animation-play-state: paused !important; }
+
 /* En la portada del nivel, la calle va justo encima de la bandeja de encargos. */
 .enc-bandeja-cab + .calle, .calle + .enc-bandeja-cab { margin-top: 8px; }
 
 @keyframes calle-parpadea { 50% { fill: var(--tq-comal-claro); } }
 @keyframes calle-destello { 0% { opacity: .6; transform: scale(1.6); } 100% { opacity: .22; transform: none; } }
-@keyframes calle-pierna { 50% { transform: translateY(-1px); } }
+@keyframes calle-cuadro { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes calle-parpadeo { 0%, 95% { visibility: visible; } 96%, 100% { visibility: hidden; } }
+@keyframes calle-titila { 0%, 100% { opacity: .22; } 61% { opacity: .17; } 63% { opacity: .22; } 88% { opacity: .19; } }
+@keyframes calle-polilla { 0% { transform: none; } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(-1px, -2px); } 75% { transform: translate(1px, -1px); } }
+@keyframes calle-estrella { 0%, 100% { opacity: 1; } 40% { opacity: .35; } 55% { opacity: 1; } }
+@keyframes calle-nube { to { transform: translateX(-24px); } }
+@keyframes calle-fugaz { 0%, 93% { opacity: 0; transform: none; } 94% { opacity: 1; transform: none; animation-timing-function: steps(6); } 100% { opacity: 0; transform: translate(-28px, 9px); } }
+@keyframes calle-tv { 0%, 100% { fill: var(--tq-vidrio); } 33% { fill: var(--tq-anil); } 66% { fill: var(--tq-anil-gris); } }
+@keyframes calle-vapor { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes calle-estalla { 0% { opacity: 1; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.3); } }
 @keyframes calle-respira { 50% { transform: translateX(-50%) translateY(-2px); } }
 @keyframes calle-salta { 40% { transform: translateX(-50%) translateY(-14px); } }
 @keyframes calle-rebota { 50% { transform: translateX(-50%) translateY(-6px); } }
@@ -89,4 +123,4 @@ html.con-calle, .con-calle body { overflow-x: clip; }
   .calle, .calle *, .calle-cam, .calle-paco, .calle-marca { animation: none !important; transition: none !important; }
 }
 /* Sin movimiento, cada fondo que se turna se queda en su primer cuadro. */
-@media (prefers-reduced-motion: reduce) { .calle-alt-b { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .calle-alt-b, .calle-r-b, .calle-fugaz, .calle-vapor { visibility: hidden; } }
