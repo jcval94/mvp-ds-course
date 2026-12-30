@@ -18,11 +18,12 @@ html.con-calle, .con-calle body { overflow-x: clip; }
    labs-calle.js pone .calle-chica, mide el alto de la calle en --calle-vh y deja lo que la calle ya no ocupa en
    --calle-comp como margen, para que el contenido no brinque. La tira tiene el mismo alto (52px) que TIRA_ALTO. */
 .calle { transition: margin-bottom .35s ease; }
-.calle-vista { transition: margin .35s ease; }
+.calle-vista { transition: margin .35s ease, visibility 0s; }
 .calle-centinela { height: 0; }
 .calle-tira { display: none; align-items: center; justify-content: space-around; gap: 4px; height: 52px; padding: 0 12px; background: var(--tq-cielo); border-bottom: 3px solid var(--tq-suelo); }
 .calle-chica { margin-bottom: calc(16px + var(--calle-comp, 0px)); }
-.calle-chica .calle-vista { visibility: hidden; margin-top: calc(-1 * var(--calle-vh, 160px)); }
+/* La calle se sigue viendo mientras sube y se esconde al terminar: sin un hueco oscuro de un instante. */
+.calle-chica .calle-vista { visibility: hidden; margin-top: calc(-1 * var(--calle-vh, 160px)); transition: margin .35s ease, visibility 0s linear .35s; }
 .calle-chica .calle-pie { display: none; }
 .calle-chica .calle-tira { display: flex; }
 .calle-tf { display: inline-flex; align-items: flex-end; gap: 3px; min-width: 44px; height: 44px; padding: 4px 6px; border: 0; border-radius: 10px; background: none; color: var(--tq-crema); font: 13px/1 var(--font-pixel); cursor: pointer; }
