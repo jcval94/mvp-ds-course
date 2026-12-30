@@ -159,7 +159,8 @@ LAB_TASKS_SCRIPT = '<script src="../../labs-encargos.js"></script>'
 # Calle del puesto: marco visual 8 bits encima de los encargos, un farol por concepto en el laboratorio y uno
 # por tema en la portada del nivel (design/themes/calle.css y site/labs-calle.js). Elegida el 25 dic 2026.
 LAB_STREET_STYLE = "themes/calle.css"
-LAB_STREET_SCRIPT = '<script src="../../labs-calle.js"></script>'
+# Fondos de la calle (cultura mexicana y latina, plan del 29 dic 2026): se cargan antes de la calle.
+LAB_STREET_SCRIPT = '<script src="../../labs-calle-fondos.js"></script><script src="../../labs-calle.js"></script>'
 
 
 RENDERER_2X2_OLD = 'Number(v).toFixed(2),"value-label")'

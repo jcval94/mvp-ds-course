@@ -24,16 +24,30 @@
   // La calle llena el ancho de su tarjeta: el mundo mide al menos lo que se ve (alto fijo de 60) y los faroles se
   // reparten para que quepan todos cuando hay lugar; si no caben, la cámara sigue a Paco (revisión de niveles,
   // 27 dic 2026: antes quedaba un hueco oscuro a la derecha o se cortaban los faroles de las orillas).
-  const PASO = 50, INICIO = 44, FIN = 31, PASO_MIN = 30, PASO_MAX = 120;
-  function medidas(n, visible) {
+  // Fondos de la calle (labs-calle-fondos.js, plan del 29 dic 2026): una escena por tema en el tramo que lleva a
+  // su farol y, en el Nivel 1, Canaca y la señora de los tacos de canasta al arranque. Un tramo con escena se
+  // ensancha lo que la escena pide; si no caben, la cámara sigue a Paco como siempre.
+  const PASO = 50, INICIO = 44, FIN = 31, PASO_MIN = 30, PASO_MAX = 120, ARRANQUE = 32;
+  function medidas(n, visible, escenas, extras) {
     const libre = n > 1 ? (visible - INICIO - FIN) / (n - 1) : PASO;
     const paso = visible > 0 ? Math.max(PASO_MIN, Math.min(PASO_MAX, libre)) : PASO;
-    return { paso, W: Math.ceil(Math.max(INICIO + (n - 1) * paso + FIN, visible || 0)) };
+    const lugar = [], pos = [];
+    let cur = ARRANQUE;
+    extras.forEach((e) => { lugar.push({ e, x: cur }); cur += e.w + 2; });
+    for (let i = 0; i < n; i++) {
+      const e = escenas[i], desde = i ? pos[i - 1] + 8 : cur;
+      const p = Math.round(Math.max(i ? pos[i - 1] + paso : INICIO + (cur - ARRANQUE), e ? desde + e.w + 6 : 0));
+      if (e) lugar.push({ e, x: Math.round(desde + (p - 6 - desde - e.w) / 2) });
+      pos.push(p);
+    }
+    return { pos, lugar, W: Math.ceil(Math.max(pos[n - 1] + FIN, visible || 0)) };
   }
-  function mundo(n, paso, W) {
+  function mundo(n, pos, lugar, W) {
     let o = R(0, 0, W, 30, "cielo") + R(0, 30, W, 18, "cielo-bajo");
     for (let x = 7; x < W; x += 23) o += R(x, 2 + ((x * 7) % 12), 1, 1, "crema");
     o += R(W - 18, 4, 6, 6, "crema") + R(W - 16, 3, 2, 8, "crema") + R(W - 19, 6, 8, 2, "crema");
+    // Lo lejano de las escenas (pirámide, volcán, campanario, voladores) va detrás de los edificios.
+    lugar.forEach(({ e, x }) => { if (e.cielo) o += `<g class="calle-fondo">${e.cielo(x)}</g>`; });
     for (let x = 30, k = 0; x < W; k++) {
       const w = 12 + ((k * 5) % 13), h = 12 + ((k * 7) % 15);
       o += R(x, 48 - h, w, h, "morado");
@@ -44,6 +58,8 @@
     for (let x = 0, k = 0; x < W; x += 6, k++) o += `<rect class="calle-papel" x="${x}" y="${8 + (k % 2)}" width="4" height="3" fill="var(--tq-${papel[k % 4]})" style="--k:${k % 5}"/>`;
     o += R(0, 7, W, 1, "gris") + R(0, 48, W, 12, "suelo") + R(0, 47, W, 1, "piedra-oscura");
     for (let x = 4; x < W; x += 14) o += R(x, 54, 7, 1, "pared");
+    // Locales, vendedores y teles: delante de los edificios y detrás de los faroles y de Paco.
+    lugar.forEach(({ e, x }) => { o += `<g class="calle-fondo">${e.frente(x)}</g>`; });
     // El puesto de Don Juan: toldo, trompo, comal y Don Juan detrás del mostrador.
     o += R(2, 26, 28, 3, "salsa");
     for (let x = 2; x < 30; x += 4) o += R(x, 26, 2, 3, "crema");
@@ -52,7 +68,7 @@
     o += R(8, 29, 4, 9, "suadero") + R(7, 31, 6, 5, "naranja") + `<rect class="calle-brasa" x="9" y="28" width="2" height="1" fill="var(--tq-comal-claro)"/>`;
     o += R(4, 37, 24, 11, "madera") + R(4, 37, 24, 2, "madera-clara") + R(14, 35, 9, 2, "negro");
     for (let i = 0; i < n; i++) {
-      const s = Math.round(INICIO + i * paso);
+      const s = pos[i];
       o += `<g class="calle-farol" data-i="${i}"><circle class="calle-halo" cx="${s + 0.5}" cy="30" r="11" fill="var(--tq-luz)"/>${R(s, 30, 1, 17, "gris")}<rect class="calle-foco" x="${s - 2}" y="27" width="5" height="3"/>${R(s - 1, 26, 3, 1, "gris")}${R(s - 4, 40, 9, 6, "papel")}<text x="${s + 0.5}" y="45" font-size="5" text-anchor="middle" fill="var(--tq-tinta)" font-family="var(--font-pixel)">${i + 1}</text></g>`;
     }
     return `<svg class="calle-mundo" viewBox="0 0 ${W} 60" aria-hidden="true">${o}</svg>`;
@@ -64,7 +80,11 @@
 
   // ---------- la calle ----------
   // paradas: [{ nombre, hecho: () => bool, abrir: () => void }]
-  function calle(ancla, paradas, rotulo) {
+  const FONDOS = window.TADS_CALLE_FONDOS || {};
+  const escenaDe = (slug) => ((FONDOS.temas || {})[NIVEL] || {})[slug] || null;
+  const EXTRAS = (FONDOS.arranque || {})[NIVEL] || [];
+  // escenas: la escena de fondo de cada parada (o null), en el mismo orden.
+  function calle(ancla, paradas, rotulo, escenas) {
     const n = paradas.length;
     const sec = document.createElement("section");
     sec.className = "calle";
@@ -73,18 +93,18 @@
     sec.innerHTML = `<div class="calle-vista"><div class="calle-cam"></div></div><p class="calle-pie"><span class="calle-donde"></span><span class="calle-cuenta"></span></p><div class="calle-tira" role="group" aria-label="Faroles de la calle">${paradas.map((p, i) => `<button type="button" class="calle-tf" data-i="${i}">${FAROL_CHICO}<span>${i + 1}</span></button>`).join("")}</div>`;
     ancla.insertAdjacentElement("beforebegin", sec);
     const vista = $(".calle-vista", sec), cam = $(".calle-cam", sec);
-    let paco = null, marca = null, W = 0, paso = PASO, visibleArmado = -1;
-    const x = (i) => ((INICIO + i * paso) / W) * 100;
+    let paco = null, marca = null, W = 0, pos = [], lugar = [], visibleArmado = -1;
+    const x = (i) => (pos[i] / W) * 100;
     let actual = -1, encendidos = null, colocado = false;
     // Dibuja la calle al ancho que se ve; se vuelve a dibujar si la tarjeta cambia de ancho.
     function armar() {
       const visible = vista.clientHeight ? Math.round((vista.clientWidth / vista.clientHeight) * 60) : 0;
       if (Math.abs(visible - visibleArmado) < 4) return false;
       visibleArmado = visible;
-      ({ paso, W } = medidas(n, visible));
+      ({ pos, lugar, W } = medidas(n, visible, escenas || [], EXTRAS));
       cam.style.aspectRatio = `${W}/60`;
       const izq = paco && paco.classList.contains("izq");
-      cam.innerHTML = `${mundo(n, paso, W)}<span class="calle-marca" aria-hidden="true">!</span><span class="calle-paco${izq ? " izq" : ""}" style="left:${actual < 0 ? (20 / W) * 100 : x(actual)}%">${PACO}</span>${paradas.map((p, i) => `<button type="button" class="calle-parada" data-i="${i}" style="left:${x(i)}%"></button>`).join("")}`;
+      cam.innerHTML = `${mundo(n, pos, lugar, W)}<span class="calle-marca" aria-hidden="true">!</span><span class="calle-paco${izq ? " izq" : ""}" style="left:${actual < 0 ? (20 / W) * 100 : x(actual)}%">${PACO}</span>${paradas.map((p, i) => `<button type="button" class="calle-parada" data-i="${i}" style="left:${x(i)}%"></button>`).join("")}`;
       paco = $(".calle-paco", sec); marca = $(".calle-marca", sec);
       if (actual >= 0) marca.style.left = `${x(actual)}%`;
       return true;
@@ -256,7 +276,8 @@
       hecho: () => firmados.has(nombre) || !!(labs().conceptos || {})[`N${NIVEL}/${PAGINA}/${nombre}`],
       abrir: () => { const b = botonesConcepto()[i]; if (b) b.click(); },
     }));
-    const pintar = calle(ancla, paradas, "Calle del puesto: un farol por concepto");
+    // En un laboratorio, la escena de su tema va antes del primer farol.
+    const pintar = calle(ancla, paradas, "Calle del puesto: un farol por concepto", [escenaDe(PAGINA)]);
     const indice = () => {
       const t = tituloActual(), k = nombres.indexOf(t);
       if (k >= 0) return k;
@@ -298,9 +319,10 @@
       const n = Number((t.textContent.match(/(\d+)\s+(?:lecciones|conceptos)/) || [])[1]) || 0;
       const r = Object.keys(conceptos).filter((k) => k.startsWith(`N${NIVEL}/${slug}/`)).length;
       const nombre = (($("h2, h3", t) || $("b, strong", t) || {}).textContent || slug).trim();
-      return { nombre, hecho: () => !!medallas[`N${NIVEL}/${slug}`] || (n > 0 && r >= n), abrir: () => { if (href) location.href = href; } };
+      return { nombre, slug, hecho: () => !!medallas[`N${NIVEL}/${slug}`] || (n > 0 && r >= n), abrir: () => { if (href) location.href = href; } };
     });
-    const pintar = calle(ancla, paradas, "Calle del puesto: mapa del nivel, un farol por tema");
+    // En la portada, cada tema trae su escena en el tramo que lleva a su farol.
+    const pintar = calle(ancla, paradas, "Calle del puesto: mapa del nivel, un farol por tema", paradas.map((p) => escenaDe(p.slug.split("/").pop())));
     const sig = paradas.findIndex((p) => !p.hecho());
     pintar(-1);
     // Paco sale del puesto y camina al primer tema pendiente.
