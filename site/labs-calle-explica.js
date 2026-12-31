@@ -265,7 +265,210 @@
     },
   };
 
-  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2 };
+  // ================= Nivel 3 · Probabilidad e incertidumbre =================
+  const paraguas = (x, y, f = "anil") => R(x - 1, y - 4, 6, 1, f) + R(x, y - 5, 4, 1, f) + R(x + 2, y - 3, 1, 3, "crema");
+  const foco = (x, y, on) => (on ? R(x - 2, y - 2, 7, 7, "luz", 0.35) : "") + R(x, y, 3, 3, on ? "luz" : "gris") + R(x + 1, y + 3, 1, 1, "piedra");
+  const ejes = (x) => R(x + 8, 18, 1, 25, "crema") + R(x + 8, 42, 50, 1, "crema");
+  const nube = (x, pts, f = "suadero") => pts.map(([a, b]) => R(x + 9 + a * 4.8, 41 - b * 2.3, 2, 2, f)).join("");
+  const moneda = (x, y, aguila) => R(x, y, 4, 4, "oro") + R(x + 1, y + 1, 2, 2, aguila ? "cafe" : "manila-clara");
+  const red = (x, y, w, f = "crema") => R(x, y, w, 1, f) + R(x, y - 2, 1, 4, f) + R(x + w - 1, y - 2, 1, 4, f);
+  const pescado = (x, y) => R(x, y, 4, 2, "oro") + R(x + 4, y - 1, 1, 4, "oro");
+  const alarma = (x, y, suena) => R(x, y, 8, 5, "papel") + R(x + 3, y + 1, 2, 2, suena ? "salsa" : "gris") + (suena ? R(x - 3, y + 1, 2, 1, "salsa") + R(x + 9, y + 1, 2, 1, "salsa") + R(x - 4, y + 3, 2, 1, "salsa") + R(x + 10, y + 3, 2, 1, "salsa") : "");
+  const humo = (x, y) => R(x, y, 3, 2, "gris", 0.7) + R(x + 2, y - 3, 4, 2, "gris", 0.6) + R(x, y - 6, 3, 2, "gris", 0.5);
+  const campana = (x, ancho = 6, alto = 20, f = "rosa", desde = 0, hasta = 28) => Array.from({ length: 28 }, (_, i) => { const t = (i - 13.5) / ancho, h = Math.round(alto * Math.exp(-t * t / 2)); return i >= desde && i < hasta ? R(x + 4 + i * 2, 42 - h, 2, h, f, 0.8) : R(x + 4 + i * 2, 41 - h, 2, 1, "crema"); }).join("");
+  const nueve = (x, marcar, cosa) => Array.from({ length: 9 }, (_, k) => gente(x + 4 + k * 6.5, 30 + (k % 2) * 3, ROPA[k % 8], { luz: marcar.includes(k) }) + (cosa && cosa.includes(k) ? cosa.dibujo(x + 4 + k * 6.5, 30 + (k % 2) * 3) : "")).join("");
+  const conParaguas = Object.assign([1, 4, 6], { dibujo: (a, b) => paraguas(a, b) });
+  const N3 = {
+    "probabilidad-basica": {
+      "Evento": [
+        ["Empieza a llover sobre la calle.", (x) => nueve(x, [], null) + Array.from({ length: 14 }, (_, k) => R(x + 3 + k * 4.4, 16 + (k % 3) * 4, 1, 2, "cielo")).join("")],
+        ["El evento es «trae paraguas»: se iluminan solo los que cumplen.", (x) => nueve(x, [1, 4, 6], conParaguas)],
+        ["Tres de nueve: la probabilidad del evento es 3/9.", (x) => nueve(x, [1, 4, 6], conParaguas) + T(x + 32, 46, "P = 3/9", "comal-claro")],
+      ],
+      "Complemento": [
+        ["Ahora apaga a los del paraguas.", (x) => nueve(x, [], conParaguas)],
+        ["Los que quedan, los que se mojan, son el complemento.", (x) => nueve(x, [0, 2, 3, 5, 7, 8], conParaguas)],
+        ["6/9 se mojan y 3/9 no. Juntos suman todo: 1.", (x) => nueve(x, [0, 2, 3, 5, 7, 8], conParaguas) + T(x + 32, 46, "3/9 + 6/9 = 1", "comal-claro")],
+      ],
+      "Independencia": [
+        ["De todos los clientes, la mitad le pone salsa.", (x) => Array.from({ length: 8 }, (_, k) => gente(x + 4 + k * 7, 30, ROPA[k % 8]) + (k % 2 ? chile(x + 5 + k * 7, 24) : "")).join("") + T(x + 32, 46, "4 de 8", "comal-claro", 3)],
+        ["Entre los que comen con la izquierda, también la mitad.", (x) => R(x + 30, 22, 26, 20, "luz", 0.3) + Array.from({ length: 8 }, (_, k) => gente(x + 4 + k * 7, 30, ROPA[k % 8]) + (k % 2 ? chile(x + 5 + k * 7, 24) : "")).join("") + T(x + 43, 46, "2 de 4", "comal-claro", 3)],
+        ["Saber que es zurdo no cambia la salsa: son independientes.", (x) => T(x + 32, 28, "1/2 = 1/2", "comal-claro", 5) + T(x + 32, 40, "independientes", "crema", 3)],
+      ],
+      "Probabilidad condicional": [
+        ["De 10 clientes, 5 piden refresco: 5/10.", (x) => Array.from({ length: 10 }, (_, k) => gente(x + 3 + k * 6, 30, ROPA[k % 8]) + ([0, 2, 3, 4, 8].includes(k) ? R(x + 4 + k * 6, 26, 2, 3, "salsa") : "")).join("")],
+        ["Ahora solo mira a los 4 que pidieron para llevar.", (x) => R(x + 1, 22, 26, 20, "luz", 0.3) + Array.from({ length: 10 }, (_, k) => gente(x + 3 + k * 6, 30, ROPA[k % 8]) + ([0, 2, 3, 4, 8].includes(k) ? R(x + 4 + k * 6, 26, 2, 3, "salsa") : "")).join("")],
+        ["De esos 4, 3 piden refresco. El de abajo ya no es 10, es 4: P = 3/4.", (x) => T(x + 32, 30, "P(refresco | llevar)", "crema", 3) + T(x + 32, 40, "3/4", "comal-claro", 6)],
+      ],
+    },
+    "variables-aleatorias": {
+      "Bernoulli": [
+        ["¿Llovió hoy? Si sí, el foco del farol se prende.", (x) => foco(x + 30, 26, true) + T(x + 32, 44, "sí = 1", "comal-claro", 3)],
+        ["Si no, se queda apagado.", (x) => foco(x + 30, 26, false) + T(x + 32, 44, "no = 0", "crema", 3)],
+        ["Una sola prueba con dos salidas, 1 o 0: eso es una Bernoulli.", (x) => foco(x + 18, 26, true) + foco(x + 42, 26, false) + T(x + 20, 40, "1", "comal-claro") + T(x + 44, 40, "0")],
+      ],
+      "Binomial": [
+        ["Siete días, siete focos.", (x) => [1, 0, 0, 1, 0, 1, 0].map((v, k) => foco(x + 6 + k * 8, 26, !!v)).join("")],
+        ["La binomial cuenta cuántos se prendieron: 3 de 7.", (x) => [1, 0, 0, 1, 0, 1, 0].map((v, k) => foco(x + 6 + k * 8, 26, !!v)).join("") + T(x + 32, 44, "3 de 7", "comal-claro")],
+        ["Repite muchas semanas y esas cuentas forman su propia gráfica.", (x) => [1, 4, 8, 9, 6, 3, 1, 0].map((h, k) => barra(x + 6 + k * 7, h * 2, "luz", 5)).join("") + piso(x + 4) + T(x + 8, 46, "0", "crema", 3) + T(x + 57, 46, "7", "crema", 3)],
+      ],
+      "Normal": [
+        ["Los clientes se forman por estatura en huacales.", (x) => [1, 3, 6, 8, 6, 3, 1].map((h, k) => huacal(x + 4 + k * 8, h * 2.4)).join("") + piso(x + 3)],
+        ["Sale una campana: la media al centro.", (x) => campana(x) + R(x + 32, 18, 1, 24, "salsa-clara")],
+        ["La desviación estándar dice qué tan ancha es la campana.", (x) => campana(x, 9, 11, "anil") + campana(x, 3, 22, "rosa") + T(x + 32, 46, "angosta y ancha", "comal-claro", 3)],
+      ],
+      "Poisson": [
+        ["¿Cuántas palomas se paran en el cable en un minuto?", (x) => R(x + 4, 22, 56, 1, "piedra") + paloma(x + 14, 20) + paloma(x + 34, 20)],
+        ["Casi siempre 1 o 2; a veces 0; muy rara vez 6.", (x) => [3, 7, 6, 3, 1, 0, 1].map((h, k) => barra(x + 6 + k * 8, h * 2.5, "gris", 6)).join("") + piso(x + 4) + T(x + 9, 46, "0", "crema", 3) + T(x + 57, 46, "6", "crema", 3)],
+        ["Contar llegadas en una ventana fija de tiempo es una Poisson.", (x) => R(x + 4, 22, 56, 1, "piedra") + paloma(x + 14, 20) + R(x + 22, 16, 24, 26, "luz", 0.2) + T(x + 34, 46, "1 minuto", "comal-claro", 3)],
+      ],
+    },
+    muestreo: {
+      "Variabilidad muestral": [
+        ["Don Juan prueba la salsa con una cuchara: pica 6.", (x) => R(x + 10, 30, 16, 10, "comal") + R(x + 11, 30, 14, 2, "salsa") + R(x + 28, 28, 12, 1, "crema") + T(x + 48, 32, "6", "salsa-clara", 6)],
+        ["Otra cucharada pica 7. Otra, 5.", (x) => R(x + 10, 30, 16, 10, "comal") + R(x + 11, 30, 14, 2, "salsa") + T(x + 36, 32, "7", "salsa-clara", 6) + T(x + 50, 32, "5", "salsa-clara", 6)],
+        ["Misma olla, cucharadas distintas. Es normal: variabilidad muestral.", (x) => [6, 7, 5, 6, 8, 6].map((v, k) => marca(x + 8 + v * 5, 30 - k * 2, "salsa")).join("") + recta(x, 34)],
+      ],
+      "Sesgo de selección": [
+        ["Paco pregunta «¿te gusta el picante?» en la puerta de la tienda de salsas.", (x) => R(x + 38, 18, 20, 24, "ladrillo") + R(x + 44, 30, 8, 12, "madera") + chile(x + 46, 22) + gente(x + 30, 32, "anil") + gente(x + 22, 32, "rosa")],
+        ["Todos dicen que sí.", (x) => R(x + 38, 18, 20, 24, "ladrillo") + R(x + 44, 30, 8, 12, "madera") + gente(x + 30, 32, "anil") + gente(x + 22, 32, "rosa") + gente(x + 14, 32, "comal") + T(x + 22, 26, "sí sí sí", "comal-claro", 3)],
+        ["Solo preguntó a quien ya iba por salsa. Eso es sesgo de selección.", (x) => R(x + 38, 18, 20, 24, "ladrillo") + R(x + 2, 22, 30, 20, "sombra", 0.6) + gente(x + 8, 32, "morado-claro") + gente(x + 20, 32, "naranja") + T(x + 17, 46, "a ellos no", "salsa-clara", 3)],
+      ],
+      "Ley de los grandes números": [
+        ["Paco echa cuatro volados: tres águilas. ¡75%!", (x) => [1, 1, 0, 1].map((a, k) => moneda(x + 16 + k * 8, 28, !!a)).join("") + T(x + 32, 44, "3 de 4", "comal-claro", 3)],
+        ["Sigue echando: la cuenta brinca mucho al principio…", (x) => R(x + 4, 30, 56, 1, "crema", 0.4) + linea(x + 4, 22, x + 10, 36) + linea(x + 10, 36, x + 16, 25) + linea(x + 16, 25, x + 22, 33) + linea(x + 22, 33, x + 30, 28)],
+        ["…y con cientos de volados se calma cerca de la mitad.", (x) => R(x + 4, 30, 56, 1, "crema", 0.4) + linea(x + 4, 22, x + 10, 36) + linea(x + 10, 36, x + 16, 25) + linea(x + 16, 25, x + 22, 33) + linea(x + 22, 33, x + 30, 28) + linea(x + 30, 28, x + 44, 31) + linea(x + 44, 31, x + 60, 30) + T(x + 50, 40, "50%", "comal-claro", 3)],
+      ],
+    },
+    incertidumbre: {
+      "Error estándar": [
+        ["Cada cucharada de salsa pica distinto: de 3 a 9.", (x) => [3, 5, 9, 4, 7, 8, 6, 5].map((v, k) => marca(x + 6 + v * 5, 26 - (k % 3) * 2, "salsa")).join("") + recta(x, 30)],
+        ["Diez cocineros prueban cinco cucharadas cada uno y dan su promedio.", (x) => [5.6, 6.2, 5.9, 6.4, 6.0, 5.8].map((v, k) => marca(x + 6 + v * 5, 38 - (k % 3) * 2, "comal-claro")).join("") + recta(x, 42)],
+        ["Los promedios bailan menos que las cucharadas. Ese baile es el error estándar.", (x) => [3, 5, 9, 4, 7, 8, 6, 5].map((v, k) => marca(x + 6 + v * 5, 26 - (k % 3) * 2, "salsa")).join("") + recta(x, 30) + [5.6, 6.2, 5.9, 6.4, 6.0, 5.8].map((v, k) => marca(x + 6 + v * 5, 38 - (k % 3) * 2, "comal-claro")).join("") + recta(x, 42)],
+      ],
+      "Intervalo de confianza": [
+        ["Paco avienta una red para atrapar el pescado dorado: la media verdadera.", (x) => pescado(x + 30, 30) + red(x + 20, 34, 22)],
+        ["Con el mismo método, casi todas las redes lo atrapan…", (x) => R(x + 32, 16, 1, 28, "oro", 0.5) + [[20, 18], [24, 22], [18, 26], [22, 30], [26, 34], [40, 38], [21, 42]].map(([a, b]) => red(x + a, b, 18, a === 40 ? "salsa-clara" : "crema")).join("")],
+        ["…pero esta red, en particular, o lo atrapó o no. El 95% habla del método.", (x) => R(x + 32, 16, 1, 28, "oro", 0.5) + red(x + 40, 38, 18, "salsa-clara") + T(x + 20, 30, "95% de las redes", "comal-claro", 3)],
+      ],
+      "Bootstrap": [
+        ["Los tickets del día van a una cubeta.", (x) => R(x + 22, 26, 18, 16, "piedra") + R(x + 21, 25, 20, 2, "piedra-oscura") + ticket(x + 26, 18) + ticket(x + 32, 20)],
+        ["Paco saca uno, lo anota y lo regresa. Así, una y otra vez.", (x) => R(x + 22, 26, 18, 16, "piedra") + R(x + 21, 25, 20, 2, "piedra-oscura") + ticket(x + 44, 22) + flecha(x + 42, 34, 6) + T(x + 52, 40, "y de vuelta", "crema", 3)],
+        ["Cada vuelta da otro promedio. Lo que varían dice qué tan seguro estás.", (x) => [2, 5, 9, 10, 7, 3, 1].map((h, k) => barra(x + 6 + k * 8, h * 2, "manila", 6)).join("") + piso(x + 4)],
+      ],
+    },
+    "pruebas-hipotesis": {
+      "Hipótesis": [
+        ["Se corre el rumor: la salsa nueva vende más.", (x) => gente(x + 14, 32, "rosa") + gente(x + 22, 32, "anil") + T(x + 42, 28, "¿vende más?", "comal-claro", 3)],
+        ["Historia aburrida (H0): vende igual. Historia nueva (H1): vende más.", (x) => T(x + 18, 28, "H0", "crema", 6) + T(x + 18, 38, "igual", "crema", 3) + T(x + 46, 28, "H1", "comal-claro", 6) + T(x + 46, 38, "más", "comal-claro", 3)],
+        ["Los datos dicen cuál historia aguanta.", (x) => tabla(x + 14, 20, 4, 4) + T(x + 32, 46, "evidencia", "comal-claro", 3)],
+      ],
+      "p-value": [
+        ["Imagina un mundo donde la salsa nueva vende igual (H0).", (x) => campana(x, 6, 20, "rosa", 30, 0)],
+        ["Lo que vimos cae muy en la orilla de ese mundo.", (x) => campana(x, 6, 20, "rosa", 24, 28) + R(x + 52, 18, 1, 24, "salsa-clara")],
+        ["El p-value es esa orillita: qué tan raro sería verlo si H0 fuera cierta.", (x) => campana(x, 6, 20, "rosa", 24, 28) + R(x + 52, 18, 1, 24, "salsa-clara") + T(x + 32, 24, "p = 0.03", "comal-claro")],
+      ],
+      "Error tipo I": [
+        ["Suena la alarma de humo del puesto.", (x) => alarma(x + 28, 20, true) + R(x + 10, 36, 44, 6, "comal")],
+        ["Era Don Juan asando cebollas. No había incendio.", (x) => alarma(x + 28, 20, true) + R(x + 10, 36, 44, 6, "comal") + humo(x + 30, 32) + R(x + 22, 34, 4, 2, "crema-suave")],
+        ["Alarma sin incendio: error tipo I. Rechazaste H0 y H0 era cierta.", (x) => alarma(x + 28, 20, true) + T(x + 32, 40, "falsa alarma", "salsa-clara")],
+      ],
+      "Error tipo II": [
+        ["Se quema una tortilla en el comal.", (x) => alarma(x + 28, 18, false) + R(x + 10, 36, 44, 6, "comal") + R(x + 26, 33, 10, 3, "negro") + humo(x + 30, 30)],
+        ["La alarma no suena.", (x) => alarma(x + 28, 18, false) + R(x + 10, 36, 44, 6, "comal") + R(x + 26, 33, 10, 3, "negro") + humo(x + 30, 30) + T(x + 50, 22, "…", "crema", 6)],
+        ["Había problema y no lo detectó: error tipo II.", (x) => alarma(x + 28, 20, false) + T(x + 32, 40, "alarma dormida", "salsa-clara")],
+      ],
+      "Potencia": [
+        ["Una alarma vieja solo suena con humo negro.", (x) => alarma(x + 18, 24, false) + humo(x + 40, 34)],
+        ["Una más sensible suena también con poquito humo.", (x) => alarma(x + 18, 24, true) + humo(x + 40, 34)],
+        ["Potencia: qué tanto suena cuando sí hay problema. Más datos, más potencia.", (x) => alarma(x + 28, 20, true) + T(x + 32, 40, "detecta lo real", "comal-claro", 3)],
+      ],
+    },
+  };
+
+  // ================= Nivel 4 · Relaciones entre variables =================
+  const subeJunto = [[1, 2], [2, 3], [3, 3], [4, 5], [5, 6], [6, 6], [7, 8], [8, 9], [9, 9]];
+  const regado = [[1, 4], [2, 8], [3, 2], [4, 6], [5, 3], [6, 9], [7, 5], [8, 7], [9, 4]];
+  const N4 = {
+    "relacion-visual": {
+      "Scatterplot": [
+        ["De cada cliente: cuántos tacos pidió y cuánto esperó.", (x) => gente(x + 14, 32, "anil") + ticket(x + 24, 28) + T(x + 46, 30, "tacos", "crema", 3) + T(x + 46, 38, "espera", "crema", 3)],
+        ["Un punto por cliente: tacos a lo ancho, espera a lo alto.", (x) => ejes(x) + nube(x, subeJunto)],
+      ],
+      "Tendencia": [
+        ["En la nube se ve que con más tacos, más espera.", (x) => ejes(x) + nube(x, subeJunto)],
+        ["Una línea resume el centro de la nube. No toca a todos, y está bien.", (x) => ejes(x) + nube(x, subeJunto) + linea(x + 10, 38, x + 54, 19, "comal-claro")],
+      ],
+      "Forma de relación": [
+        ["Al principio, cada taco más suma poquita espera.", (x) => ejes(x) + nube(x, [[1, 1], [2, 1.5], [3, 2], [4, 2.5], [5, 3]])],
+        ["Cuando el comal se llena, la espera se dispara.", (x) => ejes(x) + nube(x, [[1, 1], [2, 1.5], [3, 2], [4, 2.5], [5, 3], [6, 4.5], [7, 6.5], [8, 9]]) + T(x + 30, 24, "curva", "comal-claro", 3)],
+        ["Recta, curva o meseta: mira la forma antes de calcular.", (x) => linea(x + 4, 40, x + 20, 24) + linea(x + 24, 40, x + 32, 38) + linea(x + 32, 38, x + 40, 24) + linea(x + 44, 40, x + 50, 26) + R(x + 50, 26, 10, 1, "crema")],
+      ],
+      "Grupos": [
+        ["Todos los puntos juntos parecen una nube revuelta.", (x) => ejes(x) + nube(x, [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [4, 8], [5, 8.5], [6, 9]])],
+        ["Píntalos: de día en azul, de noche en naranja.", (x) => ejes(x) + nube(x, [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6]], "anil") + nube(x, [[3, 7], [4, 8], [5, 8.5], [6, 9]], "naranja")],
+        ["Cada grupo tiene su propia nube y su propia historia.", (x) => ejes(x) + nube(x, [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6]], "anil") + nube(x, [[3, 7], [4, 8], [5, 8.5], [6, 9]], "naranja") + T(x + 50, 30, "2 grupos", "comal-claro", 3)],
+      ],
+    },
+    correlacion: {
+      "Dirección": [
+        ["Más calor, más aguas frescas: suben juntas.", (x) => ejes(x) + nube(x, subeJunto, "naranja") + T(x + 40, 46, "positiva", "comal-claro", 3)],
+        ["Más lluvia, menos clientes: una sube y la otra baja.", (x) => ejes(x) + nube(x, subeJunto.map(([a, b]) => [a, 10 - b]), "anil") + T(x + 40, 46, "negativa", "comal-claro", 3)],
+      ],
+      "Fuerza": [
+        ["Puntos pegaditos a una línea: relación fuerte.", (x) => ejes(x) + nube(x, subeJunto)],
+        ["Puntos regados: relación débil, aunque vayan para el mismo lado.", (x) => ejes(x) + nube(x, [[1, 1], [2, 6], [3, 3], [4, 7], [5, 4], [6, 9], [7, 5], [8, 9], [9, 6]])],
+      ],
+      "Pearson": [
+        ["Pearson mide qué tan pegados a una recta están los puntos: de −1 a 1.", (x) => ejes(x) + nube(x, subeJunto) + T(x + 44, 26, "r = 0.97", "comal-claro", 3)],
+        ["Puntos regados por todos lados: cerca de 0.", (x) => ejes(x) + nube(x, regado) + T(x + 44, 26, "r ≈ 0", "crema", 3)],
+        ["Ojo: los puntos de un columpio forman una curva perfecta y Pearson da casi 0.", (x) => ejes(x) + nube(x, [[1, 9], [2, 6], [3, 4], [4, 2.5], [5, 2], [6, 2.5], [7, 4], [8, 6], [9, 9]]) + T(x + 32, 24, "r ≈ 0", "salsa-clara", 3)],
+      ],
+      "Spearman": [
+        ["Spearman olvida cuánto vale cada uno y usa su lugar en la fila.", (x) => [1, 2, 3, 4, 5].map((h, k) => alto(x + 10 + k * 9, h * 2, ROPA[k]) + T(x + 12 + k * 9, 46, k + 1, "crema", 3)).join("")],
+        ["Si siempre que uno sube el otro también, aunque sea en curva, Spearman da 1.", (x) => ejes(x) + nube(x, [[1, 1], [2, 1.2], [3, 1.6], [4, 2.2], [5, 3], [6, 4.5], [7, 6.5], [8, 9]]) + T(x + 30, 24, "ρ = 1", "comal-claro", 3)],
+      ],
+      "Correlación y extremos": [
+        ["Sin el señor de los 40 tacos, casi no hay relación.", (x) => ejes(x) + nube(x, [[1, 3], [2, 5], [3, 2], [4, 4], [5, 3], [3, 4]]) + T(x + 44, 26, "r ≈ 0.1", "crema", 3)],
+        ["Con él, la correlación brinca. Investiga ese punto antes de creerle.", (x) => ejes(x) + nube(x, [[1, 3], [2, 5], [3, 2], [4, 4], [5, 3], [3, 4]]) + nube(x, [[9.5, 9.5]], "salsa-clara") + T(x + 32, 24, "r ≈ 0.8", "salsa-clara", 3)],
+      ],
+    },
+    confusion: {
+      "Causalidad": [
+        ["Cuando llueve, la calle se llena de paraguas.", (x) => nueve(x, [], Object.assign([0, 1, 2, 3, 4, 5, 6, 7, 8], { dibujo: (a, b) => paraguas(a, b) }))],
+        ["Pero quitarle los paraguas a todos no detiene la lluvia.", (x) => nueve(x, [], null) + Array.from({ length: 14 }, (_, k) => R(x + 3 + k * 4.4, 16 + (k % 3) * 4, 1, 2, "cielo")).join("")],
+        ["Ir juntos no es causar. Para hablar de causa hace falta comparar con un contraste.", (x) => T(x + 32, 28, "juntos ≠ causa", "comal-claro") + T(x + 32, 38, "compara", "crema", 3)],
+      ],
+      "Confusores": [
+        ["Los días que se venden más paraguas, también se vende más caldo.", (x) => paraguas(x + 18, 30) + R(x + 36, 30, 10, 8, "comal") + R(x + 37, 30, 8, 2, "naranja")],
+        ["¿El paraguas da hambre? No: la lluvia mueve a los dos. Es el confusor.", (x) => Array.from({ length: 10 }, (_, k) => R(x + 4 + k * 6, 16 + (k % 3) * 3, 1, 2, "cielo")).join("") + linea(x + 32, 26, x + 20, 34) + linea(x + 32, 26, x + 44, 34) + paraguas(x + 18, 40) + R(x + 42, 36, 8, 6, "comal")],
+        ["Compara solo días con lluvia entre sí, y la relación se desaparece.", (x) => R(x + 4, 18, 56, 24, "cielo", 0.15) + T(x + 32, 32, "mismo clima", "comal-claro")],
+      ],
+      "Sesgo de agregación": [
+        ["Juntando todo, a la señora le regresan más clientes que a Don Juan.", (x) => barra(x + 16, 16, "rosa", 10) + barra(x + 34, 12, "anil", 10) + piso(x + 10, 40) + T(x + 21, 46, "señora", "crema", 3) + T(x + 39, 46, "Don Juan", "crema", 3)],
+        ["Pero de día y de noche, por separado, gana Don Juan.", (x) => barra(x + 6, 18, "rosa", 6) + barra(x + 13, 22, "anil", 6) + barra(x + 36, 8, "rosa", 6) + barra(x + 43, 11, "anil", 6) + piso(x + 4) + T(x + 13, 46, "día", "crema", 3) + T(x + 43, 46, "noche", "crema", 3)],
+        ["Don Juan atiende casi todo de noche, cuando regresan menos. Juntar los grupos engaña.", (x) => R(x + 32, 18, 28, 24, "noche", 0.8) + gente(x + 40, 30, "anil") + gente(x + 48, 30, "anil") + gente(x + 10, 30, "rosa") + gente(x + 18, 30, "rosa")],
+      ],
+    },
+    "tablas-cruzadas": {
+      "Proporciones": [
+        ["De 20 clientes de noche, 5 pidieron refresco.", (x) => Array.from({ length: 20 }, (_, k) => R(x + 6 + (k % 10) * 5, 24 + Math.floor(k / 10) * 9, 3, 6, k < 5 ? "salsa" : "anil-gris")).join("")],
+        ["Proporción: 5 entre 20, o sea 25%. El de abajo es todo el grupo.", (x) => T(x + 32, 28, "5 / 20", "crema", 6) + T(x + 32, 40, "= 25%", "comal-claro", 5)],
+      ],
+      "Riesgo relativo": [
+        ["Sin salsa del diablo, a 1 de cada 20 le da hipo.", (x) => Array.from({ length: 20 }, (_, k) => R(x + 6 + (k % 10) * 5, 24 + Math.floor(k / 10) * 9, 3, 6, k < 1 ? "morado-claro" : "anil-gris")).join("")],
+        ["Con salsa del diablo, a 4 de cada 20.", (x) => Array.from({ length: 20 }, (_, k) => R(x + 6 + (k % 10) * 5, 24 + Math.floor(k / 10) * 9, 3, 6, k < 4 ? "morado-claro" : "salsa-clara")).join("")],
+        ["Riesgo relativo: 4/20 entre 1/20 = 4. Cuatro veces más hipo.", (x) => T(x + 32, 30, "(4/20) ÷ (1/20)", "crema", 3) + T(x + 32, 40, "= 4", "comal-claro", 6)],
+      ],
+      "Odds": [
+        ["Con salsa del diablo: 4 con hipo y 16 sin hipo.", (x) => Array.from({ length: 20 }, (_, k) => R(x + 6 + (k % 10) * 5, 24 + Math.floor(k / 10) * 9, 3, 6, k < 4 ? "morado-claro" : "salsa-clara")).join("")],
+        ["Odds: los que sí entre los que no. 4 a 16 = 0.25.", (x) => T(x + 32, 30, "4 / 16 = 0.25", "comal-claro", 5) + T(x + 32, 40, "odds", "crema", 3)],
+        ["No es lo mismo que la proporción: 4 de 20 = 0.20.", (x) => T(x + 32, 28, "odds 0.25", "comal-claro", 4) + T(x + 32, 38, "proporción 0.20", "crema", 4)],
+      ],
+    },
+  };
+
+  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4 };
 
   // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
   // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
