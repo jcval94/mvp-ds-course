@@ -24,7 +24,7 @@ BASELINE = HERE / "contrast-baseline.jsonl"
 VIEWPORTS = ((1440, 900), (390, 844))
 IMPACTS = ("minor", "moderate", "serious", "critical")
 MAIN = (
-    "index.html", "inscripcion.html", "colab.html", "placement.html",
+    "index.html", "inscripcion.html", "beca.html", "colab.html", "placement.html",
     "terminos.html", "aviso-privacidad.html", "acceso.html", "alumno.html",
 )
 

@@ -175,6 +175,8 @@
     S.insc = val("inscripciones", []) || [];
     S.v13 = ADMIN && R.recompensas && R.recompensas.status === "fulfilled";   // meses sin intereses y recomendación
     S.espera = val("espera", []) || [];
+    S.v18 = ADMIN && R.becas && R.becas.status === "fulfilled";   // solicitudes de beca
+    S.becas = val("becas", []) || [];
     S.eventosPago = val("eventosPago", []) || [];
     S.recompensas = val("recompensas", []) || [];   // 0.13: en bases anteriores queda vacío
     if (ADMIN) S.fnPagos = R.fnPagos.status === "fulfilled" ? { ok: true, ...R.fnPagos.value } : { ok: false, error: errorFuncion(R.fnPagos.reason || {}) };
@@ -257,6 +259,8 @@
       // Inscripciones y pagos con Stripe (0.12): en bases anteriores la pestaña lo explica.
       inscripciones: rpc("admin_inscripciones"),
       espera: rpc("admin_lista_espera"),
+      // Solicitudes de beca (0.18): en bases anteriores la tabla lo explica.
+      becas: rpc("admin_solicitudes_beca"),
       eventosPago: rpc("admin_eventos_pago", { p_limite: 50 }),
       // Código de recomendación (0.13): lo que hay que devolver a quien recomendó.
       recompensas: rpc("admin_recompensas"),
@@ -1244,6 +1248,45 @@
     });
     tb.append(thead, body);
   }
+  // Solicitudes de beca (0.18). La evidencia es texto libre: solo se enlazan las direcciones http(s), con rel noopener.
+  const ESTADOS_BECA = [["nueva", "Por revisar"], ["aceptada", "Aceptada"], ["rechazada", "Rechazada"]];
+  function textoConEnlaces(texto) {
+    const f = document.createDocumentFragment();
+    String(texto || "").split(/(https?:\/\/[^\s<>"]+)/g).forEach((t, i) => {
+      if (i % 2) { const a = el("a", null, t); a.href = t; a.target = "_blank"; a.rel = "noopener noreferrer"; f.append(a); } else if (t) f.append(document.createTextNode(t));
+    });
+    return f;
+  }
+  function pintarBecas() {
+    const tb = $("#tablaBecas"); if (!tb) return; tb.replaceChildren();
+    const vacio = (t) => { const tr = el("tr"), td = el("td", null, t); tr.append(td); tb.append(tr); };
+    if (!S.v18) { $("#iBecasNota").textContent = "Solicitudes que llegan desde la página Beca"; return vacio("Falta el esquema 0.18: las solicitudes de beca se guardan al correr los pasos 1 a 3 del instalador. Mientras tanto la página ofrece mandarlas por correo."); }
+    const g = grupoInsc(), filas = S.becas.filter((x) => x.grupo === g || !x.grupo);
+    const cupo = (filas[0] && filas[0].cupo) || 3, aceptadas = filas.filter((x) => x.estado === "aceptada" && x.grupo === g).length;
+    $("#iBecasNota").textContent = filas.length ? `${plural(filas.length, "solicitud", "solicitudes")} · ${aceptadas} de ${cupo} becas aceptadas · ${filas.filter((x) => x.estado === "nueva").length} por revisar` : "Solicitudes que llegan desde la página Beca";
+    if (!filas.length) return vacio("Nadie ha pedido beca todavía.");
+    const head = el("tr"); ["Persona", "Su caso", "Evidencia", "Recibida", "Decisión"].forEach((h) => head.append(el("th", null, h)));
+    const thead = el("thead"); thead.append(head); const body = el("tbody");
+    filas.forEach((x) => {
+      const tr = el("tr"); if (x.estado === "rechazada") tr.className = "muted-row";
+      const tdP = el("td"); const a = el("a", null, x.correo); a.href = `mailto:${x.correo}?subject=${encodeURIComponent("Tu solicitud de beca en The Agentic Data Scientist")}`;
+      tdP.append(el("b", null, x.nombre), el("br"), a); if (!x.grupo) tdP.append(el("br"), el("small", null, "Sin grupo en venta al pedirla"));
+      const tdH = el("td"), det = el("details"), sum = el("summary", null, x.historia.length > 90 ? x.historia.slice(0, 90) + "…" : x.historia);
+      det.append(sum, el("p", null, x.historia)); tdH.append(det);
+      const tdE = el("td"); tdE.append(textoConEnlaces(x.evidencia));
+      const tdD = el("td"), sel = el("select", "inp"); sel.setAttribute("aria-label", `Decisión sobre ${x.nombre}`);
+      ESTADOS_BECA.forEach(([v, t]) => sel.append(new Option(t, v))); sel.value = x.estado;
+      sel.addEventListener("change", async () => {
+        const antes = x.estado;
+        try { await rpc("admin_decidir_beca", { p_id: x.id, p_estado: sel.value }); x.estado = sel.value; x.decidido = sel.value === "nueva" ? null : new Date().toISOString(); pintarBecas(); }
+        catch (e) { sel.value = antes; toast(e.message); }
+      });
+      tdD.append(sel); if (x.decidido) tdD.append(el("br"), el("small", null, relativo(x.decidido)));
+      tr.append(tdP, tdH, tdE, el("td", null, relativo(x.creado)), tdD);
+      body.append(tr);
+    });
+    tb.append(thead, body);
+  }
   function pintarEspera() {
     const tb = $("#tablaEspera"); if (!tb) return; tb.replaceChildren();
     const g = grupoInsc(), filas = S.espera.filter((x) => x.grupo === g);
@@ -1307,9 +1350,9 @@
     const ids = [...new Set([...S.grupos.map((g) => g.id), ...S.insc.map((x) => x.grupo)])];
     sel.replaceChildren(...ids.map((id) => new Option(nombreGrupo(id), id)));
     sel.value = ids.includes(actual) ? actual : (S.grupoSel && ids.includes(S.grupoSel) ? S.grupoSel : (S.grupos.find((g) => g.activo) || {}).id || ids[0] || "");
-    pintarEstadoPagos(); pintarTablaInsc(); pintarEspera(); pintarRecompensas(); pintarEventosPago(); cargarOferta();
+    pintarEstadoPagos(); pintarTablaInsc(); pintarEspera(); pintarBecas(); pintarRecompensas(); pintarEventosPago(); cargarOferta();
   }
-  on("#iGrupo", "change", () => { S.iGrupoSel = grupoInsc(); pintarTablaInsc(); pintarEspera(); cargarOferta(); });
+  on("#iGrupo", "change", () => { S.iGrupoSel = grupoInsc(); pintarTablaInsc(); pintarEspera(); pintarBecas(); cargarOferta(); });
   on("#iIntentos", "change", () => pintarTablaInsc());
   on("#iExportar", "click", () => {
     const g = grupoInsc(), filas = S.insc.filter((x) => x.grupo === g);
