@@ -160,7 +160,13 @@ LAB_TASKS_SCRIPT = '<script src="../../labs-encargos.js"></script>'
 # por tema en la portada del nivel (design/themes/calle.css y site/labs-calle.js). Elegida el 25 dic 2026.
 LAB_STREET_STYLE = "themes/calle.css"
 # Fondos de la calle (cultura mexicana y latina, plan del 29 dic 2026): se cargan antes de la calle.
-LAB_STREET_SCRIPT = '<script src="../../labs-calle-fondos.js"></script><script src="../../labs-calle.js"></script>'
+# Calle jugable (31 dic 2026): Paco camina con el teclado y los personajes hablan (design/themes/calle-juego.css,
+# site/labs-calle-dialogos.js y site/labs-calle-juego.js). Se carga antes de la calle para oír «calle:armada».
+LAB_STREET_GAME_STYLE = "themes/calle-juego.css"
+LAB_STREET_SCRIPT = (
+    '<script src="../../labs-calle-fondos.js"></script><script src="../../labs-calle-dialogos.js"></script>'
+    '<script src="../../labs-calle-juego.js"></script><script src="../../labs-calle.js"></script>'
+)
 
 
 RENDERER_2X2_OLD = 'Number(v).toFixed(2),"value-label")'
@@ -208,6 +214,7 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
         f'<link rel="stylesheet" href="../../design/{LAB_LIVE_STYLE}">'
         f'<link rel="stylesheet" href="../../design/{LAB_TASKS_STYLE}">'
         f'<link rel="stylesheet" href="../../design/{LAB_STREET_STYLE}">'
+        f'<link rel="stylesheet" href="../../design/{LAB_STREET_GAME_STYLE}">'
     )
     brand = str(themes["brand"])
     for html in destination.glob("*.html"):

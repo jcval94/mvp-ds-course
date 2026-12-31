@@ -147,7 +147,7 @@
     for (let x = 2; x < W; x += 9) o += R(x, 48, 1, 2, "suelo", 0.6);
     for (let x = 4; x < W; x += 14) o += R(x, 55, 7, 1, "pared");
     // Locales, vendedores y teles: delante de los edificios y detrás de los faroles y de Paco.
-    lugar.forEach(({ e, x }) => { o += `<g class="calle-fondo">${e.frente(x)}</g>`; });
+    lugar.forEach(({ e, x }) => { o += `<g class="calle-fondo"${e.id ? ` data-escena="${e.id}"` : ""}>${e.frente(x)}</g>`; });
     // El puesto de Don Juan: luz en la banqueta, toldo con foquitos, trompo que gira, comal con vapor y Don Juan
     // picando detrás del mostrador.
     o += R(0, 47, 36, 3, "luz", 0.16) + R(3, 29, 26, 8, "luz", 0.07);
@@ -215,6 +215,8 @@
       cam.innerHTML = `${mundo(n, pos, lugar, W)}<span class="calle-marca" aria-hidden="true">!</span><span class="calle-paco${izq ? " izq" : ""}" style="left:${actual < 0 ? (20 / W) * 100 : x(actual)}%">${PACO}</span>${paradas.map((p, i) => `<button type="button" class="calle-parada" data-i="${i}" style="left:${x(i)}%"></button>`).join("")}`;
       paco = $(".calle-paco", sec); marca = $(".calle-marca", sec); lejos = $(".calle-lejos", sec); detras = $(".calle-atras", sec);
       if (actual >= 0) marca.style.left = `${x(actual)}%`;
+      // La calle jugable (labs-calle-juego.js) dibuja encima: le avisamos cada vez que la calle se vuelve a armar.
+      sec.dispatchEvent(new CustomEvent("calle:armada", { bubbles: true, detail: { pos, lugar, W, paradas, nivel: NIVEL, pagina: PAGINA } }));
       return true;
     }
     armar();
