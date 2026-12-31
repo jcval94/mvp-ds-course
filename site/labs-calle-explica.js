@@ -667,7 +667,249 @@
     },
   };
 
-  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4, 5: N5, 6: N6 };
+  // ================= Nivel 7 · Evaluar sin engañarte =================
+  const anuncio = (x, y, on) => R(x, y, 18, 7, on ? "salsa" : "piedra-oscura") + R(x + 2, y + 2, 14, 3, on ? "luz" : "piedra") + R(x + 8, y + 7, 2, 4, "piedra") + (on ? R(x - 2, y - 2, 22, 11, "luz", 0.2) : "");
+  const bola = (x, n, f = "anil") => Array.from({ length: n }, (_, k) => gente(x + (k % 6) * 5, 30 + Math.floor(k / 6) * 3, f)).join("");
+  const bloques = (x, cols, y = 26) => cols.map((c, k) => R(x + 6 + k * 5.2, y, 4.4, 10, c)).join("");
+  const PART = ["anil", "anil", "anil", "anil", "anil", "anil", "oro", "oro", "rosa", "rosa"];
+  const sobre = (x, y) => R(x, y, 16, 11, "manila") + linea(x, y, x + 8, y + 5, "manila-clara") + linea(x + 15, y, x + 8, y + 5, "manila-clara");
+  const N7 = {
+    "particion-datos": {
+      "Train": [
+        ["Don Juan tiene 100 noches anotadas.", (x) => bloques(x, Array(10).fill("papel"))],
+        ["Con 60 le enseña a su sobrino a adivinar cuántos vendrán. Eso es train.", (x) => bloques(x, PART.map((c, k) => (k < 6 ? c : "papel-sombra"))) + T(x + 21, 44, "train 60", "anil", 3)],
+      ],
+      "Validation": [
+        ["Con otras 20, el sobrino prueba trucos distintos y escoge el mejor.", (x) => bloques(x, PART.map((c, k) => (k === 6 || k === 7 ? c : "papel-sombra"))) + T(x + 43, 44, "validación", "oro", 3)],
+      ],
+      "Test": [
+        ["Las últimas 20 se guardan en un sobre cerrado.", (x) => bloques(x, PART.map((c, k) => (k < 8 ? "papel-sombra" : c))) + sobre(x + 44, 30)],
+        ["Se abre una sola vez, al final. Si lo abres antes, ya no sirve de examen.", (x) => sobre(x + 24, 26) + T(x + 32, 46, "1 sola vez", "comal-claro", 3)],
+      ],
+      "Cross-validation": [
+        ["Divide las noches en cinco montones.", (x) => [0, 1, 2, 3, 4].map((k) => R(x + 6 + k * 11, 26, 9, 10, "papel")).join("")],
+        ["Cada montón se turna para ser el examen.", (x) => [0, 1, 2].map((t) => [0, 1, 2, 3, 4].map((k) => R(x + 6 + k * 11, 18 + t * 9, 9, 7, k === t ? "oro" : "anil")).join("")).join("")],
+        ["Si el puntaje brinca mucho de turno a turno, el truco no es estable.", (x) => [72, 70, 74, 45, 71].map((v, k) => barra(x + 7 + k * 11, (v - 30) / 2, v < 50 ? "salsa-clara" : "comal-claro", 7)).join("") + piso(x + 4)],
+      ],
+    },
+    "error-regresion": {
+      "MAE": [
+        ["El sobrino falló por 3, por 1 y por 8 tacos.", (x) => [3, 1, 8].map((v, k) => R(x + 14 + k * 14, 40 - v * 2.5, 6, v * 2.5, "salsa-clara") + T(x + 17 + k * 14, 46, v, "crema", 3)).join("")],
+        ["MAE: el promedio de las fallas, sin importar el signo. 4 tacos.", (x) => [3, 1, 8].map((v, k) => R(x + 14 + k * 14, 40 - v * 2.5, 6, v * 2.5, "salsa-clara")).join("") + R(x + 10, 30, 44, 1, "comal-claro") + T(x + 32, 26, "MAE = 4", "comal-claro", 3)],
+      ],
+      "MSE": [
+        ["Ahora cada falla se vuelve una losa: 9, 1 y 64.", (x) => [[3, 6], [1, 2], [8, 16]].map(([v, s], k) => R(x + 8 + k * 16, 40 - s, s, s, "piedra") + T(x + 8 + k * 16 + s / 2, 46, v * v, "crema", 3)).join("")],
+        ["MSE: el promedio de las losas, casi 25. La falla de 8 pesa muchísimo.", (x) => R(x + 40, 24, 16, 16, "salsa-clara") + T(x + 22, 34, "MSE ≈ 25", "comal-claro", 3)],
+      ],
+      "RMSE": [
+        ["Se le saca raíz al MSE: unos 5 tacos.", (x) => R(x + 12, 24, 14, 14, "piedra") + flecha(x + 30, 31) + R(x + 42, 31, 10, 1, "comal-claro") + T(x + 47, 40, "≈ 5", "comal-claro", 3)],
+        ["Vuelve a tacos, pero castiga más las fallas grandes que el MAE.", (x) => T(x + 32, 28, "MAE 4", "crema", 4) + T(x + 32, 38, "RMSE 5", "comal-claro", 4)],
+      ],
+      "R²": [
+        ["Línea base: adivinar siempre el promedio de todas las noches.", (x) => ejes(x) + nube(x, noches) + R(x + 9, 29, 49, 1, "crema")],
+        ["El modelo sigue mejor a las noches. R² dice qué parte del error quitó: 0.8.", (x) => ejes(x) + nube(x, noches) + R(x + 9, 29, 49, 1, "crema", 0.4) + rectaN(x) + T(x + 44, 46, "R² = 0.8", "comal-claro", 3)],
+      ],
+    },
+    "matriz-confusion": {
+      "TP": [
+        ["El anuncio dice «noche alta» y llega la marabunta.", (x) => anuncio(x + 4, 18, true) + bola(x + 30, 12)],
+        ["Avisó y sí pasó: verdadero positivo.", (x) => anuncio(x + 4, 18, true) + bola(x + 30, 12) + T(x + 13, 44, "TP", "comal-claro", 5)],
+      ],
+      "TN": [
+        ["El anuncio no se prende y es noche tranquila.", (x) => anuncio(x + 4, 18, false) + bola(x + 36, 2)],
+        ["No avisó y no pasó nada: verdadero negativo.", (x) => anuncio(x + 4, 18, false) + bola(x + 36, 2) + T(x + 13, 44, "TN", "comal-claro", 5)],
+      ],
+      "FP": [
+        ["Se prende el anuncio y llegan tres gatos.", (x) => anuncio(x + 4, 18, true) + [36, 44, 52].map((p) => R(x + p, 38, 4, 3, "piedra-oscura") + R(x + p + 3, 36, 2, 2, "piedra-oscura")).join("")],
+        ["Sobró carne: falso positivo.", (x) => anuncio(x + 4, 18, true) + taco(x + 36, 34) + taco(x + 42, 34) + taco(x + 48, 34) + T(x + 13, 44, "FP", "salsa-clara", 5)],
+      ],
+      "FN": [
+        ["El anuncio no se prende… y llega la marabunta.", (x) => anuncio(x + 4, 18, false) + bola(x + 30, 12)],
+        ["Se acabó la tortilla: falso negativo.", (x) => anuncio(x + 4, 18, false) + bola(x + 30, 12) + T(x + 13, 44, "FN", "salsa-clara", 5)],
+      ],
+    },
+    "metricas-clasificacion": {
+      "Precision": [
+        ["De las 10 veces que se prendió el anuncio, 7 fueron noches altas.", (x) => Array.from({ length: 10 }, (_, k) => R(x + 6 + k * 5.2, 28, 4, 6, k < 7 ? "salsa" : "piedra")).join("")],
+        ["Precision: de las alarmas, cuántas eran ciertas. 7 de 10.", (x) => T(x + 32, 28, "7 / (7 + 3)", "crema", 4) + T(x + 32, 40, "0.70", "comal-claro", 5)],
+      ],
+      "Recall": [
+        ["Hubo 9 noches altas y el anuncio atrapó 7.", (x) => Array.from({ length: 9 }, (_, k) => R(x + 8 + k * 5.6, 28, 4, 6, k < 7 ? "salsa" : "piedra-oscura")).join("")],
+        ["Recall: de lo que sí pasó, cuánto atrapaste. 7 de 9.", (x) => T(x + 32, 28, "7 / (7 + 2)", "crema", 4) + T(x + 32, 40, "0.78", "comal-claro", 5)],
+      ],
+      "Specificity": [
+        ["De 20 noches tranquilas, el anuncio se quedó apagado en 17.", (x) => Array.from({ length: 20 }, (_, k) => R(x + 6 + (k % 10) * 5.2, 22 + Math.floor(k / 10) * 9, 4, 6, k < 17 ? "piedra" : "salsa")).join("")],
+        ["Specificity: de las noches tranquilas, cuántas dejó en paz. 17 de 20.", (x) => T(x + 32, 28, "17 / (17 + 3)", "crema", 4) + T(x + 32, 40, "0.85", "comal-claro", 5)],
+      ],
+      "F1": [
+        ["F1 junta precision y recall en un solo número.", (x) => T(x + 18, 30, "0.70", "crema", 4) + T(x + 32, 30, "+", "crema", 4) + T(x + 46, 30, "0.78", "crema", 4)],
+        ["Si uno de los dos se cae, F1 se cae con él: no deja esconder el malo.", (x) => T(x + 32, 28, "0.95 y 0.10", "crema", 4) + T(x + 32, 40, "F1 = 0.18", "salsa-clara", 4)],
+      ],
+    },
+    "curvas-calibracion": {
+      "ROC": [
+        ["Mueve la raya del puntaje de arriba hasta abajo.", (x) => [15, 32, 40, 54, 71, 88].map((v, k) => alto(x + 6 + k * 9, 2 + k * 2, ROPA[k])).join("") + R(x + 41, 18, 1, 26, "salsa") + flecha(x + 34, 16, 6)],
+        ["Cada raya da un punto: aciertos contra falsas alarmas. Juntos hacen la curva ROC.", (x) => ejes(x) + Array.from({ length: 24 }, (_, i) => R(x + 9 + i * 2, Math.round(41 - 24 * Math.sqrt(i / 23)), 2, 1, "comal-claro")).join("") + linea(x + 9, 41, x + 56, 18, "piedra")],
+      ],
+      "PR": [
+        ["Las mismas rayas, ahora con precision contra recall.", (x) => ejes(x) + Array.from({ length: 24 }, (_, i) => R(x + 9 + i * 2, Math.round(19 + 20 * Math.pow(i / 23, 2.5)), 2, 1, "comal-claro")).join("")],
+        ["Sirve más cuando las noches altas son pocas, como el 15 de septiembre.", (x) => ejes(x) + Array.from({ length: 24 }, (_, i) => R(x + 9 + i * 2, Math.round(19 + 20 * Math.pow(i / 23, 2.5)), 2, 1, "comal-claro")).join("") + T(x + 44, 26, "pocas altas", "crema", 3)],
+      ],
+      "Umbral y costo": [
+        ["Una falsa alarma cuesta carne que sobra: 200 pesos.", (x) => anuncio(x + 6, 20, true) + T(x + 44, 32, "$200", "salsa-clara", 5)],
+        ["Una noche alta sin aviso cuesta clientes que se van: 800 pesos.", (x) => anuncio(x + 6, 20, false) + bola(x + 30, 6) + T(x + 44, 44, "$800", "salsa-clara", 5)],
+        ["Pon la raya donde el costo total sea menor, no donde se vea más bonita.", (x) => Array.from({ length: 24 }, (_, i) => { const t = (i - 9) / 5; return R(x + 9 + i * 2, Math.round(22 + 14 * Math.exp(-t * t)), 2, 1, "comal-claro"); }).join("") + R(x + 27, 18, 1, 26, "salsa") + T(x + 28, 46, "costo mínimo", "comal-claro", 3)],
+      ],
+      "Calibración": [
+        ["De las noches con puntaje 0.7, ¿cuántas fueron altas de verdad?", (x) => Array.from({ length: 10 }, (_, k) => R(x + 6 + k * 5.2, 28, 4, 6, "papel")).join("") + T(x + 32, 44, "puntaje 0.7", "crema", 3)],
+        ["Si fueron 7 de 10, está calibrado. Si fueron 3, el modelo es un presumido.", (x) => Array.from({ length: 10 }, (_, k) => R(x + 6 + k * 5.2, 22, 4, 5, k < 7 ? "salsa" : "piedra") + R(x + 6 + k * 5.2, 32, 4, 5, k < 3 ? "salsa" : "piedra")).join("") + T(x + 32, 44, "7/10 bien · 3/10 no", "comal-claro", 3)],
+      ],
+    },
+    generalizacion: {
+      "Bias": [
+        ["El sobrino dice: «siempre vienen 50».", (x) => ejes(x) + nube(x, noches) + R(x + 9, 30, 49, 1, "salsa-clara")],
+        ["Falla igual todos los días, siempre para el mismo lado. Eso es bias.", (x) => ejes(x) + nube(x, noches) + R(x + 9, 30, 49, 1, "salsa-clara") + T(x + 32, 46, "regla muy simple", "comal-claro", 3)],
+      ],
+      "Variance": [
+        ["Otro sobrino se aprende cada noche de memoria.", (x) => ejes(x) + nube(x, noches) + noches.slice(1).map(([a, b], k) => linea(x + 10 + noches[k][0] * 4.8, 42 - noches[k][1] * 2.3, x + 10 + a * 4.8, 42 - b * 2.3, "rosa")).join("")],
+        ["Con otras noches, su adivinanza cambia muchísimo. Eso es variance.", (x) => ejes(x) + [[1, 4], [2, 2], [3, 6], [4, 3], [5, 8], [6, 4], [7, 9], [8, 5], [9, 8]].slice(1).map(([a, b], k, arr) => { const p = k ? arr[k - 1] : [1, 4]; return linea(x + 10 + p[0] * 4.8, 42 - p[1] * 2.3, x + 10 + a * 4.8, 42 - b * 2.3, "rosa"); }).join("")],
+      ],
+      "Overfitting": [
+        ["Le va perfecto con las noches que ya vio…", (x) => ejes(x) + nube(x, noches) + noches.slice(1).map(([a, b], k) => linea(x + 10 + noches[k][0] * 4.8, 42 - noches[k][1] * 2.3, x + 10 + a * 4.8, 42 - b * 2.3, "rosa")).join("")],
+        ["…y mal con las nuevas. Se aprendió el examen, no la calle.", (x) => ejes(x) + noches.slice(1).map(([a, b], k) => linea(x + 10 + noches[k][0] * 4.8, 42 - noches[k][1] * 2.3, x + 10 + a * 4.8, 42 - b * 2.3, "rosa")).join("") + nube(x, [[1.5, 4], [3.5, 2], [5.5, 7.5], [7.5, 5]], "salsa-clara")],
+      ],
+      "Regularización": [
+        ["Don Juan le cobra al sobrino un peso por cada regla extra que invente.", (x) => gente(x + 14, 30, "anil") + moneda(x + 26, 30, true) + moneda(x + 32, 30, true) + moneda(x + 38, 30, true)],
+        ["Se queda con pocas reglas que sí sirven. El tamaño de la multa se escoge con validación.", (x) => ejes(x) + nube(x, noches) + linea(x + 10, 38, x + 30, 30, "comal-claro") + linea(x + 30, 30, x + 54, 20, "comal-claro")],
+      ],
+    },
+  };
+
+  // ================= Nivel 8 · Encontrar grupos y rarezas =================
+  const bandera = (x, y, f) => R(x, y, 1, 8, "crema") + R(x + 1, y, 4, 3, f);
+  const GRUPOS = [[[8, 24], [12, 28], [10, 33], [15, 25], [14, 31]], [[30, 36], [34, 38], [28, 40], [33, 33]], [[48, 22], [52, 26], [50, 30], [55, 24], [54, 29]]];
+  const COLG = ["salsa", "anil", "oro"];
+  const puntosG = (x, col) => GRUPOS.map((g, i) => g.map(([a, b]) => R(x + a, b, 2, 2, col ? COLG[i] : "crema")).join("")).join("");
+  const N8 = {
+    clustering: {
+      "Distancia": [
+        ["¿Qué tan parecidos son dos clientes? Mide cuánto piden y a qué hora llegan.", (x) => ejes(x) + nube(x, [[2, 3], [3, 4]], "anil") + nube(x, [[8, 8]], "rosa") + linea(x + 22, 33, x + 49, 22, "comal-claro")],
+        ["Si la hora va en minutos y los tacos en unidades, la hora manda. Primero escala.", (x) => T(x + 32, 28, "minutos ≫ tacos", "salsa-clara", 4) + T(x + 32, 40, "escala primero", "comal-claro", 3)],
+      ],
+      "K-means": [
+        ["Paco clava tres banderas donde sea.", (x) => puntosG(x, false) + bandera(x + 20, 18, "salsa") + bandera(x + 40, 30, "anil") + bandera(x + 44, 16, "oro")],
+        ["Cada cliente se va con la bandera más cercana.", (x) => puntosG(x, true) + bandera(x + 20, 18, "salsa") + bandera(x + 40, 30, "anil") + bandera(x + 44, 16, "oro")],
+        ["Cada bandera se mueve al centro de su grupo. Se repite hasta que nadie se cambia.", (x) => puntosG(x, true) + bandera(x + 12, 20, "salsa") + bandera(x + 32, 30, "anil") + bandera(x + 52, 18, "oro")],
+      ],
+      "Centroides": [
+        ["El centroide es el promedio de cada grupo.", (x) => puntosG(x, true) + [[12, 28], [31, 37], [52, 26]].map(([a, b]) => R(x + a - 1, b - 1, 4, 4, "crema")).join("")],
+        ["Es el cliente típico del grupo, aunque nadie sea exactamente así.", (x) => R(x + 26, 22, 12, 16, "crema", 0.2) + gente(x + 30, 28, "anil", { luz: true }) + T(x + 32, 46, "cliente promedio", "comal-claro", 3)],
+      ],
+      "Número de grupos": [
+        ["¿Dos, tres o cinco grupos? Con más grupos, siempre queda más pegadito.", (x) => [9, 5, 3, 2.5, 2].map((v, k) => barra(x + 8 + k * 10, v * 2.6, "comal", 6)).join("") + piso(x + 6, 50)],
+        ["Quédate con los que se repiten con otros datos y te sirven para decidir algo.", (x) => puntosG(x, true) + T(x + 32, 46, "3 que sirven", "comal-claro", 3)],
+      ],
+    },
+    "reduccion-dimensional": {
+      "PCA": [
+        ["Paco tiene alto, ancho y fondo, pero en la pared solo cabe su sombra.", (x) => alto(x + 14, 10, "anil") + R(x + 40, 18, 18, 26, "pared") + R(x + 47, 24, 5, 16, "sombra", 0.8)],
+        ["PCA busca dónde poner la lámpara para que la sombra se parezca más a Paco.", (x) => R(x + 6, 20, 4, 3, "luz") + linea(x + 10, 22, x + 40, 30, "luz") + alto(x + 22, 10, "anil") + R(x + 40, 18, 18, 26, "pared") + R(x + 44, 22, 10, 18, "sombra", 0.8)],
+      ],
+      "Componentes": [
+        ["La primera sombra mezcla estatura y panza: es una receta de varias variables.", (x) => T(x + 32, 30, "C1 = 0.7·alto + 0.6·panza", "comal-claro", 3)],
+        ["La segunda va a ángulo recto de la primera y junta lo que faltó.", (x) => R(x + 12, 30, 40, 1, "comal-claro") + R(x + 31, 18, 1, 26, "rosa") + T(x + 50, 28, "C1", "comal-claro", 3) + T(x + 36, 20, "C2", "rosa", 3)],
+      ],
+      "Varianza explicada": [
+        ["La primera sombra se queda con el 70% del dibujo; la segunda, con el 20%.", (x) => [70, 20, 7, 3].map((v, k) => barra(x + 10 + k * 12, v * 0.3, k ? "manila" : "comal-claro", 8) + T(x + 14 + k * 12, 46, v + "%", "crema", 3)).join("")],
+        ["Con dos componentes ya ves el 90%. Las demás casi no agregan.", (x) => [70, 20, 7, 3].map((v, k) => barra(x + 10 + k * 12, v * 0.3, k < 2 ? "comal-claro" : "papel-sombra", 8)).join("") + T(x + 44, 22, "90%", "comal-claro", 4)],
+      ],
+    },
+    "deteccion-anomalias": {
+      "Rareza": [
+        ["A las 4 de la mañana llega un astronauta y pide dos tacos.", (x) => R(x + 26, 26, 10, 14, "blanco") + R(x + 28, 28, 6, 4, "vidrio") + R(x + 36, 30, 3, 6, "piedra") + taco(x + 44, 34) + taco(x + 50, 34)],
+        ["¿Raro comparado con quién? Con los clientes de la madrugada, muchísimo.", (x) => bola(x + 4, 6) + R(x + 44, 26, 10, 14, "blanco") + R(x + 46, 28, 6, 4, "vidrio") + T(x + 32, 46, "raro según la referencia", "comal-claro", 3)],
+      ],
+      "Aislamiento": [
+        ["Paco parte la banqueta con rayas de gis al azar.", (x) => puntosG(x, false) + R(x + 60 - 4, 40, 2, 2, "salsa-clara") + R(x + 22, 18, 1, 26, "crema") + R(x + 4, 34, 56, 1, "crema")],
+        ["Al cliente raro lo encierras con dos rayas; a los normales, con muchas.", (x) => puntosG(x, false) + R(x + 56, 40, 2, 2, "salsa-clara") + R(x + 54, 18, 1, 26, "comal-claro") + R(x + 54, 38, 6, 1, "comal-claro") + T(x + 40, 46, "2 rayas = raro", "comal-claro", 3)],
+      ],
+      "Umbral de anomalía": [
+        ["Ordena a todos por rareza.", (x) => [9, 7, 6, 4, 3, 3, 2, 2, 1, 1].map((v, k) => barra(x + 6 + k * 5.2, v * 2.4, "manila", 4)).join("") + piso(x + 4)],
+        ["Revisa los primeros cinco. Es una lista para revisar, no una condena.", (x) => [9, 7, 6, 4, 3, 3, 2, 2, 1, 1].map((v, k) => barra(x + 6 + k * 5.2, v * 2.4, k < 5 ? "salsa-clara" : "papel-sombra", 4)).join("") + piso(x + 4) + T(x + 18, 20, "revisar", "comal-claro", 3)],
+      ],
+    },
+  };
+
+  // ================= Nivel 9 · Tiempo y experimentos =================
+  const serie = (x, f, col = "comal-claro", n = 52) => Array.from({ length: n }, (_, i) => R(x + 6 + i, Math.round(40 - f(i)), 1, 1, col)).join("");
+  const semanal = (i) => 10 + i * 0.15 + 5 * Math.sin((i / 7) * 2 * Math.PI);
+  const N9 = {
+    "series-tiempo": {
+      "Tendencia": [
+        ["Desde que abrió el puesto, las ventas suben poquito cada mes.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => 6 + i * 0.3 + Math.sin(i * 1.3) * 2)],
+        ["Esa subida de fondo, sin los brincos de cada día, es la tendencia.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => 6 + i * 0.3 + Math.sin(i * 1.3) * 2, "papel-sombra") + linea(x + 6, 34, x + 57, 19, "comal-claro")],
+      ],
+      "Estacionalidad": [
+        ["Cada viernes sube y cada lunes baja.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, semanal)],
+        ["Se repite cada semana como un reloj: eso es estacionalidad.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, semanal) + [0, 1, 2, 3, 4, 5, 6].map((k) => R(x + 7.75 + k * 7, 18, 1, 23, "luz", 0.3)).join("") + T(x + 32, 46, "cada 7 días", "comal-claro", 3)],
+      ],
+      "Rezago": [
+        ["Lo de este viernes se parece a lo del viernes pasado.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, semanal) + R(x + 14, 22, 1, 19, "rosa") + R(x + 21, 22, 1, 19, "rosa")],
+        ["Comparar hoy con hace 7 días es usar un rezago.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, semanal) + serie(x + 7, semanal, "rosa", 45) + T(x + 32, 46, "hace 7 días", "rosa", 3)],
+      ],
+      "Anomalía temporal": [
+        ["El 15 de septiembre las ventas se disparan.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => Math.min(semanal(i) + (i === 38 ? 12 : 0), 25))],
+        ["Se sale del patrón esperado en un solo lugar: es una anomalía temporal.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, semanal, "papel-sombra") + R(x + 43, 14, 2, 26, "salsa-clara", 0.5) + T(x + 44, 46, "15 sep", "salsa-clara", 3)],
+      ],
+    },
+    "validacion-temporal": {
+      "Ventanas temporales": [
+        ["Para adivinar marzo solo puedes usar hasta febrero.", (x) => R(x + 6, 26, 32, 10, "anil", 0.7) + R(x + 38, 18, 1, 26, "salsa") + R(x + 40, 26, 16, 10, "rosa", 0.4) + T(x + 22, 33, "ene-feb", "crema", 3) + T(x + 48, 33, "mar", "crema", 3)],
+      ],
+      "Backtesting": [
+        ["Haz como si fuera enero y adivina; luego como si fuera febrero, y luego marzo.", (x) => [0, 1, 2].map((k) => R(x + 6, 20 + k * 8, 16 + k * 10, 6, "anil", 0.7) + R(x + 22 + k * 10, 20 + k * 8, 8, 6, "rosa")).join("")],
+        ["Así ves cómo te habría ido de verdad, varias veces seguidas.", (x) => [70, 66, 74].map((v, k) => barra(x + 16 + k * 12, (v - 40) / 1.5, "comal-claro", 8)).join("") + piso(x + 12, 40)],
+      ],
+      "Leakage temporal": [
+        ["Usar la lluvia real de mañana para adivinar mañana sale buenísimo en papel.", (x) => R(x + 38, 18, 1, 26, "salsa") + Array.from({ length: 6 }, (_, k) => R(x + 42 + k * 3, 22 + (k % 2) * 4, 1, 2, "cielo")).join("") + flecha(x + 20, 30, 16) + T(x + 14, 30, "hoy", "crema", 3)],
+        ["Pero cuando decides, mañana todavía no llega. Esa columna no existía.", (x) => R(x + 38, 18, 1, 26, "salsa") + R(x + 39, 18, 20, 26, "negro", 0.7) + T(x + 48, 32, "aún no", "salsa-clara", 3)],
+      ],
+    },
+    "ab-testing": {
+      "Asignación aleatoria": [
+        ["A cada cliente se le echa un volado: águila prueba la salsa nueva, sol la de siempre.", (x) => moneda(x + 30, 20, true) + gente(x + 14, 32, "naranja") + gente(x + 44, 32, "anil")],
+        ["El azar reparte parejo a los tragones y a los melindrosos en los dos lados.", (x) => R(x + 31, 20, 1, 24, "crema") + [6, 14, 22].map((p, k) => alto(x + p, k ? 4 : 10, "naranja")).join("") + [38, 46, 54].map((p, k) => alto(x + p, k === 1 ? 10 : 4, "anil")).join("")],
+      ],
+      "Métrica primaria": [
+        ["Antes de empezar, Paco escribe qué cuenta: cuántos piden otra orden.", (x) => R(x + 14, 20, 36, 22, "papel") + T(x + 32, 30, "¿piden otra?", "tinta", 3) + T(x + 32, 38, "1 sola métrica", "tinta", 3)],
+        ["Si la cambias después de ver los datos, te estás engañando solo.", (x) => R(x + 14, 20, 36, 22, "papel") + tache(x + 30, 30) + T(x + 32, 46, "no se cambia", "salsa-clara", 3)],
+      ],
+      "Tamaño de muestra": [
+        ["Con 10 clientes por lado no se nota una diferencia chica.", (x) => [5, 6].map((v, k) => barra(x + 18 + k * 16, v * 3, k ? "naranja" : "anil", 10) + R(x + 23 + k * 16, 42 - v * 3 - 6, 1, 12, "crema")).join("") + piso(x + 14, 36)],
+        ["Para ver un efecto chico entre tanto ruido hacen falta muchos más clientes.", (x) => [5, 6].map((v, k) => barra(x + 18 + k * 16, v * 3, k ? "naranja" : "anil", 10) + R(x + 23 + k * 16, 42 - v * 3 - 2, 1, 4, "crema")).join("") + piso(x + 14, 36) + T(x + 32, 46, "más n, menos ruido", "comal-claro", 3)],
+      ],
+      "Efecto": [
+        ["Con salsa nueva, 55 de 100 piden otra orden; con la de siempre, 50.", (x) => barra(x + 18, 22, "naranja", 10) + barra(x + 36, 20, "anil", 10) + piso(x + 14, 36) + T(x + 23, 46, "55", "crema", 3) + T(x + 41, 46, "50", "crema", 3)],
+        ["El efecto estimado son 5 puntos, y se reporta con su margen.", (x) => T(x + 32, 30, "+5 puntos", "comal-claro", 5) + T(x + 32, 40, "± margen", "crema", 3)],
+      ],
+    },
+    experimentacion: {
+      "Guardrails": [
+        ["La salsa nueva sube las órdenes…", (x) => barra(x + 20, 22, "comal-claro", 10) + piso(x + 14, 36) + T(x + 25, 46, "órdenes", "crema", 3)],
+        ["…y también las quejas de enchilados. El guardrail vigila que eso no se rompa.", (x) => barra(x + 20, 22, "comal-claro", 10) + barra(x + 36, 18, "salsa-clara", 10) + piso(x + 14, 36) + T(x + 41, 46, "quejas", "salsa-clara", 3)],
+      ],
+      "Múltiples pruebas": [
+        ["Paco prueba 20 salsas distintas.", (x) => Array.from({ length: 20 }, (_, k) => chile(x + 6 + (k % 10) * 5.4, 24 + Math.floor(k / 10) * 8)).join("")],
+        ["Por puro azar, una sale «ganadora». Con muchas pruebas, el criterio se hace más estricto.", (x) => Array.from({ length: 20 }, (_, k) => chile(x + 6 + (k % 10) * 5.4, 24 + Math.floor(k / 10) * 8) + (k === 13 ? R(x + 4 + (k % 10) * 5.4, 30, 6, 7, "luz", 0.4) : "")).join("") + T(x + 32, 46, "1 de 20 por azar", "salsa-clara", 3)],
+      ],
+      "Efecto práctico": [
+        ["La salsa nueva sube 0.1% las órdenes. Es real…", (x) => T(x + 32, 32, "+0.1%", "comal-claro", 6)],
+        ["…pero no paga ni el chile. Compara el tamaño del efecto con lo que vale la pena.", (x) => T(x + 20, 30, "+0.1%", "crema", 4) + T(x + 32, 30, "<", "crema", 4) + chile(x + 44, 26) + T(x + 32, 42, "¿vale la pena?", "comal-claro", 3)],
+      ],
+    },
+  };
+
+  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4, 5: N5, 6: N6, 7: N7, 8: N8, 9: N9 };
 
   // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
   // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
