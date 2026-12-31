@@ -139,13 +139,36 @@ def apply_timing(levels: list[dict[str, object]], timing: dict[str, object]) -> 
     }
 
 
-def normalize_lab_home_links(path: Path) -> None:
-    """Point source-friendly HOME links back to the published portal."""
+# HOME de los laboratorios: lleva a Mi avance con la lista de niveles abierta en el nivel de donde viene
+# (site/alumno.js lee #lecciones-nN). Ahí se ven todos los niveles, los de pago con su candado. Pedido del autor el
+# 30 dic 2026. El build docente conserva el HOME a la portada.
+LAB_HOME_STUDENT = "../../alumno.html#lecciones-n{level}"
+LAB_HOME_PORTAL = "../../index.html"
+# homeHref() de assets/app.js: en la copia publicada (/labs/level-N/) usa la primera rama.
+LAB_HOME_JS = re.compile(r'\?(\s*)"\.\./\.\./index\.html"(\s*):(\s*)"\.\./\.\./site/index\.html"')
+
+
+def lab_home_href(level: int, docente: bool) -> str:
+    return LAB_HOME_PORTAL if docente else LAB_HOME_STUDENT.format(level=level)
+
+
+def normalize_lab_home_links(path: Path, level: int, *, docente: bool = False) -> None:
+    """Point source-friendly HOME links to Mi avance (or to the portal in the teacher build)."""
+    home = lab_home_href(level, docente)
     for html in path.rglob("*.html"):
         text = html.read_text(encoding="utf-8")
-        updated = text.replace('href="../../site/index.html"', 'href="../../index.html"')
+        updated = text.replace('data-home-link href="../../site/index.html"', f'data-home-link href="{home}"')
+        updated = updated.replace('href="../../site/index.html"', 'href="../../index.html"')
         if updated != text:
             html.write_text(updated, encoding="utf-8")
+    app = path / "assets" / "app.js"
+    if app.is_file():
+        text = app.read_text(encoding="utf-8")
+        if "homeHref" in text:
+            updated, cambios = LAB_HOME_JS.subn(lambda m: f'?{m[1]}"{home}"{m[2]}:{m[3]}"../../site/index.html"', text)
+            if cambios != 1:
+                raise SystemExit(f"{app}: no encuentro el destino de homeHref() para el HOME")
+            app.write_text(updated, encoding="utf-8")
 
 
 # Capa «vivo» de todos los laboratorios con tema: movimiento, bits y medallas (design/themes/vivo.css
@@ -174,7 +197,7 @@ STUDIO_HOME_TITLE = re.compile(r'<main class="home"><h1>([^<]+)</h1>')
 STUDIO_CARD_END = re.compile(r'(<a class="card" [^>]*>.*?)(</a>)', re.S)
 
 
-def studio_home_bar(text: str, brand: str) -> str:
+def studio_home_bar(text: str, brand: str, home: str = LAB_HOME_PORTAL) -> str:
     """Barra de marca arriba y «Abrir laboratorio →» en cada tarjeta de la portada del shell de estudio."""
     if STUDIO_HOME not in text or 'class="app-header' in text:
         return text
@@ -184,13 +207,14 @@ def studio_home_bar(text: str, brand: str) -> str:
         '<header class="app-header portada-cab">'
         f'<a class="brand" href="../../index.html"><span>{escape(brand)}</span></a>'
         f'<div class="portada-nivel">{nivel}</div>'
-        '<a class="portada-home" href="../../index.html">HOME</a></header>'
+        f'<a class="portada-home" href="{escape(home, quote=True)}">HOME</a></header>'
     )
     text = text.replace(STUDIO_HOME, bar + STUDIO_HOME, 1)
     return STUDIO_CARD_END.sub(r'\1<span class="card-abrir">Abrir laboratorio →</span>\2', text)
 
 
-def apply_course_theme(destination: Path, level_number: int, themes: dict[str, object]) -> bool:
+def apply_course_theme(destination: Path, level_number: int, themes: dict[str, object], *,
+                       docente: bool = False) -> bool:
     """Publish a level with the course visual system when design/themes/levels.json lists it.
 
     Only the published copy changes: generated/ stays as approved. The level keeps its own
@@ -216,7 +240,7 @@ def apply_course_theme(destination: Path, level_number: int, themes: dict[str, o
             raise SystemExit(f"{html} no tiene </head>; no se puede aplicar el tema")
         text = text.replace("</head>", links + "</head>", 1).replace("DataClass Forge", brand)
         if html.name == "index.html":
-            text = studio_home_bar(text, brand)
+            text = studio_home_bar(text, brand, lab_home_href(level_number, docente))
         if text.count("</body>") != 1:
             raise SystemExit(f"{html} debe tener un solo </body> para la capa vivo")
         text = text.replace("</body>", f"{LAB_LIVE_SCRIPT}{LAB_TASKS_SCRIPT}{LAB_STREET_SCRIPT}</body>", 1)
@@ -462,9 +486,9 @@ def main(*, docente: bool = False) -> None:
         manifest, validation = load_approved(path)
         destination = BUILD / "labs" / f"level-{manifest['level']}"
         shutil.copytree(path, destination)
-        normalize_lab_home_links(destination)
+        normalize_lab_home_links(destination, int(manifest["level"]), docente=docente)
         add_timing_script(destination)
-        apply_course_theme(destination, int(manifest["level"]), themes)
+        apply_course_theme(destination, int(manifest["level"]), themes, docente=docente)
         if not docente:
             studentize_level(destination, int(manifest["level"]))
         if int(manifest["level"]) == 2:
