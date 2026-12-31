@@ -53,10 +53,19 @@
   });
 
   const saveLastMission = (mission) => writeJson("dcf-last-mission", mission);
-  // Cada tema abre su lección del formato nuevo cuando existe (catalog.json → block.leccion);
-  // el laboratorio queda como herramienta de clase.
-  const entrada = (block) => block.leccion || block.href;
-  const readLastMission = () => readJson("dcf-last-mission");
+  // Pedido del autor (31 dic 2026): desde la portada, cada tema lleva al alumno a su laboratorio, no al caso.
+  // Los casos se abren desde la portada de cada nivel, conforme avanza en los laboratorios.
+  const entrada = (block) => block.href;
+  // Quien ya había abierto un caso desde aquí lo tiene guardado como su misión: se cambia por el laboratorio del tema.
+  const alLaboratorio = (mission) => {
+    if (!mission || !mission.href) return mission;
+    for (const level of catalog.levels) {
+      const block = (level.blocks || []).find((item) => item.leccion && item.leccion === mission.href);
+      if (block) return { ...mission, href: block.href };
+    }
+    return mission;
+  };
+  const readLastMission = () => alLaboratorio(readJson("dcf-last-mission"));
   const placementResult = readJson("dcf-placement-result");
 
   catalog.levels.forEach((level) => {

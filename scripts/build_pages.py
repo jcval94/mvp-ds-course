@@ -433,7 +433,8 @@ def link_lessons(levels: list[dict[str, object]]) -> None:
     """La lección nueva es la entrada de cada tema.
 
     - En catalog.json, cada bloque cuyo título coincide con una lección lleva `leccion` (enlace desde
-      la raíz); la portada (site/app.js) abre la lección y deja el laboratorio para la clase.
+      la raíz). La portada del sitio (site/app.js) lleva al laboratorio del tema, no a la lección (pedido del
+      autor, 31 dic 2026).
     - En la portada de cada nivel publicado se agrega, antes de los laboratorios, la lista de sus
       lecciones. generated/ no cambia.
     """
