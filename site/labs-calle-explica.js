@@ -130,7 +130,142 @@
     },
   };
 
-  window.TADS_CALLE_EXPLICA = { 1: N1 };
+
+  // ================= Nivel 2 · Pedidos del puesto =================
+  // Más piezas para el pizarrón.
+  const linea = (x1, y1, x2, y2, f = "crema") => { let s = ""; const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let k = 0; k <= n; k++) s += R(Math.round(x1 + ((x2 - x1) * k) / n), Math.round(y1 + ((y2 - y1) * k) / n), 1, 1, f); return s; };
+  const barra = (x, h, f = "comal", w = 6, base = 42) => R(x, base - h, w, h, f);
+  const piso = (x, w = 56, y = 42) => R(x, y, w, 1, "crema");
+  const fulcro = (x, y) => R(x, y, 1, 1, "oro") + R(x - 1, y + 1, 3, 1, "oro") + R(x - 2, y + 2, 5, 1, "oro");
+  const paloma = (x, y) => R(x, y, 3, 2, "gris") + R(x + 2, y - 1, 1, 1, "gris") + R(x + 3, y - 1, 1, 1, "naranja");
+  const palitos = (x, y, n) => { let s = ""; for (let k = 0; k < n; k++) { const g = Math.floor(k / 5), i = k % 5; s += i === 4 ? R(x + g * 9 - 1, y + 3, 8, 1, "crema") : R(x + g * 9 + i * 2, y, 1, 6, "crema"); } return s; };
+  const farol = (x, y = 22) => R(x, y, 1, 20, "piedra") + R(x - 1, y - 2, 3, 2, "luz");
+  const globo = (x, y, f) => R(x, y, 3, 3, f) + R(x + 1, y + 3, 1, 1, "crema");
+  const casco = (x, y) => gente(x, y, "naranja", { pelo: "oro" });
+  // Subibaja: pedidos en una tabla de 0 a 20 tacos; el apoyo va donde está la media.
+  const subibaja = (x, vals) => { const p = (v) => x + 8 + v * 2.4, m = vals.reduce((a, b) => a + b, 0) / vals.length; const vistos = {}; return R(x + 6, 36, 52, 1, "madera") + vals.map((v) => { const k = (vistos[v] = (vistos[v] || 0) + 1); return R(Math.round(p(v)), 35 - k * 2, 2, 2, "suadero"); }).join("") + fulcro(Math.round(p(m)), 37); };
+  const recta = (x, y = 34) => R(x + 4, y, 56, 1, "crema");
+  const marca = (x, y, f = "suadero") => R(x, y - 1, 2, 2, f);
+  // Huacales: barras con forma de caja de madera.
+  const huacal = (x, h, w = 6) => R(x, 42 - h, w, h, "madera") + (h > 2 ? R(x + 1, 43 - h, w - 2, 1, "madera-clara") : "");
+  const TARDE = [2, 4, 7, 9, 6, 4, 2];
+  const N2 = {
+    "resumen-numerico": {
+      "Media": [
+        ["Cuatro pedidos: 2, 3, 3 y 4 tacos. Paco los sube a un subibaja.", (x) => subibaja(x, [2, 3, 3, 4]) + T(x + 44, 26, "media = 3", "comal-claro", 3)],
+        ["Llega un pedido de 20 tacos. Para equilibrar, el apoyo se recorre a la derecha.", (x) => subibaja(x, [2, 3, 3, 4, 20])],
+        ["La media es 6.4 tacos. Nadie pidió eso: un solo pedido grande la jaló.", (x) => subibaja(x, [2, 3, 3, 4, 20]) + T(x + 32, 46, "media = 6.4", "comal-claro")],
+      ],
+      "Mediana": [
+        ["Los clientes se forman según cuántos tacos pidieron.", (x) => [2, 3, 3, 4, 5].map((h, k) => alto(x + 10 + k * 9, h * 2, ROPA[k])).join("")],
+        ["El de en medio es la mediana: 3 tacos.", (x) => R(x + 27, 22, 8, 20, "luz", 0.35) + [2, 3, 3, 4, 5].map((h, k) => alto(x + 10 + k * 9, h * 2, ROPA[k])).join("") + T(x + 31, 46, "mediana = 3", "comal-claro", 3)],
+        ["Llega el de 20 tacos al final. La mediana apenas se mueve: 3.5.", (x) => R(x + 23, 22, 17, 20, "luz", 0.35) + [2, 3, 3, 4, 5, 11].map((h, k) => alto(x + 6 + k * 9, h * 2, ROPA[k])).join("") + T(x + 31, 46, "mediana = 3.5", "comal-claro", 3)],
+      ],
+      "Moda": [
+        ["Paco anota en la pared un palito por cada orden que piden.", (x) => palitos(x + 4, 22, 7) + palitos(x + 24, 22, 11) + palitos(x + 52, 22, 3) + T(x + 10, 34, "pastor", "crema", 3) + T(x + 32, 34, "suadero", "crema", 3) + T(x + 52, 34, "canasta", "crema", 3)],
+        ["Suadero junta más palitos: es la moda.", (x) => R(x + 24, 20, 22, 16, "luz", 0.3) + palitos(x + 4, 22, 7) + palitos(x + 24, 22, 11) + palitos(x + 52, 22, 3) + T(x + 32, 44, "moda = suadero", "comal-claro", 3)],
+        ["Las palomas ya lo sabían: todas comen junto al de suadero.", (x) => palitos(x + 24, 22, 11) + paloma(x + 24, 38) + paloma(x + 29, 40) + paloma(x + 34, 38) + paloma(x + 39, 40) + paloma(x + 8, 40)],
+      ],
+      "Rango": [
+        ["El pedido más chico fue de 1 taco y el más grande de 9.", (x) => farol(x + 10) + farol(x + 32) + T(x + 10, 46, "1", "comal-claro") + T(x + 32, 46, "9", "comal-claro")],
+        ["Paco cuelga un cable de un farol al otro. Eso mide el rango: 9 − 1 = 8.", (x) => farol(x + 10) + farol(x + 32) + R(x + 11, 22, 21, 1, "crema") + T(x + 22, 30, "8", "comal-claro")],
+        ["Llega uno de 30 tacos y el cable tiene que llegar hasta la otra esquina.", (x) => farol(x + 6) + farol(x + 58) + R(x + 7, 22, 51, 1, "crema") + T(x + 32, 30, "30 − 1 = 29", "salsa-clara") + T(x + 32, 46, "solo cuentan los extremos", "comal-claro", 3)],
+      ],
+      "Varianza": [
+        ["La media es 4 tacos. Cada pedido se para a su distancia de la media.", (x) => recta(x) + fulcro(x + 30, 35) + [2, 3, 5, 8].map((v) => marca(x + 8 + v * 4.5, 33)).join("") + T(x + 30, 44, "media 4", "comal-claro", 3)],
+        ["Cada distancia se vuelve una losa cuadrada: el que está lejos rompe la banqueta.", (x) => [[2, 4], [1, 2], [1, 2], [4, 8]].map(([d, s], k) => R(x + 6 + k * 13, 40 - s, s, s, "piedra") + T(x + 6 + k * 13 + s / 2, 44, d, "crema", 3)).join("")],
+        ["La varianza es la losa promedio. Sale en tacos al cuadrado, que nadie se come.", (x) => R(x + 26, 26, 6, 6, "piedra") + T(x + 29, 40, "5.5 tacos²", "comal-claro")],
+      ],
+      "Desviación estándar": [
+        ["Tacos al cuadrado no le sirven a nadie en la fila.", (x) => R(x + 26, 22, 10, 10, "piedra") + T(x + 31, 40, "tacos²", "crema") + tache(x + 44, 36)],
+        ["Se le saca raíz a la losa y vuelve a tacos: ± 2.3.", (x) => R(x + 16, 22, 10, 10, "piedra") + flecha(x + 30, 27) + R(x + 42, 27, 10, 1, "comal-claro") + T(x + 47, 36, "2.3 tacos", "comal-claro", 3)],
+        ["Casi todos los pedidos quedan entre 2 y 6 tacos: media 4, ± 2.3.", (x) => R(x + 18, 26, 26, 12, "luz", 0.3) + recta(x) + fulcro(x + 30, 35) + [2, 3, 5, 8].map((v) => marca(x + 8 + v * 4.5, 33)).join("") + T(x + 31, 46, "4 ± 2.3", "comal-claro")],
+      ],
+      "Percentiles": [
+        ["Cien clientes en fila hasta la esquina, de menos a más tacos.", (x) => { let s = ""; for (let k = 0; k < 20; k++) s += R(x + 4 + k * 3, 40 - Math.round(2 + k * 0.6), 2, Math.round(2 + k * 0.6), ROPA[k % 8]); return s; }],
+        ["Paco clava un banderín en el cliente 90.", (x) => { let s = ""; for (let k = 0; k < 20; k++) s += R(x + 4 + k * 3, 40 - Math.round(2 + k * 0.6), 2, Math.round(2 + k * 0.6), ROPA[k % 8]); return s + R(x + 58, 18, 1, 10, "crema") + R(x + 54, 18, 4, 3, "salsa"); }],
+        ["Percentil 90: 90 de cada 100 pidieron 7 tacos o menos.", (x) => R(x + 4, 22, 53, 20, "luz", 0.2) + T(x + 32, 34, "p90 = 7 tacos", "comal-claro")],
+      ],
+    },
+    distribuciones: {
+      "Histograma": [
+        ["Los clientes llegan a cualquier hora de la tarde.", (x) => [3, 9, 14, 17, 21, 24, 27, 31, 36, 40, 44, 49, 55].map((p, k) => gente(x + p, 30 + (k % 3) * 3, ROPA[k % 8])).join("")],
+        ["Don Juan pone un huacal por hora y cada quien se mete en el suyo.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + piso(x + 3)],
+        ["La altura de cada huacal dice cuántos llegaron en esa hora.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2) + T(x + 7 + k * 8, 46, h, "crema", 3)).join("")],
+      ],
+      "Densidad": [
+        ["Los mismos huacales de la tarde.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + piso(x + 3)],
+        ["Don Juan les echa encima la lona del tianguis.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + Array.from({ length: 28 }, (_, i) => { const t = (i - 13.5) / 6, h = Math.round(19 * Math.exp(-t * t / 2)); return R(x + 4 + i * 2, 41 - h, 2, 1, "rosa"); }).join("")],
+        ["La lona siempre es del mismo tamaño: área uno. Si sube en un lado, baja en otro.", (x) => Array.from({ length: 28 }, (_, i) => { const t = (i - 13.5) / 6, h = Math.round(19 * Math.exp(-t * t / 2)); return R(x + 4 + i * 2, 42 - h, 2, h, "rosa", 0.7); }).join("") + T(x + 32, 46, "área = 1", "comal-claro", 3)],
+      ],
+      "Forma": [
+        ["De lejos, los huacales parecen los cerros del fondo.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + Array.from({ length: 28 }, (_, i) => { const t = (i - 13.5) / 6, h = Math.round(19 * Math.exp(-t * t / 2)); return R(x + 4 + i * 2, 41 - h, 2, 1, "piedra"); }).join("")],
+        ["Una cima, dos cimas, plana o chueca: eso es la forma.", (x) => [[1, 3, 5, 3, 1], [4, 1, 1, 4, 1], [3, 3, 3, 3, 3], [5, 3, 2, 1, 1]].map((c, g) => c.map((h, k) => barra(x + 3 + g * 15 + k * 2.4, h * 2, "comal", 2, 36)).join("")).join("")],
+        ["Antes de sacar un promedio, mira la forma.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + T(x + 32, 46, "primero la forma", "comal-claro", 3)],
+      ],
+      "Sesgo": [
+        ["Casi todos piden 2 o 3 tacos.", (x) => [3, 9, 8, 4, 2, 1].map((h, k) => barra(x + 4 + k * 7, h * 2)).join("") + piso(x + 3)],
+        ["De vez en cuando llega un tragón por 15, y la cola se estira hasta la esquina.", (x) => [3, 9, 8, 4, 2, 1, 1, 0, 0, 1].map((h, k) => barra(x + 4 + k * 5, h * 2, "comal", 4)).join("") + piso(x + 3) + paloma(x + 50, 37)],
+        ["La cola apunta a los tragones. Por eso la media se va más lejos que la mediana.", (x) => [3, 9, 8, 4, 2, 1, 1, 0, 0, 1].map((h, k) => barra(x + 4 + k * 5, h * 2, "comal", 4)).join("") + R(x + 16, 18, 1, 24, "crema") + R(x + 24, 18, 1, 24, "salsa-clara") + T(x + 14, 46, "mediana", "crema", 3) + T(x + 32, 46, "media", "salsa-clara", 3)],
+      ],
+      "Multimodalidad": [
+        ["Pasa un camello por la calle.", (x) => R(x + 14, 30, 30, 6, "arena") + R(x + 18, 24, 7, 6, "arena") + R(x + 32, 24, 7, 6, "arena") + R(x + 44, 24, 3, 10, "arena") + R(x + 44, 22, 6, 3, "arena") + [15, 21, 36, 42].map((p) => R(x + p, 36, 2, 6, "arena")).join("")],
+        ["Las llegadas al puesto también tienen dos jorobas: la comida y la salida de la oficina.", (x) => [1, 4, 8, 5, 2, 1, 3, 7, 9, 4, 1].map((h, k) => barra(x + 4 + k * 5, h * 2, "comal", 4)).join("") + piso(x + 3) + T(x + 16, 46, "14 h", "crema", 3) + T(x + 44, 46, "19 h", "crema", 3)],
+        ["Dos jorobas suelen ser dos grupos mezclados. Sepáralos antes de promediar.", (x) => [1, 4, 8, 5, 2].map((h, k) => barra(x + 4 + k * 5, h * 2, "naranja", 4)).join("") + [1, 3, 7, 9, 4, 1].map((h, k) => barra(x + 29 + k * 5, h * 2, "anil", 4)).join("") + piso(x + 3)],
+      ],
+      "Bins": [
+        ["Con dos huacales, toda la tarde se ve igual.", (x) => huacal(x + 6, 18, 24) + huacal(x + 32, 16, 24) + piso(x + 4)],
+        ["Con veinte huacales, cada uno tiene uno o ningún cliente: puro ruido.", (x) => [1, 0, 2, 1, 0, 1, 2, 1, 3, 0, 2, 1, 0, 2, 1, 0, 1, 0, 1, 1].map((h, k) => huacal(x + 4 + k * 2.8, h * 4, 2)).join("") + piso(x + 3)],
+        ["Con siete se ve la tarde. Prueba varios anchos antes de creerle a uno.", (x) => TARDE.map((h, k) => huacal(x + 4 + k * 8, h * 2)).join("") + piso(x + 3)],
+      ],
+    },
+    "comparacion-visual": {
+      "Gráfico de barras": [
+        ["Don Juan apila tortillas: una pila por sabor vendido.", (x) => [["salsa-clara", 9], ["suadero", 13], ["crema-suave", 5]].map(([c, n], k) => { let s = ""; for (let i = 0; i < n; i++) s += R(x + 10 + k * 16, 40 - i * 1.5, 10, 1, i % 2 ? "manila" : "manila-clara"); return s + R(x + 10 + k * 16, 41, 10, 1, c); }).join("")],
+        ["Todas salen del mismo comal. Por eso se comparan a ojo.", (x) => R(x + 6, 42, 52, 2, "comal") + [9, 13, 5].map((n, k) => R(x + 10 + k * 16, 41 - n * 1.5, 10, n * 1.5, "manila")).join("")],
+        ["Si una pila empieza arriba de una caja, parece más alta de lo que es.", (x) => R(x + 6, 42, 52, 2, "comal") + R(x + 10, 41 - 13.5, 10, 13.5, "manila") + R(x + 40, 32, 12, 10, "madera") + R(x + 41, 24, 10, 8, "manila") + tache(x + 54, 22)],
+      ],
+      "Boxplot": [
+        ["Los pedidos del día, de menos a más tacos.", (x) => recta(x) + [1, 2, 2, 3, 3, 3, 4, 4, 5, 6, 14].map((v, k) => marca(x + 6 + v * 3.7, 33 - (k % 2) * 3)).join("")],
+        ["El puesto se pone donde cae la mitad de en medio; la raya del comal es la mediana.", (x) => recta(x) + R(x + 13, 26, 13, 12, "madera", 0.8) + R(x + 17, 26, 1, 12, "comal-claro") + T(x + 19, 46, "mitad de en medio", "crema", 3)],
+        ["Los palos del toldo llegan a los pedidos normales. El de 14 tacos queda afuera, solito.", (x) => recta(x) + R(x + 13, 26, 13, 12, "madera", 0.8) + R(x + 17, 26, 1, 12, "comal-claro") + R(x + 10, 32, 3, 1, "crema") + R(x + 26, 32, 6, 1, "crema") + gente(x + 56, 30, "salsa-clara")],
+      ],
+      "Violin plot": [
+        ["Los globos del globero se juntan donde hay más pedidos.", (x) => [[29, 18], [27, 22], [31, 22], [25, 26], [29, 26], [33, 26], [27, 30], [31, 30], [29, 34]].map(([a, b], k) => globo(x + a, b, ROPA[k % 8])).join("") + R(x + 30, 38, 1, 4, "crema")],
+        ["Si dibujas la silueta del racimo por los dos lados, sale un violín.", (x) => [2, 4, 7, 10, 8, 5, 3, 2].map((w, k) => R(x + 31 - w, 18 + k * 3, w * 2, 3, "morado-claro")).join("") + R(x + 31, 16, 1, 28, "crema")],
+        ["Lo ancho dice dónde se concentran los pedidos; lo flaco, dónde casi no hay.", (x) => [2, 4, 7, 10, 8, 5, 3, 2].map((w, k) => R(x + 21 - w, 18 + k * 3, w * 2, 3, "morado-claro")).join("") + T(x + 46, 28, "muchos", "comal-claro", 3) + T(x + 46, 40, "pocos", "crema", 3)],
+      ],
+      "ECDF": [
+        ["Cada pedido es un escalón de la escalera del edificio, del más chico al más grande.", (x) => [1, 2, 2, 3, 5, 6, 8, 9].map((v, k) => R(x + 8 + v * 5, 40 - k * 3, 5, 3 + k * 3, "ladrillo")).join("")],
+        ["Al subir, cada escalón dice qué parte de los pedidos ya quedó abajo.", (x) => [1, 2, 2, 3, 5, 6, 8, 9].map((v, k) => R(x + 8 + v * 5, 40 - k * 3, 5, 3 + k * 3, "ladrillo")).join("") + T(x + 30, 46, "a la mitad: 50%", "comal-claro", 3)],
+        ["En la azotea ya están todos: el cien por ciento.", (x) => [1, 2, 2, 3, 5, 6, 8, 9].map((v, k) => R(x + 8 + v * 5, 40 - k * 3, 5, 3 + k * 3, "ladrillo")).join("") + R(x + 55, 10, 1, 8, "crema") + R(x + 56, 10, 4, 3, "salsa") + T(x + 26, 24, "100%", "comal-claro")],
+      ],
+    },
+    "valores-atipicos": {
+      "Outliers": [
+        ["Un ticket dice: 40 tacos.", (x) => ticket(x + 20, 26) + T(x + 42, 34, "40", "salsa-clara", 6)],
+        ["Es muy raro. Antes de borrarlo, Paco pregunta.", (x) => ticket(x + 12, 26) + gente(x + 34, 30, "anil") + T(x + 44, 26, "?", "comal-claro", 6)],
+        ["Era el almuerzo de toda la obra de enfrente. Raro no quiere decir falso.", (x) => [6, 14, 22, 30, 38, 46, 54].map((p) => casco(x + p, 32)).join("") + T(x + 32, 46, "raro ≠ error", "comal-claro", 3)],
+      ],
+      "Leverage": [
+        ["Paco amarra un tendedero entre los pedidos de la tarde.", (x) => [[10, 36], [16, 34], [22, 33], [28, 31], [34, 30]].map(([a, b]) => marca(x + a, b)).join("") + linea(x + 6, 37, x + 40, 29)],
+        ["Un solo pedido, lejos, a medianoche, jala todo el tendedero.", (x) => [[10, 36], [16, 34], [22, 33], [28, 31], [34, 30]].map(([a, b]) => marca(x + a, b)).join("") + marca(x + 58, 40, "salsa-clara") + linea(x + 6, 33, x + 58, 39)],
+        ["Por estar solo y lejos, ese punto pesa más que los demás. Eso es leverage.", (x) => marca(x + 58, 40, "salsa-clara") + linea(x + 6, 33, x + 58, 39) + T(x + 30, 24, "mucho jalón", "comal-claro", 3)],
+      ],
+      "Error de captura": [
+        ["Ticket: 300 tacos a las 25:00 horas.", (x) => ticket(x + 10, 26) + T(x + 40, 28, "300", "crema", 5) + T(x + 40, 38, "25:00", "salsa-clara", 5)],
+        ["No existen las 25:00 horas. No es raro: rompe la regla del reloj.", (x) => R(x + 24, 20, 16, 16, "papel") + R(x + 31, 23, 2, 6, "tinta") + R(x + 31, 28, 5, 2, "tinta") + tache(x + 44, 22)],
+        ["Es error de captura: se marca y se pregunta quién lo anotó.", (x) => ticket(x + 14, 26, "papel", "salsa") + T(x + 42, 34, "error de captura", "comal-claro", 3)],
+      ],
+      "Caso raro válido": [
+        ["Llega una quinceañera y pide 120 tacos.", (x) => R(x + 22, 30, 10, 10, "rosa") + R(x + 25, 24, 4, 4, "piel") + R(x + 24, 22, 6, 2, "oro") + T(x + 46, 32, "120", "comal-claro", 6)],
+        ["Trae folio, anticipo y hora de entrega.", (x) => ticket(x + 12, 26, "papel", "comal") + ticket(x + 24, 26, "manila", "comal") + ticket(x + 36, 26, "papel", "comal")],
+        ["Es raro, pero real. Se queda en los datos y se explica en una nota.", (x) => R(x + 22, 30, 10, 10, "rosa") + R(x + 25, 24, 4, 4, "piel") + R(x + 24, 22, 6, 2, "oro") + T(x + 46, 34, "se queda", "comal-claro", 3)],
+      ],
+    },
+  };
+
+  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2 };
 
   // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
   // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
