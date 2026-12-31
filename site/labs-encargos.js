@@ -314,7 +314,10 @@
     let labs = {};
     try { labs = JSON.parse(localStorage.getItem("tads-labs-v1") || "{}") || {}; } catch (e) { labs = {}; }
     const hechos = labs.conceptos || {};
-    const hecho = (l) => !!hechos[`N${NIVEL}/${PAGINA}/${l.title}`];
+    // Firmado: en el registro de bits, marcado por la capa vivo en esta visita o el concepto que se acaba de firmar.
+    const marcados = botonesConcepto().filter((b) => b.classList.contains("vivo-hecho")).map((b) => b.textContent.trim());
+    const recien = (($(".lesson-intro h1") || $("#lessonTitle") || $("main.lesson #title") || {}).textContent || "").trim();
+    const hecho = (l) => !!hechos[`N${NIVEL}/${PAGINA}/${l.title}`] || marcados.includes(l.title) || l.title === recien;
     const items = mod.lessons.map((l) => `<li class="${hecho(l) ? "hecho" : "falta"}"><b>${esc(l.title)}</b>${l.objective ? `<span>${esc(l.objective)}</span>` : ""}${hecho(l) ? "" : "<em>Pendiente de firmar</em>"}</li>`).join("");
     const firmados = mod.lessons.filter(hecho).length;
     const d = document.createElement("dialog");
