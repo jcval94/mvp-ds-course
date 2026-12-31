@@ -447,7 +447,7 @@
 
   // ---------- portada del nivel: un farol por tema ----------
   function portada() {
-    const tarjetas = $$(".module-card, .block-row, .cards .card");
+    const tarjetas = $$(".enc-fila, .module-card, .block-row, .cards .card");
     if (tarjetas.length < 2) return;
     const lista = tarjetas[0].parentElement;
     const ancla = $(".enc-bandeja-cab") || lista;

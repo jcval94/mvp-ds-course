@@ -83,3 +83,37 @@ def test_calle_se_encoge_a_solo_faroles_al_bajar():
     assert ".calle-chica .calle-tira { display: flex; }" in estilos
     # Sin movimiento cuando la persona lo pide: la calle tampoco anima su cambio de alto.
     assert ".calle, .calle *, .calle-cam" in estilos
+
+
+def test_portada_separa_laboratorios_y_casos():
+    """Pedido del autor (30 dic 2026): laboratorios y casos en dos zonas, los casos a la derecha o abajo, y la
+    bandeja de encargos en una fila por tema. Las capas vivo y calle leen las filas nuevas."""
+    script = (ROOT / "site" / "labs-encargos.js").read_text(encoding="utf-8")
+    assert "portada-dos" in script and "zona-labs" in script and "zona-casos" in script
+    # Laboratorios primero en el HTML: en una sola columna, los casos quedan abajo.
+    assert script.index("zona-labs") < script.index("zona-casos")
+    estilos = (ROOT / "design" / "themes" / "encargos.css").read_text(encoding="utf-8")
+    assert ".portada-dos" in estilos and ".enc-fila" in estilos
+    for capa in ("labs-vivo.js", "labs-calle.js"):
+        assert ".enc-fila" in (ROOT / "site" / capa).read_text(encoding="utf-8"), capa
+
+
+def test_al_firmar_sube_avanza_y_felicita_al_cerrar_el_modulo():
+    """Pedido del autor (30 dic 2026): al firmar bien, la pantalla sube y Paco pasa al siguiente concepto; al firmar el
+    último concepto del módulo, una felicitación con lo aprendido y el paso al siguiente módulo."""
+    script = (ROOT / "site" / "labs-encargos.js").read_text(encoding="utf-8")
+    assert "despuesDeFirmar" in script and "scrollTo" in script
+    assert "felicitar" in script and "showModal" in script and "objective" in script
+    # Sin movimiento cuando la persona lo pide.
+    assert 'behavior: reducir ? "auto" : "smooth"' in script
+
+
+def test_casos_bloqueados_hasta_que_paco_llega():
+    """Notas del autor (31 dic 2026): en la portada se dice «casos», empiezan bloqueados y se abren conforme Paco
+    avanza; «Quedarme aquí» es la salida chica de la felicitación."""
+    script = (ROOT / "site" / "labs-encargos.js").read_text(encoding="utf-8")
+    assert "bloquearCasos" in script and "caso-bloqueado" in script and 'aria-disabled' in script
+    build = (ROOT / "scripts" / "build_pages.py").read_text(encoding="utf-8")
+    assert "<h2>Empieza por los casos</h2>" in build and "Empieza por las lecciones" not in build
+    estilos = (ROOT / "design" / "themes" / "encargos.css").read_text(encoding="utf-8")
+    assert ".caso-bloqueado" in estilos and "text-decoration: underline" in estilos

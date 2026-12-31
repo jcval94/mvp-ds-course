@@ -166,14 +166,16 @@
   // ---------- portada del nivel ----------
   function portada() {
     const lista = $(".lecciones-nivel");
-    const tarjetas = $$(".module-card, .block-row, .cards .card");
+    const tarjetas = $$(".enc-fila, .module-card, .block-row, .cards .card");
     if (!lista && !tarjetas.length) return;
     const a = almacen(), l = leer(CLAVE_LECCIONES) || {};
     const medLecc = (l.medallas && l.medallas.tema) || {};
     // Lecciones: medalla de tema ganada en la lección (clave N{nivel}·T{k}).
     if (lista) {
-      $$("li a", lista).forEach((enl, i) => {
-        if (medLecc[`N${NIVEL}·T${i + 1}`]) { enl.classList.add("vivo-ganada"); enl.insertAdjacentHTML("afterbegin", MEDALLA); }
+      // Por renglón: un caso bloqueado (labs-encargos.js) no es enlace y no debe recorrer la cuenta de temas.
+      $$("li", lista).forEach((li, i) => {
+        const enl = $("a", li);
+        if (enl && medLecc[`N${NIVEL}·T${i + 1}`]) { enl.classList.add("vivo-ganada"); enl.insertAdjacentHTML("afterbegin", MEDALLA); }
       });
     }
     // Laboratorios: conceptos resueltos sobre el total que dice cada tarjeta.
@@ -197,7 +199,10 @@
       const cab = document.createElement("div");
       cab.className = "vivo-nivel";
       cab.innerHTML = `<span>${MONEDA}<b data-n="${bits}">0</b> bits</span><span>${MEDALLA}<b data-n="${meds}">0</b> medallas</span><span class="vivo-avance"><i style="--p:${total ? Math.round((hechos / total) * 100) : 0}%"></i></span>`;
-      lista.insertBefore(cab, lista.firstChild);
+      // Con laboratorios y casos en dos zonas (labs-encargos.js), el avance del nivel va arriba de las dos.
+      const dos = $(".portada-dos");
+      if (dos) { cab.classList.add("vivo-nivel-franja"); dos.insertAdjacentElement("beforebegin", cab); }
+      else lista.insertBefore(cab, lista.firstChild);
       $$("b[data-n]", cab).forEach((b) => contar(b, 0, Number(b.dataset.n)));
       lista.classList.add("vivo-sube");
       const sig = $$("li a", lista).find((x) => !x.classList.contains("vivo-ganada"));
