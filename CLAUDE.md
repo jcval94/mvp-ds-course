@@ -33,6 +33,10 @@ niveles es la herramienta interna que produce esa biblioteca.
   `python .claude/skills/guion/scripts/guion.py importar site/casos/N-N/voz/indice.json -o /tmp/intro.md` y luego
   `revisar /tmp/intro.md`. Solo revisa y propone: los textos visibles los decide el autor, y las reglas de este repo
   (criterio primero, continuidad del curso, skills `tads-*`) mandan sobre ella.
+- Para dar «voz» de pitidos por letra a un personaje (Don Juan, Paco, el asistente, personajes de casos), usa la
+  skill `voces-personajes` (`.claude/skills/voces-personajes/`): registro en `personajes.json`, motor `voces.js` y
+  página de prueba con notas que se guardan solas. La receta de sonido está aprobada por el autor; no la cambies
+  sin que él lo pida.
 - Datos reales primero: simulados solo si no hay forma de llegar a los reales, y se avisa al inicio del ejercicio.
   Los hechos históricos llevan fuente. Escalas, prueba de ingenio y casos con víctimas: `docs/GUIA_CASOS.md`.
 

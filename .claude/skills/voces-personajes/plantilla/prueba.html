@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voces de personajes del curso</title>
+<meta name="claude:search" content="Página para escuchar y calificar las voces de los personajes de un curso de ciencia de datos: cada personaje habla con un pitido corto por letra, al estilo de los juegos de rol retro, con tono, ritmo, variación y timbre ajustables. Las calificaciones y notas se guardan solas.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--soft:light-dark(#5b554e,#b9b1a6);--line:light-dark(#cfc9c0,#3a3530);--acc:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800}
+p.lead{font-size:18px;max-width:68ch;margin:0 0 6px}.small{font-size:13.5px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:20px;line-height:1.2}
+button{font:inherit;cursor:pointer}
+.box{font-family:"Press Start 2P",monospace;background:#0d0b0a;color:#f4efe6;border:4px solid var(--acc);border-radius:2px;padding:16px;min-height:118px;font-size:13px;line-height:1.9;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start}
+.face{width:64px;height:64px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.ctrls label{display:grid;gap:2px;font-size:13.5px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+select,textarea{font:16px/1.4 "Schibsted Grotesk",system-ui,sans-serif;padding:8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select{min-height:44px}textarea{width:100%;min-height:70px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.rate{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rate button{min-width:44px;height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;font-weight:700}
+.rate button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.status{background:var(--panel);border-left:6px solid var(--acc);padding:10px 14px;margin:18px 0 0;font-size:15px}
+.saved{font-size:13px;color:var(--soft);min-height:1.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>Voces de personajes del curso</h1>
+<p class="lead">Cada personaje habla con un pitido corto por letra, con su propio tono, timbre y ritmo. Los sonidos los genera la página en tu navegador, sin ningún proveedor ni costo.</p>
+<p class="small">Califica cada voz y ajusta los controles; todo se guarda solo.</p>
+<div class="ctrls" style="max-width:420px;margin-top:10px"><label>Volumen <span class="small" id="volv"></span><input type="range" id="vol" min="0" max="100" step="1"></label></div>
+<div class="status" id="st">Cargando tus notas…</div>
+<div class="grid" id="pers"></div>
+</main>
+<script>/*MOTOR*/</script>
+<script>
+{
+const DATOS=/*PERSONAJES*/;
+const PERS=DATOS.personajes;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TIMBRES=[["sine","Redondo (el más suave)"],["triangle","Suave"],["square","8 bits (más brillante)"],["sawtooth","Áspero"]];
+let vol=DATOS.volumen;try{const v=parseFloat(localStorage.getItem("vp-vol"));if(v>=0&&v<=1)vol=v;}catch(e){}
+const voces=VocesPersonajes.crear({volumen:vol});
+const conf={};PERS.forEach(p=>conf[p.id]={hz:p.hz,ms:p.ms,vr:p.vr,timbre:p.timbre});
+$("#pers").innerHTML=PERS.map(p=>`<article class="card" data-id="${esc(p.id)}">
+ <h2>${esc(p.nombre)}</h2>
+ <div class="box"><svg class="face" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" fill="#0d0b0a"/><rect x="1" y="1" width="6" height="6" fill="${esc(p.color||"#c8371e")}"/><rect x="2" y="3" width="1" height="1" fill="#0d0b0a"/><rect x="5" y="3" width="1" height="1" fill="#0d0b0a"/><rect x="3" y="5" width="2" height="1" fill="#0d0b0a"/></svg><div class="txt" aria-live="polite"></div></div>
+ <div class="row"><button class="btn" type="button" data-talk>Hablar</button><button class="btn ghost" type="button" data-reset>Volver al original</button></div>
+ <div class="ctrls">
+  <label>Tono <span class="small" data-v="hz"></span><input type="range" min="60" max="900" step="5" data-k="hz"></label>
+  <label>Ritmo <span class="small" data-v="ms"></span><input type="range" min="20" max="120" step="2" data-k="ms"></label>
+  <label>Variación <span class="small" data-v="vr"></span><input type="range" min="0" max="30" step="1" data-k="vr"></label>
+  <label>Timbre<select data-k="timbre">${TIMBRES.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join("")}</select></label>
+ </div>
+ <div class="rate" role="group" aria-label="Calificación">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="false">${n}</button>`).join("")}<span class="small">de 1 (no) a 5 (me encanta)</span></div>
+ <label class="small" for="n-${esc(p.id)}">Notas</label><textarea id="n-${esc(p.id)}" data-note placeholder="¿Le queda al personaje? ¿Más grave, más lento?"></textarea>
+ <div class="saved"></div></article>`).join("");
+const UN={hz:" Hz",ms:" ms por letra",vr:" %"};
+function pinta(card,id){const c=conf[id];card.querySelectorAll("[data-k]").forEach(el=>{el.value=c[el.dataset.k];const s=card.querySelector(`[data-v="${el.dataset.k}"]`);if(s)s.textContent=c[el.dataset.k]+UN[el.dataset.k];});
+ const n=notas[id]||{};card.querySelectorAll(".rate button").forEach(b=>{const on=+b.dataset.r===n.calificacion;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+ const ta=card.querySelector("textarea");if(document.activeElement!==ta)ta.value=n.notas||"";}
+const notas={};let db=null;const st=$("#st");const timers={},busy={},pend={};
+function guarda(id,patch){notas[id]={...(notas[id]||{}),...patch};const s=document.querySelector(`.card[data-id="${id}"] .saved`);
+ if(!db){s.textContent="Sin conexión a la base: esto no se guardó.";return;}s.textContent="Guardando…";clearTimeout(timers[id]);timers[id]=setTimeout(()=>sube(id),600);}
+async function sube(id){if(busy[id]){pend[id]=1;return;}busy[id]=1;const s=document.querySelector(`.card[data-id="${id}"] .saved`);
+ try{await db.doc("notas/"+id).set({...notas[id],personaje:id,actualizado:new Date().toISOString()});s.textContent="Guardado.";}catch(e){s.textContent="No se pudo guardar; intenta de nuevo.";}
+ busy[id]=0;if(pend[id]){pend[id]=0;sube(id);}}
+document.querySelectorAll("#pers .card").forEach(card=>{const id=card.dataset.id,p=PERS.find(x=>x.id===id),out=card.querySelector(".txt");pinta(card,id);
+ card.querySelector("[data-talk]").onclick=()=>voces.hablar(p.linea,conf[id],{alEscribir:t=>{out.textContent=t;}});
+ card.querySelector("[data-reset]").onclick=()=>{conf[id]={hz:p.hz,ms:p.ms,vr:p.vr,timbre:p.timbre};pinta(card,id);guarda(id,{voz:{...conf[id]}});};
+ card.querySelectorAll("[data-k]").forEach(el=>el.oninput=()=>{const k=el.dataset.k;conf[id][k]=k==="timbre"?el.value:+el.value;pinta(card,id);guarda(id,{voz:{...conf[id]}});});
+ card.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{guarda(id,{calificacion:+b.dataset.r});pinta(card,id);});
+ card.querySelector("textarea").oninput=e=>guarda(id,{notas:e.target.value});});
+{const vr=$("#vol"),vv=$("#volv");vr.value=Math.round(vol*100);vv.textContent=vr.value+" %";
+ vr.oninput=()=>{vol=voces.volumen(vr.value/100);vv.textContent=vr.value+" %";try{localStorage.setItem("vp-vol",String(vol));}catch(e){}};}
+const tm=setTimeout(()=>{st.textContent="La base de notas no respondió. Puedes escuchar, pero tus notas no se guardarán hasta recargar.";},10000);
+if(!window.claude?.use){clearTimeout(tm);st.textContent="Esta vista no guarda notas; ábrela en claude.ai para que se guarden.";}
+else window.claude.use("db").then(async d=>{if(!d){clearTimeout(tm);st.textContent="No pude abrir la base de notas: puedes escuchar, pero las notas no se guardarán.";return;}
+ db=d;try{const snap=await db.collection("notas").get();snap.docs.forEach(x=>{const v=x.data();notas[x.id]={...v};if(v.voz&&conf[x.id])conf[x.id]={...conf[x.id],...v.voz};});
+ clearTimeout(tm);document.querySelectorAll("#pers .card").forEach(c=>pinta(c,c.dataset.id));st.textContent="Tus calificaciones y notas se guardan solas.";}
+ catch(e){clearTimeout(tm);st.textContent="No pude leer tus notas guardadas; lo que escribas ahora sí se guarda.";}}).catch(()=>{clearTimeout(tm);st.textContent="No pude abrir la base de notas.";});
+}
+</script>
+</body>
+</html>
