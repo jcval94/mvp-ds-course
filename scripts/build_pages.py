@@ -437,8 +437,9 @@ def link_lessons(levels: list[dict[str, object]]) -> None:
             f'Tema {int(item["tema"])} · {escape(str(item["titulo"]))}</a></li>'
             for item in lecciones
         )
-        bloque = (f'<nav class="lecciones-nivel" aria-label="Lecciones del nivel">'
-                  f'<h2>Empieza por las lecciones</h2><ol>{enlaces}</ol></nav>')
+        # En la portada se llaman casos (pedido del autor, 31 dic 2026): cada lección se arma con casos reales.
+        bloque = (f'<nav class="lecciones-nivel" aria-label="Casos del nivel">'
+                  f'<h2>Empieza por los casos</h2><ol>{enlaces}</ol></nav>')
         text = indice.read_text(encoding="utf-8")
         ancla = next((a for a in LEVEL_INDEX_ANCHORS if a in text), None)
         if ancla is None:

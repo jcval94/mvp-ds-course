@@ -106,3 +106,14 @@ def test_al_firmar_sube_avanza_y_felicita_al_cerrar_el_modulo():
     assert "felicitar" in script and "showModal" in script and "objective" in script
     # Sin movimiento cuando la persona lo pide.
     assert 'behavior: reducir ? "auto" : "smooth"' in script
+
+
+def test_casos_bloqueados_hasta_que_paco_llega():
+    """Notas del autor (31 dic 2026): en la portada se dice «casos», empiezan bloqueados y se abren conforme Paco
+    avanza; «Quedarme aquí» es la salida chica de la felicitación."""
+    script = (ROOT / "site" / "labs-encargos.js").read_text(encoding="utf-8")
+    assert "bloquearCasos" in script and "caso-bloqueado" in script and 'aria-disabled' in script
+    build = (ROOT / "scripts" / "build_pages.py").read_text(encoding="utf-8")
+    assert "<h2>Empieza por los casos</h2>" in build and "Empieza por las lecciones" not in build
+    estilos = (ROOT / "design" / "themes" / "encargos.css").read_text(encoding="utf-8")
+    assert ".caso-bloqueado" in estilos and "text-decoration: underline" in estilos

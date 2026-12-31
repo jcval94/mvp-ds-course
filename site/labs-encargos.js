@@ -220,7 +220,8 @@
       const href = enl ? enl.getAttribute("href") || "" : "";
       const slug = href.split("?")[0].replace(/\.html$/, "");
       const nombre = (($("h2, h3", t) || $("b, strong", t) || {}).textContent || slug).trim();
-      const cuenta = (t.textContent.match(/\d+\s+(?:lecciones|conceptos)/) || [""])[0];
+      // Lo que la bandeja cuenta son conceptos del laboratorio: el Nivel 1 los llamaba «lecciones».
+      const cuenta = (t.textContent.match(/\d+\s+(?:lecciones|conceptos)/) || [""])[0].replace("lecciones", "conceptos");
       const n = Number((cuenta.match(/\d+/) || [])[0]) || 0;
       const desc = (($("p", t) || {}).textContent || "").trim();
       const r = Object.keys(conceptos).filter((k) => k.startsWith(`N${NIVEL}/${slug}/`)).length;
@@ -234,6 +235,9 @@
       return fila;
     });
     if (lista) lista.classList.add("enc-filas");
+    bloquearCasos(filas);
+    addEventListener("pageshow", (e) => { if (e.persisted) bloquearCasos(filas); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") bloquearCasos(filas); });
     if (lista && !$(".enc-bandeja-cab")) lista.insertAdjacentHTML("beforebegin", `<div class="enc-bandeja-cab"><h2>Bandeja de encargos</h2></div>`);
     zonas(lista);
     // Clase en la que se ve cada tema, de lecciones.json (la fecha vive en Mi avance).
@@ -247,6 +251,45 @@
         $(".enc-cuenta", t).insertAdjacentHTML("afterend", `<span class="enc-clase">${c.length > 1 ? "Clases" : "Clase"} ${c.length > 1 ? c.slice(0, -1).join(", ") + " y " + c[c.length - 1] : c[0]}</span>`);
       });
     }).catch(() => {});
+  }
+
+  // Casos bloqueados hasta que Paco llega a su tema (pedido del autor, 31 dic 2026): el caso del tema k se abre
+  // cuando los laboratorios de los temas anteriores están firmados, que es cuando Paco camina hasta el farol k.
+  // El primero siempre está abierto, y uno cuya lección ya ganó medalla no se vuelve a cerrar.
+  function bloquearCasos(filas) {
+    const casos = $$(".lecciones-nivel li a, .lecciones-nivel li [data-caso]");
+    if (!casos.length) return;
+    let lecc = {};
+    try { lecc = JSON.parse(localStorage.getItem("tads-lecciones-v1") || "{}") || {}; } catch (e) { lecc = {}; }
+    const ganadas = (lecc.medallas && lecc.medallas.tema) || {};
+    let labs = {};
+    try { labs = JSON.parse(localStorage.getItem("tads-labs-v1") || "{}") || {}; } catch (e) { labs = {}; }
+    const conceptos = labs.conceptos || {}, medallas = labs.medallas || {};
+    const firmado = (fila) => {
+      const slug = (fila.getAttribute("href") || "").split("?")[0].replace(/\.html$/, "");
+      const n = Number(((fila.textContent.match(/(\d+)\s+conceptos/) || [])[1])) || 0;
+      const r = Object.keys(conceptos).filter((k) => k.startsWith(`N${NIVEL}/${slug}/`)).length;
+      return !!medallas[`N${NIVEL}/${slug}`] || (n > 0 && r >= n);
+    };
+    const pendiente = filas.findIndex((f) => !firmado(f));
+    const hasta = pendiente < 0 ? filas.length - 1 : pendiente;
+    casos.forEach((a, i) => {
+      const abierto = i <= hasta || !!ganadas[`N${NIVEL}·T${i + 1}`];
+      if (abierto && a.dataset.caso) {
+        const link = document.createElement("a");
+        link.href = a.dataset.caso;
+        link.textContent = a.dataset.texto;
+        a.replaceWith(link);
+      } else if (!abierto && !a.dataset.caso) {
+        const span = document.createElement("span");
+        span.className = "caso-bloqueado";
+        span.dataset.caso = a.getAttribute("href") || "";
+        span.dataset.texto = a.textContent;
+        span.setAttribute("aria-disabled", "true");
+        span.innerHTML = `<b>${esc(a.textContent)}</b><small>Se abre cuando Paco llegue al tema ${i + 1}</small>`;
+        a.replaceWith(span);
+      }
+    });
   }
 
   // Dos zonas con su etiqueta: Laboratorios (calle y bandeja) y Casos (las lecciones, que se arman con casos reales).

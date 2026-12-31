@@ -172,8 +172,10 @@
     const medLecc = (l.medallas && l.medallas.tema) || {};
     // Lecciones: medalla de tema ganada en la lección (clave N{nivel}·T{k}).
     if (lista) {
-      $$("li a", lista).forEach((enl, i) => {
-        if (medLecc[`N${NIVEL}·T${i + 1}`]) { enl.classList.add("vivo-ganada"); enl.insertAdjacentHTML("afterbegin", MEDALLA); }
+      // Por renglón: un caso bloqueado (labs-encargos.js) no es enlace y no debe recorrer la cuenta de temas.
+      $$("li", lista).forEach((li, i) => {
+        const enl = $("a", li);
+        if (enl && medLecc[`N${NIVEL}·T${i + 1}`]) { enl.classList.add("vivo-ganada"); enl.insertAdjacentHTML("afterbegin", MEDALLA); }
       });
     }
     // Laboratorios: conceptos resueltos sobre el total que dice cada tarjeta.
