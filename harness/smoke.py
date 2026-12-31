@@ -51,7 +51,7 @@ def _serve(dist: Path, prefix: str) -> tuple[ThreadingHTTPServer, str]:
 
 def _targets(dist: Path) -> list[str]:
     catalog = json.loads((dist / "catalog.json").read_text(encoding="utf-8"))
-    targets = ["", "methodology.html", "placement.html", "aviso-privacidad.html", "terminos.html", "colab.html", "instalacion.html", "alumno.html", "docente.html", "admin.html", "missions/", "capsulas/", "practica/", "practica/vivo.html"]
+    targets = ["", "methodology.html", "placement.html", "aviso-privacidad.html", "terminos.html", "colab.html", "instalacion.html", "beca.html", "alumno.html", "docente.html", "admin.html", "missions/", "capsulas/", "practica/", "practica/vivo.html"]
     if (dist / "visualizaciones" / "index.html").is_file():
         targets.append("visualizaciones/")
         if (dist / "visualizaciones" / "cinema" / "index.html").is_file():
