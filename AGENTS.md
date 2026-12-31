@@ -10,6 +10,7 @@ herramienta interna que produce esos laboratorios; no es el producto.
 
 ## Reglas para todo el repositorio
 
+- La skill `guion` se mudó a DataCollectionMov. Aquí hay una copia sellada: para cambiarla lee `MOVIDO.md`.
 - Antes de editar una carpeta, lee su `AGENTS.md`: `missions/`, `casos/`, `kits/`,
   `design/`, `portal/`, `studio/` y `capsulas/corporate-data-narrative-lab/`.
 - Todo cambio debe pasar `python -m harness all`. No relajes un validador para que
