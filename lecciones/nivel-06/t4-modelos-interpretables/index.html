@@ -335,11 +335,6 @@ html{scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
     <h1>Nivel 6 · Modelos interpretables</h1>
     <p class="lede">Tres casos reales con el final tapado. Un modelo que decide sobre pacientes tiene que poder leerse: en un árbol, en una tarjeta de puntos o en una lista de lo que más pesa. Apuestas, juntas pistas, pruebas la herramienta y firmas.</p>
 
-    <div class="clase" aria-labelledby="claseT">
-      <h2 id="claseT">Tus clases y esta lección</h2>
-      <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr · Dolor de pecho y gasto contra necesidad</span></span><span class="min">3 h</span></a><a href="#arbol"><span class="when despues">DESPUÉS</span><span class="what"><b>Árbol de decisión</b><span>Diecinueve datos por paciente · San Diego</span></span><span class="min" data-min="arbol">~15 min</span></a><a href="#reglas"><span class="when despues">DESPUÉS</span><span class="what"><b>Reglas</b><span>Una tarjeta para la warfarina · 2001</span></span><span class="min" data-min="reglas">~15 min</span></a><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo"><span class="when clase">CLASE 21</span><span class="what"><b>Lo que el modelo no debía saber</b><span>Vie 7 may · COMPAS y Sweeney</span></span><span class="min">3 h</span></a><a href="#importancia"><span class="when despues">DESPUÉS</span><span class="what"><b>Importancia</b><span>Quién se va a casa · años noventa</span></span><span class="min" data-min="importancia">~15 min</span></a></div>
-      <p class="fine" id="nota-clases">Árbol de decisión y reglas van después de la clase 14; importancia, después de la clase 21. Práctica opcional: da bits, no cuenta para tu calificación.</p>
-    </div>
   </section>
 
   <!-- ============ 1 · ÁRBOL DE DECISIÓN ============ -->
@@ -617,6 +612,13 @@ for nombre, valor in sorted(zip(X_prueba.columns, imp.importances_mean), key=lam
       <div class="row"><button class="btn" type="button" data-terminar="importancia" data-bits="20" disabled>Terminar · +20 bits</button></div>
     </div>
   </article>
+
+  <!-- ============ TU CLASE Y ESTA LECCIÓN (al final de los casos) ============ -->
+  <div class="clase" aria-labelledby="claseT">
+    <h2 id="claseT">Tus clases y esta lección</h2>
+    <div class="tl"><a href="#nota-clases" aria-label="Clase 14, sábado 10 de abril"><span class="when clase">CLASE 14</span><span class="what"><b>¿Hace falta un modelo?</b><span>Sáb 10 abr · Dolor de pecho y gasto contra necesidad</span></span><span class="min">3 h</span></a><a href="#arbol"><span class="when despues">DESPUÉS</span><span class="what"><b>Árbol de decisión</b><span>Diecinueve datos por paciente · San Diego</span></span><span class="min" data-min="arbol">~15 min</span></a><a href="#reglas"><span class="when despues">DESPUÉS</span><span class="what"><b>Reglas</b><span>Una tarjeta para la warfarina · 2001</span></span><span class="min" data-min="reglas">~15 min</span></a><a href="#nota-clases" aria-label="Clase 21, viernes 7 de mayo"><span class="when clase">CLASE 21</span><span class="what"><b>Lo que el modelo no debía saber</b><span>Vie 7 may · COMPAS y Sweeney</span></span><span class="min">3 h</span></a><a href="#importancia"><span class="when despues">DESPUÉS</span><span class="what"><b>Importancia</b><span>Quién se va a casa · años noventa</span></span><span class="min" data-min="importancia">~15 min</span></a></div>
+    <p class="fine" id="nota-clases">Árbol de decisión y reglas van después de la clase 14; importancia, después de la clase 21. Práctica opcional: da bits, no cuenta para tu calificación.</p>
+  </div>
 
 </main>
 <footer class="wrap">Augmented Learning Labs · The Agentic Data Scientist · Nivel 6 · Modelos interpretables</footer>
