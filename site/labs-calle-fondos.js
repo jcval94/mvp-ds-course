@@ -365,6 +365,13 @@
     "entrega-responsable": SENORA_SE_ACABARON,
   };
 
+  // Cada escena lleva su id («nivel/tema», o «1/canaca» y «1/senora» al arranque) para que la calle jugable
+  // (labs-calle-juego.js, 31 dic 2026) sepa qué personaje se toca y qué dice (labs-calle-dialogos.js).
+  CANACA.id = "1/canaca";
+  SENORA_TACOS.id = "1/senora";
+  Object.keys(E).forEach((n) => Object.keys(E[n]).forEach((slug) => {
+    E[n][slug] = Object.assign({}, E[n][slug], { id: `${n}/${slug}` });
+  }));
   window.TADS_CALLE_FONDOS = {
     arranque: { 1: [CANACA, SENORA_TACOS] },
     temas: E,

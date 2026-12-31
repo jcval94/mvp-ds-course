@@ -1,0 +1,104 @@
+/* Calle jugable (pedido del autor, 31 dic 2026), encima de themes/calle.css. La inyecta scripts/build_pages.py
+   con ../../labs-calle-juego.js. Solo variables de ../tokens/tokens.css. Nunca verde. El movimiento va a saltos,
+   como en un juego de 8 bits, y se apaga con prefers-reduced-motion. */
+
+/* La calle un poco más amplia (nota del autor: «hazla más amplia»). */
+.calle-vista { height: clamp(150px, 24vw, 236px); outline: none; }
+.calle-vista:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* Capa propia: temporadas, clima, paseantes y huevos de pascua. Encima de la calle, debajo de Paco. */
+.cj-capa { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; shape-rendering: crispEdges; pointer-events: none; }
+
+/* Lo que se puede tocar: un botón transparente sobre cada personaje. */
+.cj-cosa { position: absolute; bottom: 14%; height: 66%; min-width: 24px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.cj-cosa:hover { background: color-mix(in srgb, var(--tq-crema) 7%, transparent); }
+.cj-cosa:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.calle-parada { z-index: 1; }
+
+/* El «!» de «puedes hablar» arriba de Paco y el globo de diálogo. */
+.cj-bang { position: absolute; bottom: 50%; transform: translateX(-50%); padding: 2px 5px 1px; border-radius: 3px; background: var(--tq-crema); color: var(--tq-tinta); font: 11px/1 var(--font-pixel); box-shadow: 0 2px 0 var(--tq-sombra); pointer-events: none; z-index: 2; }
+.cj-bang[hidden], .cj-globo[hidden] { display: none; }
+.cj-globo { position: absolute; bottom: 62%; transform: translateX(-50%); width: max-content; max-width: min(320px, 78vw); padding: 8px 10px; border-radius: 4px; background: var(--tq-crema); color: var(--tq-tinta); font: 700 14px/1.3 var(--font); box-shadow: 0 3px 0 var(--tq-sombra); pointer-events: none; z-index: 3; }
+.cj-globo small { display: block; margin-top: 4px; font-weight: 400; color: var(--tq-morado-claro); }
+.cj-globo.corto { padding: 4px 8px; font-size: 13px; }
+.cj-globo::after { content: ""; position: absolute; left: calc(50% - 4px); bottom: -6px; border: 4px solid transparent; border-top-color: var(--tq-crema); border-bottom: 0; }
+
+/* La calle explica: el texto del cuadro va en el globo; el botón del pie lo repite. */
+.cj-leyenda { flex: 1 1 100%; order: -1; font-weight: 400; color: var(--tq-crema); }
+.cj-leyenda b { color: var(--tq-comal-claro); margin-right: 4px; }
+.cj-leyenda[hidden] { display: none; }
+.cj-explicando .calle-donde, .cj-explicando .calle-cuenta { display: none; }
+.cj-explica-btn { margin-left: auto; min-height: 32px; padding: 4px 10px; border: 2px solid var(--tq-comal-claro); border-radius: 8px; background: none; color: var(--tq-comal-claro); font: 700 13px/1 var(--font); cursor: pointer; }
+.cj-explica-btn[hidden], .cj-respuestas[hidden] { display: none; }
+.cj-respuestas { display: inline-flex; gap: 6px; }
+.cj-respuestas button { min-height: 36px; padding: 4px 12px; border: 2px solid var(--tq-crema); border-radius: 8px; background: var(--tq-cielo); color: var(--tq-crema); font: 700 13px/1 var(--font); cursor: pointer; }
+.cj-respuestas button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cj-explica-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.calle-chica .cj-pizarra { display: none; }
+
+/* El puesto que crece: el letrero luminoso parpadea despacio. */
+.cj-neon { animation: calle-turno 2.6s steps(1) infinite; }
+
+/* Mapa de la ciudad. */
+.cj-mapa-btn { min-height: 32px; padding: 4px 10px; border: 2px solid var(--tq-crema-suave); border-radius: 8px; background: none; color: var(--tq-crema); font: 700 13px/1 var(--font); cursor: pointer; }
+.cj-mapa-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cj-mapa { max-width: min(560px, 94vw); padding: 0; border: 3px solid var(--tq-comal-claro); border-radius: 12px; background: var(--tq-noche); color: var(--tq-crema); font-family: var(--font); }
+.cj-mapa::backdrop { background: color-mix(in srgb, var(--tq-sombra) 70%, transparent); }
+.cj-mapa form { padding: 18px; }
+.cj-mapa h2 { margin: 0 0 6px; font: 16px/1.3 var(--font-pixel); color: var(--tq-comal-claro); }
+.cj-mapa p { margin: 0 0 12px; font-size: 14px; color: var(--tq-crema-suave); }
+.cj-mapa ol { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; counter-reset: c; }
+.cj-mapa li a { display: block; padding: 8px 12px; border-left: 6px solid var(--tq-anil); border-radius: 6px; background: var(--tq-cielo); color: var(--tq-crema); text-decoration: none; font-weight: 700; }
+.cj-mapa li a span { display: block; font-weight: 400; font-size: 13px; color: var(--tq-crema-suave); }
+.cj-mapa li.aqui a { border-left-color: var(--tq-comal-claro); }
+.cj-mapa li.niebla a { opacity: .6; border-left-color: var(--tq-gris); }
+.cj-mapa li a:focus-visible, .cj-mapa button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cj-mapa button { min-height: 44px; padding: 0 16px; border: 2px solid var(--tq-crema); border-radius: 8px; background: none; color: var(--tq-crema); font: 700 14px var(--font); cursor: pointer; }
+
+/* La pista de teclas en el pie: solo cuando la calle tiene el foco (o en el celular, siempre). */
+.cj-pista { display: none; font-weight: 400; color: var(--tq-crema-suave); }
+.cj-foco .cj-pista { display: inline; }
+@media (pointer: coarse) { .cj-pista { display: inline; } }
+.cj-vivo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Paco aburrido, sentado y con máscara de luchador. */
+.calle-paco.cj-bosteza svg { animation: cj-bostezo 1.6s steps(4); }
+.calle-paco.cj-sentado svg { transform: translateY(14%) scaleY(.84); transform-origin: bottom; }
+.calle-paco.cj-sentado.izq svg { transform: translateY(14%) scaleX(-1) scaleY(.84); }
+.cj-mascara { position: absolute; top: 0; left: 15%; width: 70%; height: 32%; }
+.cj-mascara svg { display: block; width: 100%; height: 100%; }
+
+/* Un personaje que reacciona da un brinquito. */
+.cj-reacciona { animation: cj-brinco .4s steps(2); }
+.cj-movil.izq .cj-cuerpo { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+
+/* Cielo según la hora: los cerros cambian de color con el cielo de amanecer, día o atardecer. */
+.cj-amanecer .calle-lejos { --tq-noche: var(--tq-morado); }
+.cj-dia .calle-lejos { --tq-noche: var(--tq-anil-gris); }
+.cj-tarde .calle-lejos { --tq-noche: var(--tq-morado-claro); }
+.cj-dia .calle-farol.on .calle-luz, .cj-dia .calle-farol.on .calle-halo { opacity: .12; }
+
+/* Temporadas y clima. En fiestas, el papel picado de siempre cede su lugar al de la fiesta. */
+.cj-t-patrias .calle-mundo .calle-papel, .cj-t-muertos .calle-mundo .calle-papel, .cj-t-posadas .calle-mundo .calle-papel { display: none; }
+.cj-petalo { animation: cj-cae 5s steps(10) infinite; animation-delay: calc(var(--k) * -.8s); }
+.cj-gota { animation: cj-llueve .5s steps(3) infinite; animation-delay: calc(var(--k) * -.1s); }
+.cj-confeti { animation: cj-cae 3s steps(8) infinite; animation-delay: calc(var(--k) * -.4s); }
+.cj-tacos .cj-taco { animation: cj-tacos 2.8s steps(14) forwards; animation-delay: calc(var(--k) * .08s); }
+.cj-globo-aire { animation: cj-flota 3s steps(3) infinite alternate; animation-delay: calc(var(--k) * -.5s); }
+.cj-notas { animation: calle-turno 1s steps(1) infinite; }
+.cj-t-viento .calle-papel { animation: calle-ondea 1s ease-in-out infinite; animation-delay: calc(var(--k) * -.2s); transform-box: fill-box; }
+.cj-trompo { animation: calle-turno 1.2s steps(1) infinite; }
+
+@keyframes cj-brinco { 50% { transform: translateY(-2px); } }
+@keyframes cj-bostezo { 50% { transform: scaleY(1.06); } }
+@keyframes cj-cae { from { transform: translateY(-6px); } to { transform: translateY(26px); opacity: 0; } }
+@keyframes cj-llueve { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+@keyframes cj-tacos { to { transform: translateY(64px); } }
+@keyframes cj-flota { to { transform: translateY(-3px); } }
+
+.calle-pausa .cj-capa *, .calle-chica .cj-capa * { animation-play-state: paused !important; }
+.calle-chica .cj-globo, .calle-chica .cj-bang { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cj-capa *, .cj-reacciona, .calle-paco svg { animation: none !important; }
+  .cj-gota, .cj-petalo, .cj-confeti { display: none; }
+}
