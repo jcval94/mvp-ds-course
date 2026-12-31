@@ -161,11 +161,12 @@ LAB_TASKS_SCRIPT = '<script src="../../labs-encargos.js"></script>'
 LAB_STREET_STYLE = "themes/calle.css"
 # Fondos de la calle (cultura mexicana y latina, plan del 29 dic 2026): se cargan antes de la calle.
 # Calle jugable (31 dic 2026): Paco camina con el teclado y los personajes hablan (design/themes/calle-juego.css,
-# site/labs-calle-dialogos.js y site/labs-calle-juego.js). Se carga antes de la calle para oír «calle:armada».
+# site/labs-calle-dialogos.js, site/labs-calle-explica.js y site/labs-calle-juego.js). Se carga antes de la calle para oír «calle:armada».
 LAB_STREET_GAME_STYLE = "themes/calle-juego.css"
 LAB_STREET_SCRIPT = (
     '<script src="../../labs-calle-fondos.js"></script><script src="../../labs-calle-dialogos.js"></script>'
-    '<script src="../../labs-calle-juego.js"></script><script src="../../labs-calle.js"></script>'
+    '<script src="../../labs-calle-explica.js"></script><script src="../../labs-calle-juego.js"></script>'
+    '<script src="../../labs-calle.js"></script>'
 )
 
 

@@ -23,6 +23,16 @@
 .cj-globo.corto { padding: 4px 8px; font-size: 13px; }
 .cj-globo::after { content: ""; position: absolute; left: calc(50% - 4px); bottom: -6px; border: 4px solid transparent; border-top-color: var(--tq-crema); border-bottom: 0; }
 
+/* La calle explica: el texto del cuadro va en el globo; el botón del pie lo repite. */
+.cj-leyenda { flex: 1 1 100%; order: -1; font-weight: 400; color: var(--tq-crema); }
+.cj-leyenda b { color: var(--tq-comal-claro); margin-right: 4px; }
+.cj-leyenda[hidden] { display: none; }
+.cj-explicando .calle-donde, .cj-explicando .calle-cuenta { display: none; }
+.cj-explica-btn { margin-left: auto; min-height: 32px; padding: 4px 10px; border: 2px solid var(--tq-comal-claro); border-radius: 8px; background: none; color: var(--tq-comal-claro); font: 700 13px/1 var(--font); cursor: pointer; }
+.cj-explica-btn[hidden] { display: none; }
+.cj-explica-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.calle-chica .cj-pizarra { display: none; }
+
 /* La pista de teclas en el pie: solo cuando la calle tiene el foco (o en el celular, siempre). */
 .cj-pista { display: none; font-weight: 400; color: var(--tq-crema-suave); }
 .cj-foco .cj-pista { display: inline; }
