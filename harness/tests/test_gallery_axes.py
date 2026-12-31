@@ -29,8 +29,7 @@ def test_axes_identity_rotation_local_image(portal,width,prefix):
             errors=[];requests=[]
             p.on("pageerror",lambda e:errors.append(str(e)))
             p.on("request",lambda r:requests.append(r.url))
-            p.goto(base+"visualizaciones/")
-            p.locator('a[href="ejes/"]').click()
+            p.goto(base+"visualizaciones/ejes/")
             p.locator("#experience").wait_for(state="visible")
             assert p.locator("#points circle").count()==381
             assert p.locator(".toolbar button").count()==2

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explora visualizaciones interactivas sobre ciencia de datos de AI Discovery Labs.">
+  <meta name="description" content="Explora una visualización interactiva de ciencia de datos de AI Discovery Labs: gira el universo de Bob Ross.">
   <title>Galería de visualizaciones · Learning Labs</title>
   <link rel="icon" href="../favicon.svg">
   <link rel="stylesheet" href="../design/tokens/tokens.css">
@@ -19,52 +19,22 @@
 <main class="gallery-main">
   <p class="kicker">AI Discovery Labs · Galería</p>
   <h1>La ciencia de datos se puede explorar.</h1>
-  <p class="section-lead">Visualizaciones seleccionadas de investigaciones. Mueve los controles, compara resultados y descubre qué explica realmente cada gráfica.</p>
-  <p id="status" role="status">Cargando galería…</p>
-  <section id="catalog" aria-label="Visualizaciones disponibles"></section>
-  <article id="experience" hidden aria-labelledby="experience-title">
-    <div class="gallery-intro">
-      <p class="kicker" id="badge"></p>
-      <h2 id="experience-title"></h2>
-      <p id="question"></p>
-    </div>
-    <div class="experiment">
-      <figure class="plot">
-        <svg id="plot" viewBox="0 0 340 340" role="img" aria-labelledby="plot-title plot-description">
-          <title id="plot-title">Nube de puntos y ejes</title>
-          <desc id="plot-description">Los puntos se mantienen fijos al girar los dos ejes perpendiculares.</desc>
-          <g id="axes"></g><g id="points"></g>
-        </svg>
-        <figcaption id="caption">Eje 1 continuo · eje 2 discontinuo. La selección aparece con un doble contorno.</figcaption>
-      </figure>
-      <div class="controls">
-        <label for="angle">Gira los ejes: <output id="degrees" for="angle">0°</output></label>
-        <input id="angle" type="range" min="0" max="180" step="1" value="0">
-        <div class="button-row">
-          <button id="reset" type="button">Ejes iniciales</button>
-          <button id="optimal" type="button">Buscar dirección PCA</button>
-        </div>
-        <div class="measure">
-          <span>Variación capturada por el eje 1</span>
-          <strong id="variance">—</strong>
-          <div class="variance-bar" aria-hidden="true"><span id="variance-fill"></span></div>
-          <p id="explanation"></p>
-        </div>
-        <label for="point-select">Inspecciona un punto</label>
-        <select id="point-select"></select>
-        <div class="button-row">
-          <button id="min-point" type="button">Extremo menor</button>
-          <button id="max-point" type="button">Extremo mayor</button>
-        </div>
-        <p id="point-info" aria-live="polite"></p>
+  <p class="section-lead">Una visualización de nuestras investigaciones. Gira el universo de Bob Ross, cruza sus dimensiones y descubre qué explica realmente la gráfica.</p>
+  <p id="status" role="status">Cargando visualización…</p>
+  <section id="embed" class="gallery-embed" hidden aria-labelledby="embed-title">
+    <p class="kicker" id="embed-episode"></p>
+    <h2 id="embed-title"></h2>
+    <p id="embed-question"></p>
+    <div class="gallery-frame">
+      <div class="gallery-frame-bar">
+        <span class="gallery-frame-label" id="embed-concept"></span>
+        <a id="embed-open" class="gallery-open" href="ejes/" target="_blank" rel="noopener">Abrir en pestaña nueva <span aria-hidden="true">↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a>
       </div>
+      <iframe id="embed-frame" title="Gira el universo: explorador de los 12 componentes de Bob Ross" loading="lazy"></iframe>
     </div>
-    <details><summary>Datos, procedencia y límites</summary>
-      <p id="source"></p><p><a id="source-link" hidden>Consultar fuente versionada</a></p><p id="limits"></p>
-      <div class="table-wrap"><table><caption>Coordenadas originales y proyección sobre el eje 1</caption><thead><tr><th scope="col">Punto</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Eje 1</th></tr></thead><tbody id="point-table"></tbody></table></div>
-    </details>
-  </article>
-  <noscript><p>Para explorar las direcciones necesitas JavaScript. PCA gira los ejes para capturar la mayor variación posible, manteniendo los mismos puntos. La varianza no mide calidad artística ni exactitud predictiva.</p></noscript>
+    <p class="gallery-limits" id="embed-limits"></p>
+  </section>
+  <noscript><p>Para explorar la visualización necesitas JavaScript. También puedes <a href="ejes/">abrirla en su propia página</a>.</p></noscript>
 </main>
 <footer><p>Augmented Learning Labs · AI Discovery Labs</p></footer>
 </body>

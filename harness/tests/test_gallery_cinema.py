@@ -24,8 +24,8 @@ def test_cinematic_map(tmp_path,width,prefix):
             errors=[];requests=[]
             p.on("pageerror",lambda e:errors.append(str(e)))
             p.on("request",lambda r:requests.append(r.url))
-            p.goto(base+"visualizaciones/")
-            p.locator('a[href="cinema/"]').click()
+            # La galería ya no enlaza el viaje cinematográfico; la página sigue publicada y probada.
+            p.goto(base+"visualizaciones/cinema/")
             p.locator("#experience").wait_for(state="visible")
             assert p.locator("#pick option").count()==381
             assert p.locator("#ratio").inner_text()=="20.91%"
