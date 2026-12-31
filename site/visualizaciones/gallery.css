@@ -9,7 +9,7 @@
 .gallery-embed { margin-top: 40px; }
 .gallery-embed h2 { margin: 0; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; }
 .gallery-embed #embed-question { line-height: 1.55; color: var(--muted); }
-.gallery-frame { margin-top: 20px; border: 1px solid var(--hero); border-radius: var(--r-card); overflow: hidden; background: var(--hero); }
+.gallery-frame { position: relative; left: 50%; transform: translateX(-50%); width: min(1360px, calc(100vw - 48px)); margin-top: 20px; border: 1px solid var(--hero); border-radius: var(--r-card); overflow: hidden; background: var(--hero); }
 .gallery-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; background: var(--hero); color: var(--hero-text); border-bottom: 1px solid color-mix(in srgb, var(--hero-text) 18%, transparent); }
 .gallery-frame-label { font-size: 13px; color: var(--hero-text); opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gallery-open { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 14px; text-decoration: none; }
@@ -21,7 +21,7 @@
   .gallery-main { padding-inline: 16px; padding-block: 32px; }
   .gallery-header strong { white-space: normal; }
   .gallery-embed { margin-top: 28px; }
-  .gallery-frame { margin-inline: -8px; }
+  .gallery-frame { left: auto; transform: none; width: auto; margin-inline: -8px; }
   .gallery-frame-label { display: none; }
   .gallery-frame-bar { justify-content: flex-end; }
   #embed-frame { height: 82svh; min-height: 520px; }
