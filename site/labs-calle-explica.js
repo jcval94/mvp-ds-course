@@ -468,7 +468,206 @@
     },
   };
 
-  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4 };
+  // ================= Nivel 5 · Datos en serio: SQL, joins y tablas =================
+  const caja = (x, y, w, h, t, f = "papel", tf = "tinta", s = 3) => R(x, y, w, h, f) + (t ? T(x + w / 2, y + h / 2 + 1.3, t, tf, s) : "");
+  const tira = (x, cajas) => cajas.map(([t, w], k, a) => { const px = x + a.slice(0, k).reduce((s, [, ww]) => s + ww + 4, 0); return caja(px, 26, w, 9, t, k === a.length - 1 ? "comal-claro" : "papel") + (k ? R(px - 4, 30, 3, 1, "crema") : ""); }).join("");
+  const enlace = (x1, y1, x2, y2, f = "comal-claro") => linea(x1, y1, x2, y2, f);
+  const N5 = {
+    "arquitectura-datos": {
+      "Unidad y granularidad": [
+        ["Una tabla tiene una fila por noche: «el martes, 80 tacos».", (x) => tabla(x + 14, 22, 4, 2, { fila: 1 }) + T(x + 50, 30, "noche", "comal-claro", 3)],
+        ["Otra tiene una fila por noche y por cliente.", (x) => tabla(x + 10, 18, 6, 3, { fila: 2 }) + T(x + 50, 30, "noche +", "comal-claro", 3) + T(x + 50, 35, "cliente", "comal-claro", 3)],
+        ["Antes de sumar, di qué es una fila. Si no, cuentas noches como si fueran clientes.", (x) => T(x + 32, 30, "1 fila = ¿qué?", "comal-claro", 5)],
+      ],
+      "Esquema y claves": [
+        ["Cada cliente frecuente tiene su credencial con número.", (x) => R(x + 20, 24, 24, 14, "papel") + R(x + 22, 26, 6, 7, "piel") + T(x + 37, 31, "#17", "tinta", 4)],
+        ["Los pedidos guardan ese número, no el nombre: hay tres Juanes en la colonia.", (x) => tabla(x + 4, 20, 4, 2, { col: 0 }) + tabla(x + 38, 20, 4, 2, { col: 1 }) + enlace(x + 12, 27, x + 47, 27) + enlace(x + 12, 32, x + 47, 37)],
+        ["El esquema dice qué tipo lleva cada columna; la llave une tablas sin confusiones.", (x) => tabla(x + 4, 20, 4, 2, { col: 0 }) + tabla(x + 38, 20, 4, 2, { col: 1 }) + enlace(x + 12, 27, x + 47, 27) + T(x + 32, 46, "llave", "comal-claro", 3)],
+      ],
+    },
+    "sql-preguntas": {
+      "Consulta orientada a pregunta": [
+        ["Primero la pregunta: ¿cuántos de pastor se vendieron el viernes?", (x) => caja(x + 6, 24, 52, 10, "¿pastor el viernes?", "papel")],
+        ["Eliges columnas, filtras filas, y sale una tablita que contesta.", (x) => tabla(x + 2, 18, 5, 3) + flecha(x + 31, 30) + tabla(x + 42, 26, 2, 2, { fila: 1 })],
+      ],
+      "Agregación y grupos": [
+        ["Cien tickets sueltos de la noche.", (x) => Array.from({ length: 24 }, (_, k) => R(x + 4 + (k % 12) * 4.8, 24 + Math.floor(k / 12) * 8, 3, 5, "papel")).join("")],
+        ["Se agrupan por sabor: quedan 3 renglones.", (x) => tabla(x + 18, 22, 4, 3) + T(x + 32, 46, "100 → 3 filas", "comal-claro", 3)],
+        ["Al agrupar cambia qué es una fila. Di sobre cuántos cuentas: 40 de 100.", (x) => T(x + 32, 30, "40 / 100", "comal-claro", 6)],
+      ],
+    },
+    "relaciones-joins": {
+      "Semántica de JOIN y anti-join": [
+        ["Una lista de clientes y una de pedidos.", (x) => [0, 1, 2, 3].map((k) => gente(x + 6, 18 + k * 6, ROPA[k])).join("") + [0, 1, 2].map((k) => ticket(x + 50, 18 + k * 8)).join("")],
+        ["INNER JOIN: solo quien aparece en las dos.", (x) => [0, 1, 2, 3].map((k) => gente(x + 6, 18 + k * 6, ROPA[k], { luz: k < 2 })).join("") + [0, 1, 2].map((k) => ticket(x + 50, 18 + k * 8)).join("") + enlace(x + 12, 20, x + 49, 22) + enlace(x + 12, 26, x + 49, 30)],
+        ["LEFT: todos los clientes, aunque no pidan. ANTI: solo los que nunca pidieron.", (x) => [0, 1, 2, 3].map((k) => gente(x + 6, 18 + k * 6, ROPA[k], { luz: k >= 2 })).join("") + T(x + 20, 34, "vacío", "crema", 3) + T(x + 44, 46, "anti-join", "comal-claro", 3)],
+      ],
+      "Cardinalidad de JOIN": [
+        ["Un cliente, una credencial: uno a uno.", (x) => gente(x + 14, 30, "anil") + enlace(x + 20, 33, x + 40, 33) + R(x + 42, 30, 8, 6, "papel")],
+        ["Un cliente, muchos pedidos: uno a muchos.", (x) => gente(x + 14, 30, "anil") + [24, 32, 40].map((b) => enlace(x + 20, 33, x + 42, b) + ticket(x + 44, b - 4)).join("")],
+        ["Muchos clientes y muchas salsas: muchos a muchos. Ahí hay que tener cuidado.", (x) => [24, 32, 40].map((a) => gente(x + 12, a - 4, "rosa") + [26, 34, 42].map((b) => enlace(x + 18, a - 1, x + 46, b - 2, "salsa-clara")).join("")).join("") + [26, 34, 42].map((b) => chile(x + 48, b - 4)).join("")],
+      ],
+      "Explosión de filas en un JOIN": [
+        ["Paco tiene 3 pedidos y 4 promociones.", (x) => [0, 1, 2].map((k) => ticket(x + 8 + k * 8, 26)).join("") + [0, 1, 2, 3].map((k) => R(x + 38 + k * 6, 28, 4, 6, "oro")).join("")],
+        ["Las juntas por su nombre y salen 12 filas: 3 × 4.", (x) => Array.from({ length: 12 }, (_, k) => R(x + 8 + (k % 6) * 8, 22 + Math.floor(k / 6) * 9, 6, 7, "salsa-clara")).join("") + T(x + 32, 46, "3 × 4 = 12", "salsa-clara", 3)],
+        ["Sus tacos se cuentan cuatro veces. Compara conteos antes y después de cada JOIN.", (x) => T(x + 32, 30, "3 → 12 ?", "salsa-clara", 6) + T(x + 32, 42, "revisa conteos", "comal-claro", 3)],
+      ],
+    },
+    "sql-analitico": {
+      "CTE trazable": [
+        ["La receta en pasos con nombre: limpios, del viernes, por sabor.", (x) => tira(x + 2, [["limpios", 16], ["viernes", 16], ["sabor", 16]])],
+        ["Cada paso dice cuántas filas tiene. Si algo se pierde, se ve dónde.", (x) => tira(x + 2, [["100", 12], ["92", 12], ["30", 12], ["3", 12]])],
+      ],
+      "Funciones de ventana": [
+        ["Los clientes siguen formados, cada uno en su lugar.", (x) => [0, 1, 2, 3, 4, 5].map((k) => gente(x + 6 + k * 9, 30, k < 3 ? "salsa-clara" : "suadero")).join("")],
+        ["Ahora cada uno trae en la mano el total de su sabor, sin perder su lugar.", (x) => [0, 1, 2, 3, 4, 5].map((k) => gente(x + 6 + k * 9, 30, k < 3 ? "salsa-clara" : "suadero") + T(x + 8 + k * 9, 27, k < 3 ? "9" : "7", "comal-claro", 3)).join("")],
+        ["La ventana calcula por grupo y deja todas las filas.", (x) => R(x + 4, 22, 26, 20, "luz", 0.2) + R(x + 31, 22, 27, 20, "luz", 0.35) + T(x + 32, 46, "6 filas siguen", "comal-claro", 3)],
+      ],
+      "Rezagos y fecha de corte": [
+        ["Junto a lo de hoy anotas lo que vendiste ayer: eso es LAG.", (x) => tabla(x + 10, 20, 5, 3, { col: 2 }) + T(x + 36, 46, "ayer", "comal-claro", 3)],
+        ["Anotar lo de mañana parece buena idea…", (x) => tabla(x + 10, 20, 5, 3, { col: 2 }) + R(x + 37, 20, 8, 25, "salsa-clara", 0.6) + T(x + 41, 46, "mañana", "salsa-clara", 3)],
+        ["…pero el martes en la noche no sabes el miércoles. El corte tapa el futuro.", (x) => tabla(x + 10, 20, 5, 3) + R(x + 36, 18, 1, 28, "salsa") + R(x + 37, 20, 22, 25, "negro", 0.7) + T(x + 48, 34, "corte", "salsa-clara", 3)],
+      ],
+    },
+    "tabla-analitica": {
+      "Población y ventanas": [
+        ["¿A quién estudias? A los clientes que vinieron en enero.", (x) => R(x + 4, 24, 18, 10, "anil", 0.7) + T(x + 13, 31, "ene", "crema", 3)],
+        ["Miras su historia hasta el 1 de febrero: esas son las variables.", (x) => R(x + 4, 24, 18, 10, "anil", 0.7) + R(x + 22, 24, 18, 10, "comal", 0.7) + T(x + 13, 31, "ene", "crema", 3) + T(x + 31, 31, "historia", "crema", 3)],
+        ["Y después ves si regresan en febrero: esa es la respuesta. Las ventanas no se enciman.", (x) => R(x + 4, 24, 18, 10, "anil", 0.7) + R(x + 22, 24, 18, 10, "comal", 0.7) + R(x + 41, 24, 18, 10, "rosa", 0.7) + R(x + 40, 20, 1, 18, "salsa") + T(x + 50, 31, "feb", "crema", 3)],
+      ],
+      "ABT temporal": [
+        ["Pedidos, clientes y clima llegan de tres lados.", (x) => tabla(x + 2, 18, 3, 2) + tabla(x + 24, 18, 3, 2) + tabla(x + 46, 18, 3, 2)],
+        ["Terminan en una fila por cliente y fecha de corte, con su respuesta al final.", (x) => enlace(x + 10, 34, x + 30, 40) + enlace(x + 32, 34, x + 32, 40) + enlace(x + 54, 34, x + 34, 40) + tabla(x + 8, 40, 1, 5, { col: 4 })],
+      ],
+      "Deduplicación por entidad": [
+        ["Doña Mari se cambió de teléfono tres veces.", (x) => [0, 1, 2].map((k) => R(x + 8 + k * 18, 26, 14, 9, "papel") + T(x + 15 + k * 18, 32, ["ene", "mar", "jun"][k], "tinta", 3)).join("")],
+        ["No borres por parecido. Ordena por fecha y quédate con la última versión válida.", (x) => [0, 1, 2].map((k) => R(x + 8 + k * 18, 26, 14, 9, k === 2 ? "comal-claro" : "papel", k === 2 ? 1 : 0.4) + T(x + 15 + k * 18, 32, ["ene", "mar", "jun"][k], "tinta", 3)).join("") + T(x + 50, 44, "la última", "comal-claro", 3)],
+      ],
+    },
+    "fuentes-modernas": {
+      "CSV frente a Parquet": [
+        ["En CSV, para saber las propinas lees cada ticket completo.", (x) => Array.from({ length: 5 }, (_, k) => R(x + 8, 20 + k * 5, 48, 4, "papel") + R(x + 44, 20 + k * 5, 8, 4, "oro")).join("")],
+        ["En Parquet hay un cajón por columna: abres solo el de propinas.", (x) => [0, 1, 2, 3].map((k) => R(x + 8 + k * 13, 20, 11, 24, k === 3 ? "oro" : "madera", k === 3 ? 1 : 0.5)).join("") + T(x + 51, 46, "propina", "comal-claro", 3)],
+      ],
+      "API paginada": [
+        ["El proveedor manda la lista de clientes de diez en diez hojas.", (x) => [0, 1, 2].map((k) => R(x + 14 + k * 4, 22 + k * 3, 16, 14, "papel")).join("") + T(x + 48, 32, "pág. 1", "crema", 3)],
+        ["Pides la que sigue hasta que te contesta «ya no hay».", (x) => [0, 1, 2, 3, 4].map((k) => R(x + 4 + k * 11, 26, 9, 10, "papel")).join("") + T(x + 32, 44, "fin", "comal-claro", 3)],
+        ["Si se cae, reintentas pocas veces y quitas los repetidos.", (x) => [0, 1, 2].map((k) => R(x + 4 + k * 11, 26, 9, 10, "papel")).join("") + R(x + 37, 26, 9, 10, "salsa-clara") + T(x + 50, 31, "x2", "salsa-clara", 3) + T(x + 32, 44, "sin repetidos", "comal-claro", 3)],
+      ],
+      "DuckDB y Polars": [
+        ["Dos cocineros, la misma receta: uno la escribe en SQL y otro en columnas.", (x) => gente(x + 14, 30, "anil") + gente(x + 44, 30, "rosa") + T(x + 16, 26, "SQL", "comal-claro", 3) + T(x + 46, 26, "cols", "comal-claro", 3)],
+        ["Llegan al mismo plato. Usa el que te deje la receta más clara.", (x) => gente(x + 14, 30, "anil") + gente(x + 44, 30, "rosa") + taco(x + 28, 32) + T(x + 30, 44, "mismo resultado", "comal-claro", 3)],
+      ],
+    },
+    "calidad-procedencia": {
+      "Contrato y esquema": [
+        ["El tortillero promete: kilos en número, fecha y nada vacío.", (x) => R(x + 18, 20, 28, 22, "papel") + R(x + 21, 24, 22, 1, "papel-sombra") + R(x + 21, 28, 22, 1, "papel-sombra") + R(x + 21, 32, 16, 1, "papel-sombra")],
+        ["Un día manda «muchos» en vez de un número. El portón lo detiene.", (x) => R(x + 30, 18, 2, 26, "piedra") + R(x + 32, 26, 14, 2, "salsa") + R(x + 10, 26, 16, 9, "papel") + T(x + 18, 32, "muchos", "tinta", 3)],
+      ],
+      "Integridad de datos": [
+        ["En la puerta hay reglas: folio único, cantidad positiva y cliente que exista.", (x) => R(x + 30, 18, 2, 26, "piedra") + T(x + 46, 26, "único", "crema", 3) + T(x + 46, 32, "> 0", "crema", 3) + T(x + 46, 38, "existe", "crema", 3)],
+        ["Cada ticket pasa y se marca: bien, o en qué regla falló.", (x) => [0, 1, 2, 3].map((k) => ticket(x + 8 + k * 13, 26, "papel", k === 2 ? "salsa" : "comal")).join("") + T(x + 34, 44, "falló: > 0", "salsa-clara", 3)],
+      ],
+      "Linaje y snapshot": [
+        ["El total del viernes salió de tickets, limpieza y suma.", (x) => tira(x + 2, [["tickets", 16], ["limpia", 14], ["suma", 14]])],
+        ["Se toma una foto fechada de los datos para repetir el cálculo igual mañana.", (x) => R(x + 20, 20, 24, 18, "papel") + R(x + 22, 22, 20, 12, "anil-gris") + R(x + 28, 18, 8, 2, "papel") + T(x + 32, 44, "foto 31 dic", "comal-claro", 3)],
+      ],
+    },
+  };
+
+  // ================= Nivel 6 · Modelos que se pueden explicar =================
+  const noches = [[1, 2], [2, 3.5], [3, 3], [4, 5], [5, 5.5], [6, 6], [7, 7.5], [8, 7], [9, 9]];
+  const rectaN = (x, f = "comal-claro") => linea(x + 10, 37, x + 54, 19, f);
+  const N6 = {
+    "regresion-lineal": {
+      "Ajuste": [
+        ["Cada noche: cuánta gente pasó y cuántos tacos se vendieron.", (x) => ejes(x) + nube(x, noches)],
+        ["La recta que queda más cerca de todos los puntos es el ajuste.", (x) => ejes(x) + nube(x, noches) + rectaN(x)],
+      ],
+      "Pendiente": [
+        ["Camina un paso a la derecha sobre la recta: diez personas más.", (x) => ejes(x) + rectaN(x) + R(x + 26, 31, 10, 1, "crema")],
+        ["La recta sube dos escalones: veinte tacos más. Esa subida es la pendiente.", (x) => ejes(x) + rectaN(x) + R(x + 26, 31, 10, 1, "crema") + R(x + 36, 27, 1, 4, "salsa-clara") + T(x + 46, 34, "+20", "salsa-clara", 3)],
+      ],
+      "Intercepto": [
+        ["Alarga la recta hasta donde no pasa nadie.", (x) => ejes(x) + linea(x + 9, 38, x + 54, 19, "comal-claro") + R(x + 7, 37, 3, 3, "salsa")],
+        ["Ahí dice «4 tacos con cero personas». No pasa: el intercepto solo sostiene la recta.", (x) => ejes(x) + linea(x + 9, 38, x + 54, 19, "comal-claro") + R(x + 7, 37, 3, 3, "salsa") + T(x + 22, 30, "4 tacos", "salsa-clara", 3)],
+      ],
+      "Residuales": [
+        ["De cada punto a la recta hay una distancia: el residual.", (x) => ejes(x) + nube(x, noches) + rectaN(x) + R(x + 29, 30, 1, 3, "salsa-clara") + R(x + 44, 23, 1, 3, "anil")],
+        ["Arriba de la recta, vendiste más de lo esperado. Abajo, menos.", (x) => ejes(x) + nube(x, noches) + rectaN(x) + T(x + 22, 22, "+ arriba", "anil", 3) + T(x + 46, 40, "− abajo", "salsa-clara", 3)],
+      ],
+      "Supuestos": [
+        ["Pinta solo los residuales, alrededor de cero.", (x) => R(x + 6, 30, 52, 1, "crema") + [[1, 1], [2, -1], [3, 0.5], [4, -0.5], [5, 1], [6, -1], [7, 0], [8, 1], [9, -1]].map(([a, b]) => marca(x + 4 + a * 5.5, 30 - b * 4)).join("")],
+        ["Si forman una U, la recta no era la forma correcta.", (x) => R(x + 6, 30, 52, 1, "crema") + [[1, 4], [2, 2], [3, 0], [4, -1.5], [5, -2], [6, -1.5], [7, 0], [8, 2], [9, 4]].map(([a, b]) => marca(x + 4 + a * 5.5, 30 - b * 3, "salsa-clara")).join("")],
+        ["Si se abren como abanico, el error crece con la noche. Hay que revisarlo.", (x) => R(x + 6, 30, 52, 1, "crema") + [[1, 0.3], [2, -0.5], [3, 0.8], [4, -1.2], [5, 1.6], [6, -2], [7, 2.5], [8, -3], [9, 3.4]].map(([a, b]) => marca(x + 4 + a * 5.5, 30 - b * 3, "salsa-clara")).join("")],
+      ],
+    },
+    "regresion-multiple": {
+      "Variables explicativas": [
+        ["Los tacos no dependen solo de la gente: también del partido y de la lluvia.", (x) => gente(x + 8, 30, "anil") + R(x + 26, 26, 12, 8, "anil-gris") + R(x + 28, 28, 8, 4, "cielo") + paraguas(x + 50, 34)],
+        ["Cada variable entra a la cuenta con su propia pendiente.", (x) => T(x + 32, 28, "tacos = a·gente", "comal-claro", 3) + T(x + 32, 34, "+ b·partido", "comal-claro", 3) + T(x + 32, 40, "− c·lluvia", "comal-claro", 3)],
+      ],
+      "Interacción": [
+        ["Sin partido, cada persona pide unos dos tacos.", (x) => ejes(x) + linea(x + 10, 38, x + 54, 30, "anil")],
+        ["Con partido, cada persona pide más: la recta sube más empinada.", (x) => ejes(x) + linea(x + 10, 38, x + 54, 30, "anil") + linea(x + 10, 37, x + 54, 18, "naranja") + T(x + 50, 24, "partido", "naranja", 3)],
+        ["Que la pendiente cambie según el partido es una interacción.", (x) => ejes(x) + linea(x + 10, 38, x + 54, 30, "anil") + linea(x + 10, 37, x + 54, 18, "naranja") + T(x + 30, 46, "gente × partido", "comal-claro", 3)],
+      ],
+      "Colinealidad": [
+        ["Gente en la calle y coches estacionados suben y bajan juntos.", (x) => [2, 4, 3, 6, 5].map((h, k) => barra(x + 6 + k * 11, h * 3, "anil", 4) + barra(x + 11 + k * 11, h * 3, "piedra", 4)).join("") + piso(x + 4)],
+        ["El modelo no sabe a cuál darle el crédito y sus pendientes se ponen nerviosas.", (x) => T(x + 20, 30, "gente ?", "salsa-clara", 4) + T(x + 44, 30, "coches ?", "salsa-clara", 4) + T(x + 32, 42, "información repetida", "crema", 3)],
+      ],
+    },
+    clasificacion: {
+      "Clase": [
+        ["¿Este cliente va a regresar la otra semana?", (x) => gente(x + 28, 30, "anil") + T(x + 32, 24, "?", "comal-claro", 6)],
+        ["Solo hay dos respuestas: regresa o no regresa. Son las clases.", (x) => [0, 1, 2, 3, 4, 5].map((k) => gente(x + 6 + k * 9, 30, k % 2 ? "anil" : "piedra")).join("") + T(x + 18, 44, "sí", "comal-claro", 3) + T(x + 46, 44, "no", "crema", 3)],
+      ],
+      "Score": [
+        ["El modelo le pone a cada cliente un puntaje.", (x) => [32, 71, 15, 88, 54, 40].map((v, k) => gente(x + 6 + k * 9, 30, ROPA[k]) + T(x + 8 + k * 9, 27, v, "comal-claro", 3)).join("")],
+        ["Y los forma del menos al más probable de regresar.", (x) => [15, 32, 40, 54, 71, 88].map((v, k) => alto(x + 6 + k * 9, 2 + k * 2, ROPA[k]) + T(x + 8 + k * 9, 46, v, "comal-claro", 3)).join("")],
+      ],
+      "Umbral": [
+        ["Paco pinta una raya en el puntaje 50.", (x) => [15, 32, 40, 54, 71, 88].map((v, k) => alto(x + 6 + k * 9, 2 + k * 2, ROPA[k])).join("") + R(x + 32, 18, 1, 26, "salsa")],
+        ["A los de la derecha les toca tarjeta de cliente frecuente.", (x) => R(x + 33, 18, 26, 26, "luz", 0.3) + [15, 32, 40, 54, 71, 88].map((v, k) => alto(x + 6 + k * 9, 2 + k * 2, ROPA[k])).join("") + R(x + 32, 18, 1, 26, "salsa")],
+        ["Si mueves la raya, cambia a cuántos les toca. El umbral es una decisión.", (x) => R(x + 24, 18, 35, 26, "luz", 0.3) + [15, 32, 40, 54, 71, 88].map((v, k) => alto(x + 6 + k * 9, 2 + k * 2, ROPA[k])).join("") + R(x + 23, 18, 1, 26, "salsa") + flecha(x + 26, 16, 6)],
+      ],
+      "Probabilidad": [
+        ["El puntaje se aplasta en una S que va de 0 a 1.", (x) => ejes(x) + Array.from({ length: 24 }, (_, i) => R(x + 9 + i * 2, Math.round(41 - 22 / (1 + Math.exp(-(i - 12) / 2.5))), 2, 1, "comal-claro")).join("")],
+        ["0.8 quiere decir: según el modelo, de 10 clientes así regresan unos 8.", (x) => Array.from({ length: 10 }, (_, k) => gente(x + 3 + k * 6, 30, k < 8 ? "anil" : "piedra")).join("") + T(x + 32, 44, "p = 0.8", "comal-claro", 3)],
+      ],
+    },
+    "modelos-interpretables": {
+      "Árbol de decisión": [
+        ["Primera pregunta: ¿llueve?", (x) => caja(x + 22, 18, 20, 8, "¿llueve?", "papel")],
+        ["Si sí: ¿hay partido? Si no: ¿es quincena?", (x) => caja(x + 22, 16, 20, 7, "¿llueve?", "papel") + enlace(x + 28, 23, x + 16, 28, "crema") + enlace(x + 36, 23, x + 48, 28, "crema") + caja(x + 4, 28, 24, 7, "¿partido?", "papel") + caja(x + 38, 28, 24, 7, "¿quincena?", "papel")],
+        ["Cada camino termina en una hoja con la decisión: doble comal o normal.", (x) => caja(x + 22, 16, 20, 7, "¿llueve?", "papel") + caja(x + 4, 28, 24, 7, "¿partido?", "papel") + caja(x + 38, 28, 24, 7, "¿quincena?", "papel") + caja(x + 2, 38, 12, 6, "doble", "comal-claro") + caja(x + 16, 38, 12, 6, "normal", "papel-sombra")],
+      ],
+      "Reglas": [
+        ["Un camino del árbol se lee como regla: SI llueve Y hay partido…", (x) => T(x + 32, 28, "SI llueve", "crema") + T(x + 32, 36, "Y partido", "crema")],
+        ["…ENTONCES prende doble comal. Se puede leer en voz alta y revisar.", (x) => T(x + 32, 26, "SI llueve Y partido", "crema", 3) + T(x + 32, 36, "→ doble comal", "comal-claro", 4)],
+      ],
+      "Importancia": [
+        ["La pregunta de la lluvia es la que más ordena las noches.", (x) => [[18, "lluvia"], [10, "partido"], [5, "quincena"]].map(([w, t], k) => R(x + 26, 22 + k * 7, w * 1.8, 5, k ? "manila" : "comal-claro") + T(x + 14, 26 + k * 7, t, "crema", 3)).join("")],
+        ["Importancia describe al modelo. No prueba que la lluvia cause las ventas.", (x) => [[18, "lluvia"], [10, "partido"], [5, "quincena"]].map(([w, t], k) => R(x + 26, 22 + k * 7, w * 1.8, 5, k ? "manila" : "comal-claro") + T(x + 14, 26 + k * 7, t, "crema", 3)).join("") + T(x + 32, 46, "no es causa", "salsa-clara", 3)],
+      ],
+    },
+    "preparacion-variables": {
+      "Encoding": [
+        ["Sabor: pastor, suadero o canasta. El modelo solo entiende números.", (x) => taco(x + 12, 30, "salsa-clara") + taco(x + 28, 30) + taco(x + 44, 30, "crema-suave") + T(x + 32, 44, "¿números?", "salsa-clara", 3)],
+        ["Una columna por sabor, con 1 si es y 0 si no.", (x) => T(x + 14, 24, "pas", "crema", 3) + T(x + 32, 24, "sua", "crema", 3) + T(x + 50, 24, "can", "crema", 3) + T(x + 14, 32, "1") + T(x + 32, 32, "0") + T(x + 50, 32, "0") + T(x + 14, 40, "0") + T(x + 32, 40, "1") + T(x + 50, 40, "0")],
+      ],
+      "Scaling": [
+        ["La gente va de 0 a 200; la lluvia, de 0 a 1. La gente grita más fuerte.", (x) => barra(x + 14, 24, "anil", 10) + barra(x + 40, 2, "rosa", 10) + piso(x + 8, 48)],
+        ["Se centran y escalan con los números del entrenamiento: ahora hablan igual.", (x) => barra(x + 14, 12, "anil", 10) + barra(x + 40, 12, "rosa", 10) + piso(x + 8, 48) + T(x + 32, 46, "misma escala", "comal-claro", 3)],
+      ],
+      "Leakage": [
+        ["Para adivinar quién compra, alguien metió la columna «dejó propina».", (x) => tabla(x + 10, 20, 5, 3, { col: 2 }) + T(x + 40, 46, "propina", "salsa-clara", 3)],
+        ["La propina se deja después de comprar. El modelo estaría viendo el futuro.", (x) => R(x + 32, 18, 1, 26, "salsa") + T(x + 18, 30, "compra", "crema", 3) + T(x + 46, 30, "propina", "salsa-clara", 3) + flecha(x + 22, 36, 20)],
+      ],
+    },
+  };
+
+  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4, 5: N5, 6: N6 };
 
   // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
   // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
