@@ -562,7 +562,7 @@
     "calidad-procedencia": {
       "Contrato y esquema": [
         ["El tortillero promete: kilos en número, fecha y nada vacío.", (x) => R(x + 18, 20, 28, 22, "papel") + R(x + 21, 24, 22, 1, "papel-sombra") + R(x + 21, 28, 22, 1, "papel-sombra") + R(x + 21, 32, 16, 1, "papel-sombra")],
-        ["Un día manda «muchos» en vez de un número. El portón lo detiene.", (x) => R(x + 30, 18, 2, 26, "piedra") + R(x + 32, 26, 14, 2, "salsa") + R(x + 10, 26, 16, 9, "papel") + T(x + 18, 32, "muchos", "tinta", 3)],
+        ["Un día manda «muchos» en vez de un número. El porton lo detiene.", (x) => R(x + 30, 18, 2, 26, "piedra") + R(x + 32, 26, 14, 2, "salsa") + R(x + 10, 26, 16, 9, "papel") + T(x + 18, 32, "muchos", "tinta", 3)],
       ],
       "Integridad de datos": [
         ["En la puerta hay reglas: folio único, cantidad positiva y cliente que exista.", (x) => R(x + 30, 18, 2, 26, "piedra") + T(x + 46, 26, "único", "crema", 3) + T(x + 46, 32, "> 0", "crema", 3) + T(x + 46, 38, "existe", "crema", 3)],
@@ -909,7 +909,363 @@
     },
   };
 
-  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4, 5: N5, 6: N6, 7: N7, 8: N8, 9: N9 };
+  // ================= Nivel 11 · Ética, comunicación y reproducibilidad =================
+  const libreta = (x, y, lineas = 3, f = "papel") => R(x, y, 18, 14, f) + R(x, y, 2, 14, "salsa") + Array.from({ length: lineas }, (_, k) => R(x + 4, y + 3 + k * 3, 12, 1, "papel-sombra")).join("");
+  const reloj = (x, y) => R(x, y, 10, 10, "papel") + R(x + 4, y + 2, 2, 4, "tinta") + R(x + 4, y + 5, 4, 1, "tinta");
+  const N11 = {
+    "etica-sesgo": {
+      "Representación": [
+        ["Paco hace la encuesta del barrio, pero solo en la mañana.", (x) => R(x + 4, 18, 26, 26, "luz", 0.2) + bola(x + 6, 6, "anil") + R(x + 34, 18, 26, 26, "noche", 0.8) + gente(x + 40, 30, "traje") + gente(x + 50, 30, "crema-suave")],
+        ["El velador y la panadera de la noche no aparecen. Los datos no hablan por ellos.", (x) => R(x + 34, 18, 26, 26, "noche", 0.8) + gente(x + 40, 30, "traje", { luz: true }) + gente(x + 50, 30, "crema-suave", { luz: true }) + T(x + 17, 34, "¿y ellos?", "salsa-clara", 3)],
+      ],
+      "Equidad": [
+        ["La tarjeta de descuento le toca más a los de traje que a los de overol.", (x) => [0, 1, 2].map((k) => gente(x + 6 + k * 8, 30, "traje") + R(x + 7 + k * 8, 26, 3, 2, "oro")).join("") + [0, 1, 2].map((k) => gente(x + 38 + k * 8, 30, "anil")).join("") + R(x + 39, 26, 3, 2, "oro")],
+        ["Para hablar de equidad di qué grupo, qué resultado y qué daño: aquí, descuentos que no llegan.", (x) => T(x + 32, 26, "grupo: overol", "crema", 3) + T(x + 32, 33, "resultado: descuento", "crema", 3) + T(x + 32, 40, "daño: pagan más", "salsa-clara", 3)],
+      ],
+      "Daño": [
+        ["Se decide quitar el puesto de la esquina porque «vende poco».", (x) => R(x + 20, 22, 24, 18, "madera", 0.8) + tache(x + 30, 28)],
+        ["Sigue la ruta: Doña Mari pierde su cena barata y el velador camina diez cuadras más.", (x) => caja(x + 2, 18, 18, 8, "quitar", "papel") + enlace(x + 20, 22, x + 30, 30, "salsa-clara") + caja(x + 28, 28, 18, 7, "Mari", "papel") + enlace(x + 20, 24, x + 30, 40, "salsa-clara") + caja(x + 28, 38, 18, 7, "velador", "papel")],
+      ],
+      "Privacidad": [
+        ["Paco quiere anotar el teléfono de cada cliente, «por si acaso».", (x) => gente(x + 14, 30, "anil") + libreta(x + 32, 24)],
+        ["Si no lo necesitas, no lo pidas. Si lo pides, di para qué y cuándo lo borras.", (x) => libreta(x + 22, 24) + tache(x + 44, 26) + T(x + 32, 46, "solo lo necesario", "comal-claro", 3)],
+      ],
+    },
+    comunicacion: {
+      "Audiencia": [
+        ["A Don Juan no le digas «RMSE de 4.97».", (x) => gente(x + 14, 30, "madera") + T(x + 42, 30, "RMSE 4.97", "salsa-clara", 3) + T(x + 18, 24, "?", "comal-claro", 5)],
+        ["Dile: «mañana prepara entre 70 y 80 tacos». Lo que tiene que hacer, en sus palabras.", (x) => gente(x + 14, 30, "madera") + T(x + 42, 30, "70 a 80 tacos", "comal-claro", 3)],
+      ],
+      "Comunicación de incertidumbre": [
+        ["No digas «vendrán 75».", (x) => T(x + 32, 32, "75", "salsa-clara", 8)],
+        ["Di «unos 75, entre 65 y 85, si no llueve»: estimación, rango y supuesto.", (x) => recta(x) + R(x + 20, 30, 24, 8, "luz", 0.3) + marca(x + 32, 34, "comal-claro") + T(x + 32, 44, "65 · 75 · 85", "comal-claro", 3) + paraguas(x + 54, 26)],
+      ],
+      "Anotación": [
+        ["En la gráfica hay un pico enorme.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => Math.min(semanal(i) + (i === 38 ? 12 : 0), 25))],
+        ["Una flechita lo explica: «15 de septiembre, vino toda la colonia».", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => Math.min(semanal(i) + (i === 38 ? 12 : 0), 25)) + linea(x + 30, 20, x + 42, 16, "comal-claro") + T(x + 20, 22, "el Grito", "comal-claro", 3)],
+      ],
+      "Narrativa de datos": [
+        ["Pregunta, datos, hallazgo y qué hacer: cada paso se puede revisar.", (x) => tira(x + 1, [["¿?", 10], ["datos", 12], ["hallazgo", 14], ["hacer", 12]])],
+      ],
+    },
+    reproducibilidad: {
+      "Semillas": [
+        ["Paco revuelve los tickets para sacar una muestra.", (x) => R(x + 22, 26, 18, 16, "piedra") + ticket(x + 26, 18) + ticket(x + 32, 20) + linea(x + 18, 22, x + 22, 18, "crema") + linea(x + 42, 18, x + 46, 22, "crema")],
+        ["Si anota la semilla 42, mañana la revuelta sale idéntica.", (x) => R(x + 22, 26, 18, 16, "piedra") + T(x + 31, 36, "42", "comal-claro", 5) + T(x + 32, 46, "misma muestra", "comal-claro", 3)],
+      ],
+      "Versiones": [
+        ["La salsa de hoy es la receta v3, con los chiles del martes.", (x) => R(x + 10, 30, 16, 10, "comal") + R(x + 11, 30, 14, 2, "salsa") + T(x + 44, 30, "v3", "comal-claro", 5) + chile(x + 40, 36) + chile(x + 46, 36)],
+        ["Cada resultado dice con qué receta y qué ingredientes se hizo.", (x) => tira(x + 2, [["v2", 12], ["v3", 12], ["salsa", 14]])],
+      ],
+      "Diccionario de datos": [
+        ["¿La columna «cant» son tacos u órdenes?", (x) => tabla(x + 14, 20, 4, 3, { col: 1 }) + T(x + 32, 46, "¿cant = ?", "salsa-clara", 3)],
+        ["El diccionario lo dice: qué significa, tipo, de dónde viene y qué no incluye.", (x) => libreta(x + 8, 22, 4) + T(x + 44, 28, "cant:", "crema", 3) + T(x + 44, 34, "tacos, entero", "comal-claro", 3)],
+      ],
+      "Notebook limpio": [
+        ["Paco corrió las celdas en desorden: a él le sale, a nadie más.", (x) => [3, 1, 4, 2].map((n, k) => caja(x + 8 + k * 13, 26, 11, 9, n, "papel")).join("")],
+        ["Reinicia y corre de arriba a abajo. Si sale igual, está limpio.", (x) => [1, 2, 3, 4].map((n, k) => caja(x + 8 + k * 13, 26, 11, 9, n, k === 3 ? "comal-claro" : "papel")).join("")],
+      ],
+    },
+    "mini-proyecto": {
+      "Pregunta del proyecto": [
+        ["¿Conviene abrir los domingos?", (x) => R(x + 20, 22, 22, 18, "papel") + R(x + 20, 22, 22, 4, "salsa") + T(x + 31, 36, "DOM", "tinta") + T(x + 52, 32, "?", "comal-claro", 6)],
+        ["Unidad: cada domingo. Resultado: la ganancia. Decisión: abrir o no.", (x) => T(x + 32, 26, "unidad: domingo", "crema", 3) + T(x + 32, 33, "resultado: ganancia", "crema", 3) + T(x + 32, 40, "decisión: abrir", "comal-claro", 3)],
+      ],
+      "Datos del proyecto": [
+        ["¿Hay datos de domingos? ¿Están completos? ¿Se pueden usar?", (x) => T(x + 32, 26, "cobertura", "crema", 3) + T(x + 32, 33, "calidad", "crema", 3) + T(x + 32, 40, "permiso", "crema", 3)],
+      ],
+      "Análisis del proyecto": [
+        ["Compara los domingos con sábados parecidos, no con el 15 de septiembre.", (x) => barra(x + 14, 16, "anil", 10) + barra(x + 30, 14, "rosa", 10) + barra(x + 46, 26, "papel-sombra", 10) + tache(x + 49, 20) + piso(x + 10, 46)],
+      ],
+      "Evaluación del proyecto": [
+        ["Antes de ver resultados, di qué cuenta como «sí conviene» y cuándo fallaría.", (x) => libreta(x + 10, 22, 3) + T(x + 44, 28, "sí: > $300", "comal-claro", 3) + T(x + 44, 36, "falla: lluvia", "salsa-clara", 3)],
+      ],
+      "Comunicación del proyecto": [
+        ["Cierra con la acción: abran dos domingos de prueba.", (x) => T(x + 32, 32, "2 domingos", "comal-claro", 5)],
+        ["Y con el margen y la fecha: ganancia de 400 ± 200, revisamos el 15 de marzo.", (x) => T(x + 32, 26, "2 domingos", "comal-claro", 3) + T(x + 32, 33, "$400 ± 200", "crema", 3) + T(x + 32, 40, "revisar 15 mar", "crema", 3)],
+      ],
+    },
+  };
+
+  // ================= Nivel 12 · Del cuaderno al servicio =================
+  const ventanilla = (x, y = 18) => R(x, y, 26, 24, "ladrillo") + R(x + 4, y + 6, 18, 10, "noche") + R(x + 2, y + 16, 22, 2, "madera");
+  const porton = (x, cerrado) => R(x, 18, 2, 26, "piedra") + (cerrado ? R(x + 2, 26, 14, 2, "salsa") : R(x + 2, 18, 2, 10, "salsa"));
+  const N12 = {
+    "notebook-proyecto": {
+      "Notebook frente a producción": [
+        ["En la libreta de Paco la salsa sale porque ayer ya había cebolla picada.", (x) => libreta(x + 8, 22, 3) + R(x + 36, 30, 10, 6, "crema-suave") + T(x + 41, 44, "de ayer", "crema", 3)],
+        ["En producción no hay «ayer»: cada paso dice qué necesita.", (x) => tira(x + 2, [["cebolla", 16], ["picar", 12], ["salsa", 14]])],
+      ],
+      "Ejecución reproducible": [
+        ["La receta completa: estufa, ingredientes, cantidades y pasos en orden.", (x) => libreta(x + 22, 22, 4)],
+        ["Otro cocinero, en otra cocina, saca la misma salsa.", (x) => gente(x + 10, 30, "anil") + gente(x + 46, 30, "rosa") + R(x + 22, 34, 8, 6, "salsa") + R(x + 34, 34, 8, 6, "salsa") + T(x + 32, 46, "igual", "comal-claro", 3)],
+      ],
+      "Estructura y responsabilidades": [
+        ["Un cajón para tortillas, otro para salsas y otro para las cuentas.", (x) => [["tortilla", "manila"], ["salsa", "salsa"], ["cuentas", "papel"]].map(([t, f], k) => R(x + 6 + k * 19, 24, 16, 14, "madera") + R(x + 9 + k * 19, 27, 10, 4, f) + T(x + 14 + k * 19, 46, t, "crema", 3)).join("")],
+        ["Si se echa a perder la salsa, no tienes que tocar las tortillas.", (x) => [["tortilla", "manila"], ["salsa", "salsa"], ["cuentas", "papel"]].map(([t, f], k) => R(x + 6 + k * 19, 24, 16, 14, "madera", k === 1 ? 1 : 0.4) + R(x + 9 + k * 19, 27, 10, 4, f)).join("") + tache(x + 31, 33)],
+      ],
+    },
+    "codigo-contratos": {
+      "Funciones y módulos": [
+        ["picar(cebolla) da cebolla picada. Una función, una tarea, sin sorpresas.", (x) => R(x + 8, 28, 6, 6, "crema-suave") + flecha(x + 16, 31) + caja(x + 26, 26, 14, 10, "picar", "papel") + flecha(x + 42, 31) + R(x + 52, 30, 6, 4, "crema-suave")],
+        ["Las funciones de salsas viven juntas en un módulo.", (x) => R(x + 12, 20, 40, 24, "madera", 0.5) + caja(x + 15, 23, 16, 7, "picar", "papel") + caja(x + 33, 23, 16, 7, "moler", "papel") + caja(x + 24, 33, 16, 7, "salar", "papel")],
+      ],
+      "Contrato de entrada y salida": [
+        ["La tortilladora promete: entra masa, salen 30 tortillas de 12 centímetros.", (x) => R(x + 6, 30, 8, 6, "manila") + R(x + 18, 22, 22, 20, "piedra") + [0, 1, 2].map((k) => R(x + 44 + k * 2, 32 - k * 2, 8, 2, "manila-clara")).join("")],
+        ["Si le metes arena, avisa con un error. No te da tortillas raras.", (x) => R(x + 6, 30, 8, 6, "arena") + R(x + 18, 22, 22, 20, "piedra") + R(x + 26, 26, 6, 4, "salsa") + T(x + 50, 32, "error", "salsa-clara", 3)],
+      ],
+      "Configuración y secretos": [
+        ["El precio cambia entre el puesto del centro y el de la colonia: eso es configuración.", (x) => T(x + 18, 28, "centro", "crema", 3) + T(x + 18, 36, "$18", "comal-claro", 4) + T(x + 46, 28, "colonia", "crema", 3) + T(x + 46, 36, "$15", "comal-claro", 4)],
+        ["La combinación del candado de la caja es un secreto: no se escribe en la receta.", (x) => R(x + 24, 26, 14, 12, "oro") + R(x + 27, 21, 8, 6, "piedra") + R(x + 29, 23, 4, 4, "noche") + libreta(x + 44, 24) + tache(x + 50, 28)],
+      ],
+    },
+    testing: {
+      "Unit e integration tests": [
+        ["Se prueba solo el comal: ¿calienta?", (x) => R(x + 18, 32, 28, 4, "comal") + R(x + 20, 36, 2, 6, "piedra") + R(x + 42, 36, 2, 6, "piedra") + R(x + 24, 26, 2, 4, "salsa-clara", 0.6) + R(x + 36, 26, 2, 4, "salsa-clara", 0.6)],
+        ["Luego comal, tortilla y carne juntos: ¿sale un taco?", (x) => R(x + 18, 32, 28, 4, "comal") + taco(x + 26, 28) + T(x + 32, 46, "piezas juntas", "comal-claro", 3)],
+      ],
+      "Regression, golden y failure cases": [
+        ["La salsa de siempre se guarda en un frasco dorado como muestra.", (x) => R(x + 26, 22, 12, 18, "oro") + R(x + 28, 26, 8, 12, "salsa")],
+        ["Cada cambio se compara con el frasco. Y también se prueba qué pasa si falta chile.", (x) => R(x + 14, 22, 12, 18, "oro") + R(x + 16, 26, 8, 12, "salsa") + T(x + 32, 32, "=") + R(x + 38, 26, 12, 14, "piedra") + R(x + 40, 30, 8, 8, "salsa") + T(x + 32, 46, "y sin chile?", "salsa-clara", 3)],
+      ],
+      "Fixtures y tests de schema": [
+        ["Siempre se prueba con los mismos cinco tickets de juguete.", (x) => [0, 1, 2, 3, 4].map((k) => ticket(x + 8 + k * 10, 28, "rosa")).join("")],
+        ["Antes de cocinar, se revisa que el pedido traiga todas sus columnas.", (x) => tabla(x + 14, 20, 3, 4) + T(x + 32, 40, "4 de 4", "comal-claro", 3)],
+      ],
+    },
+    "apis-servicio": {
+      "Request y response": [
+        ["El cliente pide por la ventanilla: «3 de pastor».", (x) => ventanilla(x + 30) + gente(x + 14, 30, "anil") + T(x + 16, 24, "3 pastor", "crema", 3)],
+        ["Don Juan revisa el pedido y entrega: «3 de pastor, 45 pesos».", (x) => ventanilla(x + 30) + gente(x + 14, 30, "anil") + taco(x + 20, 36, "salsa-clara") + T(x + 43, 46, "$45", "comal-claro", 3)],
+      ],
+      "Errores y versionado": [
+        ["«Quiero 3 de unicornio.» Respuesta: 404, ese taco no existe.", (x) => ventanilla(x + 30) + gente(x + 14, 30, "rosa") + T(x + 43, 29, "404", "salsa-clara", 5)],
+        ["El menú v1 y el v2 conviven un tiempo, mientras los clientes se cambian.", (x) => R(x + 10, 20, 18, 22, "papel") + T(x + 19, 32, "v1", "tinta", 4) + R(x + 36, 20, 18, 22, "comal-claro") + T(x + 45, 32, "v2", "tinta", 4)],
+      ],
+      "FastAPI y health check": [
+        ["En la ventanilla hay un letrerito: «¿abierto?».", (x) => ventanilla(x + 20) + caja(x + 24, 12, 18, 5, "¿abierto?", "papel")],
+        ["Si contesta «sí», es que el comal prende y hay tortilla: el health check.", (x) => ventanilla(x + 20) + caja(x + 24, 12, 18, 5, "sí", "comal-claro") + R(x + 26, 26, 14, 2, "luz", 0.8)],
+      ],
+    },
+    empaquetado: {
+      "Dependencias y lockfile": [
+        ["La receta dice «chile». ¿Cuál chile?", (x) => libreta(x + 10, 22) + chile(x + 40, 28) + T(x + 50, 30, "?", "salsa-clara", 5)],
+        ["El lockfile lo dice exacto: chile de árbol, marca tal, lote 12.", (x) => libreta(x + 10, 22, 4) + chile(x + 40, 28) + T(x + 48, 40, "lote 12", "comal-claro", 3)],
+      ],
+      "Imagen y contenedor": [
+        ["La imagen es el puesto plegable, empacado con todo adentro.", (x) => R(x + 20, 26, 24, 14, "madera") + R(x + 20, 32, 24, 1, "madera-clara") + T(x + 32, 46, "imagen", "comal-claro", 3)],
+        ["El contenedor es ese puesto ya armado en la esquina, funcionando.", (x) => R(x + 14, 18, 36, 3, "salsa") + R(x + 16, 21, 1, 21, "madera") + R(x + 47, 21, 1, 21, "madera") + R(x + 18, 32, 28, 8, "madera") + taco(x + 26, 29) + T(x + 32, 46, "contenedor", "comal-claro", 3)],
+      ],
+      "Runtime y artefacto": [
+        ["El runtime es la esquina donde se arma: luz, gas y banqueta.", (x) => farol(x + 10) + R(x + 40, 30, 8, 12, "piedra") + R(x + 4, 42, 56, 1, "suelo")],
+        ["El artefacto es el puesto empacado con su número de versión.", (x) => R(x + 20, 26, 24, 14, "madera") + caja(x + 26, 30, 12, 6, "v1.4", "papel")],
+      ],
+    },
+    "integracion-entrega": {
+      "Pipeline CI": [
+        ["Cada que alguien cambia la receta, una máquina la cocina y la prueba sola.", (x) => tira(x + 2, [["cambio", 14], ["cocina", 14], ["prueba", 14]])],
+      ],
+      "Test/build gate y secrets": [
+        ["Si la prueba falla, el porton no deja pasar la receta.", (x) => libreta(x + 6, 24) + porton(x + 34, true) + T(x + 50, 40, "falló", "salsa-clara", 3)],
+        ["Las llaves de la caja viajan en sobre aparte, nunca dentro de la receta.", (x) => libreta(x + 6, 24) + sobre(x + 38, 26) + R(x + 44, 24, 4, 2, "oro")],
+      ],
+      "CI frente a CD": [
+        ["CI: probar las recetas y juntarlas.", (x) => tira(x + 2, [["receta", 14], ["prueba", 14], ["junta", 12]])],
+        ["CD: llevar la receta aprobada al puesto, con una regla clara de cuándo.", (x) => libreta(x + 6, 24) + flecha(x + 26, 31, 10) + R(x + 40, 22, 18, 3, "salsa") + R(x + 42, 25, 14, 15, "madera")],
+      ],
+    },
+    "operabilidad-minima": {
+      "Servicio y configuración por entorno": [
+        ["El mismo puesto se arma en el centro y en la colonia; solo cambian precio y horario.", (x) => [10, 40].map((p) => R(x + p, 22, 16, 3, "salsa") + R(x + p + 1, 25, 14, 15, "madera")).join("") + T(x + 18, 46, "$18 · 9pm", "crema", 3) + T(x + 48, 46, "$15 · 7pm", "crema", 3)],
+      ],
+      "Logs y fallos de arranque": [
+        ["La libreta anota: 20:01 prende el comal; 20:02, no hay gas.", (x) => libreta(x + 6, 22, 3) + T(x + 44, 26, "20:01 comal", "crema", 3) + T(x + 44, 34, "20:02 sin gas", "salsa-clara", 3)],
+        ["Sin gas, el puesto no abre a medias: avisa y se detiene.", (x) => R(x + 18, 22, 28, 3, "salsa") + R(x + 20, 25, 24, 15, "madera", 0.5) + caja(x + 24, 28, 16, 6, "cerrado", "salsa", "crema")],
+      ],
+      "Handoff versionado": [
+        ["Paco le pasa el puesto a su primo, con instrucciones.", (x) => gente(x + 8, 30, "anil") + flecha(x + 14, 33, 8) + R(x + 24, 24, 14, 14, "madera")],
+        ["También cómo saber si funciona y el puesto anterior, por si hay que regresar.", (x) => gente(x + 8, 30, "anil") + flecha(x + 14, 33, 8) + R(x + 24, 24, 14, 14, "madera") + libreta(x + 40, 26, 3)],
+      ],
+    },
+  };
+
+  // ================= Nivel 13 · Sistemas con IA =================
+  const estrella = (x, y, f = "luz") => R(x, y, 1, 1, f) + R(x - 1, y, 1, 1, f, 0.5) + R(x + 1, y, 1, 1, f, 0.5) + R(x, y - 1, 1, 1, f, 0.5) + R(x, y + 1, 1, 1, f, 0.5);
+  const ESTRELLAS = [[[10, 20], [10, 30], [10, 40]], [[26, 18], [26, 26], [26, 34], [26, 42]], [[42, 22], [42, 32], [42, 40]], [[56, 30]]];
+  const constelacion = (x, prendidas) => { let s = ""; for (let c = 0; c < 3; c++) for (const [a, b] of ESTRELLAS[c]) for (const [p, q] of ESTRELLAS[c + 1]) s += linea(x + a, b, x + p, q, "anil-gris"); return s + ESTRELLAS.flat().map(([a, b], k) => estrella(x + a, b, prendidas && prendidas.includes(k) ? "luz" : "crema-suave")).join(""); };
+  const tarjeta = (x, y, f = "papel") => R(x, y, 10, 7, f) + R(x + 1, y + 2, 7, 1, "papel-sombra");
+  const N13 = {
+    "modelo-sistema": {
+      "Modelo e inferencia": [
+        ["Esta noche las estrellas hacen de neuronas: cada una prende a las de junto.", (x) => constelacion(x, [])],
+        ["Entra una pregunta por la izquierda y la luz cruza hasta una respuesta.", (x) => constelacion(x, [1, 4, 5, 8, 10])],
+        ["Pero qué pregunta llega y qué se hace con la respuesta lo decide el sistema: el puesto.", (x) => constelacion(x, [1, 4, 5, 8, 10]) + R(x + 2, 14, 60, 32, "madera", 0.15)],
+      ],
+      "Ventana y presupuesto de contexto": [
+        ["La pizarra de Don Juan solo tiene espacio para diez pedidos.", (x) => Array.from({ length: 10 }, (_, k) => R(x + 8 + (k % 5) * 10, 22 + Math.floor(k / 5) * 10, 8, 7, "papel")).join("")],
+        ["Si llegan treinta, hay que escoger, resumir o ir a buscar al cuaderno.", (x) => Array.from({ length: 10 }, (_, k) => R(x + 8 + (k % 5) * 10, 22 + Math.floor(k / 5) * 10, 8, 7, "papel")).join("") + Array.from({ length: 6 }, (_, k) => R(x + 4 + k * 10, 41, 8, 4, "salsa-clara", 0.6)).join("")],
+      ],
+      "App, workflow, agente y sistema": [
+        ["La app es la ventanilla; el workflow, la receta; el agente, Paco decidiendo.", (x) => ventanilla(x + 2) + libreta(x + 32, 24) + gente(x + 54, 30, "anil")],
+        ["El sistema es todo el puesto, con sus reglas y quién revisa.", (x) => R(x + 2, 16, 60, 28, "luz", 0.15) + ventanilla(x + 4) + libreta(x + 32, 24) + gente(x + 54, 30, "anil")],
+      ],
+      "Agente frente a workflow": [
+        ["Workflow: siempre tortilla, carne y salsa, en ese orden.", (x) => tira(x + 2, [["tortilla", 16], ["carne", 14], ["salsa", 14]])],
+        ["Agente: Paco mira qué falta y escoge qué hacer, dentro de las reglas.", (x) => gente(x + 28, 30, "anil") + [["tortilla", 6, 20], ["carne", 46, 20], ["salsa", 26, 42]].map(([t, a, b]) => T(x + a + 6, b, t, "crema", 3)).join("") + T(x + 32, 26, "?", "comal-claro", 5)],
+      ],
+    },
+    "contexto-conocimiento": {
+      "Context assembly y compaction": [
+        ["Para contestar «¿hay suadero?», Paco no lee todo el cuaderno.", (x) => Array.from({ length: 12 }, (_, k) => tarjeta(x + 4 + (k % 6) * 10, 22 + Math.floor(k / 6) * 10)).join("")],
+        ["Junta solo las tres notas que sirven y deja lo demás.", (x) => Array.from({ length: 12 }, (_, k) => tarjeta(x + 4 + (k % 6) * 10, 22 + Math.floor(k / 6) * 10, [2, 7, 9].includes(k) ? "comal-claro" : "papel-sombra")).join("")],
+      ],
+      "Output estructurado y schema": [
+        ["En vez de «pues como que sí hay, poquito»…", (x) => R(x + 6, 24, 52, 10, "papel") + T(x + 32, 30, "pues como que sí…", "tinta", 3)],
+        ["…Paco llena casillas: suadero, sí; kilos, 2. Así se puede revisar.", (x) => tabla(x + 18, 22, 2, 3) + T(x + 32, 40, "suadero: sí · kg: 2", "comal-claro", 3)],
+      ],
+      "Corpus, chunks y metadata": [
+        ["Las recetas del puesto se cortan en tarjetitas.", (x) => libreta(x + 6, 22, 4) + flecha(x + 26, 29, 8) + [0, 1, 2].map((k) => tarjeta(x + 38 + (k % 2) * 12, 22 + k * 7)).join("")],
+        ["Cada tarjeta lleva fecha, autor y de qué receta salió.", (x) => tarjeta(x + 24, 24) + T(x + 32, 38, "dic · Juan · salsa", "comal-claro", 3)],
+      ],
+      "Retrieval, reranking y abstención": [
+        ["Paco busca tarjetas de «salsa» y pone las más útiles hasta arriba.", (x) => [0, 1, 2, 3].map((k) => tarjeta(x + 26, 18 + k * 7, k === 0 ? "comal-claro" : "papel")).join("")],
+        ["Si ninguna sirve, dice «no sé» en lugar de inventar.", (x) => gente(x + 28, 30, "anil") + T(x + 32, 24, "no sé", "comal-claro", 4)],
+      ],
+    },
+    "tools-skills": {
+      "Contrato de tool": [
+        ["La báscula: entra carne, sale cuántos kilos. Nombre, qué recibe, qué da y quién la usa.", (x) => R(x + 22, 34, 20, 4, "piedra") + R(x + 30, 38, 4, 4, "piedra") + R(x + 26, 30, 12, 4, "salsa-clara") + caja(x + 24, 20, 16, 6, "2.0 kg", "noche", "luz")],
+      ],
+      "Ejecución, error y retry de tool": [
+        ["La báscula marca error.", (x) => R(x + 22, 34, 20, 4, "piedra") + R(x + 30, 38, 4, 4, "piedra") + caja(x + 24, 20, 16, 6, "ERR", "noche", "salsa-clara")],
+        ["Paco revisa por qué, reintenta dos veces máximo y lo anota.", (x) => T(x + 18, 30, "1", "crema", 5) + T(x + 32, 30, "2", "crema", 5) + tache(x + 44, 26) + T(x + 32, 42, "y lo anota", "comal-claro", 3)],
+      ],
+      "Skill como procedimiento reutilizable": [
+        ["La skill «abrir el puesto»: los pasos, qué herramientas usar y cómo saber que quedó bien.", (x) => libreta(x + 8, 22, 4) + R(x + 34, 30, 8, 3, "comal") + R(x + 46, 28, 6, 6, "piedra") + T(x + 46, 44, "y revisar", "comal-claro", 3)],
+      ],
+      "Progressive disclosure": [
+        ["Paco solo ve el título de cada skill en el cajón.", (x) => [0, 1, 2, 3].map((k) => R(x + 8 + k * 13, 28, 11, 4, "papel")).join("")],
+        ["Abre la receta completa solo cuando la necesita.", (x) => [0, 1, 2, 3].map((k) => R(x + 8 + k * 13, 28, 11, 4, "papel")).join("") + libreta(x + 21, 18, 4)],
+      ],
+    },
+    "loops-estado": {
+      "Agent loop": [
+        ["Mirar, decidir, hacer, revisar… y otra vuelta, hasta cumplir el objetivo.", (x) => caja(x + 24, 16, 16, 6, "mirar", "papel") + caja(x + 44, 26, 16, 6, "decidir", "papel") + caja(x + 24, 36, 16, 6, "hacer", "papel") + caja(x + 4, 26, 16, 6, "revisar", "papel") + linea(x + 40, 20, x + 48, 26, "comal-claro") + linea(x + 48, 32, x + 40, 38, "comal-claro") + linea(x + 24, 38, x + 16, 32, "comal-claro") + linea(x + 16, 26, x + 24, 20, "comal-claro")],
+      ],
+      "Familia de loops": [
+        ["Uno busca hasta encontrar, otro corrige hasta pasar la prueba y otro pregunta hasta entender.", (x) => [["buscar", 6], ["corregir", 26], ["preguntar", 46]].map(([t, a]) => R(x + a + 2, 24, 10, 10, "piedra", 0.4) + R(x + a + 4, 26, 6, 6, "tinta") + T(x + a + 7, 42, t, "crema", 3)).join("")],
+      ],
+      "Contexto, historial, estado y memoria": [
+        ["Contexto: lo que hay en la pizarra. Historial: todo lo de hoy.", (x) => R(x + 6, 22, 20, 14, "tinta") + R(x + 7, 23, 18, 12, "noche") + libreta(x + 38, 22, 4)],
+        ["Estado: cuánta carne queda. Memoria: que Doña Mari no come cebolla.", (x) => R(x + 10, 28, 14, 8, "suadero") + T(x + 17, 44, "estado", "crema", 3) + gente(x + 44, 30, "rosa") + tache(x + 52, 26) + T(x + 46, 44, "memoria", "crema", 3)],
+      ],
+      "Criterios de parada y budgets": [
+        ["Paco podría buscar chile de árbol para siempre.", (x) => [6, 22, 38, 54].map((a) => R(x + a, 24, 8, 16, "ladrillo")).join("") + gente(x + 30, 30, "anil")],
+        ["Por eso tiene reglas: máximo tres tiendas y cien pesos, y regresa.", (x) => [6, 22, 38].map((a) => R(x + a, 24, 8, 16, "ladrillo")).join("") + R(x + 54, 24, 8, 16, "ladrillo", 0.3) + T(x + 32, 46, "3 tiendas · $100", "comal-claro", 3)],
+      ],
+    },
+    "harness-entorno": {
+      "Harness engineering": [
+        ["El modelo es el cocinero.", (x) => gente(x + 28, 30, "blanco")],
+        ["El harness es todo lo demás: instrucciones, ingredientes, utensilios y quién prueba.", (x) => gente(x + 28, 30, "blanco") + libreta(x + 4, 22, 3) + R(x + 44, 32, 14, 4, "comal") + R(x + 2, 16, 60, 28, "madera", 0.15)],
+      ],
+      "Environment engineering": [
+        ["En la esquina hay gas, hay luz y permiso hasta las doce. Eso es el entorno.", (x) => farol(x + 8) + R(x + 22, 30, 8, 12, "piedra") + reloj(x + 42, 24) + T(x + 47, 42, "hasta 12", "comal-claro", 3)],
+      ],
+      "Hooks, checkpoints y resumibilidad": [
+        ["Antes de cobrar, alguien revisa la cuenta: eso es un hook.", (x) => gente(x + 14, 30, "anil") + caja(x + 30, 26, 22, 8, "revisar", "comal-claro")],
+        ["Cada hora se guarda cómo va el puesto, por si se va la luz.", (x) => [0, 1, 2].map((k) => R(x + 10 + k * 16, 26, 12, 9, "papel") + T(x + 16 + k * 16, 44, ["8pm", "9pm", "10pm"][k], "crema", 3)).join("")],
+      ],
+      "Reconstrucción de trayectoria": [
+        ["Al final del día, la libreta permite contar qué vio Paco, qué hizo y por qué.", (x) => libreta(x + 6, 22, 4) + tira(x + 26, [["vio", 8], ["hizo", 8], ["por qué", 10]])],
+      ],
+    },
+    "interoperabilidad-delegacion": {
+      "MCP e interoperabilidad": [
+        ["Un mismo enchufe sirve para la licuadora, la plancha y el radio.", (x) => R(x + 28, 20, 8, 8, "papel") + R(x + 30, 22, 1, 3, "tinta") + R(x + 33, 22, 1, 3, "tinta") + linea(x + 32, 28, x + 12, 36, "crema") + linea(x + 32, 28, x + 32, 36, "crema") + linea(x + 32, 28, x + 52, 36, "crema") + R(x + 8, 36, 8, 8, "vidrio") + R(x + 28, 36, 8, 6, "piedra") + R(x + 48, 36, 8, 6, "madera")],
+        ["Un contrato común conecta muchas herramientas sin cables especiales. Eso hace MCP.", (x) => R(x + 28, 20, 8, 8, "comal-claro") + T(x + 32, 40, "un contrato", "comal-claro", 3)],
+      ],
+      "Delegación y handoffs": [
+        ["Paco manda a su primo por tortillas.", (x) => gente(x + 14, 30, "anil") + gente(x + 34, 30, "rosa") + flecha(x + 40, 33, 12)],
+        ["Le dice cuántas, a dónde, con cuánto dinero y cómo saber que trajo las correctas.", (x) => libreta(x + 22, 22, 4) + T(x + 32, 44, "objetivo y aceptación", "comal-claro", 3)],
+      ],
+      "Límites multiagente": [
+        ["Tres primos haciendo un solo taco se estorban.", (x) => gente(x + 18, 30, "rosa") + gente(x + 26, 30, "naranja") + gente(x + 34, 30, "anil") + taco(x + 28, 38)],
+        ["Entre uno y otro se pierden pedidos. Más manos también cuestan coordinación.", (x) => gente(x + 10, 30, "rosa") + gente(x + 30, 30, "naranja") + gente(x + 50, 30, "anil") + ticket(x + 20, 36, "papel", "salsa") + ticket(x + 40, 36, "papel", "salsa")],
+      ],
+      "Blueprint de sistema de IA trazable": [
+        ["Paco dibuja el plano del puesto completo.", (x) => R(x + 4, 18, 56, 26, "anil", 0.35)],
+        ["Quién pide, qué se busca, con qué herramientas, cómo se revisa y dónde queda la huella.", (x) => R(x + 4, 18, 56, 26, "anil", 0.35) + tira(x + 6, [["pide", 8], ["busca", 8], ["usa", 8], ["revisa", 10], ["huella", 10]])],
+      ],
+    },
+  };
+
+  // ================= Nivel 14 · Operar con responsabilidad =================
+  const N14 = {
+    "readiness-operativo": {
+      "Readiness operativo": [
+        ["Antes de abrir el puesto nuevo: ¿funciona y con qué lo comparo?", (x) => [0, 1].map((k) => R(x + 10, 20 + k * 6, 4, 4, "papel") + R(x + 11, 21 + k * 6, 2, 2, "comal-claro") + R(x + 18, 21 + k * 6, 30, 2, "papel-sombra")).join("")],
+        ["¿Quién puede cerrarlo y cómo vuelvo al de antes? Con las cuatro, se abre.", (x) => [0, 1, 2, 3].map((k) => R(x + 10, 20 + k * 6, 4, 4, "papel") + R(x + 11, 21 + k * 6, 2, 2, "comal-claro") + R(x + 18, 21 + k * 6, 30, 2, "papel-sombra")).join("")],
+      ],
+      "Baseline": [
+        ["El puesto de siempre vende 80 tacos por noche con lo que cuesta hoy. Esa es la referencia.", (x) => barra(x + 18, 20, "papel-sombra", 10) + R(x + 14, 22, 36, 1, "comal-claro") + T(x + 23, 46, "80", "crema", 3) + T(x + 44, 20, "baseline", "comal-claro", 3)],
+      ],
+      "Rollback": [
+        ["Si la salsa nueva sale mal…", (x) => R(x + 26, 26, 12, 14, "piedra") + R(x + 28, 30, 8, 8, "morado") + tache(x + 42, 26)],
+        ["…en cinco minutos vuelve la de siempre, ya probada.", (x) => R(x + 26, 22, 12, 18, "oro") + R(x + 28, 26, 8, 12, "salsa") + linea(x + 48, 30, x + 42, 30, "comal-claro") + T(x + 32, 46, "5 minutos", "comal-claro", 3)],
+      ],
+      "Aprobación humana": [
+        ["Doña Mari revisa antes de abrir, y de verdad puede decir «hoy no».", (x) => gente(x + 14, 30, "rosa") + porton(x + 30, true) + T(x + 50, 30, "hoy no", "salsa-clara", 3)],
+      ],
+    },
+    monitoreo: {
+      "Data drift": [
+        ["De pronto llegan puros trabajadores de la obra nueva.", (x) => [6, 14, 22, 30, 38, 46, 54].map((p) => casco(x + p, 32)).join("")],
+        ["Cambió quién llega: las entradas ya no se parecen a las de antes.", (x) => [1, 3, 5, 3, 1, 0, 0].map((h, k) => barra(x + 6 + k * 7, h * 3, "papel-sombra", 5)).join("") + [0, 0, 1, 2, 5, 4, 2].map((h, k) => barra(x + 8 + k * 7, h * 3, "naranja", 3)).join("") + piso(x + 4)],
+      ],
+      "Performance drift": [
+        ["El pronóstico de tacos empieza a fallar más que antes.", (x) => R(x + 6, 41, 52, 1, "crema") + serie(x, (i) => 3 + (i > 30 ? (i - 30) * 0.6 : 0) + Math.sin(i) * 1.2, "salsa-clara") + T(x + 50, 22, "error", "salsa-clara", 3)],
+      ],
+      "Calibration drift": [
+        ["El anuncio dice 70% de noche alta, pero ya solo pasa 4 de cada 10.", (x) => anuncio(x + 4, 18, true) + Array.from({ length: 10 }, (_, k) => R(x + 26 + (k % 5) * 6, 26 + Math.floor(k / 5) * 8, 4, 6, k < 4 ? "salsa" : "piedra")).join("") + T(x + 13, 40, "70%", "luz", 4)],
+      ],
+      "Umbral de alerta": [
+        ["Si falla por más de 20 tacos tres noches seguidas, Paco avisa y se revisa.", (x) => R(x + 6, 26, 52, 1, "salsa", 0.6) + [12, 14, 18, 24, 26, 28, 13].map((v, k) => barra(x + 8 + k * 7, v, k >= 3 && k <= 5 ? "salsa-clara" : "papel-sombra", 5, 42)).join("") + T(x + 36, 22, "3 seguidas", "salsa-clara", 3)],
+      ],
+    },
+    incidentes: {
+      "Triage": [
+        ["Tres problemas: se acabó el gas, se fundió un foco y faltan servilletas.", (x) => caja(x + 4, 24, 16, 8, "gas", "papel") + caja(x + 24, 24, 16, 8, "foco", "papel") + caja(x + 44, 24, 16, 8, "servill.", "papel")],
+        ["Primero el que más daña y menos se puede deshacer: el gas.", (x) => caja(x + 4, 24, 16, 8, "gas", "salsa", "crema") + caja(x + 24, 24, 16, 8, "foco", "papel-sombra") + caja(x + 44, 24, 16, 8, "servill.", "papel-sombra") + T(x + 12, 40, "1º", "salsa-clara", 4)],
+      ],
+      "Impacto": [
+        ["Quién: 40 clientes. Qué: sin tacos. Cuánto tiempo: dos horas.", (x) => T(x + 32, 26, "40 clientes", "crema", 3) + T(x + 32, 33, "sin tacos", "salsa-clara", 3) + T(x + 32, 40, "2 horas", "crema", 3)],
+      ],
+      "Rollback operativo": [
+        ["Paso 1, apagar. Paso 2, salsa de siempre. Paso 3, probar un taco. Responsable: Don Juan.", (x) => tira(x + 2, [["apagar", 14], ["salsa", 12], ["probar", 14]]) + T(x + 32, 44, "Don Juan", "comal-claro", 3)],
+      ],
+      "Postmortem": [
+        ["Al día siguiente: qué pasó, qué control falló y qué se cambia. Sin buscar culpables.", (x) => libreta(x + 6, 22, 4) + T(x + 44, 26, "qué pasó", "crema", 3) + T(x + 44, 33, "qué falló", "crema", 3) + T(x + 44, 40, "qué cambia", "comal-claro", 3)],
+      ],
+    },
+    "entrega-responsable": {
+      "Model card": [
+        ["La tarjeta del pronóstico dice para qué sirve y con qué datos se hizo.", (x) => R(x + 18, 18, 28, 26, "papel") + R(x + 18, 18, 28, 5, "anil") + [0, 1].map((k) => R(x + 21, 26 + k * 4, 22, 1, "papel-sombra")).join("")],
+        ["También qué tan bien le va y cuándo no hay que usarlo.", (x) => R(x + 18, 18, 28, 26, "papel") + R(x + 18, 18, 28, 5, "anil") + [0, 1, 2, 3].map((k) => R(x + 21, 26 + k * 4, 22, 1, "papel-sombra")).join("")],
+      ],
+      "Runbook": [
+        ["Si el comal no prende: revisa el gas, revisa la válvula y llama a Toño.", (x) => tira(x + 2, [["gas", 10], ["válvula", 14], ["Toño", 12]])],
+      ],
+      "Audit log": [
+        ["Cada cambio queda anotado: qué, cuándo, quién y por qué.", (x) => libreta(x + 6, 22, 4) + T(x + 44, 26, "precio $15→$18", "crema", 3) + T(x + 44, 33, "31 dic · Juan", "crema", 3) + T(x + 44, 40, "subió la carne", "comal-claro", 3)],
+      ],
+      "Retiro": [
+        ["El pronóstico viejo se apaga, pero su libreta se guarda en el archivo.", (x) => anuncio(x + 6, 20, false) + R(x + 34, 24, 22, 18, "manila") + libreta(x + 36, 26, 2)],
+      ],
+    },
+  };
+
+  window.TADS_CALLE_EXPLICA = { 1: N1, 2: N2, 3: N3, 4: N4, 5: N5, 6: N6, 7: N7, 8: N8, 9: N9, 11: N11, 12: N12, 13: N13, 14: N14 };
 
   // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
   // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
