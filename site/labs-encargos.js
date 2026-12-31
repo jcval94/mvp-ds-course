@@ -170,6 +170,7 @@
     else if (accion === "si" || accion === "no") { s.veredictos[Number(b.dataset.i)] = accion === "si"; s.revisado = false; }
     else if (accion === "firmar") firmar(s);
     pintar();
+    if (accion === "firmar" && s.firmado) despuesDeFirmar(clave(actual));
     const foco = accion === "delegar" ? $(".enc-prop button", panel)
       : accion === "firmar" ? $(".enc-firma", panel)
       : $(`[data-enc="${accion}"][data-i="${b.dataset.i}"]`, panel);
@@ -202,7 +203,11 @@
     obs.observe(caja, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
   }
 
-  // ---------- portada del nivel: bandeja de encargos ----------
+  // ---------- portada del nivel: laboratorios a un lado, casos al otro ----------
+  // Pedido del autor (30 dic 2026): distinguir mejor los laboratorios de los casos, con los casos siempre a la
+  // derecha (pantalla ancha) o abajo (celular), y la bandeja de encargos lo más chica posible: una fila por tema.
+  // Cada tarjeta original se cambia por una fila con un solo enlace; las capas vivo y calle la leen igual
+  // (número de conceptos, nombre y enlace).
   function bandeja() {
     const tarjetas = $$(".module-card, .block-row, .cards .card");
     if (!tarjetas.length) return;
@@ -210,29 +215,124 @@
     try { labs = JSON.parse(localStorage.getItem("tads-labs-v1") || "{}") || {}; } catch (e) { labs = {}; }
     const conceptos = labs.conceptos || {}, medallas = labs.medallas || {};
     const lista = tarjetas[0].parentElement;
-    if (lista && !$(".enc-bandeja-cab")) {
-      lista.insertAdjacentHTML("beforebegin", `<div class="enc-bandeja-cab"><h2>Bandeja de encargos</h2><p>Cada tema es un encargo de Don Juan. Delegas en el asistente, verificas lo que propone y firmas.</p></div>`);
-    }
-    tarjetas.forEach((t) => {
+    const filas = tarjetas.map((t, i) => {
       const enl = t.matches("a") ? t : $("a", t);
-      const slug = enl ? (enl.getAttribute("href") || "").split("?")[0].replace(/\.html$/, "") : "";
-      const n = Number((t.textContent.match(/(\d+)\s+(?:lecciones|conceptos)/) || [])[1]) || 0;
+      const href = enl ? enl.getAttribute("href") || "" : "";
+      const slug = href.split("?")[0].replace(/\.html$/, "");
+      const nombre = (($("h2, h3", t) || $("b, strong", t) || {}).textContent || slug).trim();
+      const cuenta = (t.textContent.match(/\d+\s+(?:lecciones|conceptos)/) || [""])[0];
+      const n = Number((cuenta.match(/\d+/) || [])[0]) || 0;
+      const desc = (($("p", t) || {}).textContent || "").trim();
       const r = Object.keys(conceptos).filter((k) => k.startsWith(`N${NIVEL}/${slug}/`)).length;
-      const estado = medallas[`N${NIVEL}/${slug}`] || (n && r >= n) ? ["firmado", "Firmado"] : r ? ["curso", `${Math.min(r, n || r)} de ${n || r} firmados`] : ["pendiente", "Pendiente"];
-      t.classList.add("enc-tarjeta");
-      t.insertAdjacentHTML("afterbegin", `<span class="enc-estado ${estado[0]}">${estado[1]}</span>`);
+      const estado = medallas[`N${NIVEL}/${slug}`] || (n && r >= n) ? ["firmado", "Firmado"] : r ? ["curso", `${Math.min(r, n || r)} de ${n || r}`] : ["pendiente", "Pendiente"];
+      const fila = document.createElement("a");
+      fila.className = "enc-tarjeta enc-fila";
+      fila.href = href;
+      if (desc) fila.title = desc;
+      fila.innerHTML = `<span class="enc-num">${i + 1}</span><h3>${esc(nombre)}</h3><span class="enc-estado ${estado[0]}">${estado[1]}</span><span class="enc-cuenta">${esc(cuenta)}</span><span class="enc-ir" aria-hidden="true">→</span>`;
+      t.replaceWith(fila);
+      return fila;
     });
+    if (lista) lista.classList.add("enc-filas");
+    if (lista && !$(".enc-bandeja-cab")) lista.insertAdjacentHTML("beforebegin", `<div class="enc-bandeja-cab"><h2>Bandeja de encargos</h2></div>`);
+    zonas(lista);
     // Clase en la que se ve cada tema, de lecciones.json (la fecha vive en Mi avance).
     fetch("../../lecciones.json").then((r) => (r.ok ? r.json() : null)).then((datos) => {
       if (!datos || !datos.lecciones) return;
       const temas = datos.lecciones.filter((l) => l.nivel === NIVEL).sort((a, b) => a.tema - b.tema);
-      tarjetas.forEach((t, i) => {
+      filas.forEach((t, i) => {
         const tema = temas[i];
         if (!tema || !tema.clases || !tema.clases.length || $(".enc-clase", t)) return;
         const c = tema.clases;
-        t.insertAdjacentHTML("beforeend", `<span class="enc-clase">${c.length > 1 ? "Clases" : "Clase"} ${c.length > 1 ? c.slice(0, -1).join(", ") + " y " + c[c.length - 1] : c[0]}</span>`);
+        $(".enc-cuenta", t).insertAdjacentHTML("afterend", `<span class="enc-clase">${c.length > 1 ? "Clases" : "Clase"} ${c.length > 1 ? c.slice(0, -1).join(", ") + " y " + c[c.length - 1] : c[0]}</span>`);
       });
     }).catch(() => {});
+  }
+
+  // Dos zonas con su etiqueta: Laboratorios (calle y bandeja) y Casos (las lecciones, que se arman con casos reales).
+  // En el HTML van laboratorios primero, así que en una sola columna los casos quedan abajo.
+  function zonas(lista) {
+    const casos = $(".lecciones-nivel");
+    const cab = $(".enc-bandeja-cab");
+    if (!lista || !cab || $(".portada-dos")) return;
+    const dos = document.createElement("div");
+    dos.className = "portada-dos";
+    dos.innerHTML = `<section class="zona zona-labs" aria-labelledby="zona-labs-t"><p class="zona-tag" id="zona-labs-t">Laboratorios</p></section>`
+      + (casos ? `<section class="zona zona-casos" aria-labelledby="zona-casos-t"><p class="zona-tag" id="zona-casos-t">Casos</p></section>` : "");
+    (casos || cab).insertAdjacentElement("beforebegin", dos);
+    $(".zona-labs", dos).append(cab, lista);
+    if (casos) $(".zona-casos", dos).append(casos);
+  }
+
+  // ---------- después de firmar: arriba, Paco avanza y, al cerrar el módulo, felicitación ----------
+  // Pedido del autor (30 dic 2026): al firmar bien, la pantalla regresa arriba y Paco camina a la siguiente
+  // parada (el siguiente concepto). Si era el último concepto del módulo, primero una felicitación con el
+  // resumen de lo aprendido y luego el siguiente módulo.
+  function botonesConcepto() {
+    for (const s of ["[data-level-concepts] button", ".shell-concepts a, .shell-concepts button", ".concept-strip button"]) {
+      const l = $$(s).filter((b) => b.textContent.trim());
+      if (l.length) return l;
+    }
+    return [];
+  }
+  function indiceConcepto(bs) {
+    const t = (($(".lesson-intro h1") || $("#lessonTitle") || $("main.lesson #title") || {}).textContent || "").trim();
+    const k = bs.findIndex((b) => b.textContent.trim() === t);
+    if (k >= 0) return k;
+    return bs.findIndex((b) => b.classList.contains("active") || b.getAttribute("aria-current") || (b.parentElement && b.parentElement.classList.contains("active")));
+  }
+  // Módulos del nivel en orden, con sus conceptos y objetivos (cada plantilla los guarda en su variable).
+  function modulos() {
+    const fuente = window.DCF_MODULES || (window.DCF_LEVEL2 && window.DCF_LEVEL2.modules) || (window.DCF_LEVEL && window.DCF_LEVEL.modules);
+    if (!fuente) return [];
+    return Object.keys(fuente).map((k) => fuente[k]).filter((x) => x && x.href && x.lessons)
+      .sort((a, b) => (a.number || 0) - (b.number || 0));
+  }
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let espera = null;
+  function despuesDeFirmar(k) {
+    clearTimeout(espera);
+    const bs = botonesConcepto();
+    const i = indiceConcepto(bs);
+    if (i < 0 || !bs.length) return;
+    const ultimo = i === bs.length - 1;
+    // Una pausa para ver el sello, los bits y la retroalimentación antes de moverse.
+    espera = setTimeout(() => {
+      if (!actual || clave(actual) !== k) return; // la persona ya cambió de concepto por su cuenta
+      if (ultimo) { felicitar(); return; }
+      window.scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" });
+      setTimeout(() => { const b = botonesConcepto()[i + 1]; if (b) b.click(); }, reducir ? 0 : 450);
+    }, reducir ? 900 : 2200);
+  }
+
+  function felicitar() {
+    const lista = modulos();
+    const pos = lista.findIndex((x) => x.href.replace(/\.html$/, "") === PAGINA);
+    const mod = lista[pos];
+    if (!mod || $("dialog.enc-fin")) return;
+    const sig = lista[pos + 1];
+    let labs = {};
+    try { labs = JSON.parse(localStorage.getItem("tads-labs-v1") || "{}") || {}; } catch (e) { labs = {}; }
+    const hechos = labs.conceptos || {};
+    const hecho = (l) => !!hechos[`N${NIVEL}/${PAGINA}/${l.title}`];
+    const items = mod.lessons.map((l) => `<li class="${hecho(l) ? "hecho" : "falta"}"><b>${esc(l.title)}</b>${l.objective ? `<span>${esc(l.objective)}</span>` : ""}${hecho(l) ? "" : "<em>Pendiente de firmar</em>"}</li>`).join("");
+    const firmados = mod.lessons.filter(hecho).length;
+    const d = document.createElement("dialog");
+    d.className = "enc-fin";
+    d.setAttribute("aria-labelledby", "enc-fin-t");
+    const destino = sig ? sig.href : "index.html";
+    d.innerHTML = `<div class="enc-fin-cab"><span class="enc-sello">Módulo cerrado</span><p class="enc-fin-num">Módulo ${pos + 1} de ${lista.length}</p>
+      <h2 id="enc-fin-t">¡Felicidades! Terminaste ${esc(mod.title)}</h2>
+      <p>Firmaste ${firmados} de ${mod.lessons.length} conceptos. Esto es lo que aprendiste:</p></div>
+      <ul class="enc-fin-lista">${items}</ul>
+      <div class="enc-fin-acciones"><a class="enc-btn enc-principal" href="${esc(destino)}">${sig ? `Seguir al módulo ${pos + 2}: ${esc(sig.title)} →` : "Volver al nivel →"}</a>
+      <button type="button" class="enc-btn enc-quedar">Quedarme aquí</button></div>`;
+    document.body.appendChild(d);
+    const cerrar = () => { if (d.open && d.close) d.close(); d.remove(); };
+    $(".enc-quedar", d).addEventListener("click", cerrar);
+    d.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(); });
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    $(".enc-fin-acciones a", d).focus();
   }
 
   function iniciar() {
