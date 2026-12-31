@@ -159,6 +159,7 @@
     });
     cam.insertAdjacentHTML("beforeend", '<span class="cj-bang" aria-hidden="true" hidden>!</span><div class="cj-globo" hidden></div>');
     J.bang = $(".cj-bang", cam); J.globo = $(".cj-globo", cam);
+    puestoCrece(J);
     if (J.paco && J.mascara) J.paco.insertAdjacentHTML("beforeend", `<span class="cj-mascara">${MASCARA}</span>`);
     if (J.px != null && J.paco) { J.paco.style.left = `${(J.px / W) * 100}%`; requestAnimationFrame(() => camara(J)); }
     if (!J.listo) preparar(J, sec);
@@ -191,6 +192,9 @@
   function cerrarExplica(J) {
     clearTimeout(J.tCuadro);
     J.explicando = -1;
+    J.pizarraActual = null;
+    J.contesta = null;
+    if (J.respuestas) J.respuestas.hidden = true;
     const g = J.capa && $(".cj-pizarra", J.capa);
     if (g) g.remove();
     if (J.leyenda) J.leyenda.hidden = true;
@@ -198,36 +202,117 @@
   }
   function explicar(J, i) {
     const cuadros = cuadrosDe(J, i);
-    if (!cuadros || !J.capa || J.sec.classList.contains("calle-chica")) return false;
-    cerrarExplica(J);
+    if (!cuadros) return false;
     J.vistos[i] = true;
-    J.explicando = i;
+    const p = J.pos[i];
+    return pizarron(J, p - 72 >= 2 ? p - 72 : Math.min(J.W - 66, p + 8), cuadros, J.paradas[i].nombre, i);
+  }
+  // El pizarrón de Don Juan en la banqueta: muestra cuadros [texto, dibujo] uno tras otro. Lo usan la calle que
+  // explica (un concepto) y los minijuegos (una escena). «quien» es el farol o el id de la escena.
+  function pizarron(J, x, cuadros, titulo, quien, opciones = {}) {
+    if (!cuadros || !cuadros.length || !J.capa || J.sec.classList.contains("calle-chica")) return false;
+    cerrarExplica(J);
+    J.explicando = typeof quien === "number" ? quien : -2;
     J.explicaDesde = Date.now();
-    const p = J.pos[i], x = p - 72 >= 2 ? p - 72 : Math.min(J.W - 66, p + 8);
+    J.pizarraX = x;
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", "cj-pizarra");
     J.capa.appendChild(g);
+    const yo = {};
+    J.pizarraActual = yo;
     let k = 0;
-    const paso = () => {
-      if (J.explicando !== i) return;
-      const [texto, dibujo] = cuadros[k];
-      // El pizarrón de Don Juan: marco de madera, patas y el dibujo del cuadro.
+    const pinta = ([texto, dibujo], cuenta) => {
       g.innerHTML = R(x, 13, 64, 33, "madera") + R(x + 1, 14, 62, 31, "tinta", 0.94) + R(x + 8, 46, 2, 2, "madera") + R(x + 54, 46, 2, 2, "madera") + dibujo(x);
       // El texto va en el pie de la calle, debajo del dibujo, para que se lea completo en cualquier pantalla.
-      if (J.leyenda) { J.leyenda.innerHTML = `<b>${k + 1}/${cuadros.length}</b> ${esc(texto)}`; J.leyenda.hidden = false; J.sec.classList.add("cj-explicando"); }
+      if (J.leyenda) { J.leyenda.innerHTML = `${cuenta ? `<b>${esc(cuenta)}</b> ` : ""}${esc(texto)}`; J.leyenda.hidden = false; J.sec.classList.add("cj-explicando"); }
       if (J.globo) J.globo.hidden = true;
       if (J.vivo) J.vivo.textContent = texto;
+    };
+    J.pintaPizarra = pinta;
+    const paso = () => {
+      if (J.pizarraActual !== yo) return;
+      pinta(cuadros[k], `${k + 1}/${cuadros.length}`);
       k += 1;
-      if (k < cuadros.length) J.tCuadro = setTimeout(paso, 3600);
-      else J.tCuadro = setTimeout(() => cerrarExplica(J), 9000);
+      if (opciones.pausa) return;
+      if (k < cuadros.length) J.tCuadro = setTimeout(paso, opciones.ritmo || 3600);
+      else J.tCuadro = setTimeout(() => { if (J.pizarraActual === yo) cerrarExplica(J); }, 9000);
     };
     paso();
     return true;
   }
 
+  // ---------- minijuegos (labs-calle-explica.js, TADS_CALLE_JUEGOS) ----------
+  function jugar(J, c) {
+    const hacer = (window.TADS_CALLE_JUEGOS || {})[c.id];
+    if (!hacer) return false;
+    const juego = hacer();
+    const x = Math.max(2, Math.min(J.W - 66, c.x - 32));
+    if (Array.isArray(juego)) return pizarron(J, x, juego, (D[c.id] || {}).n || "", c.id);
+    // Juego para contestar (¿rudo o técnico?): botones en el pie; R y T también contestan.
+    const resp = [];
+    if (!pizarron(J, x, juego.preguntas.slice(0, 1), "", c.id, { pausa: true })) return false;
+    J.pintaPizarra(juego.preguntas[0], `1/${juego.preguntas.length}`);
+    J.respuestas.hidden = false;
+    J.contesta = (rudo) => {
+      resp.push(rudo);
+      if (resp.length < juego.preguntas.length) J.pintaPizarra(juego.preguntas[resp.length], `${resp.length + 1}/${juego.preguntas.length}`);
+      else {
+        J.respuestas.hidden = true;
+        J.contesta = null;
+        J.pintaPizarra(juego.final(resp), "");
+        clearTimeout(J.tCuadro); J.tCuadro = setTimeout(() => cerrarExplica(J), 12000);
+      }
+    };
+    return true;
+  }
+
   function estado(sec, nivel) {
     const d = ahora();
-    return { sec, nivel, fecha: d, hora: hora(d), tem: temporada(d), racha: racha(d), nombre: nombre(), toques: {}, reaccion: {}, vistos: {}, explicando: -1, conceptoVisto: -1, px: null, ultimoMov: 0, quieto: Date.now(), teclas: [], mascara: false };
+    return { sec, nivel, fecha: d, hora: hora(d), tem: temporada(d), racha: racha(d), nombre: nombre(), toques: {}, reaccion: {}, vistos: {}, explicando: -1, pizarraX: 0, conceptoVisto: -1, px: null, ultimoMov: 0, quieto: Date.now(), teclas: [], mascara: false };
+  }
+
+  // ---------- el puesto crece con el avance de todo el curso ----------
+  // Conceptos resueltos en todos los niveles (tads-labs-v1): de 20 en adelante, letrero; de 80, el puesto ya tiene
+  // local con ventanas; de 160, letrero luminoso y foquitos. Se dibuja detrás del puesto, en la calle de siempre.
+  const ETAPAS = [20, 80, 160];
+  function puestoCrece(J) {
+    if (!J.mundo) return;
+    const n = firmados(), etapa = ETAPAS.filter((m) => n >= m).length;
+    J.sec.dataset.puesto = String(etapa);
+    if (!etapa) return;
+    let s = "";
+    if (etapa >= 2) {
+      s += R(0, 9, 32, 17, "ladrillo") + R(0, 9, 32, 1, "sombra") + R(3, 13, 7, 6, "ventana") + R(22, 13, 7, 6, "ventana") + R(3, 16, 7, 1, "comal", 0.5) + R(22, 16, 7, 1, "comal", 0.5);
+    }
+    const letrero = etapa >= 2 ? "TAQUERIA" : "TACOS";
+    const w = letrero.length * 4 + 4;
+    s += `<g class="${etapa >= 3 ? "cj-neon" : ""}">${R(16 - w / 2, 19, w, 7, etapa >= 3 ? "salsa" : "papel")}<text x="16" y="24.5" font-size="4" text-anchor="middle" fill="var(--tq-${etapa >= 3 ? "crema" : "tinta"})" font-family="var(--font-pixel)">${letrero}</text></g>`;
+    if (etapa >= 3) for (let x = 1; x < 32; x += 3) s += `<rect class="calle-r${x % 2 ? "" : "-b"}" x="${x}" y="18" width="1" height="1" fill="var(--tq-${["comal-claro", "rosa", "anil"][x % 3]})"/>`;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "cj-puesto-crece");
+    g.innerHTML = s;
+    const defs = J.mundo.querySelector("defs");
+    if (defs && defs.nextSibling) J.mundo.insertBefore(g, defs.nextSibling); else J.mundo.insertBefore(g, J.mundo.firstChild);
+  }
+
+  // ---------- mapa de la ciudad ----------
+  // Cada nivel es una colonia; se llega en micro. Las colonias sin avance se ven con neblina. Se abre desde el pie.
+  const COLONIAS = [[1, "Fundamentos"], [2, "Descripción y visualización"], [3, "Probabilidad e inferencia"], [4, "Relaciones y contexto"], [5, "Datos modernos y SQL"], [6, "Modelado supervisado"], [7, "Evaluación de modelos"], [8, "Aprendizaje no supervisado"], [9, "Tiempo y experimentos"], [11, "Análisis responsable"], [12, "Productos de datos"], [13, "Sistemas de IA"], [14, "Operación y monitoreo"]];
+  function mapa(J) {
+    if (J.dialogo) { J.dialogo.showModal(); return; }
+    const avance = ((guardado("tads-labs-v1") || {}).conceptos) || {};
+    const cuenta = (n) => Object.keys(avance).filter((k) => k.startsWith(`N${n}/`)).length;
+    const dlg = document.createElement("dialog");
+    dlg.className = "cj-mapa";
+    dlg.setAttribute("aria-label", "Mapa de la ciudad");
+    const filas = COLONIAS.map(([n, nombre], k) => {
+      const c = cuenta(n), aqui = n === J.nivel, niebla = !c && !aqui;
+      return `<li class="${aqui ? "aqui" : ""}${niebla ? " niebla" : ""}" style="--k:${k}"><a href="../level-${n}/">${aqui ? "<b>Paco está aquí</b> · " : ""}Colonia ${esc(nombre)}<span>Nivel ${n}${c ? ` · ${c} conceptos resueltos` : ""}</span></a></li>`;
+    }).join("");
+    dlg.innerHTML = `<form method="dialog"><h2>La ciudad del curso</h2><p>Cada nivel es una colonia y se llega en la Ruta 4. Las colonias con neblina todavía no las visitas.</p><ol>${filas}</ol><button>Cerrar</button></form>`;
+    document.body.appendChild(dlg);
+    J.dialogo = dlg;
+    dlg.showModal();
   }
 
   // ---------- cielo, temporadas y clima ----------
@@ -376,6 +461,8 @@
       return;
     }
     J.toques[c.id] = k + 1;
+    // Segundo toque de una escena con minijuego: se juega en el pizarrón.
+    if (k === 1 && jugar(J, c)) return;
     globo(J, c, d.f[k], k === 1 ? d.g : "");
   }
 
@@ -385,7 +472,7 @@
     if (J.hora !== "noche") J.banderas.forEach((b, i) => { const on = J.faroles[i] && J.faroles[i].classList.contains("on"); b.style.display = on ? "" : "none"; });
     const x = pacoX(J);
     // Si el alumno se lleva a Paco lejos del farol, el pizarrón se guarda.
-    if (J.explicando >= 0 && J.ultimoMov > J.explicaDesde && Math.abs(J.pos[J.explicando] - x) > 40) cerrarExplica(J);
+    if (J.explicando !== -1 && J.ultimoMov > J.explicaDesde && Math.abs(J.pizarraX + 32 - x) > 48) cerrarExplica(J);
     const c = cercana(J, x);
     if (J.bang) {
       J.bang.hidden = !c;
@@ -393,11 +480,11 @@
     }
     J.cosas.forEach((o) => {
       const cx = o.movil ? o.movil.x + o.movil.w / 2 : o.x, cerca = Math.abs(cx - x) <= Math.max(10, o.w / 2 + 3);
-      if (cerca && !J.reaccion[o.id] && J.paco.classList.contains("anda") && D[o.id] && D[o.id].r && J.globo.hidden && J.explicando < 0) globo(J, o, D[o.id].r, "", true);
+      if (cerca && !J.reaccion[o.id] && J.paco.classList.contains("anda") && D[o.id] && D[o.id].r && J.globo.hidden && J.explicando === -1) globo(J, o, D[o.id].r, "", true);
       if (cerca) J.reaccion[o.id] = true;
       else if (Math.abs(cx - x) > 24) J.reaccion[o.id] = false;
     });
-    if (!c && J.explicando < 0 && J.globo && !J.globo.hidden && !J.globo.classList.contains("corto") && Date.now() - J.ultimoMov < 1500) J.globo.hidden = true;
+    if (!c && J.explicando === -1 && J.globo && !J.globo.hidden && !J.globo.classList.contains("corto") && Date.now() - J.ultimoMov < 1500) J.globo.hidden = true;
   }
 
   // ---------- aburrimiento ----------
@@ -439,10 +526,15 @@
     vista.setAttribute("aria-roledescription", "calle");
     vista.setAttribute("aria-label", "Calle del puesto. Usa las flechas para caminar y Enter para hablar o abrir el farol.");
     const pie = $(".calle-pie", sec);
-    if (pie) pie.insertAdjacentHTML("beforeend", `<span class="cj-pista">${matchMedia("(pointer: coarse)").matches ? "Toca la calle para caminar" : "← → caminar · Enter hablar · Esc salir"}</span>`);
+    if (pie) pie.insertAdjacentHTML("beforeend", `<span class="cj-pista">${matchMedia("(pointer: coarse)").matches ? "Toca la calle para caminar" : "← → caminar · Enter hablar · M mapa · Esc salir"}</span>`);
     if (pie) {
       pie.insertAdjacentHTML("beforeend", '<span class="cj-leyenda" hidden></span><button type="button" class="cj-explica-btn" hidden>La calle lo explica</button>');
       J.leyenda = $(".cj-leyenda", pie);
+      pie.insertAdjacentHTML("beforeend", '<span class="cj-respuestas" hidden><button type="button" data-r="1">Rudo (R)</button><button type="button" data-r="0">Técnico (T)</button></span>');
+      J.respuestas = $(".cj-respuestas", pie);
+      pie.insertAdjacentHTML("beforeend", '<button type="button" class="cj-mapa-btn">Mapa</button>');
+      $(".cj-mapa-btn", pie).addEventListener("click", () => mapa(J));
+      J.respuestas.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && J.contesta) J.contesta(b.dataset.r === "1"); });
       J.botonExplica = $(".cj-explica-btn", pie);
       J.botonExplica.addEventListener("click", () => { const i = actualDe(J); if (i >= 0) { ir(J, J.pos[i]); explicar(J, i); } });
     }
@@ -461,6 +553,8 @@
       let manejado = true;
       if (k === "ArrowRight" || k === "d" || k === "D") ir(J, base + (e.shiftKey ? 9 : 4), e.shiftKey ? 0.12 : 0.18);
       else if (k === "ArrowLeft" || k === "a" || k === "A") ir(J, base - (e.shiftKey ? 9 : 4), e.shiftKey ? 0.12 : 0.18);
+      else if (J.contesta && (k === "r" || k === "R" || k === "t" || k === "T")) J.contesta(k.toLowerCase() === "r");
+      else if (k === "m" || k === "M") mapa(J);
       else if (k === "Home") ir(J, 20);
       else if (k === "End") ir(J, J.pos[J.pos.length - 1]);
       else if (/^[1-9]$/.test(k) && J.pos[Number(k) - 1] != null) ir(J, J.pos[Number(k) - 1]);

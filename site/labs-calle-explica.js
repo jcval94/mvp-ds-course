@@ -131,4 +131,81 @@
   };
 
   window.TADS_CALLE_EXPLICA = { 1: N1 };
+
+  // ---------- Minijuegos (elegidos por el autor el 31 dic 2026) ----------
+  // Se juegan en el pizarrón al tocar por segunda vez la escena de su tema. Cada vez sale distinto (azar), para
+  // que el alumno vea que el resultado cambia y aprenda a desconfiar de una sola corrida. Cada juego devuelve sus
+  // cuadros [texto, dibujo(x)]; «lucha» además pide que el alumno clasifique.
+  const azar = Math.random;
+  const normal = () => { let t = 0; for (let k = 0; k < 6; k++) t += azar(); return t / 6; };
+  const barras = (x, cuentas, color, max) => cuentas.map((c, k) => R(x + 6 + k * 9, 42 - Math.round((c / max) * 22), 7, Math.round((c / max) * 22), color) + T(x + 9.5 + k * 9, 46, c, "crema", 3)).join("");
+  const fruta = (x, y, t, c = "naranja") => R(x, y, t, t, c) + R(x + Math.floor(t / 2), y - 1, 1, 1, "cafe");
+  const JUEGOS = {
+    "2/distribuciones": () => {
+      const tam = Array.from({ length: 24 }, () => Math.min(5, Math.floor(normal() * 6)));
+      const cuentas = [0, 0, 0, 0, 0, 0];
+      tam.forEach((t) => { cuentas[t] += 1; });
+      return [
+        ["Veinticuatro naranjas revueltas, de todos tamaños.", (x) => tam.map((t, k) => fruta(x + 4 + (k % 12) * 5, 24 + Math.floor(k / 12) * 9, 2 + Math.round(t / 2))).join("")],
+        ["Las acomodo por tamaño, de chiquitas a grandotas…", (x) => tam.map((t, k) => fruta(x + 6 + t * 9 + (k % 2) * 3, 40 - Math.floor(k / 6) * 4, 2 + Math.round(t / 2))).join("")],
+        ["…y cada pila es una barra: un histograma. Tócalo otra vez y salen otras naranjas.", (x) => barras(x, cuentas, "naranja", Math.max(...cuentas))],
+      ];
+    },
+    "7/curvas-calibracion": () => [1, 4, 8, 13].map((v) => [`Vuelta ${v} de 13 para cada uno de los cuatro voladores.`, (x) => R(x + 31, 16, 2, 30, "madera") + [0, 1, 2, 3].map((k) => R(x + 32 + Math.round(Math.cos(v + k * 1.57) * (4 + v)), 18 + v * 2, 3, 3, ["salsa", "anil", "comal", "rosa"][k])).join("") + T(x + 50, 44, `${v * 4}/52`, v === 13 ? "comal-claro" : "crema", 3)])
+      .concat([["Cuatro por trece: cincuenta y dos. Lo prometido coincide con lo que pasó: está calibrado.", (x) => R(x + 31, 16, 2, 30, "madera") + T(x + 32, 30, "52 = 52", "comal-claro")]]),
+    "9/ab-testing": () => {
+      const p = [0.55, 0.5], ventas = [0, 0], llegan = [0, 0], cuadros = [];
+      [20, 60, 100].forEach((meta) => {
+        while (llegan[0] + llegan[1] < meta) { const f = azar() < 0.5 ? 0 : 1; llegan[f] += 1; if (azar() < p[f]) ventas[f] += 1; }
+        const v = ventas.slice(), l = llegan.slice();
+        cuadros.push([`Llevan ${meta} clientes repartidos al azar: $75 vendió ${v[0]} de ${l[0]}, $80 vendió ${v[1]} de ${l[1]}.`, (x) => R(x + 10, 42 - Math.round((v[0] / 60) * 24), 14, Math.round((v[0] / 60) * 24), "salsa-clara") + R(x + 40, 42 - Math.round((v[1] / 60) * 24), 14, Math.round((v[1] / 60) * 24), "anil") + T(x + 17, 46, "$75", "crema", 3) + T(x + 47, 46, "$80", "crema", 3)]);
+      });
+      const d = Math.abs(ventas[0] / llegan[0] - ventas[1] / llegan[1]);
+      cuadros.push([d < 0.1 ? "La diferencia es chiquita: con cien clientes todavía puede ser suerte. Toca otra vez y compara." : "Esta vez la diferencia es clara, pero tócalo otra vez: con pocos clientes cambia mucho.", cuadros[2][1]]);
+      return cuadros;
+    },
+    "9/experimentacion": () => {
+      const golpes = Array.from({ length: 6 }, () => Math.round(azar() * 50));
+      const atina = golpes.filter((g) => Math.abs(g - 26) < 6).length;
+      return [
+        ["Ojos vendados y tres vueltas: nadie sabe dónde quedó la piñata.", (x) => R(x + 26, 16, 1, 6, "gris") + R(x + 22, 22, 9, 7, "rosa") + R(x + 8, 34, 3, 3, "piel") + R(x + 8, 35, 3, 1, "crema")],
+        ["Seis palazos al azar…", (x) => R(x + 26, 16, 1, 6, "gris") + R(x + 22, 22, 9, 7, "rosa") + golpes.map((g) => R(x + 4 + g, 31, 2, 2, "comal-claro")).join("")],
+        [`…y ${atina} le dieron. Como nadie eligió dónde pegar, nadie hizo trampa: así se experimenta.`, (x) => R(x + 22, 22, 9, 7, atina ? "rosa-oscuro" : "rosa") + T(x + 32, 44, `${atina} de 6`, "comal-claro")],
+      ];
+    },
+    "12/integracion-entrega": () => {
+      const pruebas = Array.from({ length: 6 }, () => azar() > 0.12);
+      const todas = pruebas.every(Boolean);
+      return [
+        ["Seis pasajeros se suben a la Ruta 4. Cada uno es una prueba.", (x) => pruebas.map((_, k) => gente(x + 6 + k * 9, 30, ROPA[k])).join("")],
+        ["El chofer revisa que todos pagaron.", (x) => pruebas.map((ok, k) => gente(x + 6 + k * 9, 30, ROPA[k]) + (ok ? R(x + 7 + k * 9, 24, 2, 2, "comal-claro") : tache(x + 7 + k * 9, 24))).join("")],
+        [todas ? "Todas las pruebas pasaron: el micro arranca. ¡Súbale!" : "Una prueba falló: el micro no arranca hasta arreglarla.", (x) => R(x + 8, 26, 48, 14, "crema-suave") + R(x + 8, 32, 48, 2, "anil") + R(x + 12, 40, 4, 4, "negro") + R(x + 46, 40, 4, 4, "negro") + T(x + 32, 24, todas ? "¡arranca!" : "no arranca", todas ? "comal-claro" : "salsa-clara", 3)],
+      ];
+    },
+    "8/clustering": () => {
+      const col = ["salsa", "anil", "comal"], frutas = Array.from({ length: 12 }, (_, k) => col[k % 3]).sort(() => azar() - 0.5);
+      return [
+        ["Doce frutas revueltas en el tianguis.", (x) => frutas.map((c, k) => fruta(x + 4 + k * 5, 30 + (k % 2) * 4, 3, c)).join("")],
+        ["Nadie dice cómo acomodarlas: se juntan las parecidas.", (x) => col.map((c, g) => [0, 1, 2, 3].map((k) => fruta(x + 6 + g * 20 + (k % 2) * 5, 28 + Math.floor(k / 2) * 6, 3, c)).join("")).join("")],
+        ["Salieron tres grupos sin etiquetas: eso es clustering.", (x) => col.map((c, g) => R(x + 4 + g * 20, 26, 14, 14, "luz", 0.15) + [0, 1, 2, 3].map((k) => fruta(x + 6 + g * 20 + (k % 2) * 5, 28 + Math.floor(k / 2) * 6, 3, c)).join("")).join("")],
+      ];
+    },
+  };
+  // ¿Rudo o técnico? (Nivel 7): pasan seis luchadores y el alumno los clasifica con los botones del pie. Casi
+  // siempre el rudo va de rojo, pero no siempre: por eso hay errores, y la matriz los cuenta.
+  JUEGOS["7/matriz-confusion"] = () => {
+    const luchas = Array.from({ length: 6 }, () => { const rudo = azar() < 0.5; return { rudo, rojo: azar() < (rudo ? 0.8 : 0.25) }; });
+    const mascara = (x, rojo) => R(x + 26, 22, 12, 12, rojo ? "salsa" : "anil") + R(x + 28, 26, 3, 2, "crema") + R(x + 33, 26, 3, 2, "crema") + R(x + 31, 22, 2, 12, "oro") + R(x + 26, 34, 12, 8, rojo ? "salsa" : "anil", 0.7);
+    return {
+      preguntas: luchas.map((l, k) => [`Luchador ${k + 1} de 6: ¿rudo o técnico?`, (x) => mascara(x, l.rojo)]),
+      verdad: luchas.map((l) => l.rudo),
+      final: (resp) => {
+        const m = [[0, 0], [0, 0]];
+        resp.forEach((r, k) => { m[luchas[k].rudo ? 0 : 1][r ? 0 : 1] += 1; });
+        const bien = m[0][0] + m[1][1];
+        return [`Acertaste ${bien} de 6. Arriba los rudos de verdad, abajo los técnicos; a la izquierda lo que tú dijiste rudo.`, (x) => [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => R(x + 18 + b * 15, 18 + a * 12, 14, 11, a === b ? "comal-claro" : "salsa-clara", 0.8) + T(x + 25 + b * 15, 26 + a * 12, m[a][b], "tinta", 5)).join("") + T(x + 32, 46, "matriz de confusión", "crema", 3)];
+      },
+    };
+  };
+  window.TADS_CALLE_JUEGOS = JUEGOS;
 })();
