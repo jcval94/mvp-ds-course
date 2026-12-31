@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="design/tokens/tokens.css">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* Solicitud de beca: se guarda en la base con solicitar_beca() (sin sesión) y administración la revisa en el panel.
-       Sin archivos: la evidencia va como enlace o descripción. Si la base aún no tiene la función, se ofrece mandarla por correo.
+    /* Solicitud de beca: el formulario vive en una ventana emergente (beca.js), igual que en la portada.
+       Sin archivos: la evidencia va como enlace o descripción. Administración la revisa en el panel.
        Colores solo desde design/tokens. */
     .beca-page main { max-width: 1080px; padding-block: 56px 96px; }
     .beca-head { display: grid; gap: 10px; margin-bottom: 28px; }
@@ -20,7 +20,6 @@
     .beca { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
     .card { border: 1px solid var(--line); border-radius: 24px; background: var(--surface); padding: 26px; box-shadow: var(--shadow-card); display: grid; gap: 18px; }
     .card h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
-    #form { display: grid; gap: 22px; }
     .campos { display: grid; gap: 14px; }
     .campo { display: grid; gap: 6px; font-size: 14px; }
     .campo > span { font-weight: 700; }
@@ -28,7 +27,6 @@
     .campo textarea { resize: vertical; line-height: 1.5; }
     .campo input:focus, .campo textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
     .campo small { color: var(--muted); line-height: 1.45; }
-    .cuenta { justify-self: end; font-variant-numeric: tabular-nums; }
     .acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); line-height: 1.5; }
     .acepto input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent-text); flex: none; }
     .acepto a, .nota a, .msg a { color: var(--accent-text); font-weight: 700; }
@@ -69,23 +67,9 @@
 
     <div class="beca">
       <section class="card" aria-labelledby="formTitulo">
-        <form id="form" novalidate>
-          <h2 id="formTitulo" class="sr-only">Tu solicitud de beca</h2>
-          <div class="campos">
-            <label class="campo"><span>Nombre completo</span><input name="nombre" autocomplete="name" required maxlength="80"></label>
-            <label class="campo"><span>Tu Gmail</span><input name="correo" type="email" autocomplete="email" required maxlength="160" placeholder="nombre@gmail.com">
-              <small>Te respondemos a este correo. Si obtienes la beca, con él entras a Mi avance.</small></label>
-            <label class="campo"><span>Tu caso</span><textarea name="historia" id="historia" rows="8" required minlength="80" maxlength="4000" aria-describedby="historiaAyuda historiaCuenta"
-              placeholder="Quién eres, qué quieres lograr con los datos y por qué hoy no puedes pagar el curso."></textarea>
-              <small id="historiaAyuda">Escribe al menos 80 caracteres.</small><small class="cuenta" id="historiaCuenta" aria-live="polite">0 / 4,000</small></label>
-            <label class="campo"><span>Tu evidencia</span><textarea name="evidencia" rows="3" required maxlength="1000" aria-describedby="evidenciaAyuda"
-              placeholder="https://…"></textarea>
-              <small id="evidenciaAyuda">Comparte enlaces a lo que respalde tu caso (un proyecto, tu GitHub o LinkedIn, una carpeta de Drive compartida) o descríbelo. No subimos archivos aquí.</small></label>
-            <label class="acepto"><input type="checkbox" name="acepto" required><span>Tengo 18 años o más y acepto el <a href="aviso-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
-          </div>
-          <p class="msg" id="msg" role="status"></p>
-          <button class="btn btn-accent enviar" type="submit" id="enviar">Enviar mi solicitud</button>
-        </form>
+        <h2 id="formTitulo">Tu solicitud</h2>
+        <p class="nota" data-beca-renglon>Te pedimos tu nombre, tu Gmail, tu caso y tu evidencia como enlace o texto. Te toma unos 10 minutos.</p>
+        <a class="btn btn-accent enviar" href="#" data-beca id="abrirBeca">Escribir mi solicitud</a>
         <noscript><p class="aviso">Para enviar tu solicitud necesitas activar JavaScript, o escríbenos tu caso a <a href="mailto:augmentedlearninglabs@gmail.com?subject=Solicitud%20de%20beca">augmentedlearninglabs@gmail.com</a>.</p></noscript>
       </section>
 
@@ -108,54 +92,10 @@
 
   <script src="sesion.js"></script>
   <script src="cursos.js"></script>
+  <script src="beca.js"></script>
   <script>
-    (() => {
-      const $ = (s) => document.querySelector(s);
-      const CORREO = "augmentedlearninglabs@gmail.com";
-      // De qué campaña llega la persona (utm_* o ref): lo guarda cursos.js al entrar al sitio y se suma aquí.
-      function origen() {
-        let o = {}; try { o = JSON.parse(sessionStorage.getItem("tdd-origen") || "{}") || {}; } catch (_) { o = {}; }
-        new URLSearchParams(location.search).forEach((v, k) => { if (/^(utm_(source|medium|campaign|content|term)|ref)$/.test(k) && v) o[k] = v.slice(0, 100); });
-        return o;
-      }
-      const historia = $("#historia"), cuenta = $("#historiaCuenta");
-      const contar = () => { cuenta.textContent = `${historia.value.trim().length.toLocaleString("en-US")} / 4,000`; };
-      historia.addEventListener("input", contar); contar();
-
-      // Si la base todavía no tiene solicitar_beca(), la persona puede mandar lo que escribió por correo.
-      function porCorreo(msg, d) {
-        const cuerpo = `Nombre: ${d.nombre}\nCorreo: ${d.correo}\n\nMi caso:\n${d.historia}\n\nMi evidencia:\n${d.evidencia}`.slice(0, 1800);
-        const a = document.createElement("a");
-        a.href = `mailto:${CORREO}?subject=${encodeURIComponent("Solicitud de beca")}&body=${encodeURIComponent(cuerpo)}`;
-        a.textContent = "mándala por correo";
-        msg.className = "msg err"; msg.replaceChildren("No pudimos guardar tu solicitud en este momento. Puedes ", a, " y la revisamos igual.");
-      }
-
-      $("#form").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const f = ev.target, msg = $("#msg"), b = $("#enviar");
-        const d = { nombre: f.nombre.value.trim().replace(/\s+/g, " "), correo: f.correo.value.trim().toLowerCase(),
-                    historia: f.historia.value.trim(), evidencia: f.evidencia.value.trim() };
-        msg.className = "msg err";
-        if (d.nombre.length < 2) { msg.textContent = "Escribe tu nombre completo."; f.nombre.focus(); return; }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.correo)) { msg.textContent = "Escribe un correo válido."; f.correo.focus(); return; }
-        if (d.historia.length < 80) { msg.textContent = "Cuéntanos tu caso con un poco más de detalle (al menos 80 caracteres)."; f.historia.focus(); return; }
-        if (d.evidencia.length < 8) { msg.textContent = "Comparte un enlace o describe tu evidencia."; f.evidencia.focus(); return; }
-        if (!f.acepto.checked) { msg.textContent = "Para enviar, confirma que tienes 18 años o más y aceptas el aviso de privacidad."; f.acepto.focus(); return; }
-        if (!window.TDD || !TDD.activo) return porCorreo(msg, d);
-        b.disabled = true; msg.className = "msg"; msg.textContent = "Enviando tu solicitud…";
-        try {
-          const r = await TDD.rpcPublico("solicitar_beca", { p_nombre: d.nombre, p_correo: d.correo, p_historia: d.historia, p_evidencia: d.evidencia, p_origen: origen() });
-          msg.className = "msg ok";
-          msg.textContent = r === "ya_estaba" ? "Ya teníamos tu solicitud. Te escribimos a tu correo cuando la revisemos." : "Listo, recibimos tu solicitud. Te escribimos a tu correo cuando la revisemos.";
-          f.querySelectorAll("input, textarea").forEach((i) => { i.disabled = true; }); b.hidden = true;
-        } catch (e) {
-          b.disabled = false;
-          if (e.status === 404 || e.code === "PGRST202" || !e.status) return porCorreo(msg, d);
-          msg.className = "msg err"; msg.textContent = `No pudimos enviar tu solicitud: ${e.message}.`;
-        }
-      });
-    })();
+    // Si las solicitudes ya cerraron, el botón se cambia por el aviso (beca.js pone el texto del renglón).
+    document.addEventListener("tdd-beca-estado", (e) => { if (e.detail && e.detail.abierta === false) document.getElementById("abrirBeca").hidden = true; });
   </script>
 </body>
 </html>

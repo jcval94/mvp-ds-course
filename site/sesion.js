@@ -56,7 +56,7 @@
 
   function errorDe(r, d, ruta) {
     const texto = (d && (d.message || d.error_description || d.error || d.msg)) || `HTTP ${r.status} en ${String(ruta).split("?")[0]}`;
-    const e = new Error(texto); e.status = r.status; e.code = d && d.code; return e;
+    const e = new Error(texto); e.status = r.status; e.code = d && d.code; e.hint = d && d.hint; return e;
   }
 
   async function llamar(url, opciones, ruta, reintento) {

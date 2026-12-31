@@ -285,3 +285,29 @@ footer > strong { font-size: 14px; }
 .legal-page article ul { padding-left: 20px; display: grid; gap: 6px; }
 .legal-page article strong { color: var(--text); }
 .legal-page footer p a { color: var(--accent-text); }
+
+/* Beca: ventana emergente con la solicitud (beca.js), en la portada y en beca.html. */
+.beca-dialogo { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(14, 10, 7, .28); }
+.beca-dialogo::backdrop { background: rgba(14, 10, 7, .45); }
+.beca-caja { padding: 24px; display: grid; gap: 14px; text-align: left; }
+.beca-caja h2 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -.02em; }
+.beca-caja p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.beca-caja p b { color: var(--text); }
+.beca-form { display: grid; gap: 14px; }
+.beca-campo { display: grid; gap: 6px; font-size: 14px; }
+.beca-campo > span { font-weight: 700; }
+.beca-campo input, .beca-campo textarea { font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); min-width: 0; }
+.beca-campo textarea { resize: vertical; line-height: 1.5; }
+.beca-campo input:focus, .beca-campo textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.beca-campo small { color: var(--muted); line-height: 1.45; }
+.beca-acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.beca-acepto input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent-text); flex: none; }
+.beca-acepto a { color: var(--accent-text); font-weight: 700; }
+.beca-msg { min-height: 1.2em; font-size: 14px; }
+.beca-msg.err { color: var(--critical); font-weight: 600; }
+.beca-msg a { color: var(--accent-text); font-weight: 700; }
+.beca-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.beca-acciones .btn[disabled] { opacity: .6; cursor: progress; }
+.beca-ok { font-size: 40px; line-height: 1; font-weight: 800; color: var(--accent-text) !important; }
+.beca-aviso { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; color: var(--accent-text) !important; font-weight: 600; }
+@media (max-width: 560px) { .beca-caja { padding: 20px; } }
