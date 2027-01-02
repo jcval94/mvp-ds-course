@@ -1,4 +1,6 @@
 "use strict";
+// Incrustada en la galería (?embebido=1): sin encabezado propio, la galería ya lo muestra.
+if(new URLSearchParams(location.search).has("embebido"))document.documentElement.classList.add("embebido");
 (async()=>{
   const status=document.getElementById("status");
   try{
